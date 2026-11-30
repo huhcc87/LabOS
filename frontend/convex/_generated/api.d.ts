@@ -69,6 +69,7 @@ import type * as protocols from "../protocols.js";
 import type * as reagentCart from "../reagentCart.js";
 import type * as receiving from "../receiving.js";
 import type * as reports from "../reports.js";
+import type * as sampleProjects from "../sampleProjects.js";
 import type * as samples from "../samples.js";
 import type * as scheduling from "../scheduling.js";
 import type * as search from "../search.js";
@@ -160,6 +161,7 @@ declare const fullApi: ApiFromModules<{
   reagentCart: typeof reagentCart;
   receiving: typeof receiving;
   reports: typeof reports;
+  sampleProjects: typeof sampleProjects;
   samples: typeof samples;
   scheduling: typeof scheduling;
   search: typeof search;

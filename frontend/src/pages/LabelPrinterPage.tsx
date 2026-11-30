@@ -110,6 +110,10 @@ const printerLabel = (d: { vendorId: number; productName?: string | null }): str
 interface LabelHandoff { code: string; details: Record<string, string> }
 const LABEL_HANDOFF_KEY = 'labos_label_handoff';
 
+const pad2 = (n: number) => String(n).padStart(2, '0');
+/** "YYYY-MM-DD HH:MM" in local time, printed on serial-numbered labels. */
+const fmtStamp = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
 // ─── Unique ID generator ──────────────────────────────────────────────────────
 function generateLabId(prefix = 'LAB'): string {
   const yr = new Date().getFullYear();
@@ -206,16 +210,18 @@ type LabelCardProps = React.ComponentProps<typeof LabelInner>;
 
 /** Remounts the label whenever its content or size changes, so the auto-fit below starts again from full size. */
 function LabelCard(props: LabelCardProps) {
-  const sig = JSON.stringify([props.size.widthMm, props.size.heightMm, props.fields, props.uid, props.codeType, props.showQr, props.showBarcode, props.brand, props.typo]);
+  const sig = JSON.stringify([props.size.widthMm, props.size.heightMm, props.fields, props.uid, props.serial, props.stamp, props.codeType, props.showQr, props.showBarcode, props.brand, props.typo]);
   return <LabelInner key={sig} {...props} />;
 }
 
 function LabelInner({
-  size, fields, uid, codeType, showQr, showBarcode, brand, typo,
+  size, fields, uid, codeType, showQr, showBarcode, brand, typo, serial, stamp,
 }: {
   size: LabelSize;
   fields: LabelField[];
   uid: string;
+  serial?: string; // "3/100"
+  stamp?: string;  // "2026-11-29 21:30"
   codeType: 'qrcode' | 'datamatrix'; // the 2D code drawn when "2D code" is on
   showQr: boolean;
   showBarcode: boolean;
@@ -310,6 +316,11 @@ function LabelInner({
               {typo.showFieldLabels && <span style={{ color: typo.fieldLabelColor, fontWeight: 400, textTransform: typo.upperLabels ? 'uppercase' : 'none' }}>{f.label}: </span>}{f.value}
             </div>
           ))}
+          {serial && (
+            <div style={{ fontSize: sz(typo.fieldPt), fontWeight: 700, lineHeight: typo.lineHeight, color: typo.fieldColor, fontFamily: FONT_FAMILIES.mono.css }}>
+              SN {serial}{stamp ? ` · ${stamp}` : ''}
+            </div>
+          )}
           </div>
         </div>
       </div>
@@ -400,6 +411,10 @@ export default function LabelPrinterPage() {
     if (v) setShowBarcode(true);
   };
   const [copies, setCopies] = useState(draft.copies ?? 1);
+  // Serial numbers (1/100, 2/100 …), each with its own date and time.
+  const [serialOn, setSerialOn] = useState(false);
+  const [serialStart, setSerialStart] = useState(() => fmtStamp(new Date()).replace(' ', 'T'));
+  const [serialStep, setSerialStep] = useState('0');
   const [typo, setTypo] = useState<Typography>(withTypoDefaults(draft.typo));
   useEffect(() => {
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ entityType, sizeId, customW, customH, codeType, showQr, showBarcode, brand, fields, copies, typo })); } catch { /* storage full or blocked */ }
@@ -498,13 +513,13 @@ export default function LabelPrinterPage() {
     try {
       await registerLabels({
         token: token ?? undefined,
-        labels: labelsToPrint.filter(l => !l.uid.startsWith(INST_PREFIX)).map(l => ({
-          code: l.uid,
-          details: Object.fromEntries(l.fields.filter(f => f.show && f.value.trim()).map(f => [f.key, f.value.trim()])),
-        })),
+        labels: labelsToPrint.filter(l => !l.uid.startsWith(INST_PREFIX)).map(l => ({ code: l.uid, details: detailsFor(l) })),
       }).catch((e) => toast.error(`Printing anyway, but these labels can't be matched when scanned: ${errText(e)}`));
       const zpl = labelsToZpl(
-        labelsToPrint.map(l => ({ code: l.uid, lines: l.fields.filter(f => f.show && f.value.trim()).map(f => (f.key === 'name' ? f.value.trim() : `${f.label}: ${f.value.trim()}`)) })),
+        labelsToPrint.map(l => ({ code: l.uid, lines: [
+          ...l.fields.filter(f => f.show && f.value.trim()).map(f => (f.key === 'name' ? f.value.trim() : `${f.label}: ${f.value.trim()}`)),
+          ...(l.serial ? [`SN ${l.serial}${l.stamp ? ` ${l.stamp}` : ''}`] : []),
+        ] })),
         { widthMm: size.widthMm, heightMm: size.heightMm, dpi, qr: showQr, barcode: showBarcode, brand: brand.trim() || undefined },
       );
       await sendZpl(zebra, zpl);
@@ -519,10 +534,7 @@ export default function LabelPrinterPage() {
       await registerLabels({
         token: token ?? undefined,
         // Instrument labels open the instrument itself, so they aren't saved as sample labels.
-        labels: labelsToPrint.filter(l => !l.uid.startsWith(INST_PREFIX)).map(l => ({
-          code: l.uid,
-          details: Object.fromEntries(l.fields.filter(f => f.show && f.value.trim()).map(f => [f.key, f.value.trim()])),
-        })),
+        labels: labelsToPrint.filter(l => !l.uid.startsWith(INST_PREFIX)).map(l => ({ code: l.uid, details: detailsFor(l) })),
       });
     } catch (e) {
       toast.error(`Printing anyway, but these labels can't be matched when scanned: ${errText(e)}`);
@@ -614,15 +626,30 @@ export default function LabelPrinterPage() {
   const asSheet = size.layout === 'sheet' && printMode === 'sheet';
 
   // Generate the sheet/roll for printing
-  const labelsToPrint: { uid: string; fields: LabelField[] }[] = batch.length
-    ? batch.map(b => ({
+  // Serial numbers: label i of n reads "SN 3/100" with its own date and time; its code is unique either way.
+  const serialInfo = (i: number, n: number): { serial?: string; stamp?: string } => {
+    if (!serialOn) return {};
+    const start = new Date(serialStart).getTime();
+    const base = Number.isNaN(start) ? Date.now() : start;
+    return { serial: `${i + 1}/${n}`, stamp: fmtStamp(new Date(base + i * (Number(serialStep) || 0) * 60_000)) };
+  };
+  const labelsToPrint: { uid: string; fields: LabelField[]; serial?: string; stamp?: string }[] = batch.length
+    ? batch.map((b, i) => ({
         uid: b.code,
         fields: fields.map(f => (b.details[f.key] ? { ...f, value: b.details[f.key], show: true } : f)),
+        ...serialInfo(i, batch.length),
       }))
     : Array.from({ length: copies }, (_, i) => ({
-        uid: copies === 1 ? uid : `${uid}-${(i + 1).toString().padStart(2, '0')}`,
+        uid: copies === 1 ? uid : `${uid}-${(i + 1).toString().padStart(Math.max(2, String(copies).length), '0')}`,
         fields,
+        ...serialInfo(i, copies),
       }));
+  /** What a label's saved record holds: the printed fields plus its serial number and stamp. */
+  const detailsFor = (l: { fields: LabelField[]; serial?: string; stamp?: string }) => ({
+    ...Object.fromEntries(l.fields.filter(f => f.show && f.value.trim()).map(f => [f.key, f.value.trim()])),
+    ...(l.serial ? { serial: l.serial } : {}),
+    ...(l.stamp ? { stamped: l.stamp } : {}),
+  });
 
   // Sheet grid layout (for Avery-style sheets)
   let printGridStyle: React.CSSProperties = {};
@@ -1149,6 +1176,27 @@ export default function LabelPrinterPage() {
             <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '8px 0 0' }}>
               Multiple copies get sequential suffixes (-01, -02…) so each label stays uniquely scannable.
             </p>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, marginTop: 12, cursor: 'pointer' }}>
+              <input type="checkbox" checked={serialOn} onChange={e => setSerialOn(e.target.checked)} />
+              Serial numbers (1/{labelsToPrint.length}, 2/{labelsToPrint.length} …) with date and time
+            </label>
+            {serialOn && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 8 }}>
+                <div>
+                  <label style={{ fontSize: 11, color: 'var(--text-muted)' }}>First label date and time</label>
+                  <input type="datetime-local" value={serialStart} onChange={e => setSerialStart(e.target.value)}
+                    style={{ width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }} />
+                </div>
+                <div>
+                  <label style={{ fontSize: 11, color: 'var(--text-muted)' }}>Minutes between labels</label>
+                  <input type="number" min={0} max={10080} value={serialStep} onChange={e => setSerialStep(e.target.value)}
+                    style={{ width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }} />
+                </div>
+                <p style={{ gridColumn: '1 / -1', fontSize: 11, color: 'var(--text-muted)', margin: 0 }}>
+                  Each label gets its own serial number, time and QR code, so every tube can be traced on its own.
+                </p>
+              </div>
+            )}
           </div>
 
         </div>
@@ -1173,7 +1221,7 @@ export default function LabelPrinterPage() {
           {/* Single big preview */}
           <div className="card" style={{ display: 'flex', justifyContent: 'center', padding: 30, background: 'var(--surface2)' }}>
             <div style={{ transform: size.widthMm < 30 ? 'scale(2.5)' : size.widthMm < 60 ? 'scale(1.6)' : 'scale(1)', transformOrigin: 'center' }}>
-              <LabelCard size={size} fields={labelsToPrint[0].fields} uid={labelsToPrint[0].uid} codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
+              <LabelCard size={size} fields={labelsToPrint[0].fields} uid={labelsToPrint[0].uid} serial={labelsToPrint[0].serial} stamp={labelsToPrint[0].stamp}codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
             </div>
           </div>
 
@@ -1190,7 +1238,7 @@ export default function LabelPrinterPage() {
                 return (
                   <div key={pageIdx} style={printGridStyle} className={pageIdx < Math.ceil(labelsToPrint.length / ((size.cols || 1) * (size.rows || 1))) - 1 ? 'page-break' : ''}>
                     {labelsToPrint.slice(start, end).map((l, j) => (
-                      <LabelCard key={j} size={size} fields={l.fields} uid={l.uid} codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
+                      <LabelCard key={j} size={size} fields={l.fields} uid={l.uid} serial={l.serial} stamp={l.stamp}codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
                     ))}
                   </div>
                 );
@@ -1199,7 +1247,7 @@ export default function LabelPrinterPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {labelsToPrint.map((l, j) => (
                   <div key={j} className={j < labelsToPrint.length - 1 ? 'page-break' : ''}>
-                    <LabelCard size={size} fields={l.fields} uid={l.uid} codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
+                    <LabelCard size={size} fields={l.fields} uid={l.uid} serial={l.serial} stamp={l.stamp}codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
                   </div>
                 ))}
               </div>

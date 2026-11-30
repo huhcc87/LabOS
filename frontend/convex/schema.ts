@@ -232,6 +232,14 @@ export default defineSchema({
     .index("by_sample_id", ["sample_id"])
     .searchIndex("search_name", { searchField: "name" }),
 
+  // Projects group samples: make Project 1, add samples to it, then Project 2, and so on.
+  sample_projects: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    name: v.string(),
+    description: v.optional(v.string()),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
+
   sample_events: defineTable({
     lab_id: v.optional(v.id("labs")),
     sample_id: v.id("samples"),

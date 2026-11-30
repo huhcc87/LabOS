@@ -10,6 +10,8 @@ import { useAuth } from '../context/AuthContext';
 import { Icon } from '../components/Icon';
 import { errText } from '../lib/errors';
 import EmojiIcon from '../components/EmojiIcon';
+import FreezerReminders from '../components/FreezerReminders';
+import { useLabSamples } from '../lib/useLabSamples';
 import LabBanner from '../components/LabBanner';
 import {
   BoxDialog, ConfirmDelete, FreezerDialog, NameDialog, QuickSetupDialog, RackDialog, SampleDialog, ShelfDialog, type SampleValues,
@@ -68,6 +70,8 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
   const [boxId, setBoxId] = useState<Id<'freezer_boxes'> | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [tab, setTab] = useState<'storage' | 'reagents' | 'expiring' | 'search'>('storage');
+  const [remindDays, setRemindDays] = useRemindDays();
+  const labSamples = useLabSamples(token ?? null);
 
   const racksByShelf = useMemo(() => {
     const m = new Map<string, Rack[]>();
@@ -186,6 +190,9 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
         </div>
       )}
 
+      <FreezerReminders samples={labSamples.samples} />
+      {tab !== 'expiring' && <ExpiryBanner token={t} remindDays={remindDays} onOpen={() => setTab('expiring')} />}
+
       {/* Tabs */}
       <div role="tablist" style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)', marginBottom: 20 }}>
         {([['storage', 'Freezers & racks'], ['reagents', 'Reagents by location'], ['expiring', 'Expiring soon'], ['search', 'Search & download']] as const).map(([k, l]) => (
@@ -198,7 +205,7 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
       </div>
 
       {tab === 'reagents' && <ReagentsByLocation token={t} />}
-      {tab === 'expiring' && <Expiring token={t} />}
+      {tab === 'expiring' && <Expiring token={t} remindDays={remindDays} setRemindDays={setRemindDays} />}
       {tab === 'search' && <Search token={t} freezers={freezers ?? []} />}
 
       {tab === 'storage' && (loading ? (
@@ -443,16 +450,61 @@ function RowCells({ r, box, slotAt, onPick }: {
   );
 }
 
-function Expiring({ token }: { token: string | undefined }) {
+const DAY_CHOICES = [7, 30, 60, 90, 180];
+const REMIND_CHOICES = [7, 14, 30, 60, 90, 180];
+
+/** "N days" picker with a Custom option after the fixed choices. */
+function DaysPicker({ value, onChange, choices, label }: { value: number; onChange: (d: number) => void; choices: number[]; label: string }) {
+  const [custom, setCustom] = useState(!choices.includes(value));
+  return (
+    <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+      <select className="form-select" aria-label={label} value={custom ? 'custom' : String(value)} style={{ width: 130, display: 'inline-block' }}
+        onChange={e => { if (e.target.value === 'custom') setCustom(true); else { setCustom(false); onChange(Number(e.target.value)); } }}>
+        {choices.map(d => <option key={d} value={d}>{d} days</option>)}
+        <option value="custom">Custom…</option>
+      </select>
+      {custom && (
+        <><input type="number" min={1} max={3650} className="form-input" aria-label={`${label} (days)`} style={{ width: 90 }} value={value}
+          onChange={e => { const n = Math.floor(Number(e.target.value)); if (n >= 1 && n <= 3650) onChange(n); }} /> days</>
+      )}
+    </span>
+  );
+}
+
+/** How many days before expiry to raise the reminder, remembered on this device. */
+function useRemindDays(): [number, (d: number) => void] {
+  const [d, setD] = useState(() => { const n = Number(localStorage.getItem('labos.expiryRemindDays')); return n >= 1 ? n : 30; });
+  return [d, (n: number) => { localStorage.setItem('labos.expiryRemindDays', String(n)); setD(n); }];
+}
+
+/** Banner on every Freezer tab: samples expired or expiring inside the reminder window. */
+function ExpiryBanner({ token, remindDays, onOpen }: { token: string | undefined; remindDays: number; onOpen: () => void }) {
+  const rows = useQuery(api.freezer.getExpiring, token ? { token, days: remindDays } : 'skip');
+  if (!rows?.length) return null;
+  const expired = rows.filter(r => r.expired).length;
+  return (
+    <div role="alert" style={{ marginBottom: 16, padding: '12px 16px', borderRadius: 10, background: expired ? 'var(--bad-bg)' : 'var(--warn-bg)', color: expired ? 'var(--bad-text)' : 'var(--warn-text)', border: `1px solid ${expired ? 'var(--bad-text)' : 'var(--warn-text)'}` }}>
+      <strong>{expired ? '!! ' : '! '}{rows.length} sample{rows.length > 1 ? 's' : ''} {expired ? `expired or expire` : 'expire'} within {remindDays} days</strong>
+      {expired > 0 && <span> ({expired} already expired)</span>}
+      <button className="btn btn-sm btn-secondary" style={{ marginLeft: 12 }} onClick={onOpen}>See list</button>
+    </div>
+  );
+}
+
+function Expiring({ token, remindDays, setRemindDays }: { token: string | undefined; remindDays: number; setRemindDays: (d: number) => void }) {
   const [days, setDays] = useState(30);
   const rows = useQuery(api.freezer.getExpiring, token ? { token, days } : 'skip');
   return (
     <section aria-label="Expiring samples">
-      <label style={{ fontSize: 14 }}>Show samples that expire within{' '}
-        <select className="form-select" value={days} onChange={e => setDays(Number(e.target.value))} style={{ width: 120, display: 'inline-block' }}>
-          {[7, 30, 60, 90, 180].map(d => <option key={d} value={d}>{d} days</option>)}
-        </select>
-      </label>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center' }}>
+        <label style={{ fontSize: 14 }}>Show samples that expire within{' '}
+          <DaysPicker value={days} onChange={setDays} choices={DAY_CHOICES} label="Show samples expiring within" />
+        </label>
+        <label style={{ fontSize: 14 }}>Remind me when something is within{' '}
+          <DaysPicker value={remindDays} onChange={setRemindDays} choices={REMIND_CHOICES} label="Expiry reminder window" />
+          {' '}of expiring
+        </label>
+      </div>
       <div className="card" style={{ padding: 0, marginTop: 14 }}>
         {rows === undefined ? <p style={{ padding: 16, margin: 0 }}>Loading…</p>
           : rows.length === 0 ? <p style={{ padding: 24, margin: 0, color: 'var(--text-muted)' }}>Nothing expires in the next {days} days.</p>

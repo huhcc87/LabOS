@@ -79,10 +79,19 @@ async function releaseLabel(ctx: MutationCtx, userId: Id<"users">, slot: Doc<"fr
   if (label?.slot_id === slot._id) await ctx.db.patch(label._id, { slot_id: undefined });
 }
 
+/** A sample leaving the freezer on the Samples list: if it was "stored" it goes back to "processing" with no location. */
+export async function releaseSample(ctx: MutationCtx, sampleCode: string | undefined, status = "processing") {
+  const code = sampleCode?.trim();
+  if (!code) return;
+  const sample = await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", code)).first();
+  if (sample && sample.status === "stored") await ctx.db.patch(sample._id, { status, location: undefined, updated_at: Date.now() });
+}
+
 /** Log "removed" for each sample in these slots (while their path still exists), then delete the slots. */
 async function dropSlots(ctx: MutationCtx, userId: Id<"users">, slots: Doc<"freezer_slots">[], why: string) {
   for (const slot of slots) {
     if (slot.sample_id || slot.label_code) {
+      await releaseSample(ctx, slot.sample_id || slot.label_code);
       const path = await describe(ctx, slot);
       await logMove(ctx, userId, slot.sample_id, "Retrieved", `Removed from ${path} (${why})`, "");
       await releaseLabel(ctx, userId, slot, path, why);
@@ -313,13 +322,20 @@ export const setSlot = mutation({
     if (!fields.sample_id?.trim() && !fields.label?.trim()) throw new ConvexError("Enter a sample ID or a label");
     const existing = await ctx.db.query("freezer_slots").withIndex("by_box", (q) => q.eq("box_id", box_id).eq("row", row).eq("col", col)).first();
     const data = { ...fields, updated_at: Date.now() };
+    // Keep the Samples page in step: a sample placed in a freezer position is "stored" there.
+    const markStored = async (path: string) => {
+      const code = fields.sample_id?.trim();
+      const sample = code ? await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", code)).first() : null;
+      if (sample) await ctx.db.patch(sample._id, { status: "stored", location: path, updated_at: Date.now() });
+    };
     if (existing) {
       await ctx.db.patch(existing._id, data);
+      await markStored(await describe(ctx, { ...existing, ...data }));
       return existing._id;
     }
     const slotId = await ctx.db.insert("freezer_slots", { freezer_id: box.freezer_id, box_id, row, col, ...data });
     const slot = await ctx.db.get(slotId);
-    if (slot) { const path = await describe(ctx, slot); await logMove(ctx, userId, fields.sample_id, "Stored", `Stored at ${path}`, path); }
+    if (slot) { const path = await describe(ctx, slot); await logMove(ctx, userId, fields.sample_id, "Stored", `Stored at ${path}`, path); await markStored(path); }
     return slotId;
   },
 });
@@ -334,6 +350,7 @@ export const clearSlot = mutation({
       const path = await describe(ctx, existing);
       await ctx.db.delete(existing._id);
       await logMove(ctx, userId, existing.sample_id, "Retrieved", `Removed from ${path}`);
+      await releaseSample(ctx, existing.sample_id);
       await releaseLabel(ctx, userId, existing, path, "position cleared");
     }
   },

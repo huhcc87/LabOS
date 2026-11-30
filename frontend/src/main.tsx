@@ -10,6 +10,10 @@ import { initWebVitals } from './lib/webVitals'
 import { initAnalytics } from './lib/analytics'
 import { initErrorTracking } from './lib/errorTracker'
 import './styles.css'
+import { applyViewMode, getViewMode } from './lib/viewMode'
+
+// Restore the chosen Mobile / Desktop / Auto view before the first paint of the app.
+applyViewMode(getViewMode())
 
 // Initialize error tracking, performance monitoring & analytics
 initErrorTracking();

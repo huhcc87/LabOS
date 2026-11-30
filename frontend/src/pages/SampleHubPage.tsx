@@ -2,10 +2,12 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import * as bwipjs from 'bwip-js';
 import { exportCSV, exportPDF } from '../lib/export';
 import { useNavigate } from '../context/NavigationContext';
-import { useQuery } from 'convex/react';
+import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { useAuth } from '../context/AuthContext';
-import { useLabSamples, localDate, type LabSample } from '../lib/useLabSamples';
+import { useLabSamples, localDate, localTime, localDateTime, type LabSample } from '../lib/useLabSamples';
+import FreezerReminders from '../components/FreezerReminders';
+import { STATUS_MARK, statusStyle } from '../lib/sampleStatus';
 import { useLabSampleEvents, type SampleEvent } from '../lib/useLabSampleEvents';
 import { errText } from '../lib/errors';
 import { SelectOrCustom } from '../components/SelectOrCustom';
@@ -29,7 +31,13 @@ const STORAGE_LOCATIONS = [
   'Refrigerator', 'Room Temperature Shelf', 'Lab Bench', 'Processing Area', 'Quarantine Zone',
 ];
 
-const DEFAULT_STATUSES = ['processing', 'stored', 'shipped', 'quarantine', 'disposed'];
+const DEFAULT_STATUSES = ['not collected', 'collected', 'processing', 'stored', 'shipped', 'quarantine', 'consumed', 'disposed'];
+
+// How a sample was collected (pick one or add your own).
+const COLLECTION_METHODS = ['Venipuncture (blood draw)', 'Swab', 'Biopsy', 'Surgical resection', 'Aspirate / fluid draw', 'Stool / urine collection', 'Tissue harvest (animal)', 'Cell culture harvest', 'Field collection'];
+
+// "Remind me to put it in the freezer" quick choices, in minutes after collection.
+const FREEZE_PRESETS = [{ mins: 15, label: '15 minutes' }, { mins: 30, label: '30 minutes' }, { mins: 60, label: '1 hour' }, { mins: 120, label: '2 hours' }, { mins: 240, label: '4 hours' }, { mins: 1440, label: '24 hours' }];
 
 // Temperature Options
 const TEMPERATURE_OPTIONS = [
@@ -141,6 +149,15 @@ export default function SampleHubPage() {
   const lab = useLabSamples(token);
   const samples = lab.samples;
   const freezers = useQuery(api.freezer.list, token ? { token } : 'skip');
+  // Projects: 'all' shows everything, 'none' shows samples without a project, otherwise a project id.
+  const projects = useQuery(api.sampleProjects.list, token ? { token } : 'skip') ?? [];
+  const createProjectM = useMutation(api.sampleProjects.create);
+  const renameProjectM = useMutation(api.sampleProjects.rename);
+  const removeProjectM = useMutation(api.sampleProjects.remove);
+  const [projectView, setProjectView] = useState<string>('all');
+  const [newProjectName, setNewProjectName] = useState<string | null>(null);
+  const projectName = (id?: string) => projects.find(p => p._id === id)?.name ?? '';
+  const countIn = (id: string) => samples.filter(s => s.projectId === id).length;
   // Drop-down choices: the defaults, your real freezers, and anything already used (so custom entries stick).
   const uniq = (xs: string[]) => [...new Set(xs.map(x => x.trim()).filter(Boolean))];
   const typeOptions = uniq([...SAMPLE_TYPES, ...samples.map(s => s.type)]);
@@ -150,7 +167,8 @@ export default function SampleHubPage() {
   const { user: me } = useAuth();
   const myName: string = me?.full_name || me?.name || '';
   const ownerOptions = uniq([myName, ...samples.map(s => s.owner)].filter(n => n && n !== 'Unknown'));
-  const unitOptions = uniq([...QUANTITY_UNITS, ...samples.map(s => s.unit)]);
+  const methodOptions = uniq([...COLLECTION_METHODS, ...samples.map(s => s.method ?? '')]);
+  const unitOptions =uniq([...QUANTITY_UNITS, ...samples.map(s => s.unit)]);
   const parentOptions = samples.map(s => s.sampleId);
 
   const evLab = useLabSampleEvents(token, samples);
@@ -236,7 +254,13 @@ export default function SampleHubPage() {
     temperature: '',
     notes: '',
     parentSampleId: '',
-    status: 'processing',
+    projectId: '',
+    status: 'collected',
+    date: localDate(new Date()),
+    time: localTime(new Date()),
+    method: '',
+    freezePreset: '', // '' none, minutes after collection, or 'custom'
+    freezeBy: '',
   });
 
   // New event form
@@ -260,16 +284,8 @@ export default function SampleHubPage() {
   const nextSampleId = () => idFor(topSampleNumber() + 1);
 
   // Status colors
-  const knownStatusColors: Record<string, { bg: string; text: string }> = {
-    processing: { bg: 'rgba(234,179,8,0.15)', text: '#fbbf24' },
-    stored: { bg: 'rgba(34,197,94,0.15)', text: '#4ade80' },
-    disposed: { bg: 'rgba(107,114,128,0.15)', text: '#9ca3af' },
-    shipped: { bg: 'rgba(59,130,246,0.15)', text: '#60a5fa' },
-    quarantine: { bg: 'rgba(239,68,68,0.15)', text: '#f87171' },
-  };
-  // Custom statuses get a neutral colour.
-  const NEUTRAL_STATUS = { bg: 'rgba(107,114,128,0.15)', text: '#6b7280' };
-  const statusColors = new Proxy(knownStatusColors, { get: (t, k: string) => t[k] ?? NEUTRAL_STATUS });
+  // Custom statuses get a neutral colour (see lib/sampleStatus).
+  const statusColors = new Proxy({} as Record<string, { bg: string; text: string }>, { get: (_t, k: string) => statusStyle(k) });
 
   // Filter samples
   const filteredSamples = samples.filter(s => {
@@ -279,8 +295,31 @@ export default function SampleHubPage() {
     const matchesType = typeFilter === 'all' || s.type === typeFilter;
     const matchesStatus = statusFilter === 'all' || s.status === statusFilter;
     const matchesLocation = locationFilter === 'all' || s.location === locationFilter;
-    return matchesSearch && matchesType && matchesStatus && matchesLocation;
+    const known = s.projectId && projects.some(p => p._id === s.projectId) ? s.projectId : undefined;
+    const matchesProject = projectView === 'all' || (projectView === 'none' ? !known : known === projectView);
+    return matchesSearch && matchesType && matchesStatus && matchesLocation && matchesProject;
   });
+
+  const addProject = async () => {
+    const name = (newProjectName ?? '').trim();
+    if (!name) return;
+    try {
+      const id = await createProjectM({ token: token ?? undefined, name });
+      setProjectView(id); setNewProjectName(null);
+      showToast(`Project "${name}" created`);
+    } catch (e) { showToast(errText(e), 'error'); }
+  };
+  const renameProject = async (id: string) => {
+    const name = window.prompt('Rename project', projectName(id));
+    if (!name?.trim()) return;
+    try { await renameProjectM({ token: token ?? undefined, id: id as typeof projects[number]['_id'], name }); }
+    catch (e) { showToast(errText(e), 'error'); }
+  };
+  const deleteProject = async (id: string) => {
+    if (!window.confirm(`Delete project "${projectName(id)}"? Its samples are kept and move to "No project".`)) return;
+    try { await removeProjectM({ token: token ?? undefined, id: id as typeof projects[number]['_id'] }); setProjectView('all'); }
+    catch (e) { showToast(errText(e), 'error'); }
+  };
 
   // Filter events
   const filteredEvents = events.filter(e => {
@@ -332,12 +371,19 @@ export default function SampleHubPage() {
       showToast(`Sample ID ${sampleId} is already used.`, 'error');
       return;
     }
+    // Freezer reminder: a preset counts from the collection time, or the person picked their own date and time.
+    const collectedMs = new Date(`${newSample.date || localDate(new Date())}T${newSample.time || '00:00'}:00`).getTime();
+    const freezeBy = newSample.freezePreset === 'custom' ? newSample.freezeBy
+      : newSample.freezePreset ? localDateTime(new Date(collectedMs + Number(newSample.freezePreset) * 60_000)) : '';
+    if (newSample.freezePreset === 'custom' && !freezeBy) { showToast('Pick the date and time for the freezer reminder.', 'error'); return; }
     try {
       await lab.create({
-        sampleId, type, status: newSample.status.trim() || 'processing', location,
+        sampleId, type, status: newSample.status.trim() || 'collected', location,
+        date: newSample.date || localDate(new Date()), time: newSample.time || undefined, method: newSample.method.trim() || undefined,
+        freezeBy: freezeBy || undefined,
         owner: newSample.owner || 'Unknown', quantity: newSample.quantity || '1', unit: newSample.unit,
         temperature: newSample.temperature || 'Room Temperature (20-25°C)', notes: newSample.notes,
-        parentSampleId: newSample.parentSampleId || undefined, date: localDate(new Date()),
+        parentSampleId: newSample.parentSampleId || undefined, projectId: newSample.projectId || undefined,
       });
     } catch (e) { showToast(errText(e), 'error'); return; }
 
@@ -345,8 +391,8 @@ export default function SampleHubPage() {
     try { await evLab.add(sampleId, 'Created', newSample.parentSampleId ? `Derived from ${newSample.parentSampleId}` : 'New sample registered'); }
     catch (e) { showToast(errText(e), 'error'); }
 
-    const created = { sampleId, type, owner: newSample.owner, date: localDate(new Date()), location, quantity: newSample.quantity, unit: newSample.unit, notes: newSample.notes };
-    setNewSample({ sampleId: '', type: '', customType: '', location: '', customLocation: '', owner: '', quantity: '', unit: 'mL', temperature: '', notes: '', parentSampleId: '', status: 'processing' });
+    const created = { sampleId, type, owner: newSample.owner, date: newSample.date || localDate(new Date()), location, quantity: newSample.quantity, unit: newSample.unit, notes: newSample.notes };
+    setNewSample({ sampleId: '', type: '', customType: '', location: '', customLocation: '', owner: '', quantity: '', unit: 'mL', temperature: '', notes: '', parentSampleId: '', projectId: newSample.projectId, status: 'collected', date: localDate(new Date()), time: localTime(new Date()), method: '', freezePreset: '', freezeBy: '' });
     setShowSampleModal(false);
     showToast('Sample created successfully!', 'success');
     if (print) printSampleLabels([created]);
@@ -934,6 +980,37 @@ export default function SampleHubPage() {
       {/* Samples Tab */}
       {activeTab === 'samples' && (
         <div>
+          <FreezerReminders samples={samples} onOpen={() => navigate('freezer-biobank')} />
+          {/* Projects: one group of samples per project */}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
+            {[
+              { id: 'all', label: 'All samples', n: samples.length },
+              ...projects.map(p => ({ id: p._id as string, label: p.name, n: countIn(p._id) })),
+              ...(projects.length ? [{ id: 'none', label: 'No project', n: samples.filter(s => !(s.projectId && projects.some(p => p._id === s.projectId))).length }] : []),
+            ].map(t => (
+              <button key={t.id} className={`btn btn-sm ${projectView === t.id ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setProjectView(t.id)}>
+                {t.label} <span style={{ opacity: 0.7 }}>({t.n})</span>
+              </button>
+            ))}
+            {newProjectName === null ? (
+              <button className="btn btn-sm btn-secondary" onClick={() => setNewProjectName('')}>+ New Project</button>
+            ) : (
+              <span style={{ display: 'inline-flex', gap: 6 }}>
+                <input autoFocus className="form-input" style={{ width: 180, height: 32 }} placeholder="Project name" value={newProjectName}
+                  onChange={e => setNewProjectName(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') addProject(); if (e.key === 'Escape') setNewProjectName(null); }} />
+                <button className="btn btn-sm btn-primary" onClick={addProject}>Add</button>
+                <button className="btn btn-sm btn-secondary" onClick={() => setNewProjectName(null)}>Cancel</button>
+              </span>
+            )}
+            {projects.some(p => p._id === projectView) && (
+              <span style={{ display: 'inline-flex', gap: 6, marginLeft: 'auto' }}>
+                <button className="btn btn-sm btn-secondary" onClick={() => renameProject(projectView)}>Rename</button>
+                <button className="btn btn-sm btn-secondary" style={{ color: '#ef4444' }} onClick={() => deleteProject(projectView)}>Delete project</button>
+              </span>
+            )}
+          </div>
+
           {/* Search & Filter Bar */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -977,7 +1054,7 @@ export default function SampleHubPage() {
                 exportPDF('Sample Registry', ['Sample ID','Type','Status','Location','Collected On','Owner'],
                   visibleSamples.map((s) => [s.sampleId, s.type, s.status, s.location || '', s.date || '', s.owner || '']), 'samples');
               }}><EmojiIcon glyph="⬇" /> PDF</button>
-              <button className="btn btn-primary" onClick={() => setShowSampleModal(true)}>+ New Sample</button>
+              <button className="btn btn-primary" onClick={() => { if (projects.some(p => p._id === projectView)) setNewSample(n => ({ ...n, projectId: projectView })); setShowSampleModal(true); }}>+ New Sample</button>
             </div>
           </div>
 
@@ -1014,6 +1091,8 @@ export default function SampleHubPage() {
                   defaultValue=""
                 >
                   <option value="" disabled>Change Status</option>
+                  <option value="not collected">Set Not collected</option>
+                  <option value="collected">Set Collected</option>
                   <option value="processing">Set Processing</option>
                   <option value="stored">Set Stored</option>
                   <option value="shipped">Set Shipped</option>
@@ -1028,8 +1107,8 @@ export default function SampleHubPage() {
             )}
           </div>
 
-          {/* Samples Table */}
-          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          {/* Samples Table (scrolls sideways on a phone) */}
+          <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: 'var(--surface2)' }}>
@@ -1056,14 +1135,14 @@ export default function SampleHubPage() {
                     <td style={{ padding: 12, fontSize: 14, fontWeight: 600, color: 'var(--accent)' }}>{s.sampleId}</td>
                     <td style={{ padding: 12, fontSize: 13 }}>{s.type}</td>
                     <td style={{ padding: 12 }}>
-                      <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 500, background: statusColors[s.status]?.bg, color: statusColors[s.status]?.text }}>
-                        {s.status.charAt(0).toUpperCase() + s.status.slice(1)}
+                      <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600, background: statusColors[s.status]?.bg, color: statusColors[s.status]?.text, border: s.status === 'not collected' ? '1px dashed currentColor' : undefined, whiteSpace: 'nowrap' }}>
+                        <span aria-hidden="true">{STATUS_MARK[s.status] ?? '•'}</span> {s.status.charAt(0).toUpperCase() + s.status.slice(1)}
                       </span>
                     </td>
                     <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{s.location}</td>
                     <td style={{ padding: 12, fontSize: 13 }}>{s.owner}</td>
                     <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{s.quantity} {s.unit}</td>
-                    <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{s.date}</td>
+                    <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{s.date}{s.time ? ` ${s.time}` : ''}{s.method ? <div style={{ fontSize: 11 }}>{s.method}</div> : null}</td>
                     <td style={{ padding: 12, textAlign: 'right' }}>
                       <button className="btn btn-sm btn-secondary" style={{ marginRight: 6, fontSize: 12 }} onClick={() => { setViewSample(s); setEditMode(false); }}>
                         <EmojiIcon glyph="👁️" /> View
@@ -1695,6 +1774,32 @@ export default function SampleHubPage() {
                 <SelectOrCustom label="Status" options={statusOptions} value={newSample.status} onChange={v => setNewSample({ ...newSample, status: v })} />
               </div>
 
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Collection date {newSample.status === 'not collected' ? '(planned)' : ''}</label>
+                  <input type="date" className="form-input" value={newSample.date} onChange={e => setNewSample({ ...newSample, date: e.target.value })} />
+                </div>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Collection time</label>
+                  <input type="time" className="form-input" value={newSample.time} onChange={e => setNewSample({ ...newSample, time: e.target.value })} />
+                </div>
+              </div>
+              <div>
+                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>How was it collected?</label>
+                <SelectOrCustom label="Collection method" noneLabel="Select a method…" options={methodOptions} value={newSample.method} onChange={v => setNewSample({ ...newSample, method: v })} />
+              </div>
+              <div>
+                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Remind me to put it in the freezer</label>
+                <select className="form-select" style={{ width: '100%' }} value={newSample.freezePreset} onChange={e => setNewSample({ ...newSample, freezePreset: e.target.value })}>
+                  <option value="">No reminder</option>
+                  {FREEZE_PRESETS.map(p => <option key={p.mins} value={String(p.mins)}>{p.label} after collection</option>)}
+                  <option value="custom">Custom date and time…</option>
+                </select>
+                {newSample.freezePreset === 'custom' && (
+                  <input type="datetime-local" className="form-input" style={{ marginTop: 8 }} value={newSample.freezeBy} onChange={e => setNewSample({ ...newSample, freezeBy: e.target.value })} />
+                )}
+              </div>
+
               <div>
                 <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Storage Location</label>
                 <select className="form-select" value={newSample.location} onChange={e => setNewSample({ ...newSample, location: e.target.value })} style={{ width: '100%' }}>
@@ -1737,6 +1842,11 @@ export default function SampleHubPage() {
               <div>
                 <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Parent Sample (if derived)</label>
                 <SelectOrCustom label="Parent Sample" noneLabel="None (New Sample)" options={parentOptions} value={newSample.parentSampleId} onChange={v => setNewSample({ ...newSample, parentSampleId: v })} />
+                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', margin: '12px 0 6px' }}>Project</label>
+                <select className="form-select" value={newSample.projectId} onChange={e => setNewSample({ ...newSample, projectId: e.target.value })}>
+                  <option value="">No project</option>
+                  {projects.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}
+                </select>
               </div>
 
               <div>
@@ -1778,6 +1888,25 @@ export default function SampleHubPage() {
                 <div>
                   <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Parent Sample (if derived)</label>
                   <SelectOrCustom label="Parent Sample" noneLabel="None" options={parentOptions.filter(p => p !== viewSample.sampleId)} value={viewSample.parentSampleId ?? ''} onChange={v => setViewSample({ ...viewSample, parentSampleId: v || undefined })} />
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
+                    <div>
+                      <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Collection date</label>
+                      <input type="date" className="form-input" value={viewSample.date} onChange={e => setViewSample({ ...viewSample, date: e.target.value })} />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Collection time</label>
+                      <input type="time" className="form-input" value={viewSample.time ?? ''} onChange={e => setViewSample({ ...viewSample, time: e.target.value })} />
+                    </div>
+                  </div>
+                  <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', margin: '12px 0 4px' }}>How was it collected?</label>
+                  <SelectOrCustom label="Collection method" noneLabel="Not recorded" options={methodOptions} value={viewSample.method ?? ''} onChange={v => setViewSample({ ...viewSample, method: v || undefined })} />
+                  <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', margin: '12px 0 4px' }}>Put in freezer by (reminder)</label>
+                  <input type="datetime-local" className="form-input" value={viewSample.freezeBy ?? ''} onChange={e => setViewSample({ ...viewSample, freezeBy: e.target.value || undefined })} />
+                  <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', margin: '12px 0 4px' }}>Project</label>
+                  <select className="form-select" value={viewSample.projectId ?? ''} onChange={e => setViewSample({ ...viewSample, projectId: e.target.value || undefined })}>
+                    <option value="">No project</option>
+                    {projects.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}
+                  </select>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   <div>
@@ -1825,7 +1954,10 @@ export default function SampleHubPage() {
                     { label: 'Owner', value: viewSample.owner },
                     { label: 'Quantity', value: `${viewSample.quantity} ${viewSample.unit}` },
                     { label: 'Temperature', value: viewSample.temperature },
-                    { label: 'Date', value: viewSample.date },
+                    { label: 'Collected', value: `${viewSample.date}${viewSample.time ? ` at ${viewSample.time}` : ''}` },
+                    { label: 'How collected', value: viewSample.method || '—' },
+                    { label: 'Project', value: projectName(viewSample.projectId) || 'No project' },
+                    { label: 'Freezer reminder', value: viewSample.freezeBy ? new Date(viewSample.freezeBy).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'None' },
                   ].map(item => (
                     <div key={item.label}>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>{item.label}</div>
