@@ -8,6 +8,7 @@ import { v, ConvexError } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internal } from "./_generated/api";
 import { requireAuth, requireRole } from "./authHelper";
+import { isHub } from "./hubs";
 import { PLANS, SUB_STATUSES, BILLING_CYCLES, TRIAL_DAYS, effectivePlan, hubsForSubscription, isPlanId, priceFor, seatLimit } from "./plans";
 
 const DAY = 86_400_000;
@@ -91,6 +92,7 @@ export const list = query({
         seats: seatLimit(sub),
         extra_seats: sub?.extra_seats ?? 0, billing_cycle: sub?.billing_cycle ?? "monthly",
         discount_percent: sub?.discount_percent ?? 0, coupon: sub?.coupon ?? "",
+        extra_hubs: sub?.extra_hubs ?? [], blocked_hubs: sub?.blocked_hubs ?? [],
         price: sub ? priceFor(sub) : null,
         current_period_end: sub?.current_period_end ?? null, notes: sub?.notes ?? "",
         updated_at: sub?.updated_at ?? null,
@@ -136,6 +138,8 @@ export const set = mutation({
     plan: v.string(),
     status: v.string(),
     seats: v.optional(v.union(v.number(), v.null())),
+    extra_hubs: v.optional(v.array(v.string())),
+    blocked_hubs: v.optional(v.array(v.string())),
     extra_seats: v.optional(v.number()),
     billing_cycle: v.optional(v.string()),
     discount_percent: v.optional(v.number()),
@@ -151,10 +155,12 @@ export const set = mutation({
     if (a.seats !== undefined && a.seats !== null && (!Number.isInteger(a.seats) || a.seats < 1 || a.seats > 10000)) throw new ConvexError("Seats must be a whole number from 1 to 10000");
     if (a.extra_seats !== undefined && (!Number.isInteger(a.extra_seats) || a.extra_seats < 0 || a.extra_seats > 10000)) throw new ConvexError("Extra seats must be a whole number, 0 or more");
     if (a.discount_percent !== undefined && (a.discount_percent < 0 || a.discount_percent > 100)) throw new ConvexError("Discount is 0 to 100 percent");
+    if ([...(a.extra_hubs ?? []), ...(a.blocked_hubs ?? [])].some((h) => !isHub(h))) throw new ConvexError("Unknown hub");
     if (!(await ctx.db.get(a.lab_id))) throw new ConvexError("Lab not found");
     const existing = await subscriptionFor(ctx, a.lab_id);
     const row = {
       plan: a.plan, status: a.status, seats: a.seats ?? undefined,
+      extra_hubs: a.extra_hubs?.length ? a.extra_hubs : undefined, blocked_hubs: a.blocked_hubs?.length ? a.blocked_hubs : undefined,
       extra_seats: a.extra_seats || undefined, billing_cycle: a.billing_cycle === "annual" ? "annual" : undefined,
       discount_percent: a.discount_percent || undefined, coupon: a.coupon?.trim().slice(0, 40) || undefined,
       current_period_end: a.current_period_end ?? undefined,
@@ -293,3 +299,47 @@ export const sendRenewalReminders = internalMutation({
 });
 
 export type SubscriptionRow = Doc<"lab_subscriptions">;
+
+// ── Usage warnings (daily) ────────────────────────────────────────────────
+
+/** Tell a lab's PI when people, samples or freezers pass 80% and 100% of the plan. Each warning is sent once until usage drops again. */
+export const sendUsageWarnings = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const now = Date.now();
+    const subs = await ctx.db.query("lab_subscriptions").collect();
+    for (const s of subs) {
+      const eff = effectivePlan(s);
+      if (!eff || s.status === "canceled") continue;
+      const lab = await ctx.db.get(s.lab_id);
+      const pi = lab?.pi_user_id ? await ctx.db.get(lab.pi_user_id) : null;
+      if (!lab || !pi) continue;
+
+      const people = (await ctx.db.query("users").withIndex("by_home_lab", (q) => q.eq("home_lab_id", s.lab_id)).collect()).filter((u) => u.is_active).length;
+      const limits: [string, number, number | null][] = [["people", people, seatLimit(s)]];
+      for (const kind of ["samples", "freezers"] as const) {
+        const cap = PLANS[eff].limits[kind];
+        const used = cap === null ? 0 : (await ctx.db.query(kind).withIndex("by_lab", (q) => q.eq("lab_id", s.lab_id)).take(cap + 1)).length;
+        limits.push([kind, used, cap]);
+      }
+
+      const flags: string[] = [];
+      const fresh: string[] = [];
+      for (const [kind, used, cap] of limits) {
+        if (cap === null || cap === 0) continue;
+        const level = used >= cap ? "100" : used >= cap * 0.8 ? "80" : null;
+        if (!level) continue;
+        const flag = `${kind}:${level}`;
+        flags.push(flag);
+        if (!(s.usage_flags ?? []).includes(flag)) fresh.push(level === "100" ? `${kind}: all ${cap} used` : `${kind}: ${used} of ${cap} used`);
+      }
+      if (fresh.length) {
+        const title = "You're close to your plan limit";
+        const message = `${fresh.join("; ")}. Open Admin > Your plan to ask for a bigger plan.`;
+        await ctx.db.insert("notifications", { lab_id: s.lab_id, user_id: pi._id, channel: "in_app", is_read: false, entity_type: "subscription", entity_id: s.lab_id, created_at: now, title, message });
+        await ctx.scheduler.runAfter(0, internal.subscriptionEmail.sendPlanEmail, { to: pi.email, name: pi.full_name, subject: `LabOS: ${title}`, body: message });
+      }
+      if (JSON.stringify(flags) !== JSON.stringify(s.usage_flags ?? [])) await ctx.db.patch(s._id, { usage_flags: flags });
+    }
+  },
+});

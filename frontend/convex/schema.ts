@@ -741,6 +741,8 @@ export default defineSchema({
     description: v.optional(v.string()),
     pi_user_id: v.optional(v.id("users")),
     department: v.optional(v.string()),
+    brand_name: v.optional(v.string()),   // name shown in the app header instead of the lab name
+    logo_url: v.optional(v.string()),     // https link to the lab's logo
     created_at: v.number(),
   }).index("by_site", ["site_id"]),
 
@@ -755,7 +757,10 @@ export default defineSchema({
     discount_percent: v.optional(v.number()), // coupon / agreed discount, 0-100
     coupon: v.optional(v.string()),
     current_period_end: v.optional(v.number()),
-    reminded_stage: v.optional(v.string()), // last renewal reminder sent: "7" | "1" | "due"
+    reminded_stage: v.optional(v.string()), // last renewal reminder sent: "7", "1" or "due"
+    usage_flags: v.optional(v.array(v.string())), // limits already warned about, e.g. "samples:80"
+    extra_hubs: v.optional(v.array(v.string())),   // hubs switched on beyond the plan
+    blocked_hubs: v.optional(v.array(v.string())), // hubs switched off even though the plan has them
     notes: v.optional(v.string()),
     updated_by: v.id("users"),
     updated_at: v.number(),
@@ -769,6 +774,23 @@ export default defineSchema({
     summary: v.string(),
     at: v.number(),
   }).index("by_lab", ["lab_id"]).index("by_at", ["at"]),
+
+  // Payments a super admin recorded for a lab (cheque, bank transfer, card taken elsewhere). Powers invoices and receipts.
+  subscription_payments: defineTable({
+    lab_id: v.id("labs"),
+    invoice_number: v.string(),   // INV-2026-0001
+    amount: v.number(),           // USD
+    paid_at: v.number(),
+    method: v.string(),           // card | bank transfer | cheque | cash | other
+    plan: v.optional(v.string()),
+    period_start: v.optional(v.number()),
+    period_end: v.optional(v.number()),
+    reference: v.optional(v.string()), // bank reference, last 4 of card, cheque number
+    notes: v.optional(v.string()),
+    voided: v.optional(v.boolean()),
+    recorded_by: v.id("users"),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_paid_at", ["paid_at"]),
 
   // A PI asking for a different plan; a super admin answers it on the Subscriptions page.
   upgrade_requests: defineTable({

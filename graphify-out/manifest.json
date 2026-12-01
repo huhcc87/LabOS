@@ -615,8 +615,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/_generated/api.d.ts": {
-    "mtime": 1796132352.7459393,
-    "ast_hash": "2baa560a5ffcfb6f0f94f58e1b686269",
+    "mtime": 1796133049.2800567,
+    "ast_hash": "7705066f14102cc3b1c97ded0e61170f",
     "semantic_hash": ""
   },
   "frontend/convex/_generated/api.js": {
@@ -805,8 +805,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/schema.ts": {
-    "mtime": 1796132102.6198199,
-    "ast_hash": "32c7aa6067e01cd1091ed60083681c2c",
+    "mtime": 1796133037.9191873,
+    "ast_hash": "bfd643ada92d76e99b772c5f4597c8ef",
     "semantic_hash": ""
   },
   "frontend/convex/search.ts": {
@@ -1015,8 +1015,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/Layout.tsx": {
-    "mtime": 1796132472.6946278,
-    "ast_hash": "837ad698dbc43b3f6a2ee09ea5acf853",
+    "mtime": 1796133156.8236785,
+    "ast_hash": "654e1a7b3ba70b3299fc29e695d184a6",
     "semantic_hash": ""
   },
   "frontend/src/components/MarkdownRenderer.tsx": {
@@ -2570,8 +2570,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/crons.ts": {
-    "mtime": 1796132267.2279615,
-    "ast_hash": "496f5ca742cc4718c0e57ec1be7fd6a4",
+    "mtime": 1796132905.0799818,
+    "ast_hash": "60cacfb75f1dc35d3e982acea638a290",
     "semantic_hash": ""
   },
   "frontend/convex/http.ts": {
@@ -2580,8 +2580,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/labsAdmin.ts": {
-    "mtime": 1796132312.8597353,
-    "ast_hash": "e3d32707b51cae99371335e1728a90a5",
+    "mtime": 1796133039.5270104,
+    "ast_hash": "6f7e7ae81c60407289db5d5727fed25a",
     "semantic_hash": ""
   },
   "frontend/convex/migrate.ts": {
@@ -2650,8 +2650,8 @@
     "semantic_hash": ""
   },
   "frontend/tests/unit/tenantSchema.test.ts": {
-    "mtime": 1796132398.9112442,
-    "ast_hash": "0540a4fe6998a8e225274004da50de75",
+    "mtime": 1796132838.6192675,
+    "ast_hash": "aeb02c9d1eb5d5f914164803fe46199b",
     "semantic_hash": ""
   },
   "HANDOFF.md": {
@@ -3540,8 +3540,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/plans.ts": {
-    "mtime": 1796132104.4561167,
-    "ast_hash": "ee7a38b62b00f20b320ed85964017281",
+    "mtime": 1796132957.8915987,
+    "ast_hash": "a9c78e780be0d19ed2c21a27169ca2f0",
     "semantic_hash": ""
   },
   "frontend/convex/subscriptionEmail.ts": {
@@ -3550,28 +3550,43 @@
     "semantic_hash": ""
   },
   "frontend/convex/subscriptions.ts": {
-    "mtime": 1796132285.6062775,
-    "ast_hash": "4f170295f22a916b1d93bc23943612df",
+    "mtime": 1796132972.9495149,
+    "ast_hash": "be6e9aa02f3cf9ec0061529e38339baa",
     "semantic_hash": ""
   },
   "frontend/src/components/PlanBanner.tsx": {
-    "mtime": 1796131647.209019,
-    "ast_hash": "63adec9d90bb657c1dd718fc8354d737",
+    "mtime": 1796132906.4239185,
+    "ast_hash": "97c09a6af1a3ad8ed6395747e30a5d81",
     "semantic_hash": ""
   },
   "frontend/src/pages/SubscriptionsPage.tsx": {
-    "mtime": 1796132470.4566085,
-    "ast_hash": "5660f8fca2577d5b1741b7e788f6e4ed",
+    "mtime": 1796136001.4961448,
+    "ast_hash": "eb3fd20ac68a4312a26a5e416bade033",
     "semantic_hash": ""
   },
   "frontend/src/pages/YourPlanPage.tsx": {
-    "mtime": 1796132424.8341064,
-    "ast_hash": "6d9fa945bb53661f3fd90379b4fb800f",
+    "mtime": 1796136043.9376645,
+    "ast_hash": "30f35b2744b3e94a4757c94543ca0310",
     "semantic_hash": ""
   },
   "frontend/tests/unit/plans.test.ts": {
-    "mtime": 1796132398.9147847,
-    "ast_hash": "7a1d18f8d09d03a6ab8a77a284895cb1",
+    "mtime": 1796136080.8131723,
+    "ast_hash": "3dbf5b24d229668bf5c0c4905c754698",
+    "semantic_hash": ""
+  },
+  "frontend/convex/labsSupport.ts": {
+    "mtime": 1796133040.815612,
+    "ast_hash": "a941b30d451d829920a1faf35e513456",
+    "semantic_hash": ""
+  },
+  "frontend/convex/subscriptionPayments.ts": {
+    "mtime": 1796132838.6141543,
+    "ast_hash": "1941d134740fb03d05063780f4ca5d65",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/receipt.ts": {
+    "mtime": 1796135935.3367999,
+    "ast_hash": "edd5092d68a2652d65af49ce096b74ab",
     "semantic_hash": ""
   }
 }

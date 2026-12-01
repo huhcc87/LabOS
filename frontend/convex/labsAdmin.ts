@@ -18,7 +18,7 @@ export const current = query({
     if (!user) return null;
     const labId = user.role === "superadmin" ? user.active_lab_id ?? user.home_lab_id : user.home_lab_id;
     const lab = labId ? await ctx.db.get(labId) : null;
-    return { lab: lab ? { id: lab._id, name: lab.name } : null, canSwitch: user.role === "superadmin" };
+    return { lab: lab ? { id: lab._id, name: lab.brand_name || lab.name, logo_url: lab.logo_url ?? null } : null, canSwitch: user.role === "superadmin" };
   },
 });
 

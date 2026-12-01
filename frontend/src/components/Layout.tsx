@@ -173,6 +173,8 @@ interface LayoutProps {
 
 export function Layout({ activePage, onNavigate, children }: LayoutProps) {
   const { user, token, logout, hasRole } = useAuth();
+  // The lab's own name and logo, shown under the LabOS brand (set by its PI on Your plan).
+  const myLab = useQuery(api.labsAdmin.current, token ? { token } : 'skip');
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('labos_theme') as Theme) || 'light');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -418,6 +420,12 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
           <span className="brand-name">LabOS <span className="brand-version">v3</span></span>
           <span className="brand-home-hint" aria-hidden="true"><EmojiIcon glyph="🏠" size={14} /></span>
         </button>
+        {myLab?.lab && (myLab.lab.logo_url || myLab.lab.name) && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px 10px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>
+            {myLab.lab.logo_url && <img src={myLab.lab.logo_url} alt="" referrerPolicy="no-referrer" style={{ height: 24, maxWidth: 80, objectFit: 'contain' }} />}
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{myLab.lab.name}</span>
+          </div>
+        )}
         <nav className="sidebar-nav">
           {visibleCategories.map((cat) => {
             const isHubActive = cat.items.some(item => item.key === activePage);

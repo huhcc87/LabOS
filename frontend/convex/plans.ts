@@ -78,7 +78,7 @@ export const EXTRA_SEAT_PRICE = 10;
 
 export const isPlanId = (p: string): p is PlanId => (PLAN_IDS as readonly string[]).includes(p);
 
-interface SubLike { plan: string; status: string; current_period_end?: number | null }
+interface SubLike { plan: string; status: string; current_period_end?: number | null; extra_hubs?: string[] | null; blocked_hubs?: string[] | null }
 
 /**
  * What a lab actually gets right now. A trial that has run out and was never paid falls back to Basic;
@@ -95,7 +95,11 @@ export function hubsForSubscription(sub: SubLike | null | undefined, now = Date.
   if (!sub) return [...HUBS];
   if (sub.status === "canceled") return [];
   const id = effectivePlan(sub, now);
-  return id ? PLANS[id].hubs : [...HUBS];
+  if (!id) return [...HUBS];
+  // A super admin can switch single hubs on (a favour, a trial) or off for one lab; the rest follows the plan.
+  const extra = sub.extra_hubs ?? [];
+  const blocked = sub.blocked_hubs ?? [];
+  return HUBS.filter((h) => (PLANS[id].hubs.includes(h) || extra.includes(h)) && !blocked.includes(h));
 }
 
 /** People allowed: the plan's seats (or an override) plus any paid extra seats; null = unlimited. */

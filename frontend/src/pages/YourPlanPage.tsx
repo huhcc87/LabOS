@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { errText } from '../lib/errors';
 import LabBanner from '../components/LabBanner';
 import { PLANS, PLAN_IDS, EXTRA_SEAT_PRICE, ANNUAL_MONTHS_BILLED, type PlanId } from '../../convex/plans';
+import { printReceipt } from '../lib/receipt';
 
 const STATUS_TEXT: Record<string, string> = { trialing: 'Free trial', active: 'Active', past_due: 'Payment due', canceled: 'Ended' };
 
@@ -94,9 +95,77 @@ export default function YourPlanPage() {
       {!pending && <label style={{ display: 'block', marginTop: 12, fontSize: 13 }}>Note for LabOS (optional)
         <input className="form-input" style={{ width: '100%', marginTop: 4 }} maxLength={300} value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. we are adding 4 students in January" />
       </label>}
+      <Receipts />
+      <Branding />
       <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 12 }}>
         Need more people? Extra seats are ${EXTRA_SEAT_PRICE} per person per month on any plan except Advanced, which is unlimited. Ask LabOS when you request.
       </p>
     </div>
+  );
+}
+
+/** The lab's recorded payments, each with a printable receipt. */
+function Receipts() {
+  const { token } = useAuth();
+  const data = useQuery(api.subscriptionPayments.mine, token ? { token } : 'skip');
+  if (!data || data.rows.length === 0) return null;
+  return (
+    <section aria-label="Payments and receipts" style={{ marginTop: 24 }}>
+      <h3 style={{ margin: '0 0 8px' }}>Payments and receipts</h3>
+      <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+          <thead><tr style={{ background: 'var(--surface2)', textAlign: 'left' }}>{['Receipt', 'Date', 'Amount', 'Paid by', ''].map(h => <th key={h} style={{ padding: 10 }}>{h}</th>)}</tr></thead>
+          <tbody>
+            {data.rows.map(p => (
+              <tr key={p.id} style={{ borderTop: '1px solid var(--border)' }}>
+                <td style={{ padding: 10, fontWeight: 600 }}>{p.invoice_number}</td>
+                <td style={{ padding: 10 }}>{new Date(p.paid_at).toLocaleDateString()}</td>
+                <td style={{ padding: 10 }}>${p.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td style={{ padding: 10 }}>{p.method}</td>
+                <td style={{ padding: 10, textAlign: 'right' }}>
+                  <button className="btn btn-sm btn-secondary" onClick={() => { if (!printReceipt(data.lab_name, p)) toast.error('Allow pop-ups to print the receipt'); }}>Receipt (PDF)</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+/** The name and logo shown under LabOS in the sidebar. */
+function Branding() {
+  const { token } = useAuth();
+  const current = useQuery(api.labsSupport.myBranding, token ? { token } : 'skip');
+  const save = useMutation(api.labsSupport.setBranding);
+  const [name, setName] = useState<string | null>(null);
+  const [logo, setLogo] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!current) return null;
+  const n = name ?? current.brand_name;
+  const l = logo ?? current.logo_url;
+  const box: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
+
+  const submit = async () => {
+    setBusy(true);
+    try { await save({ token: token!, brand_name: n, logo_url: l }); toast.success('Saved. Reload to see it in the sidebar.'); setName(null); setLogo(null); }
+    catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
+  };
+
+  return (
+    <section aria-label="Lab branding" className="card" style={{ marginTop: 24, padding: 20 }}>
+      <h3 style={{ margin: '0 0 4px' }}>Lab name and logo</h3>
+      <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--text-muted)' }}>Shown under LabOS in the sidebar for everyone in {current.lab_name}.</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+        <label style={{ fontSize: 12 }}>Display name
+          <input style={box} maxLength={60} value={n} placeholder={current.lab_name} onChange={e => setName(e.target.value)} />
+        </label>
+        <label style={{ fontSize: 12 }}>Logo link (https image)
+          <input style={box} maxLength={500} value={l} placeholder="https://…/logo.png" onChange={e => setLogo(e.target.value)} />
+        </label>
+      </div>
+      <button className="btn btn-primary btn-sm" style={{ marginTop: 12 }} disabled={busy} onClick={submit}>{busy ? 'Saving…' : 'Save'}</button>
+    </section>
   );
 }

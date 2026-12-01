@@ -52,3 +52,18 @@ describe('trials, seats and prices', () => {
     expect(annual.monthly).toBeCloseTo(166.67, 2);
   });
 });
+
+describe('per-lab hub switches', () => {
+  it('switches single hubs on or off without changing the plan', () => {
+    const on = hubsForSubscription({ plan: 'basic', status: 'active', extra_hubs: ['Grant Hub'] });
+    expect(on).toContain('Grant Hub');
+    expect(on).toContain('Lab Hub');
+    const off = hubsForSubscription({ plan: 'advanced', status: 'active', blocked_hubs: ['Resources'] });
+    expect(off).not.toContain('Resources');
+    expect(off).toContain('Grant Hub');
+  });
+
+  it('a canceled lab stays closed even with a hub switched on', () => {
+    expect(hubsForSubscription({ plan: 'basic', status: 'canceled', extra_hubs: ['Grant Hub'] })).toEqual([]);
+  });
+});

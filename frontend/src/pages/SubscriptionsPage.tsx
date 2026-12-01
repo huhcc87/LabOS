@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+import { useConvex, useMutation, useQuery } from 'convex/react';
 import toast from 'react-hot-toast';
 import { api } from '../../convex/_generated/api';
 import type { Id } from '../../convex/_generated/dataModel';
@@ -7,6 +7,18 @@ import { useAuth } from '../context/AuthContext';
 import { errText } from '../lib/errors';
 import LabBanner from '../components/LabBanner';
 import { PLANS, PLAN_IDS, SUB_STATUSES, EXTRA_SEAT_PRICE, TRIAL_DAYS, type PlanId } from '../../convex/plans';
+import { HUBS } from '../../convex/hubs';
+import { exportCSV } from '../lib/export';
+import { useNavigate } from '../context/NavigationContext';
+import { printReceipt, type PaymentLine } from '../lib/receipt';
+
+const METHODS = ['card', 'bank transfer', 'cheque', 'cash', 'other'];
+
+function download(name: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 type Row = NonNullable<ReturnType<typeof useQuery<typeof api.subscriptions.list>>>[number];
 
@@ -29,6 +41,30 @@ export default function SubscriptionsPage() {
   const answer = useMutation(api.subscriptions.answerRequest);
   const [editing, setEditing] = useState<Id<'labs'> | null>(null);
   const [history, setHistory] = useState<Id<'labs'> | null>(null);
+  const [paying, setPaying] = useState<Id<'labs'> | null>(null);
+  const navigate = useNavigate();
+  const convex = useConvex();
+  const switchLab = useMutation(api.labsAdmin.switchTo);
+
+  /** Step into a lab (the same switch super admins already have) and show its dashboard. */
+  const openLab = async (labId: Id<'labs'>) => {
+    try { await switchLab({ token: token!, lab_id: labId }); toast.success('Now working inside that lab. Switch back from Subscriptions any time.'); navigate('dashboard'); }
+    catch (e) { toast.error(errText(e)); }
+  };
+  const exportLab = async (labId: Id<'labs'>, name: string) => {
+    try {
+      const data = await convex.query(api.labsSupport.exportLab, { token: token!, lab_id: labId });
+      download(`${name.replace(/[^\w-]+/g, '_')}_export_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json');
+      toast.success(data.truncated.length ? `Exported (cut at 2000 rows: ${data.truncated.join(', ')})` : 'Exported');
+    } catch (e) { toast.error(errText(e)); }
+  };
+  const exportPayments = async () => {
+    try {
+      const all = await convex.query(api.subscriptionPayments.exportAll, { token: token! });
+      if (!all.length) { toast('No payments recorded yet'); return; }
+      exportCSV(all.map(p => ({ Invoice: p.invoice_number, Lab: p.lab, Date: new Date(p.paid_at).toISOString().slice(0, 10), Amount: p.amount, Method: p.method, Plan: p.plan, Reference: p.reference, Notes: p.notes, Void: p.voided ? 'yes' : '' })), 'labos-payments');
+    } catch (e) { toast.error(errText(e)); }
+  };
 
   if (!hasRole('superadmin')) return <div className="card" style={{ padding: 24 }}>Only a super admin can manage subscriptions.</div>;
 
@@ -43,6 +79,10 @@ export default function SubscriptionsPage() {
   return (
     <div>
       <LabBanner art="lab" title="Subscriptions" subtitle="Plans for each lab. Only super admins can see and change this page." />
+
+      <div style={{ textAlign: 'right', marginTop: 12 }}>
+        <button className="btn btn-sm btn-secondary" onClick={exportPayments}>Export all payments (CSV)</button>
+      </div>
 
       {/* Revenue dashboard */}
       <section aria-label="Revenue" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, margin: '20px 0 12px' }}>
@@ -116,10 +156,14 @@ export default function SubscriptionsPage() {
                     <td data-label="Pays" style={{ padding: 12 }}>{r.price ? `${money(r.price.billed)} ${r.price.cycle === 'annual' ? '/yr' : '/mo'}` : '—'}{r.discount_percent ? ` (−${r.discount_percent}%)` : ''}</td>
                     <td data-label="Renews" style={{ padding: 12 }}>{toDay(r.current_period_end) || '—'}</td>
                     <td data-label="" className="stack-actions" style={{ padding: 12, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <button className="btn btn-sm btn-secondary" style={{ marginRight: 6 }} onClick={() => setPaying(paying === r.lab_id ? null : r.lab_id)}>Payments</button>
                       <button className="btn btn-sm btn-secondary" style={{ marginRight: 6 }} onClick={() => setHistory(history === r.lab_id ? null : r.lab_id)}>History</button>
-                      <button className="btn btn-sm btn-secondary" onClick={() => setEditing(r.lab_id)}>{r.plan ? 'Change' : 'Set plan'}</button>
+                      <button className="btn btn-sm btn-secondary" style={{ marginRight: 6 }} onClick={() => setEditing(r.lab_id)}>{r.plan ? 'Change' : 'Set plan'}</button>
+                      <button className="btn btn-sm btn-secondary" title="Work inside this lab to help them" style={{ marginRight: 6 }} onClick={() => openLab(r.lab_id)}>Open lab</button>
+                      <button className="btn btn-sm btn-secondary" title="Download this lab's main records as JSON" onClick={() => exportLab(r.lab_id, r.lab_name)}>Export</button>
                     </td>
                   </tr>
+                  {paying === r.lab_id && <PaymentsRow key={`${r.lab_id}-p`} row={r} token={token!} />}
                   {history === r.lab_id && <HistoryRow key={`${r.lab_id}-h`} labId={r.lab_id} token={token!} />}
                 </>
               ))}
@@ -142,6 +186,68 @@ export default function SubscriptionsPage() {
         Payments are recorded here by hand for now; automatic card billing can be added once the LabOS domain and Stripe products are set up.
       </p>
     </div>
+  );
+}
+
+/** One lab's payments: record a new one (optionally renewing the lab), print receipts, void mistakes. */
+function PaymentsRow({ row, token }: { row: Row; token: string }) {
+  const pays = useQuery(api.subscriptionPayments.listForLab, { token, lab_id: row.lab_id });
+  const record = useMutation(api.subscriptionPayments.record);
+  const voidIt = useMutation(api.subscriptionPayments.voidPayment);
+  const suggested = row.price?.billed ?? 0;
+  const [amount, setAmount] = useState(suggested ? String(suggested) : '');
+  const [paidOn, setPaidOn] = useState(new Date().toISOString().slice(0, 10));
+  const [method, setMethod] = useState('bank transfer');
+  const [reference, setReference] = useState('');
+  const [notes, setNotes] = useState('');
+  const [renew, setRenew] = useState(!!row.plan);
+  const [busy, setBusy] = useState(false);
+  const box: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
+
+  const submit = async () => {
+    setBusy(true);
+    try {
+      await record({ token, lab_id: row.lab_id, amount: Number(amount), paid_at: new Date(`${paidOn}T12:00:00`).getTime(), method, reference, notes, renew });
+      toast.success('Payment recorded'); setReference(''); setNotes('');
+    } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
+  };
+
+  return (
+    <tr style={{ background: 'var(--surface2)' }}>
+      <td colSpan={8} style={{ padding: 16 }}>
+        <div style={{ fontWeight: 700, marginBottom: 10 }}>Payments for {row.lab_name}</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+          <label style={{ fontSize: 12 }}>Amount (USD)<input style={box} type="number" min={0} step="0.01" value={amount} onChange={e => setAmount(e.target.value)} /></label>
+          <label style={{ fontSize: 12 }}>Date paid<input style={box} type="date" value={paidOn} onChange={e => setPaidOn(e.target.value)} /></label>
+          <label style={{ fontSize: 12 }}>Paid by
+            <select style={box} value={method} onChange={e => setMethod(e.target.value)}>{METHODS.map(m => <option key={m} value={m}>{m}</option>)}</select>
+          </label>
+          <label style={{ fontSize: 12 }}>Reference<input style={box} maxLength={60} value={reference} onChange={e => setReference(e.target.value)} placeholder="transfer ref, cheque no." /></label>
+          <label style={{ fontSize: 12, gridColumn: '1 / -1' }}>Notes<input style={box} maxLength={300} value={notes} onChange={e => setNotes(e.target.value)} /></label>
+        </div>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 10, flexWrap: 'wrap' }}>
+          <button className="btn btn-primary btn-sm" disabled={busy || !Number(amount)} onClick={submit}>{busy ? 'Saving…' : 'Record payment'}</button>
+          {row.plan && <label style={{ fontSize: 12, display: 'flex', gap: 6, alignItems: 'center' }}>
+            <input type="checkbox" checked={renew} onChange={e => setRenew(e.target.checked)} /> Mark active and renew for one {row.billing_cycle === 'annual' ? 'year' : 'month'}
+          </label>}
+        </div>
+        <ul style={{ listStyle: 'none', margin: '14px 0 0', padding: 0, fontSize: 13, display: 'grid', gap: 6 }}>
+          {pays === undefined && <li>Loading…</li>}
+          {pays?.length === 0 && <li style={{ color: 'var(--text-muted)' }}>No payments recorded yet.</li>}
+          {pays?.map(p => (
+            <li key={p.id} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', textDecoration: p.voided ? 'line-through' : undefined, color: p.voided ? 'var(--text-muted)' : undefined }}>
+              <strong>{p.invoice_number}</strong><span>{money(p.amount)}</span><span>{new Date(p.paid_at).toLocaleDateString()}</span><span>{p.method}{p.reference ? ` · ${p.reference}` : ''}</span>
+              {!p.voided && (
+                <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 6 }}>
+                  <button className="btn btn-sm btn-secondary" onClick={() => { if (!printReceipt(row.lab_name, p as PaymentLine)) toast.error('Allow pop-ups to print the receipt'); }}>Receipt</button>
+                  <button className="btn btn-sm btn-secondary" onClick={() => { if (window.confirm(`Void ${p.invoice_number}? It stays in the books but leaves the lab's receipts.`)) voidIt({ token, id: p.id }).catch(e => toast.error(errText(e))); }}>Void</button>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </td>
+    </tr>
   );
 }
 
@@ -172,13 +278,17 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
   const [renews, setRenews] = useState(toDay(row.current_period_end));
   const [notes, setNotes] = useState(row.notes);
   const [busy, setBusy] = useState(false);
+  // Per hub: follow the plan, or switch it on / off for this lab only.
+  const [hubSwitch, setHubSwitch] = useState<Record<string, 'plan' | 'on' | 'off'>>(
+    () => Object.fromEntries(HUBS.map(h => [h, row.extra_hubs.includes(h) ? 'on' : row.blocked_hubs.includes(h) ? 'off' : 'plan'])));
   const box: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
 
   const submit = async () => {
     setBusy(true);
     try {
       await save({
-        token, lab_id: row.lab_id, plan, status, billing_cycle: cycle, extra_seats: extra.trim() ? Number(extra) : 0,
+        token, lab_id: row.lab_id, plan, status, billing_cycle: cycle,
+        extra_hubs: HUBS.filter(h => hubSwitch[h] === 'on'), blocked_hubs: HUBS.filter(h => hubSwitch[h] === 'off'), extra_seats: extra.trim() ? Number(extra) : 0,
         discount_percent: discount.trim() ? Number(discount) : 0, coupon, notes,
         current_period_end: renews ? new Date(`${renews}T00:00:00`).getTime() : null,
       });
@@ -228,6 +338,20 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
             <input style={box} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} />
           </label>
         </div>
+        <fieldset style={{ margin: '12px 0 0', padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
+          <legend style={{ fontSize: 12, fontWeight: 700, padding: '0 6px' }}>Hubs for this lab (the plan decides unless you switch one)</legend>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
+            {HUBS.map(h => (
+              <label key={h} style={{ fontSize: 12 }}>{h} {PLANS[plan].hubs.includes(h) ? '(in plan)' : '(not in plan)'}
+                <select style={box} value={hubSwitch[h]} onChange={e => setHubSwitch(s => ({ ...s, [h]: e.target.value as 'plan' | 'on' | 'off' }))}>
+                  <option value="plan">Follow the plan</option>
+                  <option value="on">Always on</option>
+                  <option value="off">Always off</option>
+                </select>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
           <button className="btn btn-primary btn-sm" disabled={busy} onClick={submit}>{busy ? 'Saving…' : 'Save'}</button>
           <button className="btn btn-secondary btn-sm" onClick={onDone}>Cancel</button>
