@@ -58,6 +58,25 @@ export default function SubscriptionsPage() {
       toast.success(data.truncated.length ? `Exported (cut at 2000 rows: ${data.truncated.join(', ')})` : 'Exported');
     } catch (e) { toast.error(errText(e)); }
   };
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [bulkPlan, setBulkPlan] = useState<PlanId>('basic');
+  const bulk = useMutation(api.subscriptionOps.bulkApply);
+  const redeem = useMutation(api.subscriptionOps.redeemReferral);
+
+  const applyReferral = async (labId: Id<'labs'>) => {
+    const code = window.prompt('Referral code the lab signed up with');
+    if (!code?.trim()) return;
+    try { const r = await redeem({ token: token!, lab_id: labId, code }); toast.success(`Done: ${r.extended} plan(s) extended by 30 days`); }
+    catch (e) { toast.error(errText(e)); }
+  };
+  const runBulk = async (action: 'plan' | 'extend' | 'remind') => {
+    const ids = [...picked] as Id<'labs'>[];
+    let days: number | undefined;
+    if (action === 'extend') { const t = window.prompt('Extend renewal by how many days?', '30'); days = Number(t); if (!t || !Number.isInteger(days)) return; }
+    if (action === 'plan' && !window.confirm(`Move ${ids.length} lab(s) to ${PLANS[bulkPlan].name}?`)) return;
+    try { const r = await bulk({ token: token!, lab_ids: ids, action, plan: action === 'plan' ? bulkPlan : undefined, days }); toast.success(`${r.done} lab(s) updated`); setPicked(new Set()); }
+    catch (e) { toast.error(errText(e)); }
+  };
   const exportPayments = async () => {
     try {
       const all = await convex.query(api.subscriptionPayments.exportAll, { token: token! });
@@ -129,6 +148,21 @@ export default function SubscriptionsPage() {
         })}
       </section>
 
+      <Reports token={token!} />
+
+      {picked.size > 0 && (
+        <div role="region" aria-label="Bulk actions" className="card" style={{ padding: 12, marginBottom: 12, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', position: 'sticky', top: 8, zIndex: 5 }}>
+          <strong>{picked.size} selected</strong>
+          <select aria-label="Plan for selected labs" className="form-select" style={{ width: 150 }} value={bulkPlan} onChange={e => setBulkPlan(e.target.value as PlanId)}>
+            {PLAN_IDS.map(id => <option key={id} value={id}>{PLANS[id].name}</option>)}
+          </select>
+          <button className="btn btn-sm btn-primary" onClick={() => runBulk('plan')}>Move to plan</button>
+          <button className="btn btn-sm btn-secondary" onClick={() => runBulk('extend')}>Extend renewal…</button>
+          <button className="btn btn-sm btn-secondary" onClick={() => runBulk('remind')}>Send reminder</button>
+          <button className="btn btn-sm btn-secondary" style={{ marginLeft: 'auto' }} onClick={() => setPicked(new Set())}>Clear</button>
+        </div>
+      )}
+
       {/* Labs */}
       <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
         <table className="stack-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
@@ -144,7 +178,12 @@ export default function SubscriptionsPage() {
               : (
                 <>
                   <tr key={r.lab_id} style={{ borderTop: '1px solid var(--border)' }}>
-                    <td data-label="Lab" style={{ padding: 12, fontWeight: 600 }}>{r.lab_name}</td>
+                    <td data-label="Lab" style={{ padding: 12, fontWeight: 600 }}>
+                      <input type="checkbox" aria-label={`Select ${r.lab_name}`} style={{ marginRight: 8 }} checked={picked.has(r.lab_id)}
+                        onChange={e => setPicked(s => { const n = new Set(s); if (e.target.checked) n.add(r.lab_id); else n.delete(r.lab_id); return n; })} />
+                      {r.lab_name}
+                      {r.pending_change && <div style={{ fontSize: 11, fontWeight: 400, color: 'var(--warn-text)' }}>Scheduled: {r.pending_change}</div>}
+                    </td>
                     <td data-label="PI" style={{ padding: 12 }}>{r.pi ?? '—'}</td>
                     <td data-label="Plan" style={{ padding: 12 }}>{r.plan ? `${PLANS[r.plan as PlanId].name} ($${PLANS[r.plan as PlanId].price})` : <span style={{ color: 'var(--text-muted)' }}>No plan</span>}</td>
                     <td data-label="Status" style={{ padding: 12 }}>
@@ -160,7 +199,8 @@ export default function SubscriptionsPage() {
                       <button className="btn btn-sm btn-secondary" style={{ marginRight: 6 }} onClick={() => setHistory(history === r.lab_id ? null : r.lab_id)}>History</button>
                       <button className="btn btn-sm btn-secondary" style={{ marginRight: 6 }} onClick={() => setEditing(r.lab_id)}>{r.plan ? 'Change' : 'Set plan'}</button>
                       <button className="btn btn-sm btn-secondary" title="Work inside this lab to help them" style={{ marginRight: 6 }} onClick={() => openLab(r.lab_id)}>Open lab</button>
-                      <button className="btn btn-sm btn-secondary" title="Download this lab's main records as JSON" onClick={() => exportLab(r.lab_id, r.lab_name)}>Export</button>
+                      <button className="btn btn-sm btn-secondary" title="Download this lab's main records as JSON" style={{ marginRight: 6 }} onClick={() => exportLab(r.lab_id, r.lab_name)}>Export</button>
+                      <button className="btn btn-sm btn-secondary" title="Another lab's referral code: both labs get a free month" onClick={() => applyReferral(r.lab_id)}>Referral</button>
                     </td>
                   </tr>
                   {paying === r.lab_id && <PaymentsRow key={`${r.lab_id}-p`} row={r} token={token!} />}
@@ -192,6 +232,7 @@ export default function SubscriptionsPage() {
 /** One lab's payments: record a new one (optionally renewing the lab), print receipts, void mistakes. */
 function PaymentsRow({ row, token }: { row: Row; token: string }) {
   const pays = useQuery(api.subscriptionPayments.listForLab, { token, lab_id: row.lab_id });
+  const billing = useQuery(api.subscriptionPayments.billingOf, { token, lab_id: row.lab_id });
   const record = useMutation(api.subscriptionPayments.record);
   const voidIt = useMutation(api.subscriptionPayments.voidPayment);
   const suggested = row.price?.billed ?? 0;
@@ -239,7 +280,7 @@ function PaymentsRow({ row, token }: { row: Row; token: string }) {
               <strong>{p.invoice_number}</strong><span>{money(p.amount)}</span><span>{new Date(p.paid_at).toLocaleDateString()}</span><span>{p.method}{p.reference ? ` · ${p.reference}` : ''}</span>
               {!p.voided && (
                 <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 6 }}>
-                  <button className="btn btn-sm btn-secondary" onClick={() => { if (!printReceipt(row.lab_name, p as PaymentLine)) toast.error('Allow pop-ups to print the receipt'); }}>Receipt</button>
+                  <button className="btn btn-sm btn-secondary" onClick={() => { if (!printReceipt(row.lab_name, p as PaymentLine, billing)) toast.error('Allow pop-ups to print the receipt'); }}>Receipt</button>
                   <button className="btn btn-sm btn-secondary" onClick={() => { if (window.confirm(`Void ${p.invoice_number}? It stays in the books but leaves the lab's receipts.`)) voidIt({ token, id: p.id }).catch(e => toast.error(errText(e))); }}>Void</button>
                 </span>
               )}
@@ -248,6 +289,50 @@ function PaymentsRow({ row, token }: { row: Row; token: string }) {
         </ul>
       </td>
     </tr>
+  );
+}
+
+/** Revenue by month, who is overdue, who left, and the plan mix. */
+function Reports({ token }: { token: string }) {
+  const r = useQuery(api.subscriptionOps.reports, { token });
+  const remind = useMutation(api.subscriptionOps.remindOverdue);
+  if (!r) return null;
+  const max = Math.max(1, ...r.months.map(m => m.revenue));
+  return (
+    <section aria-label="Reports" className="card" style={{ padding: 16, marginBottom: 16 }}>
+      <strong>Revenue, last 12 months</strong>
+      <div role="img" aria-label={`Monthly revenue, highest ${money(max)}`} style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 120, margin: '12px 0 4px' }}>
+        {r.months.map((m, i) => (
+          <div key={i} style={{ flex: 1, textAlign: 'center', fontSize: 10, color: 'var(--text-muted)' }} title={`${m.label}: ${money(m.revenue)}`}>
+            <div style={{ height: Math.max(2, Math.round((m.revenue / max) * 90)), background: 'var(--accent)', borderRadius: 3, margin: '0 auto', width: '70%' }} />
+            {m.label}
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, marginTop: 12, fontSize: 13 }}>
+        <div>
+          <div style={{ fontWeight: 700, marginBottom: 6, display: 'flex', gap: 8, alignItems: 'center' }}>
+            Overdue ({r.overdue.length})
+            {r.overdue.length > 0 && <button className="btn btn-sm btn-secondary" onClick={() => remind({ token }).then(x => toast.success(`${x.sent} reminder(s) sent`)).catch(e => toast.error(errText(e)))}>Email them all</button>}
+          </div>
+          {r.overdue.length === 0 ? <span style={{ color: 'var(--text-muted)' }}>Nobody is overdue.</span> : (
+            <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.8 }}>
+              {r.overdue.map(o => <li key={o.lab_id}>{o.lab}: {money(o.amount)}{o.due ? `, since ${new Date(o.due).toLocaleDateString()}` : ''}{o.graceEnds ? ` (locks ${new Date(o.graceEnds).toLocaleDateString()})` : ''}</li>)}
+            </ul>
+          )}
+        </div>
+        <div>
+          <div style={{ fontWeight: 700, marginBottom: 6 }}>Left in the last 90 days ({r.churn.length})</div>
+          {r.churn.length === 0 ? <span style={{ color: 'var(--text-muted)' }}>No cancellations.</span> : (
+            <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.8 }}>{r.churn.map((c, i) => <li key={i}>{c.lab} <span style={{ color: 'var(--text-muted)' }}>· {new Date(c.at).toLocaleDateString()}</span></li>)}</ul>
+          )}
+        </div>
+        <div>
+          <div style={{ fontWeight: 700, marginBottom: 6 }}>Labs per plan</div>
+          <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.8 }}>{r.mix.map(m => <li key={m.plan}>{m.plan}: {m.labs}</li>)}</ul>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -274,6 +359,7 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
   const [cycle, setCycle] = useState(row.billing_cycle);
   const [extra, setExtra] = useState(String(row.extra_seats || ''));
   const [discount, setDiscount] = useState(String(row.discount_percent || ''));
+  const [tax, setTax] = useState(String(row.tax_percent || ""));
   const [coupon, setCoupon] = useState(row.coupon);
   const [renews, setRenews] = useState(toDay(row.current_period_end));
   const [notes, setNotes] = useState(row.notes);
@@ -289,7 +375,7 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
       await save({
         token, lab_id: row.lab_id, plan, status, billing_cycle: cycle,
         extra_hubs: HUBS.filter(h => hubSwitch[h] === 'on'), blocked_hubs: HUBS.filter(h => hubSwitch[h] === 'off'), extra_seats: extra.trim() ? Number(extra) : 0,
-        discount_percent: discount.trim() ? Number(discount) : 0, coupon, notes,
+        discount_percent: discount.trim() ? Number(discount) : 0, tax_percent: tax.trim() ? Number(tax) : 0, coupon, notes,
         current_period_end: renews ? new Date(`${renews}T00:00:00`).getTime() : null,
       });
       toast.success(`${row.lab_name}: ${PLANS[plan].name} (${status})`);
@@ -330,6 +416,9 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
           </label>
           <label style={{ fontSize: 12 }}>Discount %
             <input style={box} type="number" min={0} max={100} value={discount} onChange={e => setDiscount(e.target.value)} />
+          </label>
+          <label style={{ fontSize: 12 }}>Tax % included in the price
+            <input style={box} type="number" min={0} max={60} step="0.1" value={tax} onChange={e => setTax(e.target.value)} />
           </label>
           <label style={{ fontSize: 12 }}>Renews / trial ends on
             <input style={box} type="date" value={renews} onChange={e => setRenews(e.target.value)} />

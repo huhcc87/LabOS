@@ -743,6 +743,11 @@ export default defineSchema({
     department: v.optional(v.string()),
     brand_name: v.optional(v.string()),   // name shown in the app header instead of the lab name
     logo_url: v.optional(v.string()),     // https link to the lab's logo
+    billing_name: v.optional(v.string()), // who receipts are made out to
+    billing_address: v.optional(v.string()),
+    tax_id: v.optional(v.string()),       // VAT / GST / EIN shown on receipts
+    referral_code: v.optional(v.string()), // share with another lab: both get a free month
+    referred_by: v.optional(v.id("labs")),
     created_at: v.number(),
   }).index("by_site", ["site_id"]),
 
@@ -759,6 +764,16 @@ export default defineSchema({
     current_period_end: v.optional(v.number()),
     reminded_stage: v.optional(v.string()), // last renewal reminder sent: "7", "1" or "due"
     usage_flags: v.optional(v.array(v.string())), // limits already warned about, e.g. "samples:80"
+    past_due_since: v.optional(v.number()),        // when the status became "past due"; hubs lock after the grace period
+    over_seats_since: v.optional(v.number()),      // when the lab first had more people than seats
+    admin_alerts: v.optional(v.array(v.string())), // alerts already sent to super admins
+    tax_percent: v.optional(v.number()),           // tax included in what the lab pays (shown on receipts)
+    pending_change: v.optional(v.object({         // takes effect when the paid period ends
+      kind: v.string(),                            // cancel | downgrade
+      plan: v.optional(v.string()),
+      requested_by: v.optional(v.id("users")),
+      requested_at: v.number(),
+    })),
     extra_hubs: v.optional(v.array(v.string())),   // hubs switched on beyond the plan
     blocked_hubs: v.optional(v.array(v.string())), // hubs switched off even though the plan has them
     notes: v.optional(v.string()),

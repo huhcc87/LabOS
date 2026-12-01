@@ -115,3 +115,26 @@ export const voidPayment = mutation({
   },
 });
 
+
+/** Who a lab's receipts are made out to, and the tax on them. */
+async function billingFor(ctx: { db: import("./_generated/server").QueryCtx["db"] }, labId: Id<"labs">) {
+  const lab = await ctx.db.get(labId);
+  const sub = await subscriptionFor(ctx as never, labId);
+  return { name: lab?.billing_name || lab?.name || "", address: lab?.billing_address ?? "", tax_id: lab?.tax_id ?? "", tax_percent: sub?.tax_percent ?? 0 };
+}
+
+export const billingOf = query({
+  args: { token: v.optional(v.string()), lab_id: v.id("labs") },
+  handler: async (ctx, { token, lab_id }) => {
+    await requireRole(ctx, token, "superadmin");
+    return await billingFor(ctx, lab_id);
+  },
+});
+
+export const myBillingForReceipts = query({
+  args: { token: v.optional(v.string()) },
+  handler: async (ctx, { token }) => {
+    const me = await requireRole(ctx, token, "admin");
+    return me.home_lab_id ? await billingFor(ctx, me.home_lab_id) : null;
+  },
+});

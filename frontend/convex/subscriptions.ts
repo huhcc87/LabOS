@@ -9,6 +9,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { internal } from "./_generated/api";
 import { requireAuth, requireRole } from "./authHelper";
 import { isHub } from "./hubs";
+import { graceEndsAt } from "./plans";
 import { PLANS, SUB_STATUSES, BILLING_CYCLES, TRIAL_DAYS, effectivePlan, hubsForSubscription, isPlanId, priceFor, seatLimit } from "./plans";
 
 const DAY = 86_400_000;
@@ -18,7 +19,7 @@ export async function subscriptionFor(ctx: QueryCtx, labId: Id<"labs"> | undefin
   return await ctx.db.query("lab_subscriptions").withIndex("by_lab", (q) => q.eq("lab_id", labId)).first();
 }
 
-async function logEvent(ctx: MutationCtx, labId: Id<"labs">, actor: Id<"users"> | undefined, action: string, summary: string) {
+export async function logEvent(ctx: MutationCtx, labId: Id<"labs">, actor: Id<"users"> | undefined, action: string, summary: string) {
   await ctx.db.insert("subscription_events", { lab_id: labId, actor_id: actor, action, summary, at: Date.now() });
 }
 
@@ -49,12 +50,17 @@ export const mine = query({
     const plan = eff ? PLANS[eff] : null;
     // Usage against the plan (capped counts: enough to show a meter without reading a whole table).
     const cap = (n: number | null) => (n === null ? 5000 : n + 1);
-    const [samples, freezers, people] = await Promise.all([
-      ctx.db.query("samples").take(cap(plan?.limits.samples ?? null)),
-      ctx.db.query("freezers").take(cap(plan?.limits.freezers ?? null)),
-      user.home_lab_id ? ctx.db.query("users").withIndex("by_home_lab", (q) => q.eq("home_lab_id", user.home_lab_id!)).collect() : Promise.resolve([]),
-    ]);
+    // This builder is not lab-scoped, so count only the caller's own lab.
+    const labId = user.home_lab_id;
+    const [samples, freezers, people] = labId ? await Promise.all([
+      ctx.db.query("samples").withIndex("by_lab", (q) => q.eq("lab_id", labId)).take(cap(plan?.limits.samples ?? null)),
+      ctx.db.query("freezers").withIndex("by_lab", (q) => q.eq("lab_id", labId)).take(cap(plan?.limits.freezers ?? null)),
+      ctx.db.query("users").withIndex("by_home_lab", (q) => q.eq("home_lab_id", labId)).collect(),
+    ]) : [[], [], []];
     return {
+      graceEnds: graceEndsAt(sub),
+      tax_percent: sub?.tax_percent ?? 0,
+      pending_change: sub?.pending_change ? { kind: sub.pending_change.kind, plan: sub.pending_change.plan ?? null } : null,
       plan: sub && isPlanId(sub.plan) ? sub.plan : null,
       effective: eff,
       trialEnded: !!sub && sub.status === "trialing" && eff === "basic" && sub.plan !== "basic",
@@ -92,7 +98,8 @@ export const list = query({
         seats: seatLimit(sub),
         extra_seats: sub?.extra_seats ?? 0, billing_cycle: sub?.billing_cycle ?? "monthly",
         discount_percent: sub?.discount_percent ?? 0, coupon: sub?.coupon ?? "",
-        extra_hubs: sub?.extra_hubs ?? [], blocked_hubs: sub?.blocked_hubs ?? [],
+        extra_hubs: sub?.extra_hubs ?? [], blocked_hubs: sub?.blocked_hubs ?? [], tax_percent: sub?.tax_percent ?? 0,
+        pending_change: sub?.pending_change ? (sub.pending_change.kind === "cancel" ? "cancel" : `downgrade to ${sub.pending_change.plan ?? ""}`) : null,
         price: sub ? priceFor(sub) : null,
         current_period_end: sub?.current_period_end ?? null, notes: sub?.notes ?? "",
         updated_at: sub?.updated_at ?? null,
@@ -140,6 +147,7 @@ export const set = mutation({
     seats: v.optional(v.union(v.number(), v.null())),
     extra_hubs: v.optional(v.array(v.string())),
     blocked_hubs: v.optional(v.array(v.string())),
+    tax_percent: v.optional(v.number()),
     extra_seats: v.optional(v.number()),
     billing_cycle: v.optional(v.string()),
     discount_percent: v.optional(v.number()),
@@ -155,6 +163,7 @@ export const set = mutation({
     if (a.seats !== undefined && a.seats !== null && (!Number.isInteger(a.seats) || a.seats < 1 || a.seats > 10000)) throw new ConvexError("Seats must be a whole number from 1 to 10000");
     if (a.extra_seats !== undefined && (!Number.isInteger(a.extra_seats) || a.extra_seats < 0 || a.extra_seats > 10000)) throw new ConvexError("Extra seats must be a whole number, 0 or more");
     if (a.discount_percent !== undefined && (a.discount_percent < 0 || a.discount_percent > 100)) throw new ConvexError("Discount is 0 to 100 percent");
+    if (a.tax_percent !== undefined && (a.tax_percent < 0 || a.tax_percent > 60)) throw new ConvexError("Tax is 0 to 60 percent");
     if ([...(a.extra_hubs ?? []), ...(a.blocked_hubs ?? [])].some((h) => !isHub(h))) throw new ConvexError("Unknown hub");
     if (!(await ctx.db.get(a.lab_id))) throw new ConvexError("Lab not found");
     const existing = await subscriptionFor(ctx, a.lab_id);
@@ -167,6 +176,12 @@ export const set = mutation({
       // A changed date or status starts the reminder cycle again.
       reminded_stage: existing && existing.current_period_end === (a.current_period_end ?? undefined) && existing.status === a.status ? existing.reminded_stage : undefined,
       notes: a.notes?.trim().slice(0, 500) || undefined, updated_by: me._id, updated_at: Date.now(),
+      tax_percent: a.tax_percent || undefined,
+      // Payment due starts the grace-period clock; any other status stops it.
+      past_due_since: a.status === "past_due" ? (existing?.status === "past_due" ? existing.past_due_since ?? Date.now() : Date.now()) : undefined,
+      // Kept from before: warnings already sent and any change the PI scheduled.
+      usage_flags: existing?.usage_flags, over_seats_since: existing?.over_seats_since, admin_alerts: existing?.admin_alerts,
+      pending_change: existing?.pending_change,
     };
     if (existing) await ctx.db.replace(existing._id, { lab_id: a.lab_id, ...row });
     else await ctx.db.insert("lab_subscriptions", { lab_id: a.lab_id, ...row });

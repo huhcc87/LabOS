@@ -67,3 +67,34 @@ describe('per-lab hub switches', () => {
     expect(hubsForSubscription({ plan: 'basic', status: 'canceled', extra_hubs: ['Grant Hub'] })).toEqual([]);
   });
 });
+
+import { GRACE_DAYS, graceEndsAt, previewDowngrade, planRank } from '../../convex/plans';
+
+describe('grace period and downgrade preview', () => {
+  const DAYMS = 86_400_000;
+  const since = new Date('2026-12-01T00:00:00').getTime();
+
+  it('keeps hubs open during the grace period and locks them after', () => {
+    const sub = { plan: 'pro', status: 'past_due', past_due_since: since };
+    expect(graceEndsAt(sub)).toBe(since + GRACE_DAYS * DAYMS);
+    expect(hubsForSubscription(sub, since + 3 * DAYMS)).toContain('Resources');
+    expect(hubsForSubscription(sub, since + (GRACE_DAYS + 1) * DAYMS)).toEqual([]);
+  });
+
+  it('does not lock a payment-due lab that has no start time recorded', () => {
+    expect(hubsForSubscription({ plan: 'pro', status: 'past_due' })).toContain('Resources');
+  });
+
+  it('shows how far a lab is over the cheaper plan, and never negative', () => {
+    const p = previewDowngrade('basic', { people: 8, samples: 700, freezers: 1 });
+    expect(p.peopleOver).toBe(3);
+    expect(p.samplesOver).toBe(200);
+    expect(p.freezersOver).toBe(0);
+    expect(previewDowngrade('advanced', { people: 99, samples: 99999, freezers: 99 }).peopleOver).toBe(0);
+  });
+
+  it('ranks plans by price', () => {
+    expect(planRank('basic') < planRank('pro')).toBe(true);
+    expect(planRank('pro') < planRank('advanced')).toBe(true);
+  });
+});

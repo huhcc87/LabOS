@@ -24,7 +24,13 @@ export default function PlanBanner() {
   let text: string | null = null;
   let bad = false;
   if (sub.status === 'canceled') { text = `Your ${plan.name} subscription has ended, so the hubs are locked. Contact LabOS to renew.`; bad = true; }
-  else if (sub.status === 'past_due') { text = `Payment for your ${plan.name} plan ($${plan.price}/month) is due${date ? ` since ${date}` : ''}. Contact LabOS to keep access.`; bad = true; }
+  else if (sub.status === 'past_due') {
+    const grace = sub.graceEnds;
+    text = grace && grace < Date.now()
+      ? `Payment for your ${plan.name} plan is overdue, so your hubs are locked until it is paid.`
+      : `Payment for your ${plan.name} plan ($${plan.price}/month) is due${grace ? `. Your hubs stay open until ${new Date(grace).toLocaleDateString()}` : ''}. Contact LabOS to keep access.`;
+    bad = true;
+  }
   else if (sub.trialEnded) { text = `Your trial has ended and your lab is on Basic. Ask for a plan to get your hubs back.`; bad = true; }
   else if (daysLeft !== null && daysLeft <= 7) {
     text = sub.status === 'trialing'

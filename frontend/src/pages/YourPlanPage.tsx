@@ -62,7 +62,10 @@ export default function YourPlanPage() {
             {plan.price && <span>${plan.price.billed.toLocaleString()} {plan.price.cycle === 'annual' ? 'per year' : 'per month'}</span>}
             {plan.current_period_end && <span style={{ color: 'var(--text-muted)' }}>{plan.status === 'trialing' ? 'Trial ends' : 'Renews'} {new Date(plan.current_period_end).toLocaleDateString()}</span>}
           </div>
-          {plan.trialEnded && <p role="alert" style={{ color: 'var(--bad-text)', fontWeight: 600 }}>Your trial has ended, so your lab is on Basic. Ask for a plan below to get your {PLANS[plan.plan].name} hubs back.</p>}
+          {plan.graceEnds && plan.status === 'past_due' && <p role="alert" style={{ color: 'var(--bad-text)', fontWeight: 600 }}>
+            {plan.graceEnds > Date.now() ? `Payment is due. Your hubs stay open until ${new Date(plan.graceEnds).toLocaleDateString()}, then lock until it is paid.` : 'Payment is overdue, so your hubs are locked until it is paid.'}
+          </p>}
+          {plan.trialEnded &&<p role="alert" style={{ color: 'var(--bad-text)', fontWeight: 600 }}>Your trial has ended, so your lab is on Basic. Ask for a plan below to get your {PLANS[plan.plan].name} hubs back.</p>}
           {plan.extra_seats > 0 && <p style={{ margin: '8px 0 0', fontSize: 13 }}>Includes {plan.extra_seats} extra seat{plan.extra_seats > 1 ? 's' : ''}.</p>}
           {plan.discount_percent > 0 && <p style={{ margin: '4px 0 0', fontSize: 13 }}>{plan.discount_percent}% discount applied.</p>}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, marginTop: 16 }}>
@@ -95,6 +98,9 @@ export default function YourPlanPage() {
       {!pending && <label style={{ display: 'block', marginTop: 12, fontSize: 13 }}>Note for LabOS (optional)
         <input className="form-input" style={{ width: '100%', marginTop: 4 }} maxLength={300} value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. we are adding 4 students in January" />
       </label>}
+      {plan.plan && <ChangePlan current={plan.plan} pending={plan.pending_change} endsOn={plan.current_period_end} />}
+      <Referral />
+      <Billing />
       <Receipts />
       <Branding />
       <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 12 }}>
@@ -108,6 +114,7 @@ export default function YourPlanPage() {
 function Receipts() {
   const { token } = useAuth();
   const data = useQuery(api.subscriptionPayments.mine, token ? { token } : 'skip');
+  const billing = useQuery(api.subscriptionPayments.myBillingForReceipts, token ? { token } : 'skip');
   if (!data || data.rows.length === 0) return null;
   return (
     <section aria-label="Payments and receipts" style={{ marginTop: 24 }}>
@@ -123,7 +130,7 @@ function Receipts() {
                 <td style={{ padding: 10 }}>${p.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                 <td style={{ padding: 10 }}>{p.method}</td>
                 <td style={{ padding: 10, textAlign: 'right' }}>
-                  <button className="btn btn-sm btn-secondary" onClick={() => { if (!printReceipt(data.lab_name, p)) toast.error('Allow pop-ups to print the receipt'); }}>Receipt (PDF)</button>
+                  <button className="btn btn-sm btn-secondary" onClick={() => { if (!printReceipt(data.lab_name, p, billing)) toast.error('Allow pop-ups to print the receipt'); }}>Receipt (PDF)</button>
                 </td>
               </tr>
             ))}
@@ -166,6 +173,110 @@ function Branding() {
         </label>
       </div>
       <button className="btn btn-primary btn-sm" style={{ marginTop: 12 }} disabled={busy} onClick={submit}>{busy ? 'Saving…' : 'Save'}</button>
+    </section>
+  );
+}
+
+const boxStyle: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
+
+/** Cancel or move to a cheaper plan when the paid period ends, after seeing what would change. */
+function ChangePlan({ current, pending, endsOn }: { current: PlanId; pending: { kind: string; plan: string | null } | null; endsOn: number | null }) {
+  const { token } = useAuth();
+  const schedule = useMutation(api.subscriptionOps.scheduleChange);
+  const clear = useMutation(api.subscriptionOps.clearChange);
+  const lower = PLAN_IDS.filter(id => PLAN_IDS.indexOf(id) < PLAN_IDS.indexOf(current));
+  const [target, setTarget] = useState<PlanId | ''>('');
+  const preview = useQuery(api.subscriptionOps.previewChange, token && target ? { token, plan: target } : 'skip');
+  const [busy, setBusy] = useState(false);
+  const when = endsOn ? new Date(endsOn).toLocaleDateString() : 'the end of the period';
+
+  const run = async (kind: 'cancel' | 'downgrade') => {
+    if (kind === 'cancel' && !window.confirm(`Cancel your plan on ${when}? Your hubs lock after that.`)) return;
+    setBusy(true);
+    try { await schedule({ token: token!, kind, plan: kind === 'downgrade' ? target || undefined : undefined }); toast.success('Scheduled'); }
+    catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
+  };
+
+  return (
+    <section aria-label="Change or cancel" className="card" style={{ marginTop: 24, padding: 20 }}>
+      <h3 style={{ margin: '0 0 8px' }}>Change or cancel</h3>
+      {pending ? (
+        <div role="status" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', fontSize: 14 }}>
+          <span>{pending.kind === 'cancel' ? `Your plan will be canceled on ${when}.` : `Your plan will change to ${PLANS[pending.plan as PlanId]?.name ?? pending.plan} on ${when}.`}</span>
+          <button className="btn btn-sm btn-secondary" onClick={() => clear({ token: token! }).catch(e => toast.error(errText(e)))}>Keep my plan</button>
+        </div>
+      ) : (
+        <>
+          <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--text-muted)' }}>Changes take effect on {when}, when the period you paid for ends. Nothing is deleted.</p>
+          {lower.length > 0 && (
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end' }}>
+              <label style={{ fontSize: 12, minWidth: 200 }}>Move to a cheaper plan
+                <select style={boxStyle} value={target} onChange={e => setTarget(e.target.value as PlanId | '')}>
+                  <option value="">Choose…</option>
+                  {lower.map(id => <option key={id} value={id}>{PLANS[id].name} (${PLANS[id].price}/mo)</option>)}
+                </select>
+              </label>
+              <button className="btn btn-sm btn-secondary" disabled={busy || !target} onClick={() => run('downgrade')}>Schedule downgrade</button>
+            </div>
+          )}
+          {preview && target && (
+            <ul style={{ margin: '12px 0 0', paddingLeft: 18, fontSize: 13, lineHeight: 1.8 }}>
+              <li>{preview.lostHubs.length ? `You lose: ${preview.lostHubs.join(', ')}.` : 'You keep every hub you have now.'}</li>
+              {preview.peopleOver > 0 && <li>{preview.peopleOver} more active people than the {preview.plan} plan allows; nobody can be added until you are under it.</li>}
+              {preview.samplesOver > 0 && <li>{preview.samplesOver} more samples than {preview.plan} allows; you can't add samples until you are under it.</li>}
+              {preview.freezersOver > 0 && <li>{preview.freezersOver} more freezers than {preview.plan} allows; you can't add freezers until you are under it.</li>}
+            </ul>
+          )}
+          <div style={{ marginTop: 14 }}>
+            <button className="btn btn-sm" style={{ color: 'var(--bad-text)' }} disabled={busy} onClick={() => run('cancel')}>Cancel at the end of the period</button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** A lab's referral code: when another lab joins with it, both get a free month. */
+function Referral() {
+  const { token } = useAuth();
+  const make = useMutation(api.subscriptionOps.myReferral);
+  const [code, setCode] = useState<string | null>(null);
+  return (
+    <section aria-label="Referral" className="card" style={{ marginTop: 24, padding: 20 }}>
+      <h3 style={{ margin: '0 0 4px' }}>Refer a lab, get a free month</h3>
+      <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--text-muted)' }}>When another lab joins LabOS with your code, both labs get 30 days added to their plan.</p>
+      {code
+        ? <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><code style={{ fontSize: 18, fontWeight: 800 }}>{code}</code>
+            <button className="btn btn-sm btn-secondary" onClick={() => { navigator.clipboard?.writeText(code); toast.success('Copied'); }}>Copy</button></div>
+        : <button className="btn btn-sm btn-secondary" onClick={() => make({ token: token! }).then(setCode).catch(e => toast.error(errText(e)))}>Show my code</button>}
+    </section>
+  );
+}
+
+/** Who receipts are made out to, and the tax number printed on them. */
+function Billing() {
+  const { token } = useAuth();
+  const current = useQuery(api.subscriptionOps.myBilling, token ? { token } : 'skip');
+  const save = useMutation(api.subscriptionOps.setBilling);
+  const [f, setF] = useState<{ name: string; address: string; tax_id: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!current) return null;
+  const v = f ?? { name: current.name, address: current.address, tax_id: current.tax_id };
+  const submit = async () => {
+    setBusy(true);
+    try { await save({ token: token!, ...v }); toast.success('Saved'); setF(null); }
+    catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
+  };
+  return (
+    <section aria-label="Billing details" className="card" style={{ marginTop: 24, padding: 20 }}>
+      <h3 style={{ margin: '0 0 4px' }}>Billing details</h3>
+      <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--text-muted)' }}>Printed on your receipts{current.tax_percent ? `; ${current.tax_percent}% tax is included in what you pay` : ''}.</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+        <label style={{ fontSize: 12 }}>Name on receipts<input style={boxStyle} maxLength={100} value={v.name} onChange={e => setF({ ...v, name: e.target.value })} /></label>
+        <label style={{ fontSize: 12 }}>Tax / VAT number<input style={boxStyle} maxLength={40} value={v.tax_id} onChange={e => setF({ ...v, tax_id: e.target.value })} /></label>
+        <label style={{ fontSize: 12, gridColumn: '1 / -1' }}>Address<input style={boxStyle} maxLength={300} value={v.address} onChange={e => setF({ ...v, address: e.target.value })} /></label>
+      </div>
+      <button className="btn btn-primary btn-sm" style={{ marginTop: 12 }} disabled={busy || !f} onClick={submit}>{busy ? 'Saving…' : 'Save'}</button>
     </section>
   );
 }

@@ -90,10 +90,21 @@ export function effectivePlan(sub: SubLike | null | undefined, now = Date.now())
   return sub.plan;
 }
 
-/** Hubs a lab may open. A canceled subscription opens nothing. */
-export function hubsForSubscription(sub: SubLike | null | undefined, now = Date.now()): Hub[] {
+/** A lab that hasn't paid keeps full access this long, with a countdown, before its hubs lock. */
+export const GRACE_DAYS = 7;
+const DAY_MS = 86_400_000;
+
+/** When a "payment due" lab's grace period ends (null if not past due or no start time recorded). */
+export function graceEndsAt(sub: { status: string; past_due_since?: number | null } | null | undefined): number | null {
+  return sub && sub.status === "past_due" && sub.past_due_since ? sub.past_due_since + GRACE_DAYS * DAY_MS : null;
+}
+
+/** Hubs a lab may open. A canceled subscription, or a payment-due one past its grace period, opens nothing. */
+export function hubsForSubscription(sub: (SubLike & { past_due_since?: number | null }) | null | undefined, now = Date.now()): Hub[] {
   if (!sub) return [...HUBS];
   if (sub.status === "canceled") return [];
+  const grace = graceEndsAt(sub);
+  if (grace !== null && grace < now) return [];
   const id = effectivePlan(sub, now);
   if (!id) return [...HUBS];
   // A super admin can switch single hubs on (a favour, a trial) or off for one lab; the rest follows the plan.
@@ -120,3 +131,23 @@ export function priceFor(sub: { plan: string; billing_cycle?: string | null; ext
   const billed = cycle === "annual" ? Math.round(monthly * ANNUAL_MONTHS_BILLED * 100) / 100 : monthly;
   return { monthly: cycle === "annual" ? Math.round((billed / 12) * 100) / 100 : monthly, billed, cycle };
 }
+
+/**
+ * What would change if a lab moved to `target`: hubs it loses and how far its current usage is over the new limits.
+ * Nothing is deleted; anything over a limit just can't grow until the lab is back under it.
+ */
+export function previewDowngrade(target: PlanId, usage: { people: number; samples: number; freezers: number }) {
+  const plan = PLANS[target];
+  const over = (used: number, limit: number | null) => (limit !== null && used > limit ? used - limit : 0);
+  return {
+    plan: plan.name,
+    price: plan.price,
+    hubs: plan.hubs as string[],
+    peopleOver: over(usage.people, plan.seats),
+    samplesOver: over(usage.samples, plan.limits.samples),
+    freezersOver: over(usage.freezers, plan.limits.freezers),
+  };
+}
+
+/** Sort plans by price so "downgrade" and "upgrade" mean what they say. */
+export const planRank = (id: string): number => (isPlanId(id) ? PLAN_IDS.indexOf(id) : -1);
