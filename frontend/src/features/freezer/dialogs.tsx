@@ -75,30 +75,74 @@ export function NameDialog({ title, fieldLabel, initial = '', placeholder, confi
   );
 }
 
-export function FreezerDialog({ initial, onSubmit, onClose }: {
+// Common freezer kinds: picking one fills the name and temperature (both can still be changed or typed).
+const FREEZER_TYPES = [
+  { label: 'ULT freezer (-80 °C)', name: 'ULT Freezer', temp: -80 },
+  { label: '-20 °C freezer', name: '-20 Freezer', temp: -20 },
+  { label: 'Refrigerator (4 °C)', name: 'Refrigerator', temp: 4 },
+  { label: 'LN₂ vapor tank (-150 °C)', name: 'LN₂ Tank', temp: -150 },
+  { label: 'LN₂ liquid tank (-196 °C)', name: 'LN₂ Tank', temp: -196 },
+  { label: 'Room temperature (20 °C)', name: 'Storage Cabinet', temp: 20 },
+];
+const TEMP_CHOICES = [-196, -150, -80, -20, 4, 20];
+const LOCATION_CHOICES = ['Main lab', 'Cold room', 'Core facility', 'Storage room', 'Hallway'];
+const CUSTOM = '__custom__';
+
+export function FreezerDialog({ initial, locations = [], onSubmit, onClose }: {
   initial?: { name: string; location?: string; temperature?: number };
+  /** Locations already used by other freezers, offered in the Location list. */
+  locations?: string[];
   onSubmit: (v: { name: string; location?: string; temperature?: number }) => Promise<void>; onClose: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? '');
   const [location, setLocation] = useState(initial?.location ?? '');
   const [temp, setTemp] = useState(initial?.temperature !== undefined ? String(initial.temperature) : '-80');
+  const [type, setType] = useState(initial ? CUSTOM : '');
+  const [customLoc, setCustomLoc] = useState(() => !!initial?.location && ![...LOCATION_CHOICES, ...locations].includes(initial.location));
+  const [customTemp, setCustomTemp] = useState(() => initial?.temperature !== undefined && !TEMP_CHOICES.includes(initial.temperature));
+  const locationOptions = [...new Set([...LOCATION_CHOICES, ...locations.filter(Boolean)])];
   const { busy, error, run } = useSubmit(
     () => onSubmit({ name, location: location.trim() || undefined, temperature: temp.trim() === '' ? undefined : Number(temp) }), onClose);
+  const pickType = (v: string) => {
+    setType(v);
+    const t = FREEZER_TYPES[Number(v)];
+    if (!t) return; // Custom: leave what is typed
+    setName(t.name); setTemp(String(t.temp)); setCustomTemp(false);
+  };
   return (
     <Modal title={initial ? 'Edit freezer' : 'New freezer'} onClose={onClose}>
       <form onSubmit={run}>
         <div style={field}>
+          <label style={label} htmlFor="fz-type">Type</label>
+          <select id="fz-type" className="form-select" style={{ width: '100%' }} value={type} onChange={e => pickType(e.target.value)}>
+            <option value="">Choose a type…</option>
+            {FREEZER_TYPES.map((t, i) => <option key={t.label} value={i}>{t.label}</option>)}
+            <option value={CUSTOM}>+ Custom…</option>
+          </select>
+        </div>
+        <div style={field}>
           <label style={label} htmlFor="fz-name">Name *</label>
           <input id="fz-name" className="form-input" style={{ width: '100%' }} value={name} maxLength={60} placeholder="e.g. ULT Freezer 1" onChange={e => setName(e.target.value)} />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, ...field }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, ...field }}>
           <div>
             <label style={label} htmlFor="fz-loc">Location</label>
-            <input id="fz-loc" className="form-input" style={{ width: '100%' }} value={location} placeholder="Room 204" onChange={e => setLocation(e.target.value)} />
+            <select id="fz-loc" className="form-select" style={{ width: '100%' }} value={customLoc ? CUSTOM : location}
+              onChange={e => { if (e.target.value === CUSTOM) { setCustomLoc(true); setLocation(''); } else { setCustomLoc(false); setLocation(e.target.value); } }}>
+              <option value="">Not set</option>
+              {locationOptions.map(l => <option key={l} value={l}>{l}</option>)}
+              <option value={CUSTOM}>+ Custom…</option>
+            </select>
+            {customLoc && <input aria-label="Custom location" className="form-input" style={{ width: '100%', marginTop: 8 }} autoFocus value={location} placeholder="e.g. Room 204" onChange={e => setLocation(e.target.value)} />}
           </div>
           <div>
             <label style={label} htmlFor="fz-temp">Temperature (°C)</label>
-            <input id="fz-temp" className="form-input" style={{ width: '100%' }} type="number" value={temp} onChange={e => setTemp(e.target.value)} />
+            <select id="fz-temp" className="form-select" style={{ width: '100%' }} value={customTemp ? CUSTOM : temp}
+              onChange={e => { if (e.target.value === CUSTOM) setCustomTemp(true); else { setCustomTemp(false); setTemp(e.target.value); } }}>
+              {TEMP_CHOICES.map(t => <option key={t} value={String(t)}>{t} °C</option>)}
+              <option value={CUSTOM}>+ Custom…</option>
+            </select>
+            {customTemp && <input aria-label="Custom temperature in °C" className="form-input" style={{ width: '100%', marginTop: 8 }} type="number" step="any" autoFocus value={temp} onChange={e => setTemp(e.target.value)} />}
           </div>
         </div>
         <Footer error={error} busy={busy} disabled={!name.trim() || Number.isNaN(Number(temp))} confirm={initial ? 'Save' : 'Create freezer'} onClose={onClose} />

@@ -371,8 +371,8 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
       ))}
 
       {/* Dialogs */}
-      {dialog?.kind === 'newFreezer' && <FreezerDialog onClose={close} onSubmit={async v => { const id = await m.createFreezer({ token: t, ...v }); setFreezerId(id); }} />}
-      {dialog?.kind === 'editFreezer' && freezer && <FreezerDialog initial={freezer} onClose={close} onSubmit={v => m.updateFreezer({ token: t, id: freezer._id, ...v })} />}
+      {dialog?.kind === 'newFreezer' && <FreezerDialog locations={(freezers ?? []).map(f => f.location ?? "")} onClose={close} onSubmit={async v => { const id = await m.createFreezer({ token: t, ...v }); setFreezerId(id); }} />}
+      {dialog?.kind === 'editFreezer' && freezer && <FreezerDialog initial={freezer} locations={(freezers ?? []).map(f => f.location ?? "")} onClose={close} onSubmit={v => m.updateFreezer({ token: t, id: freezer._id, ...v })} />}
       {dialog?.kind === 'deleteFreezer' && freezer && (
         <ConfirmDelete title="Delete freezer" what={freezer.name} impact={impact} onClose={close}
           onConfirm={async () => { await m.removeFreezer({ token: t, id: freezer._id }); setFreezerId(null); setRackId(null); setBoxId(null); }} />
