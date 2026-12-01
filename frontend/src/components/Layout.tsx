@@ -17,6 +17,7 @@ import { isHub } from '../../convex/hubs';
 import { SearchIcon, AssistantIcon, BellIcon, MoonIcon, SunIcon, MonitorIcon } from './HeaderIcons';
 import { applyViewMode, getViewMode, type ViewMode } from '../lib/viewMode';
 import ViewModeBar from './ViewModeBar';
+import PlanBanner from './PlanBanner';
 
 type Theme = 'dark' | 'light' | 'system';
 
@@ -136,6 +137,7 @@ const NAV_CATEGORIES: NavCategory[] = [
     description: 'Users, audit & settings',
     items: [
       { key: 'users', label: 'Users', icon: '👥', minRole: 'admin' },
+      { key: 'subscriptions', label: 'Subscriptions', icon: '💳', minRole: 'superadmin' },
       { key: 'my-students', label: 'My Students (PI)', icon: '🎓', minRole: 'pi' },
       { key: 'lab-members', label: 'Lab Members (PI)', icon: '🔑', minRole: 'staff', advanced: true },
       { key: 'org-hierarchy', label: 'Org & Sites', icon: '🏢', minRole: 'admin', advanced: true },
@@ -384,7 +386,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
     'freezer-biobank': 'samples', 'labels': 'samples', 'label-printer': 'samples',
     'incidents': 'dashboard', 'reagent-hub': 'incidents', 'capa': 'incidents', 'training-cert': 'incidents',
     'iot-dashboard': 'inventory', 'reagent-cart': 'inventory', 'requests': 'inventory', 'shop': 'inventory', 'chemical-search': 'inventory', 'receiving': 'inventory', 'procurement-hub': 'inventory', 'payment-methods': 'inventory',
-    'audit': 'users', 'org-hierarchy': 'users', 'email-settings': 'users', 'lab-members': 'users',
+    'audit': 'users', 'subscriptions': 'users', 'org-hierarchy': 'users', 'email-settings': 'users', 'lab-members': 'users',
   };
 
   const handleBack = () => {
@@ -640,8 +642,10 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
         </header>
 
         <div className="page-container">
+          <PlanBanner />
           {pageBlocked ? (
-            <LockedHub hub={hubOfPage(activePage) ?? 'this hub'} piName={access.piName} onHome={() => onNavigate('dashboard')} />
+            <LockedHub hub={hubOfPage(activePage) ?? 'this hub'} piName={access.piName} onHome={() => onNavigate('dashboard')}
+              notInPlan={!(access.planHubs ?? []).includes(hubOfPage(activePage) ?? '')} planName={access.planName} />
           ) : children}
         </div>
 

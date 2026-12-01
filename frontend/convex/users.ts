@@ -1,7 +1,7 @@
 import { query, mutation } from "./tenant";
 import type { Id } from "./_generated/dataModel";
 import { v, ConvexError } from "convex/values";
-import { requireAuth, requireRole, hasRole, sanitizeUser } from "./authHelper";
+import { requireAuth, requireRole, hasRole, sanitizeUser, assertSeatFree } from "./authHelper";
 import { issueInvite, NO_PASSWORD } from "./invites";
 import { sha256Hex } from "./cryptoSecrets";
 
@@ -121,6 +121,7 @@ export const create = mutation({
     // Emails are unique across all labs, so check without the lab filter.
     const existing = await ctx.rawDb.query("users").withIndex("by_email", (q) => q.eq("email", email)).first();
     if (existing) throw new ConvexError("A user with this email already exists");
+    await assertSeatFree(ctx, caller.home_lab_id, caller.role);
     const now = Date.now();
     const id = await ctx.db.insert("users", {
       email,
@@ -180,6 +181,8 @@ export const update = mutation({
     if (args.id === caller._id && (args.is_active === false || (args.role && args.role !== target.role))) {
       throw new ConvexError("You cannot deactivate yourself or change your own role");
     }
+    // Turning someone back on takes a seat.
+    if (args.is_active === true && !target.is_active) await assertSeatFree(ctx, target.home_lab_id, caller.role);
     const { id, token: _, ...fields } = args;
     const patch: Record<string, unknown> = { updated_at: Date.now() };
     for (const [key, value] of Object.entries(fields)) {

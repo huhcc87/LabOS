@@ -744,6 +744,18 @@ export default defineSchema({
     created_at: v.number(),
   }).index("by_site", ["site_id"]),
 
+  // ── Subscriptions (one row per lab, managed by super admins; see plans.ts) ──
+  lab_subscriptions: defineTable({
+    lab_id: v.id("labs"),
+    plan: v.string(),            // basic | pro | advanced
+    status: v.string(),          // trialing | active | past_due | canceled
+    seats: v.optional(v.number()), // override of the plan's included people
+    current_period_end: v.optional(v.number()),
+    notes: v.optional(v.string()),
+    updated_by: v.id("users"),
+    updated_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
+
   // ── Lab Members ──────────────────────────────────────────────────────
   lab_memberships: defineTable({
     lab_id: v.id("labs"),
