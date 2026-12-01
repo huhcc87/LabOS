@@ -190,7 +190,7 @@ export const store = mutation({
       // The log names the serial number and when the label was stamped, so each tube can be traced on its own.
       const sn = label?.details.serial ?? details.serial;
       const stamped = label?.details.stamped ?? details.stamped;
-      const tag = `${sn ? ` · SN ${sn}` : ""}${stamped ? ` (labelled ${stamped})` : ""}`;
+      const tag = `${sn ? ` · ${sn}` : ""}${stamped ? ` (labelled ${stamped})` : ""}`;
       const what = oldPath ? `Moved in freezer: ${oldPath} → ${path}${tag}` : `Transferred to freezer: ${path}${tag}`;
       await logMove(ctx, userId, sample.sample_id, oldPath ? "Moved" : "Stored", what, path);
       await logLabel(ctx, userId, code, oldPath ? "Moved" : "Stored", what);

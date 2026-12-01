@@ -62,14 +62,28 @@ const toLab = (d: Doc<'samples'>): LabSample => {
   };
 };
 
-const toArgs = (s: Partial<SampleInput>) => ({
+/**
+ * New metadata = what is already saved, changed only for the fields this call names.
+ * A named field set to empty clears it; a field not named is kept (so a bulk status change can't wipe owner, project, reminder...).
+ */
+const mergeMeta = (cur: Record<string, string>, s: Partial<SampleInput>) => {
+  const out = { ...cur };
+  for (const k of META) {
+    if (!(k in s)) continue;
+    const v = s[k];
+    if (v === undefined || v === '') delete out[k]; else out[k] = v;
+  }
+  return out;
+};
+
+const toArgs = (s: Partial<SampleInput>, cur: Record<string, string> = {}) => ({
   ...(s.sampleId !== undefined ? { sample_id: s.sampleId, name: s.type ? `${s.type} ${s.sampleId}` : s.sampleId } : {}),
   ...(s.type !== undefined ? { type: s.type } : {}),
   ...(s.status !== undefined ? { status: s.status } : {}),
   ...(s.location !== undefined ? { location: s.location } : {}),
   ...(s.date ? { collected_at: new Date(`${s.date}T${s.time || '00:00'}:00`).getTime() } : {}),
   ...(s.barcode !== undefined ? { barcode: s.barcode } : {}),
-  metadata: JSON.stringify(Object.fromEntries(META.filter(k => s[k] !== undefined && s[k] !== '').map(k => [k, s[k]]))),
+  metadata: JSON.stringify(mergeMeta(cur, s)),
 });
 
 /** Samples saved in Convex, shared by the lab and updating live. */
@@ -85,7 +99,7 @@ export function useLabSamples(token: string | null) {
     create: (s: SampleInput) => createM({ token: t, ...toArgs(s), sample_id: s.sampleId, name: s.type ? `${s.type} ${s.sampleId}` : s.sampleId, status: s.status }),
     // Pass sampleId to rename the sample (the server rejects duplicates).
     update: (id: Id<'samples'>, s: Partial<SampleInput>) => {
-      const { name: _name, ...args } = toArgs(s);
+      const { name: _name, ...args } = toArgs(s, parseMeta(rows?.find(r => r._id === id)?.metadata));
       return updateM({ token: t, id, ...args, ...(s.type ? { name: `${s.type} ${s.sampleId ?? ''}`.trim() } : {}) });
     },
     remove: (id: Id<'samples'>) => removeM({ token: t, id }),

@@ -1015,8 +1015,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/Layout.tsx": {
-    "mtime": 1796007244.5025902,
-    "ast_hash": "8a3a0e0de587f67296e13486859ab3b9",
+    "mtime": 1796086196.0151439,
+    "ast_hash": "6c262640ba5e70ce539e85618fd918da",
     "semantic_hash": ""
   },
   "frontend/src/components/MarkdownRenderer.tsx": {
@@ -1725,8 +1725,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/FreezerBiobankPage.tsx": {
-    "mtime": 1796005128.261754,
-    "ast_hash": "a4f49e171f3819d268b3ba6b9d18b093",
+    "mtime": 1796084738.573025,
+    "ast_hash": "e28af360698c8fb66e64dbab0dc06e10",
     "semantic_hash": ""
   },
   "frontend/src/pages/FundingOpportunitiesPage.tsx": {
@@ -1820,8 +1820,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/LabelPrinterPage.tsx": {
-    "mtime": 1796005949.0145032,
-    "ast_hash": "d4c3a38d976eff8a3d36c381a3e0c750",
+    "mtime": 1796085975.115504,
+    "ast_hash": "fb757e9ced73c9cbdfb8a32cdb3646f3",
     "semantic_hash": ""
   },
   "frontend/src/pages/LoginPage.tsx": {
@@ -1915,8 +1915,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/SampleHubPage.tsx": {
-    "mtime": 1796006011.1419344,
-    "ast_hash": "3fde44e568a0fc824acf93119eea3865",
+    "mtime": 1796086270.1826646,
+    "ast_hash": "d6a16984e42d2ff725841264c5a560aa",
     "semantic_hash": ""
   },
   "frontend/src/pages/SecurityDashboardPage.tsx": {
@@ -2530,8 +2530,8 @@
     "semantic_hash": ""
   },
   "frontend/src/features/freezer/dialogs.tsx": {
-    "mtime": 1796004471.5316892,
-    "ast_hash": "6d41281aea7da937dc4defd8926d0174",
+    "mtime": 1796084738.56845,
+    "ast_hash": "d9aafbdf9bcba770d4b944c65cf35bad",
     "semantic_hash": ""
   },
   "frontend/src/lib/errors.ts": {
@@ -2545,8 +2545,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/labels.ts": {
-    "mtime": 1796005958.6303196,
-    "ast_hash": "b74a8535a6b8bf04ee7a92ec810f1ddc",
+    "mtime": 1796085331.740511,
+    "ast_hash": "69a84d4bcb549b6ba1d04418cf369795",
     "semantic_hash": ""
   },
   "frontend/src/features/labels/LocationPicker.tsx": {
@@ -2640,8 +2640,8 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/useLabSamples.ts": {
-    "mtime": 1796005686.0496101,
-    "ast_hash": "e8949fd7ee6eace415d1cea8a0ab28a7",
+    "mtime": 1796086609.2581801,
+    "ast_hash": "af6bd819db35e75873b22b4b888deb94",
     "semantic_hash": ""
   },
   "frontend/tests/unit/tenant.test.ts": {
@@ -3525,8 +3525,18 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/viewMode.ts": {
-    "mtime": 1796007220.1374035,
-    "ast_hash": "5a57fde78b1c510d1cc06f40b0064a68",
+    "mtime": 1796086228.109515,
+    "ast_hash": "71970474ed6f966b0a9ac0fa610aebca",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/ViewModeBar.tsx": {
+    "mtime": 1796086190.1318376,
+    "ast_hash": "fde347a26db2f57015805c656120e518",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/freezerDue.test.ts": {
+    "mtime": 1796086643.318755,
+    "ast_hash": "88fcc61500b4bb5169035dd93fe198f9",
     "semantic_hash": ""
   }
 }

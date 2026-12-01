@@ -16,6 +16,7 @@ import { useHubAccess } from '../lib/useHubAccess';
 import { isHub } from '../../convex/hubs';
 import { SearchIcon, AssistantIcon, BellIcon, MoonIcon, SunIcon, MonitorIcon } from './HeaderIcons';
 import { applyViewMode, getViewMode, type ViewMode } from '../lib/viewMode';
+import ViewModeBar from './ViewModeBar';
 
 type Theme = 'dark' | 'light' | 'system';
 
@@ -393,6 +394,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
   return (
     <div className="app-shell">
+      <ViewModeBar />
       <ErrorBoundary fallback={() => null}><PWAInstallPrompt /></ErrorBoundary>
       {/* Sidebar Overlay for mobile */}
       {sidebarOpen && (

@@ -1109,7 +1109,7 @@ export default function SampleHubPage() {
 
           {/* Samples Table (scrolls sideways on a phone) */}
           <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <table className="stack-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: 'var(--surface2)' }}>
                   <th style={{ padding: 12, width: 40 }}>
@@ -1129,21 +1129,21 @@ export default function SampleHubPage() {
               <tbody>
                 {filteredSamples.map(s => (
                   <tr key={s.id} style={{ borderTop: '1px solid var(--border)', background: selectedSamples.has(s.id) ? 'rgba(34,197,94,0.05)' : 'transparent' }}>
-                    <td style={{ padding: 12 }}>
+                    <td data-label="" style={{ padding: 12 }}>
                       <input type="checkbox" checked={selectedSamples.has(s.id)} onChange={() => toggleSampleSelection(s.id)} style={{ cursor: 'pointer' }} />
                     </td>
-                    <td style={{ padding: 12, fontSize: 14, fontWeight: 600, color: 'var(--accent)' }}>{s.sampleId}</td>
-                    <td style={{ padding: 12, fontSize: 13 }}>{s.type}</td>
-                    <td style={{ padding: 12 }}>
+                    <td data-label="Sample ID" style={{ padding: 12, fontSize: 14, fontWeight: 600, color: 'var(--accent)' }}>{s.sampleId}</td>
+                    <td data-label="Type" style={{ padding: 12, fontSize: 13 }}>{s.type}</td>
+                    <td data-label="Status" style={{ padding: 12 }}>
                       <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600, background: statusColors[s.status]?.bg, color: statusColors[s.status]?.text, border: s.status === 'not collected' ? '1px dashed currentColor' : undefined, whiteSpace: 'nowrap' }}>
                         <span aria-hidden="true">{STATUS_MARK[s.status] ?? '•'}</span> {s.status.charAt(0).toUpperCase() + s.status.slice(1)}
                       </span>
                     </td>
-                    <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{s.location}</td>
-                    <td style={{ padding: 12, fontSize: 13 }}>{s.owner}</td>
-                    <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{s.quantity} {s.unit}</td>
-                    <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{s.date}{s.time ? ` ${s.time}` : ''}{s.method ? <div style={{ fontSize: 11 }}>{s.method}</div> : null}</td>
-                    <td style={{ padding: 12, textAlign: 'right' }}>
+                    <td data-label="Location" style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{s.location}</td>
+                    <td data-label="Owner" style={{ padding: 12, fontSize: 13 }}>{s.owner}</td>
+                    <td data-label="Quantity" style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{s.quantity} {s.unit}</td>
+                    <td data-label="Collected" style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{s.date}{s.time ? ` ${s.time}` : ''}{s.method ? <div style={{ fontSize: 11 }}>{s.method}</div> : null}</td>
+                    <td data-label="" className="stack-actions" style={{ padding: 12, textAlign: 'right' }}>
                       <button className="btn btn-sm btn-secondary" style={{ marginRight: 6, fontSize: 12 }} onClick={() => { setViewSample(s); setEditMode(false); }}>
                         <EmojiIcon glyph="👁️" /> View
                       </button>

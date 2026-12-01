@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { errText } from '../lib/errors';
 import EmojiIcon from '../components/EmojiIcon';
 import Fold from '../components/Fold';
+import { SelectOrCustom } from '../components/SelectOrCustom';
 import { INST_PREFIX, qrValueFor } from '../features/instruments/instrumentQr';
 import { PRESETS, OTHER } from '../features/instruments/InstrumentBooking';
 import { ZEBRA_VENDOR_ID, labelsToZpl, sendZpl, type Dpi } from '../lib/zebraUsb';
@@ -62,6 +63,50 @@ const DEFAULT_FIELDS: LabelField[] = [
   { key: 'concentration', label: 'Concentration', value: '', show: false },
   { key: 'volume', label: 'Volume', value: '', show: false },
 ];
+
+// ─── Drop-down choices for each label field (every list also has "+ Custom…") ───
+const FIELD_OPTIONS: Record<string, string[]> = {
+  type: ['Blood', 'Plasma', 'Serum', 'Whole blood', 'Tissue', 'Biopsy', 'DNA', 'RNA', 'Protein', 'Cell line', 'Urine', 'Saliva', 'Stool', 'Bacterial culture', 'Plasmid'],
+  origin: ['Human', 'Mouse', 'Rat', 'Rabbit', 'Zebrafish', 'Pig', 'Bacterial', 'Yeast', 'Plant', 'Cell culture', 'Synthetic'],
+  purpose: ['Research', 'Diagnostic', 'Long-term storage', 'Control', 'Standard', 'Quality control', 'Training', 'Shipment'],
+  lab: [],
+  storage: ['-80 °C freezer', '-20 °C freezer', '4 °C refrigerator', 'Room temperature', 'Liquid nitrogen', 'Dry ice'],
+  hazard: ['None', 'Biohazard (BSL-1)', 'Biohazard (BSL-2)', 'Biohazard (BSL-3)', 'Flammable', 'Corrosive', 'Toxic', 'Oxidizer', 'Radioactive', 'Carcinogen'],
+  concentration: ['1 mg/mL', '10 mg/mL', '100 ng/µL', '1 M', '100 mM', '10 mM', '1X', '10X'],
+  volume: ['50 µL', '100 µL', '200 µL', '500 µL', '1 mL', '2 mL', '5 mL', '10 mL', '50 mL'],
+};
+
+/** Expiry: quick choices counted from the prep date, or any date. */
+function ExpiryPicker({ value, prep, onChange }: { value: string; prep: string; onChange: (v: string) => void }) {
+  const base = new Date(prep && !Number.isNaN(Date.parse(prep)) ? prep : Date.now());
+  const add = (days: number) => { const d = new Date(base); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); };
+  const presets = ([[30, '30 days'], [90, '90 days'], [180, '180 days'], [365, '1 year'], [730, '2 years']] as const).map(([d, l]) => ({ v: add(d), l: `${l} (${add(d)})` }));
+  const [custom, setCustom] = useState(false);
+  const isCustom = custom || (!!value && !presets.some(p => p.v === value));
+  const box: React.CSSProperties = { padding: '5px 8px', borderRadius: 4, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 12, width: '100%' };
+  return (
+    <div style={{ display: 'grid', gap: 4 }}>
+      <select aria-label="Expiry" value={isCustom ? '__custom__' : value} style={box}
+        onChange={e => { if (e.target.value === '__custom__') setCustom(true); else { setCustom(false); onChange(e.target.value); } }}>
+        <option value="">No expiry</option>
+        {presets.map(p => <option key={p.v} value={p.v}>{p.l}</option>)}
+        <option value="__custom__">+ Custom date…</option>
+      </select>
+      {isCustom && <input type="date" aria-label="Custom expiry date" value={value} onChange={e => onChange(e.target.value)} style={box} />}
+    </div>
+  );
+}
+
+/** The value box for one label field: a drop-down with a custom entry where there are common choices, a date picker for dates. */
+function FieldValue({ f, extra, prep, onChange }: { f: LabelField; extra?: string[]; prep: string; onChange: (v: string) => void }) {
+  const box: React.CSSProperties = { padding: '5px 8px', borderRadius: 4, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 12, width: '100%' };
+  if (f.key === 'date') return <input type="date" aria-label={f.label} value={f.value} onChange={e => onChange(e.target.value)} style={box} />;
+  if (f.key === 'expiry') return <ExpiryPicker value={f.value} prep={prep} onChange={onChange} />;
+  const base = FIELD_OPTIONS[f.key];
+  const opts = base ? [...new Set([...(extra ?? []), ...base])] : undefined;
+  if (!opts?.length) return <input value={f.value} placeholder={`${f.label.toLowerCase()}…`} onChange={e => onChange(e.target.value)} style={box} />;
+  return <SelectOrCustom label={f.label} noneLabel="Not set" options={f.value && !opts.includes(f.value) ? [f.value, ...opts] : opts} value={f.value} onChange={onChange} style={{ fontSize: 12 }} />;
+}
 
 // ─── Presets by entity type ───────────────────────────────────────────────────
 const ENTITY_PRESETS: Record<string, { label: string; emoji: string; fields: Partial<Record<string, { value?: string; show?: boolean }>> }> = {
@@ -318,7 +363,7 @@ function LabelInner({
           ))}
           {serial && (
             <div style={{ fontSize: sz(typo.fieldPt), fontWeight: 700, lineHeight: typo.lineHeight, color: typo.fieldColor, fontFamily: FONT_FAMILIES.mono.css }}>
-              SN {serial}{stamp ? ` · ${stamp}` : ''}
+              {serial}{stamp ? ` · ${stamp}` : ''}
             </div>
           )}
           </div>
@@ -364,7 +409,9 @@ function StyleSlider({ label, value, min, max, step, onChange }: { label: string
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function LabelPrinterPage() {
-  const { token, hasRole } = useAuth();
+  const { token, hasRole, user } = useAuth();
+  const labFreezers = useQuery(api.freezer.list, token ? { token } : 'skip');
+  const myName: string = user?.full_name || '';
   // Instrument codes (Equipment): managers/admins pick an instrument; its label opens that instrument's booking when scanned.
   const canMakeInstrumentCodes = hasRole('manager');
   const instData = useQuery(api.instrumentBooking.overview, token && canMakeInstrumentCodes ? { token } : 'skip');
@@ -413,6 +460,11 @@ export default function LabelPrinterPage() {
   const [copies, setCopies] = useState(draft.copies ?? 1);
   // Serial numbers (1/100, 2/100 …), each with its own date and time.
   const [serialOn, setSerialOn] = useState(false);
+  const [serialPrefix, setSerialPrefix] = useState('SN');
+  const [serialFirst, setSerialFirst] = useState('1');
+  const [serialDigits, setSerialDigits] = useState('4'); // 0001
+  const [serialShowTotal, setSerialShowTotal] = useState(true); // 0001/0005
+  const [serialStamp, setSerialStamp] = useState(false); // date and time on each label
   const [serialStart, setSerialStart] = useState(() => fmtStamp(new Date()).replace(' ', 'T'));
   const [serialStep, setSerialStep] = useState('0');
   const [typo, setTypo] = useState<Typography>(withTypoDefaults(draft.typo));
@@ -518,7 +570,7 @@ export default function LabelPrinterPage() {
       const zpl = labelsToZpl(
         labelsToPrint.map(l => ({ code: l.uid, lines: [
           ...l.fields.filter(f => f.show && f.value.trim()).map(f => (f.key === 'name' ? f.value.trim() : `${f.label}: ${f.value.trim()}`)),
-          ...(l.serial ? [`SN ${l.serial}${l.stamp ? ` ${l.stamp}` : ''}`] : []),
+          ...(l.serial ? [`${l.serial}${l.stamp ? ` ${l.stamp}` : ''}`] : []),
         ] })),
         { widthMm: size.widthMm, heightMm: size.heightMm, dpi, qr: showQr, barcode: showBarcode, brand: brand.trim() || undefined },
       );
@@ -627,11 +679,19 @@ export default function LabelPrinterPage() {
 
   // Generate the sheet/roll for printing
   // Serial numbers: label i of n reads "SN 3/100" with its own date and time; its code is unique either way.
+  const firstNo = Math.max(0, Math.floor(Number(serialFirst)) || 0);
+  const digits = Math.min(12, Math.max(1, Math.floor(Number(serialDigits)) || 1));
+  const numFor = (i: number) => String(firstNo + i).padStart(digits, '0');
   const serialInfo = (i: number, n: number): { serial?: string; stamp?: string } => {
     if (!serialOn) return {};
-    const start = new Date(serialStart).getTime();
-    const base = Number.isNaN(start) ? Date.now() : start;
-    return { serial: `${i + 1}/${n}`, stamp: fmtStamp(new Date(base + i * (Number(serialStep) || 0) * 60_000)) };
+    const num = serialShowTotal ? `${numFor(i)}/${numFor(n - 1)}` : numFor(i);
+    const out: { serial?: string; stamp?: string } = { serial: `${serialPrefix.trim()} ${num}`.trim() };
+    if (serialStamp) {
+      const start = new Date(serialStart).getTime();
+      const base = Number.isNaN(start) ? Date.now() : start;
+      out.stamp = fmtStamp(new Date(base + i * (Number(serialStep) || 0) * 60_000));
+    }
+    return out;
   };
   const labelsToPrint: { uid: string; fields: LabelField[]; serial?: string; stamp?: string }[] = batch.length
     ? batch.map((b, i) => ({
@@ -640,7 +700,8 @@ export default function LabelPrinterPage() {
         ...serialInfo(i, batch.length),
       }))
     : Array.from({ length: copies }, (_, i) => ({
-        uid: copies === 1 ? uid : `${uid}-${(i + 1).toString().padStart(Math.max(2, String(copies).length), '0')}`,
+        // The code's number follows the serial format (start, digits) when serial numbers are on, so code and label agree.
+        uid: copies === 1 && !serialOn ? uid : `${uid}-${serialOn ? numFor(i) : (i + 1).toString().padStart(Math.max(2, String(copies).length), '0')}`,
         fields,
         ...serialInfo(i, copies),
       }));
@@ -1134,8 +1195,9 @@ export default function LabelPrinterPage() {
                   <input type="checkbox" checked={f.show} onChange={e => updateField(f.key, { show: e.target.checked })} />
                   <input value={f.label} onChange={e => updateField(f.key, { label: e.target.value })}
                     style={{ padding: '5px 8px', borderRadius: 4, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text-muted)', fontSize: 11, fontWeight: 600 }} />
-                  <input value={f.value} placeholder={`${f.label.toLowerCase()}…`} onChange={e => updateField(f.key, { value: e.target.value })}
-                    style={{ padding: '5px 8px', borderRadius: 4, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 12 }} />
+                  <FieldValue f={f} prep={fields.find(x => x.key === 'date')?.value ?? ''}
+                    extra={f.key === 'storage' ? (labFreezers ?? []).map(z => z.name) : f.key === 'owner' ? [myName].filter(Boolean) : undefined}
+                    onChange={v => updateField(f.key, { value: v })} />
                 </div>
               ))}
             </div>
@@ -1178,25 +1240,61 @@ export default function LabelPrinterPage() {
             </p>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, marginTop: 12, cursor: 'pointer' }}>
               <input type="checkbox" checked={serialOn} onChange={e => setSerialOn(e.target.checked)} />
-              Serial numbers (1/{labelsToPrint.length}, 2/{labelsToPrint.length} …) with date and time
+              Serial number on each label
+              {serialOn && labelsToPrint[0]?.serial && <span style={{ color: 'var(--text-muted)' }}> (first: {labelsToPrint[0].serial}, last: {labelsToPrint[labelsToPrint.length - 1].serial})</span>}
             </label>
-            {serialOn && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 8 }}>
-                <div>
-                  <label style={{ fontSize: 11, color: 'var(--text-muted)' }}>First label date and time</label>
-                  <input type="datetime-local" value={serialStart} onChange={e => setSerialStart(e.target.value)}
-                    style={{ width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }} />
+            {serialOn && (() => {
+              const inp: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
+              const lab: React.CSSProperties = { fontSize: 11, color: 'var(--text-muted)' };
+              const chk = (on: boolean, set: (v: boolean) => void, text: string) => (
+                <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, cursor: 'pointer' }}>
+                  <input type="checkbox" checked={on} onChange={e => set(e.target.checked)} /> {text}
+                </label>
+              );
+              const DIGIT_CHOICES = [1, 2, 3, 4, 5, 6, 7, 8];
+              return (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 8 }}>
+                  <div>
+                    <label style={lab}>Text before the number</label>
+                    <input value={serialPrefix} maxLength={12} placeholder="SN (or leave empty)" onChange={e => setSerialPrefix(e.target.value)} style={inp} />
+                  </div>
+                  <div>
+                    <label style={lab}>Start at</label>
+                    <input type="number" min={0} value={serialFirst} onChange={e => setSerialFirst(e.target.value)} style={inp} />
+                  </div>
+                  <div>
+                    <label style={lab}>Number of digits</label>
+                    <select value={DIGIT_CHOICES.includes(Number(serialDigits)) ? serialDigits : 'custom'} style={inp}
+                      onChange={e => setSerialDigits(e.target.value === 'custom' ? '9' : e.target.value)}>
+                      {DIGIT_CHOICES.map(d => <option key={d} value={d}>{d} digit{d > 1 ? 's' : ''} ({String(1).padStart(d, '0')})</option>)}
+                      <option value="custom">Custom…</option>
+                    </select>
+                    {!DIGIT_CHOICES.includes(Number(serialDigits)) && (
+                      <input type="number" min={1} max={12} aria-label="Custom number of digits" value={serialDigits} onChange={e => setSerialDigits(e.target.value)} style={{ ...inp, marginTop: 6 }} />
+                    )}
+                  </div>
+                  <div style={{ gridColumn: '1 / -1', display: 'grid', gap: 6 }}>
+                    {chk(serialShowTotal, setSerialShowTotal, 'Show the total after the number (e.g. 0001/0005)')}
+                    {chk(serialStamp, setSerialStamp, 'Print a date and time on each label')}
+                  </div>
+                  {serialStamp && (
+                    <>
+                      <div>
+                        <label style={lab}>First label date and time</label>
+                        <input type="datetime-local" value={serialStart} onChange={e => setSerialStart(e.target.value)} style={inp} />
+                      </div>
+                      <div>
+                        <label style={lab}>Minutes between labels</label>
+                        <input type="number" min={0} max={10080} value={serialStep} onChange={e => setSerialStep(e.target.value)} style={inp} />
+                      </div>
+                    </>
+                  )}
+                  <p style={{ gridColumn: '1 / -1', fontSize: 11, color: 'var(--text-muted)', margin: 0 }}>
+                    Numbers run from the start for as many copies as you print. Each label has its own number and QR code, so every tube can be traced on its own.
+                  </p>
                 </div>
-                <div>
-                  <label style={{ fontSize: 11, color: 'var(--text-muted)' }}>Minutes between labels</label>
-                  <input type="number" min={0} max={10080} value={serialStep} onChange={e => setSerialStep(e.target.value)}
-                    style={{ width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }} />
-                </div>
-                <p style={{ gridColumn: '1 / -1', fontSize: 11, color: 'var(--text-muted)', margin: 0 }}>
-                  Each label gets its own serial number, time and QR code, so every tube can be traced on its own.
-                </p>
-              </div>
-            )}
+              );
+            })()}
           </div>
 
         </div>

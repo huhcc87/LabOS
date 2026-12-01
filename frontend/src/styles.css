@@ -3191,3 +3191,15 @@ button:disabled { cursor: not-allowed; }
 .export-menu > div { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; min-width: 250px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
 .export-item { display: block; width: 100%; text-align: left; background: none; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: var(--text); cursor: pointer; }
 .export-item:hover, .export-item:focus-visible { background: var(--surface2); }
+
+/* Tables that turn into stacked cards on phone layouts (add className="stack-table" and data-label on each td). */
+@media (max-width: 768px) {
+  .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; box-sizing: border-box; }
+  .stack-table thead { display: none; }
+  .stack-table tr { padding: 8px 4px; }
+  .stack-table td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 12px !important; text-align: right !important; }
+  .stack-table td::before { content: attr(data-label); flex: 0 0 auto; font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: left; }
+  .stack-table td[data-label=""]::before { content: none; }
+  .stack-table td.stack-actions { flex-wrap: wrap; justify-content: flex-start; }
+  .stack-table td[colspan] { display: block; text-align: center !important; }
+}

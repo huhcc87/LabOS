@@ -15,6 +15,9 @@ const TRUE_TERM = '(min-width: 0px)';
 const FALSE_TERM = '(min-width: 99999px)';
 
 export const getViewMode = (): ViewMode => {
+  // Escape hatch: opening the site with ?view=auto (or mobile / desktop) sets it.
+  const asked = new URLSearchParams(window.location.search).get('view');
+  if (asked === 'auto' || asked === 'mobile' || asked === 'desktop') localStorage.setItem(KEY, asked);
   const v = localStorage.getItem(KEY);
   return v === 'mobile' || v === 'desktop' ? v : 'auto';
 };
@@ -56,12 +59,8 @@ export function applyViewMode(mode: ViewMode) {
   localStorage.setItem(KEY, mode);
   document.documentElement.dataset.view = mode;
   setViewport(mode);
-  // Phone layout on a wide screen: show it as a phone-width column in the middle.
-  const s = document.documentElement.style;
-  s.maxWidth = mode === 'mobile' ? '430px' : '';
-  s.margin = mode === 'mobile' ? '0 auto' : '';
-  s.boxShadow = mode === 'mobile' ? '0 0 0 1px var(--border, #333), 0 0 40px rgba(0,0,0,0.35)' : '';
   rewriteQueries(mode);
+  window.dispatchEvent(new Event('labos-view'));
   // Styles added later (lazy pages) get the same treatment.
   if (!watching) {
     watching = true;
