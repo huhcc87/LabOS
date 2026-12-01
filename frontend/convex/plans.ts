@@ -1,8 +1,9 @@
 /**
- * Subscription plans. A lab is on one plan; the plan decides which hubs the lab can open and how many active people it includes.
- * Shared by the Convex functions (enforcement) and the frontend (pricing table, padlocks) so both agree.
+ * Subscription plans. A lab is on one plan; the plan decides which hubs the lab can open, how many active people
+ * it includes, and how much it can store. Shared by the Convex functions (enforcement) and the frontend
+ * (pricing table, padlocks, meters) so both agree.
  *
- * Price is per lab per month, in US dollars. Billing itself is recorded by a super admin for now
+ * Price is per lab per month, in US dollars. Payments are recorded by a super admin for now
  * (ponytail: no automatic card charging yet; add Stripe Billing when the domain and Stripe products exist).
  */
 import { HUBS, type Hub } from "./hubs";
@@ -15,6 +16,7 @@ export interface Plan {
   name: string;
   price: number;           // USD per lab per month
   seats: number | null;    // active people included; null = unlimited
+  limits: { samples: number | null; freezers: number | null }; // null = unlimited
   hubs: Hub[];
   features: string[];      // what the pricing table lists
 }
@@ -22,6 +24,7 @@ export interface Plan {
 export const PLANS: Record<PlanId, Plan> = {
   basic: {
     id: "basic", name: "Basic", price: 100, seats: 5,
+    limits: { samples: 500, freezers: 2 },
     hubs: ["Lab Hub", "Sample Hub"],
     features: [
       "Protocols, SOPs and lab notebook",
@@ -29,11 +32,12 @@ export const PLANS: Record<PlanId, Plan> = {
       "Samples, projects and chain of custody",
       "Freezer / biobank map and expiry reminders",
       "QR / barcode labels and scanning",
-      "Up to 5 active people",
+      "Up to 5 active people, 500 samples, 2 freezers",
     ],
   },
   pro: {
     id: "pro", name: "Pro", price: 150, seats: 15,
+    limits: { samples: 5000, freezers: 10 },
     hubs: ["Lab Hub", "Sample Hub", "Resources", "Safety & Quality"],
     features: [
       "Everything in Basic",
@@ -42,11 +46,12 @@ export const PLANS: Record<PlanId, Plan> = {
       "IoT sensors and freezer temperature alerts",
       "Video lab meetings with notes",
       "Safety, compliance, CAPA and training records",
-      "Up to 15 active people",
+      "Up to 15 active people, 5,000 samples, 10 freezers",
     ],
   },
   advanced: {
     id: "advanced", name: "Advanced", price: 200, seats: null,
+    limits: { samples: null, freezers: null },
     hubs: [...HUBS],
     features: [
       "Everything in Pro",
@@ -54,22 +59,60 @@ export const PLANS: Record<PlanId, Plan> = {
       "Grant budgets, deadlines and biosketches",
       "Reports and analytics across the lab",
       "SOP and protocol sharing with collaborator labs",
-      "Unlimited active people and priority support",
+      "Unlimited people, samples and freezers, priority support",
     ],
   },
 };
 
 export const SUB_STATUSES = ["trialing", "active", "past_due", "canceled"] as const;
 export type SubStatus = (typeof SUB_STATUSES)[number];
+export const BILLING_CYCLES = ["monthly", "annual"] as const;
+export type BillingCycle = (typeof BILLING_CYCLES)[number];
+
+/** A new lab starts on a Pro trial this long; if nobody pays it falls back to Basic. */
+export const TRIAL_DAYS = 14;
+/** Annual billing pays for 10 months and gets 12. */
+export const ANNUAL_MONTHS_BILLED = 10;
+/** Add-on: each extra person beyond the plan's seats, per month. */
+export const EXTRA_SEAT_PRICE = 10;
 
 export const isPlanId = (p: string): p is PlanId => (PLAN_IDS as readonly string[]).includes(p);
 
+interface SubLike { plan: string; status: string; current_period_end?: number | null }
+
 /**
- * Hubs a lab may open. A lab with no plan recorded keeps every hub (existing labs are not locked out
- * until a super admin assigns a plan). A canceled subscription opens nothing.
+ * What a lab actually gets right now. A trial that has run out and was never paid falls back to Basic;
+ * a lab with no plan recorded is untouched (existing labs aren't locked out until a super admin assigns one).
  */
-export function hubsForSubscription(sub: { plan: string; status: string } | null | undefined): Hub[] {
+export function effectivePlan(sub: SubLike | null | undefined, now = Date.now()): PlanId | null {
+  if (!sub || !isPlanId(sub.plan)) return null;
+  if (sub.status === "trialing" && sub.current_period_end && sub.current_period_end < now) return "basic";
+  return sub.plan;
+}
+
+/** Hubs a lab may open. A canceled subscription opens nothing. */
+export function hubsForSubscription(sub: SubLike | null | undefined, now = Date.now()): Hub[] {
   if (!sub) return [...HUBS];
   if (sub.status === "canceled") return [];
-  return isPlanId(sub.plan) ? PLANS[sub.plan].hubs : [...HUBS];
+  const id = effectivePlan(sub, now);
+  return id ? PLANS[id].hubs : [...HUBS];
+}
+
+/** People allowed: the plan's seats (or an override) plus any paid extra seats; null = unlimited. */
+export function seatLimit(sub: (SubLike & { seats?: number | null; extra_seats?: number | null }) | null | undefined, now = Date.now()): number | null {
+  const id = effectivePlan(sub, now);
+  if (!sub || !id) return null;
+  const base = sub.seats ?? PLANS[id].seats;
+  return base === null ? null : base + (sub.extra_seats ?? 0);
+}
+
+/** What a lab pays: the plan, add-on seats, annual discount and any coupon. */
+export function priceFor(sub: { plan: string; billing_cycle?: string | null; extra_seats?: number | null; discount_percent?: number | null }) {
+  if (!isPlanId(sub.plan)) return { monthly: 0, billed: 0, cycle: "monthly" as BillingCycle };
+  const cycle: BillingCycle = sub.billing_cycle === "annual" ? "annual" : "monthly";
+  const list = PLANS[sub.plan].price + (sub.extra_seats ?? 0) * EXTRA_SEAT_PRICE;
+  const off = 1 - Math.min(100, Math.max(0, sub.discount_percent ?? 0)) / 100;
+  const monthly = Math.round(list * off * 100) / 100;
+  const billed = cycle === "annual" ? Math.round(monthly * ANNUAL_MONTHS_BILLED * 100) / 100 : monthly;
+  return { monthly: cycle === "annual" ? Math.round((billed / 12) * 100) / 100 : monthly, billed, cycle };
 }

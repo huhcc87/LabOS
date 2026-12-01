@@ -82,6 +82,7 @@ import type * as sops from "../sops.js";
 import type * as stockAlerts from "../stockAlerts.js";
 import type * as stockImport from "../stockImport.js";
 import type * as stripe from "../stripe.js";
+import type * as subscriptionEmail from "../subscriptionEmail.js";
 import type * as subscriptions from "../subscriptions.js";
 import type * as suppliers from "../suppliers.js";
 import type * as swarmFeedback from "../swarmFeedback.js";
@@ -176,6 +177,7 @@ declare const fullApi: ApiFromModules<{
   stockAlerts: typeof stockAlerts;
   stockImport: typeof stockImport;
   stripe: typeof stripe;
+  subscriptionEmail: typeof subscriptionEmail;
   subscriptions: typeof subscriptions;
   suppliers: typeof suppliers;
   swarmFeedback: typeof swarmFeedback;

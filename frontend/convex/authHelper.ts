@@ -7,7 +7,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import type { Doc } from "./_generated/dataModel";
 import { DEFAULT_HUBS, type Hub } from "./hubs";
-import { PLANS, hubsForSubscription, isPlanId } from "./plans";
+import { PLANS, effectivePlan, hubsForSubscription, isPlanId, seatLimit } from "./plans";
 import { sha256Hex } from "./cryptoSecrets";
 
 /**
@@ -105,12 +105,30 @@ export function hubGuard(hub: Hub) {
 export async function assertSeatFree(ctx: QueryCtx | MutationCtx, labId: Id<"labs"> | undefined, callerRole: string) {
   if (callerRole === "superadmin" || !labId) return;
   const sub = await ctx.db.query("lab_subscriptions").withIndex("by_lab", (q) => q.eq("lab_id", labId)).first();
-  if (!sub || !isPlanId(sub.plan)) return;
-  const limit = sub.seats ?? PLANS[sub.plan].seats;
-  if (limit === null) return;
+  const limit = seatLimit(sub);
+  const eff = effectivePlan(sub);
+  if (!sub || !eff || limit === null) return;
   const people = await ctx.db.query("users").withIndex("by_home_lab", (q) => q.eq("home_lab_id", labId)).collect();
   if (people.filter((u) => u.is_active).length >= limit) {
-    throw new ConvexError(`Your lab's ${PLANS[sub.plan].name} plan includes ${limit} active people and all are in use. Deactivate someone, or ask your administrator to upgrade.`);
+    throw new ConvexError(`Your lab's ${PLANS[eff].name} plan includes ${limit} active people and all are in use. Deactivate someone, add seats, or ask your administrator to upgrade.`);
+  }
+}
+
+/**
+ * Storing more samples or freezers than the plan allows is blocked with a clear message.
+ * Super admins and labs with no plan recorded are never limited.
+ */
+export async function assertWithinLimit(ctx: QueryCtx | MutationCtx, user: Pick<Doc<"users">, "role" | "home_lab_id">, kind: "samples" | "freezers") {
+  if (user.role === "superadmin" || !user.home_lab_id) return;
+  const labId = user.home_lab_id;
+  const sub = await ctx.db.query("lab_subscriptions").withIndex("by_lab", (q) => q.eq("lab_id", labId)).first();
+  const eff = effectivePlan(sub);
+  if (!sub || !eff || sub.status === "canceled") return;
+  const limit = PLANS[eff].limits[kind];
+  if (limit === null) return;
+  const used = (await ctx.db.query(kind).take(limit)).length;
+  if (used >= limit) {
+    throw new ConvexError(`Your lab's ${PLANS[eff].name} plan includes ${limit} ${kind} and all are used. Ask your administrator to upgrade.`);
   }
 }
 

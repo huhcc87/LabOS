@@ -25,6 +25,7 @@ const SafetyHubPage          = lazy(() => import('./pages/SafetyHubPage'));
 const CollaborationHubPage   = lazy(() => import('./pages/CollaborationHubPage'));
 const AdminHubPage           = lazy(() => import('./pages/AdminHubPage'));
 const SubscriptionsPage      = lazy(() => import('./pages/SubscriptionsPage'));
+const YourPlanPage           = lazy(() => import('./pages/YourPlanPage'));
 const ExperimentsHubPage     = lazy(() => import('./pages/ExperimentsHubPage'));
 const ProcurementHubPage     = lazy(() => import('./pages/ProcurementHubPage'));
 const ClinicalResearchHubPage= lazy(() => import('./pages/ClinicalResearchHubPage'));
@@ -203,6 +204,7 @@ function AppInner() {
       // Admin Hub
       case 'users': return <AdminHubPage />;
       case 'subscriptions': return <SubscriptionsPage />;
+      case 'your-plan': return <YourPlanPage />;
       case 'reminders': return <AdminHubPage />;
       case 'notifications': return <AdminHubPage />;
       case 'files': return <AdminHubPage />;

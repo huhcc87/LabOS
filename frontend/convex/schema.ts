@@ -750,11 +750,35 @@ export default defineSchema({
     plan: v.string(),            // basic | pro | advanced
     status: v.string(),          // trialing | active | past_due | canceled
     seats: v.optional(v.number()), // override of the plan's included people
+    extra_seats: v.optional(v.number()), // add-on: people beyond the plan, billed per seat
+    billing_cycle: v.optional(v.string()), // monthly | annual (annual = 2 months free)
+    discount_percent: v.optional(v.number()), // coupon / agreed discount, 0-100
+    coupon: v.optional(v.string()),
     current_period_end: v.optional(v.number()),
+    reminded_stage: v.optional(v.string()), // last renewal reminder sent: "7" | "1" | "due"
     notes: v.optional(v.string()),
     updated_by: v.id("users"),
     updated_at: v.number(),
   }).index("by_lab", ["lab_id"]),
+
+  // Who changed which lab's plan, and when (super admins only).
+  subscription_events: defineTable({
+    lab_id: v.id("labs"),
+    actor_id: v.optional(v.id("users")),
+    action: v.string(),   // set | clear | trial | request | downgrade
+    summary: v.string(),
+    at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_at", ["at"]),
+
+  // A PI asking for a different plan; a super admin answers it on the Subscriptions page.
+  upgrade_requests: defineTable({
+    lab_id: v.id("labs"),
+    requested_by: v.id("users"),
+    plan: v.string(),
+    note: v.optional(v.string()),
+    status: v.string(),   // pending | done | declined
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_status", ["status"]),
 
   // ── Lab Members ──────────────────────────────────────────────────────
   lab_memberships: defineTable({

@@ -10,4 +10,6 @@ crons.interval("meeting reminders", { minutes: 5 }, internal.meetings.sendRemind
 crons.interval("booking reminders", { hours: 1 }, internal.instrumentBooking.sendReminders, {});
 // Drop expired sign-in sessions and old rate-limit counters.
 crons.interval("security cleanup", { hours: 6 }, internal.security.cleanup, {});
+// Trial-ending, renewal and payment-due reminders to each lab's PI.
+crons.interval("plan reminders", { hours: 24 }, internal.subscriptions.sendRenewalReminders, {});
 export default crons;

@@ -23,3 +23,32 @@ describe('subscription plans', () => {
     expect(hubsForSubscription({ plan: 'advanced', status: 'canceled' })).toEqual([]);
   });
 });
+
+import { effectivePlan, seatLimit, priceFor } from '../../convex/plans';
+
+describe('trials, seats and prices', () => {
+  const now = new Date('2026-12-01T00:00:00').getTime();
+  const DAY = 86_400_000;
+
+  it('falls back to Basic when a trial has run out unpaid', () => {
+    expect(effectivePlan({ plan: 'pro', status: 'trialing', current_period_end: now + DAY }, now)).toBe('pro');
+    expect(effectivePlan({ plan: 'pro', status: 'trialing', current_period_end: now - DAY }, now)).toBe('basic');
+    expect(effectivePlan({ plan: 'pro', status: 'active', current_period_end: now - DAY }, now)).toBe('pro');
+  });
+
+  it('adds paid extra seats to the plan, and leaves Advanced unlimited', () => {
+    expect(seatLimit({ plan: 'basic', status: 'active', extra_seats: 3 })).toBe(8);
+    expect(seatLimit({ plan: 'basic', status: 'active', seats: 10 })).toBe(10);
+    expect(seatLimit({ plan: 'advanced', status: 'active', extra_seats: 3 })).toBeNull();
+    expect(seatLimit(null)).toBeNull();
+  });
+
+  it('prices add-on seats, coupons and annual billing', () => {
+    expect(priceFor({ plan: 'pro' }).monthly).toBe(150);
+    expect(priceFor({ plan: 'basic', extra_seats: 2 }).monthly).toBe(120);
+    expect(priceFor({ plan: 'pro', discount_percent: 20 }).monthly).toBe(120);
+    const annual = priceFor({ plan: 'advanced', billing_cycle: 'annual' });
+    expect(annual.billed).toBe(2000); // 10 months for 12
+    expect(annual.monthly).toBeCloseTo(166.67, 2);
+  });
+});
