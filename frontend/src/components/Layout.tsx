@@ -17,6 +17,7 @@ import { isHub } from '../../convex/hubs';
 import { SearchIcon, AssistantIcon, BellIcon, MoonIcon, SunIcon, MonitorIcon } from './HeaderIcons';
 import { applyViewMode, getViewMode, type ViewMode } from '../lib/viewMode';
 import ViewModeBar from './ViewModeBar';
+import PlanBanner from './PlanBanner';
 
 type Theme = 'dark' | 'light' | 'system';
 
@@ -136,6 +137,8 @@ const NAV_CATEGORIES: NavCategory[] = [
     description: 'Users, audit & settings',
     items: [
       { key: 'users', label: 'Users', icon: '👥', minRole: 'admin' },
+      { key: 'subscriptions', label: 'Subscriptions', icon: '💳', minRole: 'superadmin' },
+      { key: 'your-plan', label: 'Your plan', icon: '🪪', minRole: 'admin' },
       { key: 'my-students', label: 'My Students (PI)', icon: '🎓', minRole: 'pi' },
       { key: 'lab-members', label: 'Lab Members (PI)', icon: '🔑', minRole: 'staff', advanced: true },
       { key: 'org-hierarchy', label: 'Org & Sites', icon: '🏢', minRole: 'admin', advanced: true },
@@ -170,6 +173,8 @@ interface LayoutProps {
 
 export function Layout({ activePage, onNavigate, children }: LayoutProps) {
   const { user, token, logout, hasRole } = useAuth();
+  // The lab's own name and logo, shown under the LabOS brand (set by its PI on Your plan).
+  const myLab = useQuery(api.labsAdmin.current, token ? { token } : 'skip');
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('labos_theme') as Theme) || 'light');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -384,7 +389,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
     'freezer-biobank': 'samples', 'labels': 'samples', 'label-printer': 'samples',
     'incidents': 'dashboard', 'reagent-hub': 'incidents', 'capa': 'incidents', 'training-cert': 'incidents',
     'iot-dashboard': 'inventory', 'reagent-cart': 'inventory', 'requests': 'inventory', 'shop': 'inventory', 'chemical-search': 'inventory', 'receiving': 'inventory', 'procurement-hub': 'inventory', 'payment-methods': 'inventory',
-    'audit': 'users', 'org-hierarchy': 'users', 'email-settings': 'users', 'lab-members': 'users',
+    'audit': 'users', 'subscriptions': 'users', 'your-plan': 'users', 'org-hierarchy': 'users', 'email-settings': 'users', 'lab-members': 'users',
   };
 
   const handleBack = () => {
@@ -415,6 +420,12 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
           <span className="brand-name">LabOS <span className="brand-version">v3</span></span>
           <span className="brand-home-hint" aria-hidden="true"><EmojiIcon glyph="🏠" size={14} /></span>
         </button>
+        {myLab?.lab && (myLab.lab.logo_url || myLab.lab.name) && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px 10px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>
+            {myLab.lab.logo_url && <img src={myLab.lab.logo_url} alt="" referrerPolicy="no-referrer" style={{ height: 24, maxWidth: 80, objectFit: 'contain' }} />}
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{myLab.lab.name}</span>
+          </div>
+        )}
         <nav className="sidebar-nav">
           {visibleCategories.map((cat) => {
             const isHubActive = cat.items.some(item => item.key === activePage);
@@ -640,8 +651,10 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
         </header>
 
         <div className="page-container">
+          <PlanBanner />
           {pageBlocked ? (
-            <LockedHub hub={hubOfPage(activePage) ?? 'this hub'} piName={access.piName} onHome={() => onNavigate('dashboard')} />
+            <LockedHub hub={hubOfPage(activePage) ?? 'this hub'} piName={access.piName} onHome={() => onNavigate('dashboard')}
+              notInPlan={!(access.planHubs ?? []).includes(hubOfPage(activePage) ?? '')} planName={access.planName} />
           ) : children}
         </div>
 

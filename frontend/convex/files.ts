@@ -1,6 +1,7 @@
 import { query, mutation } from "./tenant";
 import { v } from "convex/values";
 import { requireAuth } from "./authHelper";
+import { assertStorage } from "./planLimits";
 
 export const list = query({
   args: {
@@ -31,6 +32,8 @@ export const upload = mutation({
   },
   handler: async (ctx, { token, entity_type, entity_id, filename, file_size, mime_type, url }) => {
     const userId = await requireAuth(ctx, token);
+    const me = await ctx.db.get(userId);
+    if (me) await assertStorage(ctx, me, file_size ?? 0);
     return ctx.db.insert("attachments", {
       entity_type,
       entity_id,

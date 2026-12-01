@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import schema from "../../convex/schema";
 import { LAB_TABLES } from "../../convex/tenantTables";
 
-const NOT_SCOPED_ON_PURPOSE = new Set(["lab_memberships"]); // a membership row names its lab by design
+// A membership row names its lab by design; a subscription row is written only by super admins (subscriptions.ts) and read by lab id.
+const NOT_SCOPED_ON_PURPOSE = new Set(["lab_memberships", "lab_subscriptions", "subscription_events", "upgrade_requests", "subscription_payments", "invoices", "ai_usage"]);
 
 describe("lab scoping covers the schema", () => {
   const tables = schema.tables as Record<string, { validator: { fields: Record<string, unknown> } }>;

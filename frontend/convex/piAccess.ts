@@ -8,6 +8,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 import { requireAuth, requireRole, sanitizeUser } from "./authHelper";
 import { DEFAULT_HUBS, HUBS, isHub } from "./hubs";
+import { PLANS, hubsForSubscription, isPlanId } from "./plans";
 
 const LEADER_ROLES = ["pi", "admin", "superadmin"];
 
@@ -17,11 +18,20 @@ export const myAccess = query({
   handler: async (ctx, { token }) => {
     const userId = await requireAuth(ctx, token);
     const user = await ctx.db.get(userId);
+    // What the lab's plan includes (super admins and labs with no plan recorded: everything).
+    const labId = user?.home_lab_id;
+    const sub = user && user.role !== "superadmin" && labId
+      ? await ctx.db.query("lab_subscriptions").withIndex("by_lab", (q) => q.eq("lab_id", labId)).first()
+      : null;
+    const planHubs = hubsForSubscription(sub) as string[];
+    const planName = sub && isPlanId(sub.plan) ? PLANS[sub.plan].name : null;
+    const planLimited = planHubs.length < HUBS.length;
     if (!user || !user.pi_id || LEADER_ROLES.includes(user.role)) {
-      return { restricted: false, hubs: [...HUBS] as string[], piName: null as string | null };
+      return { restricted: planLimited, hubs: planHubs, piName: null as string | null, planName, planHubs };
     }
     const pi = await ctx.db.get(user.pi_id);
-    return { restricted: true, hubs: user.allowed_hubs ?? DEFAULT_HUBS, piName: pi?.full_name ?? null };
+    const mine = (user.allowed_hubs ?? DEFAULT_HUBS) as string[];
+    return { restricted: true, hubs: mine.filter((h) => planHubs.includes(h)), piName: pi?.full_name ?? null, planName, planHubs };
   },
 });
 

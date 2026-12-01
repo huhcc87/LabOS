@@ -9,6 +9,7 @@ import { v, ConvexError } from "convex/values";
 import { hubGuard, hasRole } from "./authHelper";
 import { callAI } from "./ai";
 import type { Id } from "./_generated/dataModel";
+import { assertStorage, assertPlanAllows } from "./planLimits";
 
 const { requireAuth } = hubGuard("Resources");
 async function whoIs(ctx: { db: any }, userId: Id<"users">) {
@@ -260,6 +261,7 @@ export const saveRecording = mutation({
   handler: async (ctx, { token, room_id, meeting_id, storage_id, file_name, size, by }) => {
     const me = await requireAuth(ctx, token);
     if (size > MAX_RECORDING) { await ctx.storage.delete(storage_id); throw new ConvexError("That recording is over 500 MB."); }
+    try { const who = (await ctx.db.get(me))!; await assertPlanAllows(ctx, who, "recording"); await assertStorage(ctx, who, size); } catch (e) { await ctx.storage.delete(storage_id); throw e; }
     await ctx.db.insert("huddle_recordings", { room_id, ...(meeting_id ? { meeting_id } : {}), storage_id, file_name: clip(file_name, 120), size, user_id: me, by_name: clip(by, 80), at: Date.now() });
     if (meeting_id) {
       const m = await ctx.db.get(meeting_id);
@@ -417,6 +419,7 @@ export const summarize = action({
     if (!token) throw new ConvexError("Unauthorized");
     const session = await ctx.runQuery(internal.customAuth.getSessionByToken, { token });
     if (!session || session.expires_at < Date.now()) throw new ConvexError("Unauthorized");
+    await ctx.runMutation(internal.planLimits.useAiCredit, { token: token! }); // counts against the lab plan's monthly AI requests
     if (!lines.length && !notes.trim()) throw new ConvexError("Nothing to summarise yet: turn on captions or write some notes.");
     const transcript = lines.map((l) => `${l.name}: ${l.text}`).join("\n").slice(-24_000);
     const { text, source } = await callAI(
@@ -447,6 +450,7 @@ export const extractActions = action({
     if (!token) throw new ConvexError("Unauthorized");
     const session = await ctx.runQuery(internal.customAuth.getSessionByToken, { token });
     if (!session || session.expires_at < Date.now()) throw new ConvexError("Unauthorized");
+    await ctx.runMutation(internal.planLimits.useAiCredit, { token: token! }); // counts against the lab plan's monthly AI requests
     if (!lines.length && !notes.trim()) throw new ConvexError("Nothing to read yet: turn on the transcript or write some notes.");
     const known = people.map((p) => p.trim()).filter(Boolean).slice(0, 40);
     const text = `Today is ${today.slice(0, 10)}. People in the meeting: ${known.join(", ") || "unknown"}.\n\nNotes:\n${notes.slice(0, 8_000)}\n\nWhat was said:\n${lines.map((l) => `${l.name}: ${l.text}`).join("\n").slice(-20_000)}`;
