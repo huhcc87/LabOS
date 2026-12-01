@@ -9,6 +9,7 @@ import type { Id } from "./_generated/dataModel";
 import { requireRole } from "./authHelper";
 import { PLANS, isPlanId } from "./plans";
 import { subscriptionFor } from "./subscriptions";
+import { settleInvoice } from "./invoices";
 
 export const METHODS = ["card", "bank transfer", "cheque", "cash", "other"] as const;
 const shape = (p: { _id: Id<"subscription_payments">; invoice_number: string; amount: number; paid_at: number; method: string; plan?: string; period_start?: number; period_end?: number; reference?: string; notes?: string; voided?: boolean }) => ({
@@ -76,9 +77,9 @@ export const record = mutation({
     const sub = await subscriptionFor(ctx, a.lab_id);
     const now = Date.now();
 
-    // Invoice numbers run INV-<year>-0001, 0002 … across all labs.
+    // Receipt numbers run RCPT-<year>-0001, 0002 … across all labs (invoices have their own INV- numbers).
     const year = new Date(a.paid_at).getFullYear();
-    const prefix = `INV-${year}-`;
+    const prefix = `RCPT-${year}-`;
     const all = await ctx.db.query("subscription_payments").withIndex("by_paid_at").collect();
     const last = all.map((p) => p.invoice_number).filter((n) => n.startsWith(prefix)).map((n) => Number(n.slice(prefix.length))).reduce((m, n) => Math.max(m, n || 0), 0);
     const invoice_number = `${prefix}${String(last + 1).padStart(4, "0")}`;
@@ -95,11 +96,14 @@ export const record = mutation({
     } else {
       await ctx.db.insert("subscription_events", { lab_id: a.lab_id, actor_id: me._id, action: "set", at: now, summary: `Payment ${invoice_number} recorded ($${a.amount})` });
     }
-    return await ctx.db.insert("subscription_payments", {
+    const paymentId = await ctx.db.insert("subscription_payments", {
       lab_id: a.lab_id, invoice_number, amount: Math.round(a.amount * 100) / 100, paid_at: a.paid_at, method: a.method,
       plan: sub?.plan, period_start, period_end, reference: a.reference?.trim().slice(0, 60) || undefined,
       notes: a.notes?.trim().slice(0, 300) || undefined, recorded_by: me._id, created_at: now,
     });
+    // Every purchase has an invoice: settle the open one, or issue one already marked paid.
+    await settleInvoice(ctx, a.lab_id, me._id, (await ctx.db.get(paymentId))!);
+    return paymentId;
   },
 });
 
@@ -112,6 +116,14 @@ export const voidPayment = mutation({
     if (!p) throw new ConvexError("Payment not found");
     await ctx.db.patch(id, { voided: true });
     await ctx.db.insert("subscription_events", { lab_id: p.lab_id, actor_id: me._id, action: "set", at: Date.now(), summary: `Payment ${p.invoice_number} voided` });
+    // The invoice it paid is open again (and the audit trail says why).
+    if (p.invoice_id) {
+      const inv = await ctx.db.get(p.invoice_id);
+      if (inv && inv.status === "paid") {
+        await ctx.db.patch(inv._id, { status: "open", paid_at: undefined, payment_id: undefined });
+        await ctx.db.insert("audit_logs", { lab_id: p.lab_id, user_id: me._id, action: "invoice_reopened", entity_type: "invoice", entity_id: inv._id, details: `Invoice ${inv.number} reopened: payment ${p.invoice_number} voided`, created_at: Date.now() });
+      }
+    }
   },
 });
 

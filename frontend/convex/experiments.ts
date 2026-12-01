@@ -6,6 +6,7 @@ import { v, ConvexError } from "convex/values";
 import { hubGuard, hasRole } from "./authHelper";
 import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
+import { assertStorage } from "./planLimits";
 const { requireAuth } = hubGuard("Lab Hub");
 
 const STATUSES = ["draft", "active", "paused", "completed", "archived"];
@@ -194,6 +195,7 @@ export const addFile = mutation({
     const meta = await ctx.db.system.get(a.storage_id);
     if (!meta) throw new ConvexError("The file did not upload. Try again.");
     if (meta.size > MAX_FILE) { await ctx.storage.delete(a.storage_id); throw new ConvexError("File is too big (50 MB max)."); }
+    try { await assertStorage(ctx, (await ctx.db.get(userId))!, meta.size); } catch (e) { await ctx.storage.delete(a.storage_id); throw e; }
     const e = await ctx.db.get(a.experiment_id);
     if (!e) { await ctx.storage.delete(a.storage_id); throw new ConvexError("Experiment not found."); }
     const name = clean(a.name, 200);

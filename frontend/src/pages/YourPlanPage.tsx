@@ -6,7 +6,40 @@ import { useAuth } from '../context/AuthContext';
 import { errText } from '../lib/errors';
 import LabBanner from '../components/LabBanner';
 import { PLANS, PLAN_IDS, EXTRA_SEAT_PRICE, ANNUAL_MONTHS_BILLED, type PlanId } from '../../convex/plans';
-import { printReceipt } from '../lib/receipt';
+import { printReceipt, printInvoice } from '../lib/receipt';
+
+const INV_LOOK: Record<string, { label: string; color: string }> = { open: { label: 'Due', color: 'var(--warn-text)' }, paid: { label: 'Paid', color: '#16a34a' }, void: { label: 'Void', color: 'var(--text-muted)' } };
+
+/** Invoices for the lab's LabOS plan, kept for audit; open one to print or save as PDF. */
+function Invoices() {
+  const { token } = useAuth();
+  const rows = useQuery(api.invoices.mine, token ? { token } : 'skip');
+  if (!rows || rows.length === 0) return null;
+  return (
+    <section aria-label="Invoices" style={{ marginTop: 24 }}>
+      <h3 style={{ margin: '0 0 8px' }}>Invoices</h3>
+      <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+          <thead><tr style={{ background: 'var(--surface2)', textAlign: 'left' }}>{['Invoice', 'Issued', 'Plan', 'Total', 'Status', ''].map(h => <th key={h} style={{ padding: 10 }}>{h}</th>)}</tr></thead>
+          <tbody>
+            {rows.map(i => (
+              <tr key={i.id} style={{ borderTop: '1px solid var(--border)' }}>
+                <td style={{ padding: 10, fontWeight: 600 }}>{i.number}</td>
+                <td style={{ padding: 10 }}>{new Date(i.issued_at).toLocaleDateString()}</td>
+                <td style={{ padding: 10 }}>{i.plan}</td>
+                <td style={{ padding: 10 }}>${i.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td style={{ padding: 10, fontWeight: 700, color: INV_LOOK[i.status]?.color }}>{INV_LOOK[i.status]?.label ?? i.status}{i.status === 'open' ? ` by ${new Date(i.due_at).toLocaleDateString()}` : ''}</td>
+                <td style={{ padding: 10, textAlign: 'right' }}>
+                  <button className="btn btn-sm btn-secondary" onClick={() => { if (!printInvoice(i)) toast.error('Allow pop-ups to open the invoice'); }}>Invoice (PDF)</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 
 const STATUS_TEXT: Record<string, string> = { trialing: 'Free trial', active: 'Active', past_due: 'Payment due', canceled: 'Ended' };
 
@@ -72,6 +105,8 @@ export default function YourPlanPage() {
             <Meter label="Active people" used={plan.usage.people.used} limit={plan.usage.people.limit} />
             <Meter label="Samples" used={plan.usage.samples.used} limit={plan.usage.samples.limit} />
             <Meter label="Freezers" used={plan.usage.freezers.used} limit={plan.usage.freezers.limit} />
+            <Meter label="AI requests this month" used={plan.usage.aiCredits.used} limit={plan.usage.aiCredits.limit} />
+            <Meter label="File storage (GB)" used={plan.usage.storageGb.used} limit={plan.usage.storageGb.limit} />
           </div>
         </div>
       )}
@@ -84,8 +119,8 @@ export default function YourPlanPage() {
           return (
             <div key={id} className="card" style={{ padding: 20, border: mine ? '2px solid var(--accent)' : undefined }}>
               <h2 style={{ margin: 0, fontSize: 18 }}>{p.name}{mine && <span style={{ fontSize: 12, marginLeft: 8, color: 'var(--accent)' }}>Your plan</span>}</h2>
-              <div style={{ margin: '6px 0 4px' }}><span style={{ fontSize: 30, fontWeight: 800 }}>${p.price}</span><span style={{ color: 'var(--text-muted)' }}> / month</span></div>
-              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}>or ${p.price * ANNUAL_MONTHS_BILLED} a year (2 months free)</div>
+              <div style={{ margin: '6px 0 4px' }}><span style={{ fontSize: 30, fontWeight: 800 }}>{p.custom ? 'Custom' : `$${p.price}`}</span>{!p.custom && <span style={{ color: 'var(--text-muted)' }}> / month</span>}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}>{p.custom ? 'Price agreed with your institution' : `or $${p.price * ANNUAL_MONTHS_BILLED} a year (2 months free)`}</div>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.8 }}>{p.features.map(f => <li key={f}>{f}</li>)}</ul>
               {!mine && <button className="btn btn-primary btn-sm" style={{ marginTop: 14, width: '100%' }} disabled={busy || pending} onClick={() => send(id)}>
                 {pending ? 'Request sent' : `Ask for ${p.name}`}
@@ -101,6 +136,7 @@ export default function YourPlanPage() {
       {plan.plan && <ChangePlan current={plan.plan} pending={plan.pending_change} endsOn={plan.current_period_end} />}
       <Referral />
       <Billing />
+      <Invoices />
       <Receipts />
       <Branding />
       <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 12 }}>

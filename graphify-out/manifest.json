@@ -615,8 +615,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/_generated/api.d.ts": {
-    "mtime": 1796142737.0860333,
-    "ast_hash": "c9cf84fa3a66b168807ffc645c53c1e2",
+    "mtime": 1796147956.9803298,
+    "ast_hash": "7c1e7486ce4fd969aed6ee6b43f96d8f",
     "semantic_hash": ""
   },
   "frontend/convex/_generated/api.js": {
@@ -645,8 +645,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/ai.ts": {
-    "mtime": 1796004471.5373523,
-    "ast_hash": "a5ac6ef1cc8c1a0207ec588d5063902c",
+    "mtime": 1796147774.8923979,
+    "ast_hash": "19451c0e9468c55d570310f5217a28e6",
     "semantic_hash": ""
   },
   "frontend/convex/aiChat.ts": {
@@ -655,8 +655,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/audit.ts": {
-    "mtime": 1796004471.5380177,
-    "ast_hash": "ed559abd8269a27804d6483b9ea7614e",
+    "mtime": 1796147804.5440304,
+    "ast_hash": "34dc851e5c283ec4f66b63f63b02b42a",
     "semantic_hash": ""
   },
   "frontend/convex/auth.config.ts": {
@@ -700,8 +700,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/files.ts": {
-    "mtime": 1796004471.5550594,
-    "ast_hash": "b397e7460953757de39e93fb149472bc",
+    "mtime": 1796147805.7834396,
+    "ast_hash": "f50bb807fb1d5a4a1deca55cc01c8066",
     "semantic_hash": ""
   },
   "frontend/convex/freezer.ts": {
@@ -715,8 +715,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/grants.ts": {
-    "mtime": 1796004471.5594316,
-    "ast_hash": "4c4387ce563caee5919046975e9ccedd",
+    "mtime": 1796147774.90467,
+    "ast_hash": "e6b0cb4614c2cf7b4e8c9fb17950883c",
     "semantic_hash": ""
   },
   "frontend/convex/incidents.ts": {
@@ -805,8 +805,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/schema.ts": {
-    "mtime": 1796142582.611089,
-    "ast_hash": "3915a69e779fac53f0f0fe3082d54a55",
+    "mtime": 1796147871.2541845,
+    "ast_hash": "a59929a94a62607e172ec379459dcd3a",
     "semantic_hash": ""
   },
   "frontend/convex/search.ts": {
@@ -2650,8 +2650,8 @@
     "semantic_hash": ""
   },
   "frontend/tests/unit/tenantSchema.test.ts": {
-    "mtime": 1796132838.6192675,
-    "ast_hash": "aeb02c9d1eb5d5f914164803fe46199b",
+    "mtime": 1796147927.722569,
+    "ast_hash": "399f5aa0597be699779661efcb093bcc",
     "semantic_hash": ""
   },
   "HANDOFF.md": {
@@ -3075,8 +3075,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/experiments.ts": {
-    "mtime": 1796004471.5479383,
-    "ast_hash": "273f28b963119c595269eac256e687bd",
+    "mtime": 1796147814.8278015,
+    "ast_hash": "1917a0b8ac5ce773d3b8943ececd2884",
     "semantic_hash": ""
   },
   "frontend/convex/instrumentBooking.ts": {
@@ -3325,8 +3325,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/extensionKeys.ts": {
-    "mtime": 1796004471.552456,
-    "ast_hash": "fe3421b90e44622365cf883f67a090f7",
+    "mtime": 1796147850.8034732,
+    "ast_hash": "20cbe28d280fefafa9e2ecb77107f13a",
     "semantic_hash": ""
   },
   "frontend/src/components/ExtensionKeyCard.tsx": {
@@ -3360,8 +3360,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/huddleCall.ts": {
-    "mtime": 1796004471.5621216,
-    "ast_hash": "33608c299be379eb41ad38f65f986279",
+    "mtime": 1796147807.1829545,
+    "ast_hash": "443ecfe625848d916ef4c9bccc0c0b06",
     "semantic_hash": ""
   },
   "frontend/convex/huddleGuest.ts": {
@@ -3540,8 +3540,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/plans.ts": {
-    "mtime": 1796142594.4776394,
-    "ast_hash": "df1f290b7abb6b57278cc0b79c0b8dbd",
+    "mtime": 1796147721.536492,
+    "ast_hash": "59cfef70496da7dcb5f967ee882819a6",
     "semantic_hash": ""
   },
   "frontend/convex/subscriptionEmail.ts": {
@@ -3550,28 +3550,28 @@
     "semantic_hash": ""
   },
   "frontend/convex/subscriptions.ts": {
-    "mtime": 1796142961.5803099,
-    "ast_hash": "9172ededc7ac8e03a8cb84f156f60cdb",
+    "mtime": 1796147954.1068118,
+    "ast_hash": "972b4f06481379aa4c593fb79893a497",
     "semantic_hash": ""
   },
   "frontend/src/components/PlanBanner.tsx": {
-    "mtime": 1796143028.1553447,
-    "ast_hash": "dd095761905ad6d5cfb69964ce653b1e",
+    "mtime": 1796148182.6866906,
+    "ast_hash": "098c6c9c64138a74fff0b93d94998f89",
     "semantic_hash": ""
   },
   "frontend/src/pages/SubscriptionsPage.tsx": {
-    "mtime": 1796142980.0832164,
-    "ast_hash": "3d84265cbe69b7556a8f7b68f38dbecc",
+    "mtime": 1796148150.9730558,
+    "ast_hash": "c19a3be1b562b2eb3f29a2d3db9abaf5",
     "semantic_hash": ""
   },
   "frontend/src/pages/YourPlanPage.tsx": {
-    "mtime": 1796142907.311694,
-    "ast_hash": "2382196a3df9179429445fe35d67b2f4",
+    "mtime": 1796148068.0507731,
+    "ast_hash": "6c03d238d4ffe5125321aad5f137ce22",
     "semantic_hash": ""
   },
   "frontend/tests/unit/plans.test.ts": {
-    "mtime": 1796143029.9413712,
-    "ast_hash": "55a60541180940f2438f76aaa2641272",
+    "mtime": 1796148184.2415683,
+    "ast_hash": "33907486fb7e334c23b75290cbd2bc59",
     "semantic_hash": ""
   },
   "frontend/convex/labsSupport.ts": {
@@ -3580,18 +3580,28 @@
     "semantic_hash": ""
   },
   "frontend/convex/subscriptionPayments.ts": {
-    "mtime": 1796142825.7981236,
-    "ast_hash": "9e980d483158e496a8b2e1bb99f7e83c",
+    "mtime": 1796147927.7152681,
+    "ast_hash": "703d86c79e4bcea514153b038c29a54c",
     "semantic_hash": ""
   },
   "frontend/src/lib/receipt.ts": {
-    "mtime": 1796142875.7652729,
-    "ast_hash": "f7dcc347b3463170e7f890905752a069",
+    "mtime": 1796148001.0258465,
+    "ast_hash": "8c46a43b9a7ca4611a801b68499af82a",
     "semantic_hash": ""
   },
   "frontend/convex/subscriptionOps.ts": {
     "mtime": 1796142780.2144485,
     "ast_hash": "dfcf2e2fc1185b069524e3ef9cc6456d",
+    "semantic_hash": ""
+  },
+  "frontend/convex/invoices.ts": {
+    "mtime": 1796147901.0186708,
+    "ast_hash": "a7c86457a21c49bcb04ea066811736cc",
+    "semantic_hash": ""
+  },
+  "frontend/convex/planLimits.ts": {
+    "mtime": 1796147750.424209,
+    "ast_hash": "13262f9efbdb8257b7872f478d80af4e",
     "semantic_hash": ""
   }
 }

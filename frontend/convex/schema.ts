@@ -768,6 +768,7 @@ export default defineSchema({
     over_seats_since: v.optional(v.number()),      // when the lab first had more people than seats
     admin_alerts: v.optional(v.array(v.string())), // alerts already sent to super admins
     tax_percent: v.optional(v.number()),           // tax included in what the lab pays (shown on receipts)
+    custom_price: v.optional(v.number()),          // agreed monthly price (Enterprise or a special deal)
     pending_change: v.optional(v.object({         // takes effect when the paid period ends
       kind: v.string(),                            // cancel | downgrade
       plan: v.optional(v.string()),
@@ -803,9 +804,39 @@ export default defineSchema({
     reference: v.optional(v.string()), // bank reference, last 4 of card, cheque number
     notes: v.optional(v.string()),
     voided: v.optional(v.boolean()),
+    invoice_id: v.optional(v.id("invoices")), // the invoice this payment settled
     recorded_by: v.id("users"),
     created_at: v.number(),
   }).index("by_lab", ["lab_id"]).index("by_paid_at", ["paid_at"]),
+
+  // Invoices for buying LabOS: issued when a lab starts or renews a paid plan, kept for audit (never deleted; voided instead).
+  invoices: defineTable({
+    lab_id: v.id("labs"),
+    number: v.string(),                 // INV-2026-0001
+    issued_at: v.number(),
+    due_at: v.number(),
+    plan: v.string(),
+    period_start: v.optional(v.number()),
+    period_end: v.optional(v.number()),
+    lines: v.array(v.object({ description: v.string(), amount: v.number() })),
+    subtotal: v.number(),
+    tax_percent: v.number(),
+    tax: v.number(),
+    total: v.number(),
+    status: v.string(),                 // open | paid | void
+    paid_at: v.optional(v.number()),
+    payment_id: v.optional(v.id("subscription_payments")),
+    billed_to: v.object({ name: v.string(), address: v.string(), tax_id: v.string() }), // copied at issue time
+    created_by: v.optional(v.id("users")),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_issued", ["issued_at"]).index("by_status", ["status"]),
+
+  // AI requests a lab made in a month, counted against its plan's AI credits.
+  ai_usage: defineTable({
+    lab_id: v.id("labs"),
+    month: v.string(), // "2026-12"
+    used: v.number(),
+  }).index("by_lab_month", ["lab_id", "month"]),
 
   // A PI asking for a different plan; a super admin answers it on the Subscriptions page.
   upgrade_requests: defineTable({

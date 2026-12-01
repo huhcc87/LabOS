@@ -10,6 +10,8 @@ import { internal } from "./_generated/api";
 import { requireAuth, requireRole } from "./authHelper";
 import { isHub } from "./hubs";
 import { graceEndsAt } from "./plans";
+import { issueInvoice } from "./invoices";
+import { aiUsed, storageUsed } from "./planLimits";
 import { PLANS, SUB_STATUSES, BILLING_CYCLES, TRIAL_DAYS, effectivePlan, hubsForSubscription, isPlanId, priceFor, seatLimit } from "./plans";
 
 const DAY = 86_400_000;
@@ -75,6 +77,8 @@ export const mine = query({
         samples: { used: samples.length, limit: plan?.limits.samples ?? null },
         freezers: { used: freezers.length, limit: plan?.limits.freezers ?? null },
         people: { used: people.filter((u) => u.is_active).length, limit: seatLimit(sub) },
+        aiCredits: { used: labId ? await aiUsed(ctx, labId) : 0, limit: plan?.limits.aiCredits ?? null },
+        storageGb: { used: labId ? Math.round((await storageUsed(ctx, labId)) / 1024 ** 3 * 10) / 10 : 0, limit: plan?.limits.storageGb ?? null },
       },
     };
   },
@@ -98,7 +102,7 @@ export const list = query({
         seats: seatLimit(sub),
         extra_seats: sub?.extra_seats ?? 0, billing_cycle: sub?.billing_cycle ?? "monthly",
         discount_percent: sub?.discount_percent ?? 0, coupon: sub?.coupon ?? "",
-        extra_hubs: sub?.extra_hubs ?? [], blocked_hubs: sub?.blocked_hubs ?? [], tax_percent: sub?.tax_percent ?? 0,
+        extra_hubs: sub?.extra_hubs ?? [], blocked_hubs: sub?.blocked_hubs ?? [], tax_percent: sub?.tax_percent ?? 0, custom_price: sub?.custom_price ?? null,
         pending_change: sub?.pending_change ? (sub.pending_change.kind === "cancel" ? "cancel" : `downgrade to ${sub.pending_change.plan ?? ""}`) : null,
         price: sub ? priceFor(sub) : null,
         current_period_end: sub?.current_period_end ?? null, notes: sub?.notes ?? "",
@@ -148,6 +152,7 @@ export const set = mutation({
     extra_hubs: v.optional(v.array(v.string())),
     blocked_hubs: v.optional(v.array(v.string())),
     tax_percent: v.optional(v.number()),
+    custom_price: v.optional(v.union(v.number(), v.null())),
     extra_seats: v.optional(v.number()),
     billing_cycle: v.optional(v.string()),
     discount_percent: v.optional(v.number()),
@@ -164,6 +169,7 @@ export const set = mutation({
     if (a.extra_seats !== undefined && (!Number.isInteger(a.extra_seats) || a.extra_seats < 0 || a.extra_seats > 10000)) throw new ConvexError("Extra seats must be a whole number, 0 or more");
     if (a.discount_percent !== undefined && (a.discount_percent < 0 || a.discount_percent > 100)) throw new ConvexError("Discount is 0 to 100 percent");
     if (a.tax_percent !== undefined && (a.tax_percent < 0 || a.tax_percent > 60)) throw new ConvexError("Tax is 0 to 60 percent");
+    if (a.custom_price !== undefined && a.custom_price !== null && (!(a.custom_price > 0) || a.custom_price > 1_000_000)) throw new ConvexError("Enter a monthly price above 0");
     if ([...(a.extra_hubs ?? []), ...(a.blocked_hubs ?? [])].some((h) => !isHub(h))) throw new ConvexError("Unknown hub");
     if (!(await ctx.db.get(a.lab_id))) throw new ConvexError("Lab not found");
     const existing = await subscriptionFor(ctx, a.lab_id);
@@ -177,6 +183,7 @@ export const set = mutation({
       reminded_stage: existing && existing.current_period_end === (a.current_period_end ?? undefined) && existing.status === a.status ? existing.reminded_stage : undefined,
       notes: a.notes?.trim().slice(0, 500) || undefined, updated_by: me._id, updated_at: Date.now(),
       tax_percent: a.tax_percent || undefined,
+      custom_price: a.custom_price ?? undefined,
       // Payment due starts the grace-period clock; any other status stops it.
       past_due_since: a.status === "past_due" ? (existing?.status === "past_due" ? existing.past_due_since ?? Date.now() : Date.now()) : undefined,
       // Kept from before: warnings already sent and any change the PI scheduled.
@@ -187,6 +194,12 @@ export const set = mutation({
     else await ctx.db.insert("lab_subscriptions", { lab_id: a.lab_id, ...row });
     const before = existing ? describePlan(existing) : "no plan";
     await logEvent(ctx, a.lab_id, me._id, "set", `${before} → ${describePlan(row)}`);
+    // Buying a plan (starting to pay, or moving to another paid plan) issues an invoice, unless one is already open.
+    const bought = a.status === "active" && (!existing || existing.status === "trialing" || existing.status === "canceled" || existing.plan !== a.plan);
+    if (bought) {
+      const open = (await ctx.db.query("invoices").withIndex("by_lab", (q) => q.eq("lab_id", a.lab_id)).collect()).some((i) => i.status === "open");
+      if (!open) { try { await issueInvoice(ctx, a.lab_id, me._id); } catch { /* e.g. Enterprise with no price yet: issue it later by hand */ } }
+    }
   },
 });
 

@@ -98,3 +98,24 @@ describe('grace period and downgrade preview', () => {
     expect(planRank('pro') < planRank('advanced')).toBe(true);
   });
 });
+
+describe('enterprise and plan allowances', () => {
+  it('prices Enterprise from the agreed price, not the list', () => {
+    expect(priceFor({ plan: 'enterprise' }).monthly).toBe(0);
+    expect(priceFor({ plan: 'enterprise', custom_price: 900 }).monthly).toBe(900);
+    expect(priceFor({ plan: 'basic', custom_price: 80 }).monthly).toBe(80);
+  });
+
+  it('gives each higher plan at least as much AI, storage and audit history', () => {
+    const order = ['basic', 'pro', 'advanced', 'enterprise'] as const;
+    const more = (a: number | null, b: number | null) => b === null || (a !== null && b >= a);
+    for (let i = 1; i < order.length; i++) {
+      const lo = PLANS[order[i - 1]], hi = PLANS[order[i]];
+      expect(more(lo.limits.aiCredits, hi.limits.aiCredits)).toBe(true);
+      expect(more(lo.limits.storageGb, hi.limits.storageGb)).toBe(true);
+      expect(more(lo.auditDays, hi.auditDays)).toBe(true);
+    }
+    expect(PLANS.basic.recording).toBe(false);
+    expect(PLANS.pro.apiKeys).toBe(true);
+  });
+});

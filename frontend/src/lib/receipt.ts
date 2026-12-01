@@ -34,3 +34,38 @@ ${p.voided ? '<p style="color:#c0392b;font-weight:700">VOID</p>' : ''}
   w.document.close();
   return true;
 }
+
+/** One invoice, as stored (never changed after it is issued). */
+export interface InvoiceDoc {
+  number: string; issued_at: number; due_at: number; plan: string; period_start: number | null; period_end: number | null;
+  lines: { description: string; amount: number }[]; subtotal: number; tax_percent: number; tax: number; total: number;
+  status: string; paid_at: number | null; billed_to: { name: string; address: string; tax_id: string };
+}
+
+/** Opens the invoice in a new tab and prints it (Save as PDF from the print dialog). */
+export function printInvoice(inv: InvoiceDoc) {
+  const w = window.open('', '_blank');
+  if (!w) return false;
+  const lines = inv.lines.map(l => `<tr><td style="padding:8px 0;border-bottom:1px solid #eee">${esc(l.description)}</td><td style="padding:8px 0;border-bottom:1px solid #eee;text-align:right">${usd(l.amount)}</td></tr>`).join('');
+  const stamp = inv.status === 'paid' ? `<div style="color:#16a34a;font-weight:800;font-size:20px">PAID ${day(inv.paid_at)}</div>`
+    : inv.status === 'void' ? '<div style="color:#c0392b;font-weight:800;font-size:20px">VOID</div>'
+    : `<div style="font-weight:700">Due ${day(inv.due_at)}</div>`;
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(inv.number)}</title></head>
+<body style="font-family:Lato,Arial,sans-serif;color:#15192D;max-width:640px;margin:40px auto;padding:0 20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+  <div><h1 style="margin:0">LabOS</h1><div style="color:#6b7085">Invoice</div></div>
+  <div style="text-align:right"><div style="font-size:18px;font-weight:800">${esc(inv.number)}</div><div style="color:#6b7085">Issued ${day(inv.issued_at)}</div>${stamp}</div>
+</div>
+<div style="margin:28px 0 16px"><div style="color:#6b7085;font-size:13px">Bill to</div><strong>${esc(inv.billed_to.name)}</strong>
+${inv.billed_to.address ? `<div>${esc(inv.billed_to.address)}</div>` : ''}${inv.billed_to.tax_id ? `<div>Tax ID: ${esc(inv.billed_to.tax_id)}</div>` : ''}</div>
+<div style="color:#6b7085;font-size:13px;margin-bottom:8px">${esc(inv.plan)} plan${inv.period_start && inv.period_end ? `, ${day(inv.period_start)} to ${day(inv.period_end)}` : ''}</div>
+<table style="width:100%;border-collapse:collapse;font-size:15px">${lines}</table>
+<table style="width:100%;font-size:15px;margin-top:12px">
+${inv.tax > 0 ? `<tr><td style="text-align:right;color:#6b7085">Subtotal</td><td style="text-align:right;width:140px">${usd(inv.subtotal)}</td></tr><tr><td style="text-align:right;color:#6b7085">Tax (${inv.tax_percent}%)</td><td style="text-align:right">${usd(inv.tax)}</td></tr>` : ''}
+<tr><td style="text-align:right;font-size:20px"><strong>Total</strong></td><td style="text-align:right;font-size:20px"><strong>${usd(inv.total)} USD</strong></td></tr>
+</table>
+<p style="color:#6b7085;font-size:12px;margin-top:40px">Thank you for choosing LabOS. Please quote ${esc(inv.number)} with your payment.</p>
+<script>window.onload=()=>setTimeout(()=>window.print(),200)</script></body></html>`);
+  w.document.close();
+  return true;
+}

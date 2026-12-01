@@ -40,7 +40,10 @@ export default function PlanBanner() {
     // A limit at 80% or more.
     const near = (Object.entries(sub.usage) as [string, { used: number; limit: number | null }][])
       .filter(([, u]) => u.limit !== null && u.limit > 0 && u.used >= u.limit * 0.8)
-      .map(([k, u]) => (u.used >= (u.limit as number) ? `all ${u.limit} ${k} used` : `${u.used} of ${u.limit} ${k} used`));
+      .map(([k, u]) => {
+        const name = ({ aiCredits: 'AI requests this month', storageGb: 'GB of file storage' } as Record<string, string>)[k] ?? k;
+        return u.used >= (u.limit as number) ? `all ${u.limit} ${name} used` : `${u.used} of ${u.limit} ${name} used`;
+      });
     if (near.length) { text = `You're close to your ${plan.name} plan limit: ${near.join(', ')}.`; bad = near.some(n => n.startsWith('all')); }
   }
   if (!text) return null;

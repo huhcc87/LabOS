@@ -10,7 +10,7 @@ import { PLANS, PLAN_IDS, SUB_STATUSES, EXTRA_SEAT_PRICE, TRIAL_DAYS, type PlanI
 import { HUBS } from '../../convex/hubs';
 import { exportCSV } from '../lib/export';
 import { useNavigate } from '../context/NavigationContext';
-import { printReceipt, type PaymentLine } from '../lib/receipt';
+import { printReceipt, printInvoice, type PaymentLine } from '../lib/receipt';
 
 const METHODS = ['card', 'bank transfer', 'cheque', 'cash', 'other'];
 
@@ -77,6 +77,13 @@ export default function SubscriptionsPage() {
     try { const r = await bulk({ token: token!, lab_ids: ids, action, plan: action === 'plan' ? bulkPlan : undefined, days }); toast.success(`${r.done} lab(s) updated`); setPicked(new Set()); }
     catch (e) { toast.error(errText(e)); }
   };
+  const exportInvoices = async () => {
+    try {
+      const all = await convex.query(api.invoices.exportAll, { token: token! });
+      if (!all.length) { toast('No invoices yet'); return; }
+      exportCSV(all.map(i => ({ Invoice: i.number, Lab: i.lab, Issued: new Date(i.issued_at).toISOString().slice(0, 10), Due: new Date(i.due_at).toISOString().slice(0, 10), Plan: i.plan, Subtotal: i.subtotal, Tax: i.tax, Total: i.total, Status: i.status, Paid: i.paid_at ? new Date(i.paid_at).toISOString().slice(0, 10) : '', 'Billed to': i.billed_to.name, 'Tax ID': i.billed_to.tax_id })), 'labos-invoices');
+    } catch (e) { toast.error(errText(e)); }
+  };
   const exportPayments = async () => {
     try {
       const all = await convex.query(api.subscriptionPayments.exportAll, { token: token! });
@@ -100,6 +107,7 @@ export default function SubscriptionsPage() {
       <LabBanner art="lab" title="Subscriptions" subtitle="Plans for each lab. Only super admins can see and change this page." />
 
       <div style={{ textAlign: 'right', marginTop: 12 }}>
+        <button className="btn btn-sm btn-secondary" style={{ marginRight: 8 }} onClick={exportInvoices}>Export all invoices (CSV)</button>
         <button className="btn btn-sm btn-secondary" onClick={exportPayments}>Export all payments (CSV)</button>
       </div>
 
@@ -139,7 +147,7 @@ export default function SubscriptionsPage() {
             <div key={id} className="card" style={{ padding: 20, border: id === 'pro' ? '2px solid var(--accent)' : undefined, position: 'relative' }}>
               {id === 'pro' && <span style={{ position: 'absolute', top: -11, left: 16, background: 'var(--accent)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '2px 10px', borderRadius: 999 }}>Most popular</span>}
               <h2 style={{ margin: 0, fontSize: 18 }}>{p.name}</h2>
-              <div style={{ margin: '6px 0 12px' }}><span style={{ fontSize: 32, fontWeight: 800 }}>${p.price}</span><span style={{ color: 'var(--text-muted)' }}> / lab / month</span></div>
+              <div style={{ margin: '6px 0 12px' }}><span style={{ fontSize: 32, fontWeight: 800 }}>{p.custom ? 'Custom' : `$${p.price}`}</span><span style={{ color: 'var(--text-muted)' }}>{p.custom ? ' price per customer' : ' / lab / month'}</span></div>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.8 }}>{p.features.map(f => <li key={f}>{f}</li>)}</ul>
               <div style={{ marginTop: 12, fontSize: 12, color: 'var(--text-muted)' }}>Hubs: {p.hubs.join(', ')}</div>
               <div style={{ marginTop: 6, fontSize: 12, fontWeight: 700 }}>{stats?.byPlan[id] ?? 0} lab(s) on this plan</div>
@@ -185,7 +193,7 @@ export default function SubscriptionsPage() {
                       {r.pending_change && <div style={{ fontSize: 11, fontWeight: 400, color: 'var(--warn-text)' }}>Scheduled: {r.pending_change}</div>}
                     </td>
                     <td data-label="PI" style={{ padding: 12 }}>{r.pi ?? '—'}</td>
-                    <td data-label="Plan" style={{ padding: 12 }}>{r.plan ? `${PLANS[r.plan as PlanId].name} ($${PLANS[r.plan as PlanId].price})` : <span style={{ color: 'var(--text-muted)' }}>No plan</span>}</td>
+                    <td data-label="Plan" style={{ padding: 12 }}>{r.plan ? `${PLANS[r.plan as PlanId].name}${r.price ? ` ($${r.price.monthly}/mo)` : ''}`: <span style={{ color: 'var(--text-muted)' }}>No plan</span>}</td>
                     <td data-label="Status" style={{ padding: 12 }}>
                       {r.status ? <span style={{ padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: STATUS_LOOK[r.status]?.bg, color: STATUS_LOOK[r.status]?.fg }}>{STATUS_LOOK[r.status]?.label ?? r.status}</span> : '—'}
                     </td>
@@ -229,6 +237,39 @@ export default function SubscriptionsPage() {
   );
 }
 
+/** One lab's invoices (kept for audit): issue one by hand, print it, or void a mistake with a reason. */
+function LabInvoices({ row, token }: { row: Row; token: string }) {
+  const rows = useQuery(api.invoices.listForLab, { token, lab_id: row.lab_id });
+  const issue = useMutation(api.invoices.issue);
+  const voidIt = useMutation(api.invoices.voidInvoice);
+  const look: Record<string, string> = { open: 'var(--warn-text)', paid: '#16a34a', void: 'var(--text-muted)' };
+  return (
+    <div>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 8 }}>
+        <strong>Invoices for {row.lab_name}</strong>
+        <button className="btn btn-sm btn-secondary" disabled={!row.plan} onClick={() => issue({ token, lab_id: row.lab_id }).then(r => toast.success(`Invoice ${r.number} issued ($${r.total})`)).catch(e => toast.error(errText(e)))}>Issue invoice</button>
+      </div>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0, fontSize: 13, display: 'grid', gap: 6 }}>
+        {rows === undefined && <li>Loading…</li>}
+        {rows?.length === 0 && <li style={{ color: 'var(--text-muted)' }}>No invoices yet. One is issued automatically when the lab buys or renews a plan.</li>}
+        {rows?.map(i => (
+          <li key={i.id} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <strong>{i.number}</strong><span>{money(i.total)}</span><span>{new Date(i.issued_at).toLocaleDateString()}</span>
+            <span style={{ fontWeight: 700, color: look[i.status] }}>{i.status === 'open' ? `due ${new Date(i.due_at).toLocaleDateString()}` : i.status}</span>
+            <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 6 }}>
+              <button className="btn btn-sm btn-secondary" onClick={() => { if (!printInvoice(i)) toast.error('Allow pop-ups to open the invoice'); }}>Invoice</button>
+              {i.status === 'open' && <button className="btn btn-sm btn-secondary" onClick={() => {
+                const reason = window.prompt(`Why void ${i.number}? (kept in the audit trail)`);
+                if (reason?.trim()) voidIt({ token, id: i.id, reason }).catch(e => toast.error(errText(e)));
+              }}>Void</button>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** One lab's payments: record a new one (optionally renewing the lab), print receipts, void mistakes. */
 function PaymentsRow({ row, token }: { row: Row; token: string }) {
   const pays = useQuery(api.subscriptionPayments.listForLab, { token, lab_id: row.lab_id });
@@ -256,7 +297,8 @@ function PaymentsRow({ row, token }: { row: Row; token: string }) {
   return (
     <tr style={{ background: 'var(--surface2)' }}>
       <td colSpan={8} style={{ padding: 16 }}>
-        <div style={{ fontWeight: 700, marginBottom: 10 }}>Payments for {row.lab_name}</div>
+        <LabInvoices row={row} token={token} />
+        <div style={{ fontWeight: 700, margin: '16px 0 10px' }}>Payments for {row.lab_name}</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
           <label style={{ fontSize: 12 }}>Amount (USD)<input style={box} type="number" min={0} step="0.01" value={amount} onChange={e => setAmount(e.target.value)} /></label>
           <label style={{ fontSize: 12 }}>Date paid<input style={box} type="date" value={paidOn} onChange={e => setPaidOn(e.target.value)} /></label>
@@ -360,6 +402,7 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
   const [extra, setExtra] = useState(String(row.extra_seats || ''));
   const [discount, setDiscount] = useState(String(row.discount_percent || ''));
   const [tax, setTax] = useState(String(row.tax_percent || ""));
+  const [customPrice, setCustomPrice] = useState(row.custom_price ? String(row.custom_price) : '');
   const [coupon, setCoupon] = useState(row.coupon);
   const [renews, setRenews] = useState(toDay(row.current_period_end));
   const [notes, setNotes] = useState(row.notes);
@@ -376,6 +419,7 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
         token, lab_id: row.lab_id, plan, status, billing_cycle: cycle,
         extra_hubs: HUBS.filter(h => hubSwitch[h] === 'on'), blocked_hubs: HUBS.filter(h => hubSwitch[h] === 'off'), extra_seats: extra.trim() ? Number(extra) : 0,
         discount_percent: discount.trim() ? Number(discount) : 0, tax_percent: tax.trim() ? Number(tax) : 0, coupon, notes,
+        custom_price: customPrice.trim() ? Number(customPrice) : null,
         current_period_end: renews ? new Date(`${renews}T00:00:00`).getTime() : null,
       });
       toast.success(`${row.lab_name}: ${PLANS[plan].name} (${status})`);
@@ -394,7 +438,7 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
           <label style={{ fontSize: 12 }}>Plan
             <select style={box} value={plan} onChange={e => setPlan(e.target.value as PlanId)}>
-              {PLAN_IDS.map(id => <option key={id} value={id}>{PLANS[id].name} (${PLANS[id].price}/mo)</option>)}
+              {PLAN_IDS.map(id => <option key={id} value={id}>{PLANS[id].name} ({PLANS[id].custom ? 'custom price' : `$${PLANS[id].price}/mo`})</option>)}
             </select>
           </label>
           <label style={{ fontSize: 12 }}>Status
@@ -416,6 +460,9 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
           </label>
           <label style={{ fontSize: 12 }}>Discount %
             <input style={box} type="number" min={0} max={100} value={discount} onChange={e => setDiscount(e.target.value)} />
+          </label>
+          <label style={{ fontSize: 12 }}>Agreed monthly price $ {PLANS[plan].custom ? '(required for Enterprise)' : '(blank = list price)'}
+            <input style={box} type="number" min={1} step="0.01" value={customPrice} onChange={e => setCustomPrice(e.target.value)} />
           </label>
           <label style={{ fontSize: 12 }}>Tax % included in the price
             <input style={box} type="number" min={0} max={60} step="0.1" value={tax} onChange={e => setTax(e.target.value)} />
