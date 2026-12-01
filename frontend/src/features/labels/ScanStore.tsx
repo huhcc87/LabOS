@@ -5,6 +5,7 @@ import { api } from '../../../convex/_generated/api';
 import { useAuth } from '../../context/AuthContext';
 import { errText } from '../../lib/errors';
 import { parseScan } from './scanCode';
+import { StatusChip } from '../../lib/sampleStatus';
 import { LocationPicker, type Location } from './LocationPicker';
 import { StockResult, type StockHits } from './StockResult';
 
@@ -30,6 +31,7 @@ export default function ScanStore({ initialCode }: { initialCode?: string }) {
   const stockOnly = !!result && !result.known && !!stock && stock.orders.length + stock.items.length + stock.lots.length > 0;
   const store = useMutation(api.labels.store);
   const unstore = useMutation(api.labels.unstore);
+  const markCollected = useMutation(api.labels.markCollected);
 
   const reset = () => { setCode(null); setTyped(''); setMoving(false); setDone(null); setTypedError(''); };
   const accept = useCallback((text: string) => {
@@ -67,6 +69,7 @@ export default function ScanStore({ initialCode }: { initialCode?: string }) {
             <h2 style={{ fontSize: 18, margin: 0 }}>{code}</h2>
             <button className="btn btn-sm btn-secondary" onClick={reset}>Scan another</button>
           </div>
+          {result.known && result.sample && <SampleSummary sample={result.sample} onCollect={result.sample.status === 'not collected' ? async () => { try { await markCollected({ token: t, code }); toast.success('Marked collected'); } catch (e) { toast.error(errText(e)); } } : undefined} />}
           {result.known && result.stored && !moving ? (
             <>
               <p style={{ margin: '12px 0', fontSize: 14 }}>Already stored at <strong>{result.stored.path}</strong>.</p>
@@ -113,6 +116,30 @@ export default function ScanStore({ initialCode }: { initialCode?: string }) {
           )}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** What the Samples page knows about this tube: status, when and how it was collected, freezer reminder. */
+function SampleSummary({ sample, onCollect }: { sample: { sample_id: string; status: string; collected_at: number; method: string; freeze_by: string }; onCollect?: () => void }) {
+  const due = sample.freeze_by && sample.status !== 'stored' && !['shipped', 'disposed', 'consumed', 'not collected'].includes(sample.status)
+    ? new Date(sample.freeze_by) : null;
+  return (
+    <div style={{ margin: '12px 0', padding: 12, borderRadius: 8, background: 'var(--surface2)', fontSize: 14, display: 'grid', gap: 6 }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <StatusChip status={sample.status} />
+        <span style={{ color: 'var(--text-muted)' }}>Sample {sample.sample_id}</span>
+        {onCollect && <button className="btn btn-sm btn-primary" onClick={onCollect}>Mark collected now</button>}
+      </div>
+      <div style={{ color: 'var(--text-muted)' }}>
+        {sample.status === 'not collected' ? 'Planned for' : 'Collected'} {new Date(sample.collected_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+        {sample.method ? ` · ${sample.method}` : ''}
+      </div>
+      {due && (
+        <div role="alert" style={{ fontWeight: 700, color: due.getTime() < Date.now() ? 'var(--bad-text)' : 'var(--warn-text)' }}>
+          {due.getTime() < Date.now() ? '!! Should already be in the freezer' : '! Put in the freezer by'} {due.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+        </div>
+      )}
     </div>
   );
 }

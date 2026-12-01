@@ -4,7 +4,7 @@
  * Not listed on purpose: sessions, invites, organizations, sites, labs, lab_memberships (handled by their own code).
  */
 export const LAB_TABLES = [
-  "protocols", "protocol_versions", "instruments", "bookings", "inventory", "samples", "sample_events",
+  "protocols", "protocol_versions", "instruments", "bookings", "inventory", "samples", "sample_events", "sample_projects",
   "training", "incidents", "tasks", "calendar_events", "reminders", "sops", "maintenance", "costs", "templates",
   "notifications", "audit_logs", "compliance", "workspaces", "feedback", "attachments", "meetings", "suppliers",
   "purchase_orders", "lab_notebook", "iot_sensors", "iot_readings", "iot_alerts", "freezers", "freezer_shelves",

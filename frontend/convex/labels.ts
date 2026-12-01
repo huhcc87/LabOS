@@ -4,9 +4,9 @@
  * with the same details.
  */
 import { query, mutation } from "./tenant";
-import type { MutationCtx } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { hubGuard } from "./authHelper";
 import { describe, logMove } from "./freezer";
 // Students only reach this module if their PI allowed this hub.
@@ -44,6 +44,29 @@ export const registerMany = mutation({
   },
 });
 
+const parseMeta = (s?: string): Record<string, string> => { try { return JSON.parse(s || "{}"); } catch { return {}; } };
+
+/** The Samples-page record behind a scan: status, collection and freezer-reminder details. */
+async function sampleFor(ctx: QueryCtx, codes: (string | undefined)[]) {
+  for (const c of codes) {
+    const id = c?.trim();
+    if (!id) continue;
+    const s = await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", id)).first();
+    if (!s) continue;
+    const m = parseMeta(s.metadata);
+    return {
+      sample_id: s.sample_id, status: s.status, location: s.location ?? "", collected_at: s.collected_at ?? s.created_at,
+      method: m.method ?? "", freeze_by: m.freezeBy ?? "",
+    };
+  }
+  return null;
+}
+
+/** A freezer position holding this sample even when no printed label was ever scanned for it. */
+async function slotForSample(ctx: QueryCtx, sampleId: string) {
+  return await ctx.db.query("freezer_slots").filter((q) => q.eq(q.field("sample_id"), sampleId)).first();
+}
+
 /** Find a label by code and say where it is stored (if anywhere). */
 export const lookup = query({
   args: { token: v.optional(v.string()), code: v.string() },
@@ -55,27 +78,54 @@ export const lookup = query({
       // Not printed from LabOS yet, but it may still be a sample on the Samples list (its ID is the label code).
       const s = await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", code)).first();
       if (!s) return { code, known: false as const };
-      let m: Record<string, string> = {};
-      try { m = JSON.parse(s.metadata || "{}"); } catch { /* no extra details */ }
+      const m = parseMeta(s.metadata);
       const details = cleanDetails({
         name: s.name, type: s.type ?? "", owner: m.owner ?? "", notes: m.notes ?? "",
         volume: m.quantity ? `${m.quantity} ${m.unit ?? ""}`.trim() : "",
       });
-      return { code, known: true as const, details, stored: null, history: [] };
+      const held = await slotForSample(ctx, s.sample_id);
+      return {
+        code, known: true as const, details, history: [], sample: await sampleFor(ctx, [code]),
+        stored: held ? { path: await describe(ctx, held), slot: held } : null,
+      };
     }
-    const slot = label.slot_id ? await ctx.db.get(label.slot_id) : null;
-    const events = await ctx.db.query("label_events").withIndex("by_code", (q) => q.eq("code", code)).order("desc").take(20);
-    const names = new Map<string, string>();
-    const history = [];
-    for (const e of events) {
-      if (!names.has(e.performed_by)) names.set(e.performed_by, (await ctx.db.get(e.performed_by))?.full_name ?? "Unknown");
-      history.push({ id: e._id, event: e.event_type, description: e.description, at: e.performed_at, user: names.get(e.performed_by)! });
-    }
-    return {
-      code, known: true as const, details: label.details,
-      stored: slot ? { path: await describe(ctx, slot), slot } : null,
-      history,
-    };
+    let slot = label.slot_id ? await ctx.db.get(label.slot_id) : null;
+    const sample = await sampleFor(ctx, [slot?.sample_id, code, label.details.name]);
+    if (!slot && sample) slot = await slotForSample(ctx, sample.sample_id); // stored by hand on the Freezer page
+    return await labelResult(ctx, code, label, slot, sample);
+  },
+});
+
+async function labelResult(ctx: QueryCtx, code: string, label: Doc<"sample_labels">, slot: Doc<"freezer_slots"> | null, sample: Awaited<ReturnType<typeof sampleFor>>) {
+  const events = await ctx.db.query("label_events").withIndex("by_code", (q) => q.eq("code", code)).order("desc").take(20);
+  const names = new Map<string, string>();
+  const history = [];
+  for (const e of events) {
+    if (!names.has(e.performed_by)) names.set(e.performed_by, (await ctx.db.get(e.performed_by))?.full_name ?? "Unknown");
+    history.push({ id: e._id, event: e.event_type, description: e.description, at: e.performed_at, user: names.get(e.performed_by)! });
+  }
+  return {
+    code, known: true as const, details: label.details, sample,
+    stored: slot ? { path: await describe(ctx, slot), slot } : null,
+    history,
+  };
+}
+
+/** Scanning a tube that was planned ("not collected") marks it collected now. */
+export const markCollected = mutation({
+  args: { token: v.optional(v.string()), code: v.string() },
+  handler: async (ctx, { token, code: raw }) => {
+    const userId = await requireAuth(ctx, token);
+    const code = checkCode(raw);
+    const label = await ctx.db.query("sample_labels").withIndex("by_code", (q) => q.eq("code", code)).first();
+    const sid = label?.details.name || code;
+    const s = (await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", code)).first())
+      ?? (await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", sid)).first());
+    if (!s) throw new ConvexError("No sample on the Samples list matches this label");
+    const now = Date.now();
+    await ctx.db.patch(s._id, { status: "collected", collected_at: now, updated_at: now });
+    await ctx.db.insert("sample_events", { sample_id: s._id, event_type: "Status Changed", description: `${s.status} → collected (scanned)`, performed_by: userId, performed_at: now });
+    await logLabel(ctx, userId, code, "Collected", "Marked collected by scan");
   },
 });
 
@@ -137,7 +187,11 @@ export const store = mutation({
     const newSlot = await ctx.db.get(slotId);
     if (newSlot) {
       const path = await describe(ctx, newSlot);
-      const what = oldPath ? `${oldPath} → ${path}` : `Stored at ${path}`;
+      // The log names the serial number and when the label was stamped, so each tube can be traced on its own.
+      const sn = label?.details.serial ?? details.serial;
+      const stamped = label?.details.stamped ?? details.stamped;
+      const tag = `${sn ? ` · ${sn}` : ""}${stamped ? ` (labelled ${stamped})` : ""}`;
+      const what = oldPath ? `Moved in freezer: ${oldPath} → ${path}${tag}` : `Transferred to freezer: ${path}${tag}`;
       await logMove(ctx, userId, sample.sample_id, oldPath ? "Moved" : "Stored", what, path);
       await logLabel(ctx, userId, code, oldPath ? "Moved" : "Stored", what);
     }
@@ -158,10 +212,10 @@ export const unstore = mutation({
       await logMove(ctx, userId, oldSlot.sample_id, "Retrieved", `Removed from ${oldPath}`);
       await logLabel(ctx, userId, code, "Retrieved", `Removed from ${oldPath}`);
     }
-    // Samples list: say what happened to it (retrieved stays "available", used up and discarded close it).
+    // Samples list: retrieved goes back to "processing" (in use); used up and discarded close it.
     const sid = oldSlot?.sample_id?.trim() || code;
     const srow = await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", sid)).first();
-    if (srow) await ctx.db.patch(srow._id, { status: reason === "retrieved" ? "available" : reason === "used_up" ? "consumed" : "discarded", location: undefined, updated_at: Date.now() });
+    if (srow) await ctx.db.patch(srow._id, { status: reason === "retrieved" ? "processing" : reason === "used_up" ? "consumed" : "disposed", location: undefined, updated_at: Date.now() });
     if (oldSlot && reason !== "retrieved") await logLabel(ctx, userId, code, reason === "used_up" ? "Used up" : "Discarded", "Marked " + (reason === "used_up" ? "used up" : "discarded"));
     const label = await ctx.db.query("sample_labels").withIndex("by_code", (q) => q.eq("code", code)).first();
     if (label?.slot_id) await ctx.db.patch(label._id, { slot_id: undefined });

@@ -1,4 +1,5 @@
 import { query, mutation } from "./tenant";
+import type { MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { hubGuard } from "./authHelper";
 // Students only reach this module if their PI allowed this hub.
@@ -122,15 +123,39 @@ export const update = mutation({
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined) patch[key] = value;
     }
+    const before = await ctx.db.get(id);
     await ctx.db.patch(id, patch);
-    return await ctx.db.get(id);
+    // A used-up or disposed sample no longer occupies a freezer position.
+    const now = await ctx.db.get(id);
+    // Renamed: freezer positions follow the new ID.
+    if (before && now && before.sample_id !== now.sample_id) {
+      const held = await ctx.db.query("freezer_slots").filter((q) => q.eq(q.field("sample_id"), before.sample_id)).collect();
+      for (const s of held) await ctx.db.patch(s._id, { sample_id: now.sample_id });
+    }
+    if (now && ["disposed", "consumed"].includes(now.status.toLowerCase())) await freeFreezerSlots(ctx, now.sample_id);
+    return now;
   },
 });
+
+/** Empty any freezer position holding this sample and detach its label, so the freezer map stays true. */
+async function freeFreezerSlots(ctx: MutationCtx, sampleCode: string) {
+  const slots = await ctx.db.query("freezer_slots").filter((q) => q.eq(q.field("sample_id"), sampleCode)).collect();
+  for (const slot of slots) {
+    if (slot.label_code) {
+      const code = slot.label_code;
+      const label = await ctx.db.query("sample_labels").withIndex("by_code", (q) => q.eq("code", code)).first();
+      if (label?.slot_id === slot._id) await ctx.db.patch(label._id, { slot_id: undefined });
+    }
+    await ctx.db.delete(slot._id);
+  }
+}
 
 export const remove = mutation({
   args: { token: v.optional(v.string()), id: v.id("samples") },
   handler: async (ctx, args) => {
     await requireRole(ctx, args.token, "manager");
+    const doomed = await ctx.db.get(args.id);
+    if (doomed) await freeFreezerSlots(ctx, doomed.sample_id);
     const events = await ctx.db.query("sample_events").withIndex("by_sample", (q) => q.eq("sample_id", args.id)).collect();
     for (const e of events) await ctx.db.delete(e._id);
     await ctx.db.delete(args.id);

@@ -15,6 +15,8 @@ import GetApps from './GetApps';
 import { useHubAccess } from '../lib/useHubAccess';
 import { isHub } from '../../convex/hubs';
 import { SearchIcon, AssistantIcon, BellIcon, MoonIcon, SunIcon, MonitorIcon } from './HeaderIcons';
+import { applyViewMode, getViewMode, type ViewMode } from '../lib/viewMode';
+import ViewModeBar from './ViewModeBar';
 
 type Theme = 'dark' | 'light' | 'system';
 
@@ -326,6 +328,18 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
       ))}
     </div>
   );
+  // View: Auto follows the screen size; Mobile and Desktop force one layout (see lib/viewMode).
+  const [viewMode, setViewMode] = useState<ViewMode>(getViewMode);
+  const pickView = (m: ViewMode) => { applyViewMode(m); setViewMode(m); };
+  const viewToggle = (
+    <div className="hdr-group" role="group" aria-label="Screen layout">
+      <span className="hdr-label">View</span>
+      {([['auto', 'Auto', 'Follow the screen size'], ['mobile', 'Mobile', 'Always use the phone layout'], ['desktop', 'Desktop', 'Always use the full desktop layout']] as const).map(([m, label, tip]) => (
+        <button key={m} type="button" onClick={() => pickView(m)} aria-pressed={viewMode === m} title={tip}
+          className={`hdr-seg ${viewMode === m ? 'on' : ''}`}>{label}</button>
+      ))}
+    </div>
+  );
   const themeToggle = (
     <div className="hdr-group" role="group" aria-label="Theme">
       {THEME_OPTIONS.map(opt => (
@@ -380,6 +394,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
   return (
     <div className="app-shell">
+      <ViewModeBar />
       <ErrorBoundary fallback={() => null}><PWAInstallPrompt /></ErrorBoundary>
       {/* Sidebar Overlay for mobile */}
       {sidebarOpen && (
@@ -444,6 +459,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
         <GetApps />
         <div className="sidebar-footer sidebar-footer-mobile">
           {menuToggle}
+          {viewToggle}
           {themeToggle}
           {accountBlock}
         </div>
@@ -616,6 +632,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
             <div className="header-controls">
               {menuToggle}
+              {viewToggle}
               {themeToggle}
               {accountBlock}
             </div>
