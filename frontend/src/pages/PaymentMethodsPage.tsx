@@ -170,8 +170,8 @@ export default function PaymentMethodsPage() {
               <ol style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.7 }}>
                 <li>Create a free Stripe account at <a href="https://stripe.com" target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>stripe.com</a></li>
                 <li>Add <code>STRIPE_SECRET_KEY</code> to your Convex environment variables</li>
-                <li>Add <code>VITE_STRIPE_PUBLISHABLE_KEY</code> to your Vercel environment variables</li>
-                <li>Redeploy and refresh this page</li>
+                <li>Add <code>VITE_STRIPE_PUBLISHABLE_KEY</code> to <code>frontend/.env.local</code></li>
+                <li>Restart the app and refresh this page</li>
               </ol>
             </div>
           </div>

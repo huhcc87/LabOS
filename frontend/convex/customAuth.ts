@@ -2,7 +2,7 @@
  * Custom password authentication — no OAuth, no rotating secrets.
  * Uses bcryptjs for hashing + a sessions table for token storage.
  */
-import { action, mutation, query, internalMutation, internalQuery } from "./_generated/server";
+import { action, mutation, query, internalAction, internalMutation, internalQuery } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
 import { api, internal } from "./_generated/api";
 import { passwordProblem } from "./security";
@@ -378,6 +378,26 @@ export const setPasswordAndUnlock = internalMutation({
       locked_until: undefined,
       updated_at: Date.now(),
     });
+  },
+});
+
+// ── Owner recovery: set a password and unlock, from the terminal only ─────
+// Internal, so the website cannot call it: only `npx convex run` by whoever controls the
+// deployment (./run-local.sh --reset-password). For an owner locked out with no other admin.
+export const resetPasswordFromTerminal = internalAction({
+  args: { email: v.string(), new_password: v.string() },
+  handler: async (ctx, { email, new_password }): Promise<string> => {
+    const problem = passwordProblem(new_password);
+    if (problem) throw new ConvexError(problem);
+    const target = await ctx.runQuery(internal.customAuth.getUserByEmail, { email: email.trim().toLowerCase() });
+    if (!target) throw new ConvexError("No user found with that email in this database");
+    const bcrypt = await import("bcryptjs");
+    await ctx.runMutation(internal.customAuth.setPasswordAndUnlock, { user_id: target._id, hashed_password: await bcrypt.hash(new_password, 12) });
+    await ctx.runMutation(internal.customAuth.logSecurityEvent, {
+      user_id: target._id, action: "TERMINAL_PASSWORD_RESET", severity: "HIGH",
+      details: `Password reset and account unlocked from the terminal for ${maskEmail(target.email)}`,
+    });
+    return `Password reset and account unlocked for ${maskEmail(target.email)}`;
   },
 });
 

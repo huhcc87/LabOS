@@ -31,25 +31,27 @@ There are no built-in demo accounts. Create the first admin with the `seedProdAd
 
 ## Run locally
 
-### Backend
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python seed.py
-uvicorn app.main:app --reload
-```
+Everything runs on this Mac: a local Convex database plus the website. No cloud, no hosting bill.
+(The old Python `backend/` folder is no longer used.)
 
-### Frontend
-```bash
-cd frontend
-npm install
-npm run dev
-```
+**Start (every time, including after a restart or shutdown):**
+- Double-click **`Start LabOS.command`** in this folder, or in a terminal:
+  ```bash
+  cd ~/Documents/1/app/App_1/LabOS-main && ./run-local.sh
+  ```
+- Wait for `LabOS is ready`, then open http://localhost:5173 and sign in.
+- Keep that terminal window open while you work. Press **Ctrl+C** in it to stop.
 
-Frontend default URL: `http://localhost:5173`
-Backend default URL: `http://127.0.0.1:8000`
+Your data stays on this Mac (in `~/.convex`) between runs and restarts.
+
+| Need | Command |
+|---|---|
+| First admin account | `./run-local.sh --admin` |
+| Locked out / forgot password | `./run-local.sh --reset-password` |
+| Back up all data | `./run-local.sh --backup` (while LabOS is running, in a 2nd terminal) |
+
+Passwords need 12+ characters, a mix of 3 of lower/UPPER/numbers/symbols (or 16+ characters), and must not
+contain the app name or common words. Five wrong tries locks an account for 30 minutes (`--reset-password` clears it).
 
 ## Suggested next upgrades
 - Browser/mobile barcode scanner integration
