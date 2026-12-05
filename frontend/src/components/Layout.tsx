@@ -1,3 +1,4 @@
+import { initials } from '../lib/initials';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
@@ -8,9 +9,14 @@ import { AIChatPanel } from './AIChatPanel';
 import { OnboardingWizard } from './OnboardingWizard';
 import { PWAInstallPrompt } from './PWAInstallPrompt';
 import { ErrorBoundary } from './ErrorBoundary';
+import EmojiIcon from './EmojiIcon';
+import LockedHub from './LockedHub';
+import GetApps from './GetApps';
 import { useHubAccess } from '../lib/useHubAccess';
 import { isHub } from '../../convex/hubs';
 import { SearchIcon, AssistantIcon, BellIcon, MoonIcon, SunIcon, MonitorIcon } from './HeaderIcons';
+import { applyViewMode, getViewMode, type ViewMode } from '../lib/viewMode';
+import ViewModeBar from './ViewModeBar';
 
 type Theme = 'dark' | 'light' | 'system';
 
@@ -70,10 +76,7 @@ const NAV_CATEGORIES: NavCategory[] = [
     color: '#2563eb',
     description: 'Protocols, instruments & scheduling',
     items: [
-      { key: 'lab-hub', label: 'Lab Hub Overview', icon: '🔬', minRole: 'trainee' },
-      { key: 'protocols', label: 'Protocols', icon: '📋', minRole: 'trainee' },
-      { key: 'experiments', label: 'Experiments', icon: '🧫', minRole: 'trainee' },
-      { key: 'equipment', label: 'Equipment & Maintenance', icon: '🔭', minRole: 'trainee' },
+      { key: 'lab-hub', label: 'Lab Hub', icon: '🔬', minRole: 'trainee' },
     ]
   },
   {
@@ -94,6 +97,7 @@ const NAV_CATEGORIES: NavCategory[] = [
     description: 'NIH & NSF grant management',
     items: [
       { key: 'grants', label: 'Grants Overview', icon: '📝', minRole: 'trainee' },
+      { key: 'version-history', label: 'Version History', icon: '📜', minRole: 'trainee' },
     ]
   },
   {
@@ -102,6 +106,9 @@ const NAV_CATEGORIES: NavCategory[] = [
     color: '#d97706',
     description: 'Inventory, sensors, video calls & procurement',
     items: [
+      { key: 'shop', label: 'Shop & Vendors', icon: '🛒', minRole: 'trainee' },
+      { key: 'requests', label: 'Requests', icon: '📋', minRole: 'trainee' },
+      { key: 'chemical-search', label: 'Chemical Search', icon: '🧪', minRole: 'trainee' },
       { key: 'inventory', label: 'Inventory', icon: '📦', minRole: 'trainee' },
       { key: 'receiving', label: 'Receiving', icon: '📥', minRole: 'trainee' },
       { key: 'iot-dashboard', label: 'Sensors (IoT)', icon: '🌡️', minRole: 'trainee' },
@@ -118,7 +125,6 @@ const NAV_CATEGORIES: NavCategory[] = [
     description: 'GLP, compliance & training',
     items: [
       { key: 'incidents', label: 'Incidents', icon: '⚠️', minRole: 'trainee' },
-      { key: 'reagent-hub', label: 'Reagents', icon: '⚗️', minRole: 'trainee', advanced: true },
       { key: 'capa', label: 'CAPA', icon: '🔧', minRole: 'staff', advanced: true },
       { key: 'training-cert', label: 'Training & Certs', icon: '🎓', minRole: 'trainee' },
     ]
@@ -322,6 +328,18 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
       ))}
     </div>
   );
+  // View: Auto follows the screen size; Mobile and Desktop force one layout (see lib/viewMode).
+  const [viewMode, setViewMode] = useState<ViewMode>(getViewMode);
+  const pickView = (m: ViewMode) => { applyViewMode(m); setViewMode(m); };
+  const viewToggle = (
+    <div className="hdr-group" role="group" aria-label="Screen layout">
+      <span className="hdr-label">View</span>
+      {([['auto', 'Auto', 'Follow the screen size'], ['mobile', 'Mobile', 'Always use the phone layout'], ['desktop', 'Desktop', 'Always use the full desktop layout']] as const).map(([m, label, tip]) => (
+        <button key={m} type="button" onClick={() => pickView(m)} aria-pressed={viewMode === m} title={tip}
+          className={`hdr-seg ${viewMode === m ? 'on' : ''}`}>{label}</button>
+      ))}
+    </div>
+  );
   const themeToggle = (
     <div className="hdr-group" role="group" aria-label="Theme">
       {THEME_OPTIONS.map(opt => (
@@ -334,7 +352,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
   );
   const accountBlock = user ? (
     <div className="hdr-account">
-      <div className="user-avatar hdr-avatar" aria-hidden="true">{(user.full_name ?? user.email ?? '?').charAt(0).toUpperCase()}</div>
+      <div className="user-avatar hdr-avatar" aria-hidden="true">{initials(user.full_name ?? user.email)}</div>
       <div className="hdr-who">
         <span className="hdr-name">{user.full_name ?? user.email}</span>
         <RoleBadge role={user.role} />
@@ -348,8 +366,10 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
   const hubAllowed = (hub?: string) => !access.restricted || !hub || !isHub(hub) || access.hubs.includes(hub);
   const pageBlocked = !hubAllowed(hubOfPage(activePage));
 
-  const visibleCategories = NAV_CATEGORIES.filter(cat => hubAllowed(cat.category)).map(cat => ({
+  // Every hub stays visible; a locked one shows a padlock and asks for access when opened.
+  const visibleCategories = NAV_CATEGORIES.map(cat => ({
     ...cat,
+    locked: !hubAllowed(cat.category),
     items: cat.items.filter(item =>
       hasRole(item.minRole) && (navMode === 'full' || !item.advanced || item.key === activePage))
   })).filter(cat => cat.items.length > 0);
@@ -363,7 +383,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
     'equipment': 'lab-hub', 'lab-meetings': 'inventory',
     'freezer-biobank': 'samples', 'labels': 'samples', 'label-printer': 'samples',
     'incidents': 'dashboard', 'reagent-hub': 'incidents', 'capa': 'incidents', 'training-cert': 'incidents',
-    'iot-dashboard': 'inventory', 'reagent-cart': 'inventory', 'receiving': 'inventory', 'procurement-hub': 'inventory', 'payment-methods': 'inventory',
+    'iot-dashboard': 'inventory', 'reagent-cart': 'inventory', 'requests': 'inventory', 'shop': 'inventory', 'chemical-search': 'inventory', 'receiving': 'inventory', 'procurement-hub': 'inventory', 'payment-methods': 'inventory',
     'audit': 'users', 'org-hierarchy': 'users', 'email-settings': 'users', 'lab-members': 'users',
   };
 
@@ -374,6 +394,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
   return (
     <div className="app-shell">
+      <ViewModeBar />
       <ErrorBoundary fallback={() => null}><PWAInstallPrompt /></ErrorBoundary>
       {/* Sidebar Overlay for mobile */}
       {sidebarOpen && (
@@ -390,9 +411,9 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
           title="Go to Dashboard"
           aria-label="Go to Dashboard"
         >
-          <span className="brand-icon">⬡</span>
+          <span className="brand-icon"><EmojiIcon glyph="⬡" size={18} /></span>
           <span className="brand-name">LabOS <span className="brand-version">v3</span></span>
-          <span className="brand-home-hint" aria-hidden="true">🏠</span>
+          <span className="brand-home-hint" aria-hidden="true"><EmojiIcon glyph="🏠" size={14} /></span>
         </button>
         <nav className="sidebar-nav">
           {visibleCategories.map((cat) => {
@@ -406,18 +427,18 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
               >
                 <button
                   className={`nav-category-header ${isHubActive ? 'hub-header-active' : ''}`}
-                  onClick={() => toggleCategory(cat.category)}
+                  onClick={() => (cat.items.length === 1 ? (onNavigate(cat.items[0].key), setSidebarOpen(false)) : toggleCategory(cat.category))}
                 >
                   <div className="hub-icon-box" style={{ background: `${cat.color}22`, color: cat.color }}>
-                    {cat.icon}
+                    <EmojiIcon glyph={cat.icon} size={18} />
                   </div>
                   <div className="hub-header-text">
-                    <span className="hub-name">{cat.category}</span>
+                    <span className="hub-name">{cat.category}{cat.locked ? ' 🔒' : ''}</span>
                     <span className="hub-desc">{cat.description}</span>
                   </div>
-                  <span className={`nav-category-chevron ${isCollapsed ? 'collapsed' : ''}`}>▼</span>
+                  {cat.items.length > 1 && <span className={`nav-category-chevron ${isCollapsed ? 'collapsed' : ''}`}>▼</span>}
                 </button>
-                {!isCollapsed && (
+                {!isCollapsed && cat.items.length > 1 && (
                   <div className="nav-category-items">
                     {cat.items.map((item) => (
                       <button
@@ -425,7 +446,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                         className={`nav-item ${activePage === item.key ? 'active' : ''}`}
                         onClick={() => { onNavigate(item.key); setSidebarOpen(false); }}
                       >
-                        <span className="nav-icon">{item.icon}</span>
+                        <span className="nav-icon"><EmojiIcon glyph={item.icon} size={17} /></span>
                         <span className="nav-label">{item.label}</span>
                       </button>
                     ))}
@@ -435,8 +456,10 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
             );
           })}
         </nav>
+        <GetApps />
         <div className="sidebar-footer sidebar-footer-mobile">
           {menuToggle}
+          {viewToggle}
           {themeToggle}
           {accountBlock}
         </div>
@@ -465,7 +488,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
             <div className="header-title-stack">
               {activeCategory && activePage !== 'dashboard' && (
                 <span className="header-breadcrumb" style={{ color: activeCategory.color }}>
-                  {activeCategory.icon} {activeCategory.category}
+                  <EmojiIcon glyph={activeCategory.icon} size={13} /> {activeCategory.category}
                 </span>
               )}
               <h1>{pageTitle}</h1>
@@ -516,7 +539,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                             className="search-result-item"
                             onClick={() => { onNavigate(result.page); setSearchOpen(false); setSearchQuery(''); }}
                           >
-                            <span className="result-icon">{result.icon}</span>
+                            <span className="result-icon"><EmojiIcon glyph={result.icon} size={16} /></span>
                             <div className="result-content">
                               <div className="result-title">{result.title}</div>
                               <div className="result-subtitle">{result.type} • {result.subtitle}</div>
@@ -571,7 +594,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                         <div className={`notification-dot ${notif.type === 'danger' ? 'danger' : notif.type === 'warning' ? 'warning' : notif.type === 'success' ? 'success' : ''}`} />
                         <div className="notification-content" style={{ flex: 1 }}>
                           <div className="notification-message">
-                            <span style={{ marginRight: 6 }}>{notif.icon}</span>
+                            <span style={{ marginRight: 6 }}><EmojiIcon glyph={notif.icon} /></span>
                             {notif.title}
                           </div>
                           <div className="notification-time">{notif.detail}</div>
@@ -609,6 +632,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
             <div className="header-controls">
               {menuToggle}
+              {viewToggle}
               {themeToggle}
               {accountBlock}
             </div>
@@ -617,14 +641,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
         <div className="page-container">
           {pageBlocked ? (
-            <div className="card" style={{ maxWidth: 520, margin: '60px auto', padding: 32, textAlign: 'center' }}>
-              <div style={{ fontSize: 40, marginBottom: 12 }}>🔒</div>
-              <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>No access to {hubOfPage(activePage)}</h2>
-              <p style={{ color: 'var(--text-muted)', marginBottom: 20 }}>
-                Your PI{access.piName ? ` (${access.piName})` : ''} hasn't turned this on for your account. Ask them to enable it under My Students.
-              </p>
-              <button className="btn btn-primary" onClick={() => onNavigate('dashboard')}>Go to Dashboard</button>
-            </div>
+            <LockedHub hub={hubOfPage(activePage) ?? 'this hub'} piName={access.piName} onHome={() => onNavigate('dashboard')} />
           ) : children}
         </div>
 
@@ -662,7 +679,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                     background: `${action.color}20`,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: 16, flexShrink: 0,
-                  }}>{action.icon}</span>
+                  }}><EmojiIcon glyph={action.icon} /></span>
                   {action.label}
                 </button>
               ))}
@@ -766,7 +783,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
           {/* Bottom bar */}
           <div className="footer-bottom">
-            <span className="footer-copyright">© {new Date().getFullYear()} LabOS. All rights reserved. v3.0.0</span>
+            <span className="footer-copyright"><EmojiIcon glyph="©" /> {new Date().getFullYear()} LabOS. All rights reserved. v3.0.0</span>
             <span className="footer-divider">|</span>
             <span className="footer-legal" style={{ cursor: 'pointer' }} onClick={() => onNavigate('privacy-center')}>Privacy Center</span>
             <span className="footer-divider">|</span>
@@ -813,7 +830,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                     textTransform: 'uppercase', letterSpacing: '0.06em',
                     padding: '8px 20px 4px',
                   }}>
-                    {cat.icon} {cat.category}
+                    <EmojiIcon glyph={cat.icon} /> {cat.category}{cat.locked ? ' 🔒' : ''}
                   </div>
                   {cat.items.map(item => (
                     <button
@@ -828,7 +845,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                         border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: activePage === item.key ? 700 : 400,
                       }}
                     >
-                      <span style={{ fontSize: 18, width: 28, textAlign: 'center' }}>{item.icon}</span>
+                      <span style={{ fontSize: 18, width: 28, textAlign: 'center' }}><EmojiIcon glyph={item.icon} /></span>
                       <span>{item.label}</span>
                       {activePage === item.key && (
                         <span style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: '#6366f1', display: 'inline-block' }} />
@@ -854,7 +871,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
             className={`mobile-nav-item ${activePage === item.key ? 'active' : ''}`}
             onClick={() => { onNavigate(item.key); setMoreDrawerOpen(false); }}
           >
-            <span className="nav-icon">{item.icon}</span>
+            <span className="nav-icon"><EmojiIcon glyph={item.icon} size={17} /></span>
             <span>{item.label}</span>
           </button>
         ))}
@@ -862,7 +879,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
           className={`mobile-nav-item ${moreDrawerOpen ? 'active' : ''}`}
           onClick={() => setMoreDrawerOpen(v => !v)}
         >
-          <span className="nav-icon">☰</span>
+          <span className="nav-icon"><EmojiIcon glyph="☰" size={17} /></span>
           <span>More</span>
         </button>
       </nav>

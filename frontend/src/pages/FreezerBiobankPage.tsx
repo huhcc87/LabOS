@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import ScanStore from '../features/labels/ScanStore';
+import HowToUse from '../features/labels/HowToUse';
+import { parseScan } from '../features/labels/scanCode';
 import { useConvex, useMutation, useQuery } from 'convex/react';
 import toast from 'react-hot-toast';
 import { api } from '../../convex/_generated/api';
@@ -6,6 +9,10 @@ import type { Doc, Id } from '../../convex/_generated/dataModel';
 import { useAuth } from '../context/AuthContext';
 import { Icon } from '../components/Icon';
 import { errText } from '../lib/errors';
+import EmojiIcon from '../components/EmojiIcon';
+import FreezerReminders from '../components/FreezerReminders';
+import { useLabSamples } from '../lib/useLabSamples';
+import LabBanner from '../components/LabBanner';
 import {
   BoxDialog, ConfirmDelete, FreezerDialog, NameDialog, QuickSetupDialog, RackDialog, SampleDialog, ShelfDialog, type SampleValues,
 } from '../features/freezer/dialogs';
@@ -44,8 +51,12 @@ const STATE_STYLE = {
   expired: { bg: 'var(--bad-bg)', fg: 'var(--bad-text)', mark: '!!' },
 } as const;
 
-export default function FreezerBiobankPage() {
+export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) {
   const { token, user, hasRole } = useAuth();
+  // A USB scan hands the code in; a phone camera scan opens the app at /?label=CODE
+  const [scanned, setScanned] = useState<string | null>(() => scanCode ?? new URLSearchParams(window.location.search).get('label'));
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('label')) window.history.replaceState(null, '', window.location.pathname); }, []);
+  const [scanText, setScanText] = useState('');
   const canBuild = hasRole('staff'); // add/delete freezers, shelves, racks, boxes
   const t = token ?? undefined;
   const skip = token ? undefined : 'skip';
@@ -59,6 +70,8 @@ export default function FreezerBiobankPage() {
   const [boxId, setBoxId] = useState<Id<'freezer_boxes'> | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [tab, setTab] = useState<'storage' | 'reagents' | 'expiring' | 'search'>('storage');
+  const [remindDays, setRemindDays] = useRemindDays();
+  const labSamples = useLabSamples(token ?? null);
 
   const racksByShelf = useMemo(() => {
     const m = new Map<string, Rack[]>();
@@ -128,8 +141,7 @@ export default function FreezerBiobankPage() {
     <div className="page" style={{ maxWidth: 1400, margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
         <div>
-          <h1 style={{ fontSize: 26, fontWeight: 700, margin: 0 }}>Freezers</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: 14, margin: '4px 0 0' }}>Freezer → shelf → rack → box → position. Add what you store, delete what you don't.</p>
+          <LabBanner art="samples" title="Freezers" subtitle="Freezer → shelf → rack → box → position. Add what you store, delete what you don't." style={{ flex: 1, minWidth: 0 }} />
         </div>
         {canBuild && (
           <button className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={() => setDialog({ kind: 'newFreezer' })}>
@@ -137,6 +149,30 @@ export default function FreezerBiobankPage() {
           </button>
         )}
       </div>
+
+      <HowToUse />
+
+      {/* Always-there scan box: works with any USB scanner (it types the code + Enter) or by typing */}
+      {!scanned && (
+        <form className="card" style={{ padding: 16, marginBottom: 16, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}
+          onSubmit={e => { e.preventDefault(); const c = parseScan(scanText); if (c) { setScanned(c); setScanText(''); } }}>
+          <label htmlFor="fz-scan" style={{ fontWeight: 700, fontSize: 14 }}>Scan a label</label>
+          <input id="fz-scan" className="form-input" style={{ flex: 1, minWidth: 200 }} autoFocus value={scanText}
+            placeholder="Click here, then scan the QR or barcode (or type SMP-…)" onChange={e => setScanText(e.target.value)} />
+          <button className="btn btn-primary" type="submit" disabled={!scanText.trim()}>Find sample</button>
+        </form>
+      )}
+
+      {/* A scanned sample label lands here: pick the box position and save */}
+      {scanned && (
+        <div className="card" style={{ padding: 16, marginBottom: 16, borderLeft: '4px solid var(--accent)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <strong style={{ fontSize: 15 }}>Store scanned sample</strong>
+            <button className="btn btn-sm btn-secondary" onClick={() => setScanned(null)}>Close</button>
+          </div>
+          <ScanStore initialCode={scanned} />
+        </div>
+      )}
 
       {/* Freezer picker */}
       {freezers && freezers.length > 0 && (
@@ -154,6 +190,9 @@ export default function FreezerBiobankPage() {
         </div>
       )}
 
+      <FreezerReminders samples={labSamples.samples} />
+      {tab !== 'expiring' && <ExpiryBanner token={t} remindDays={remindDays} onOpen={() => setTab('expiring')} />}
+
       {/* Tabs */}
       <div role="tablist" style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)', marginBottom: 20 }}>
         {([['storage', 'Freezers & racks'], ['reagents', 'Reagents by location'], ['expiring', 'Expiring soon'], ['search', 'Search & download']] as const).map(([k, l]) => (
@@ -166,7 +205,7 @@ export default function FreezerBiobankPage() {
       </div>
 
       {tab === 'reagents' && <ReagentsByLocation token={t} />}
-      {tab === 'expiring' && <Expiring token={t} />}
+      {tab === 'expiring' && <Expiring token={t} remindDays={remindDays} setRemindDays={setRemindDays} />}
       {tab === 'search' && <Search token={t} freezers={freezers ?? []} />}
 
       {tab === 'storage' && (loading ? (
@@ -195,7 +234,7 @@ export default function FreezerBiobankPage() {
                 </button>
                 {canBuild && (
                   <>
-                    <button className="btn btn-sm btn-secondary" style={{ marginRight: 4 }} onClick={() => setDialog({ kind: 'quickSetup' })} title="Add shelves, racks and boxes in one go">⚡ Quick setup</button>
+                    <button className="btn btn-sm btn-secondary" style={{ marginRight: 4 }} onClick={() => setDialog({ kind: 'quickSetup' })} title="Add shelves, racks and boxes in one go"><EmojiIcon glyph="⚡" /> Quick setup</button>
                     <button className="icon-btn" aria-label="Edit freezer" title="Edit freezer" onClick={() => setDialog({ kind: 'editFreezer' })}><Icon name="pencil" /></button>
                     <button className="icon-btn danger" aria-label="Delete freezer" title="Delete freezer" onClick={() => setDialog({ kind: 'deleteFreezer' })}><Icon name="trash" /></button>
                   </>
@@ -332,8 +371,8 @@ export default function FreezerBiobankPage() {
       ))}
 
       {/* Dialogs */}
-      {dialog?.kind === 'newFreezer' && <FreezerDialog onClose={close} onSubmit={async v => { const id = await m.createFreezer({ token: t, ...v }); setFreezerId(id); }} />}
-      {dialog?.kind === 'editFreezer' && freezer && <FreezerDialog initial={freezer} onClose={close} onSubmit={v => m.updateFreezer({ token: t, id: freezer._id, ...v })} />}
+      {dialog?.kind === 'newFreezer' && <FreezerDialog locations={(freezers ?? []).map(f => f.location ?? "")} onClose={close} onSubmit={async v => { const id = await m.createFreezer({ token: t, ...v }); setFreezerId(id); }} />}
+      {dialog?.kind === 'editFreezer' && freezer && <FreezerDialog initial={freezer} locations={(freezers ?? []).map(f => f.location ?? "")} onClose={close} onSubmit={v => m.updateFreezer({ token: t, id: freezer._id, ...v })} />}
       {dialog?.kind === 'deleteFreezer' && freezer && (
         <ConfirmDelete title="Delete freezer" what={freezer.name} impact={impact} onClose={close}
           onConfirm={async () => { await m.removeFreezer({ token: t, id: freezer._id }); setFreezerId(null); setRackId(null); setBoxId(null); }} />
@@ -411,16 +450,61 @@ function RowCells({ r, box, slotAt, onPick }: {
   );
 }
 
-function Expiring({ token }: { token: string | undefined }) {
+const DAY_CHOICES = [7, 30, 60, 90, 180];
+const REMIND_CHOICES = [7, 14, 30, 60, 90, 180];
+
+/** "N days" picker with a Custom option after the fixed choices. */
+function DaysPicker({ value, onChange, choices, label }: { value: number; onChange: (d: number) => void; choices: number[]; label: string }) {
+  const [custom, setCustom] = useState(!choices.includes(value));
+  return (
+    <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+      <select className="form-select" aria-label={label} value={custom ? 'custom' : String(value)} style={{ width: 130, display: 'inline-block' }}
+        onChange={e => { if (e.target.value === 'custom') setCustom(true); else { setCustom(false); onChange(Number(e.target.value)); } }}>
+        {choices.map(d => <option key={d} value={d}>{d} days</option>)}
+        <option value="custom">Custom…</option>
+      </select>
+      {custom && (
+        <><input type="number" min={1} max={3650} className="form-input" aria-label={`${label} (days)`} style={{ width: 90 }} value={value}
+          onChange={e => { const n = Math.floor(Number(e.target.value)); if (n >= 1 && n <= 3650) onChange(n); }} /> days</>
+      )}
+    </span>
+  );
+}
+
+/** How many days before expiry to raise the reminder, remembered on this device. */
+function useRemindDays(): [number, (d: number) => void] {
+  const [d, setD] = useState(() => { const n = Number(localStorage.getItem('labos.expiryRemindDays')); return n >= 1 ? n : 30; });
+  return [d, (n: number) => { localStorage.setItem('labos.expiryRemindDays', String(n)); setD(n); }];
+}
+
+/** Banner on every Freezer tab: samples expired or expiring inside the reminder window. */
+function ExpiryBanner({ token, remindDays, onOpen }: { token: string | undefined; remindDays: number; onOpen: () => void }) {
+  const rows = useQuery(api.freezer.getExpiring, token ? { token, days: remindDays } : 'skip');
+  if (!rows?.length) return null;
+  const expired = rows.filter(r => r.expired).length;
+  return (
+    <div role="alert" style={{ marginBottom: 16, padding: '12px 16px', borderRadius: 10, background: expired ? 'var(--bad-bg)' : 'var(--warn-bg)', color: expired ? 'var(--bad-text)' : 'var(--warn-text)', border: `1px solid ${expired ? 'var(--bad-text)' : 'var(--warn-text)'}` }}>
+      <strong>{expired ? '!! ' : '! '}{rows.length} sample{rows.length > 1 ? 's' : ''} {expired ? `expired or expire` : 'expire'} within {remindDays} days</strong>
+      {expired > 0 && <span> ({expired} already expired)</span>}
+      <button className="btn btn-sm btn-secondary" style={{ marginLeft: 12 }} onClick={onOpen}>See list</button>
+    </div>
+  );
+}
+
+function Expiring({ token, remindDays, setRemindDays }: { token: string | undefined; remindDays: number; setRemindDays: (d: number) => void }) {
   const [days, setDays] = useState(30);
   const rows = useQuery(api.freezer.getExpiring, token ? { token, days } : 'skip');
   return (
     <section aria-label="Expiring samples">
-      <label style={{ fontSize: 14 }}>Show samples that expire within{' '}
-        <select className="form-select" value={days} onChange={e => setDays(Number(e.target.value))} style={{ width: 120, display: 'inline-block' }}>
-          {[7, 30, 60, 90, 180].map(d => <option key={d} value={d}>{d} days</option>)}
-        </select>
-      </label>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center' }}>
+        <label style={{ fontSize: 14 }}>Show samples that expire within{' '}
+          <DaysPicker value={days} onChange={setDays} choices={DAY_CHOICES} label="Show samples expiring within" />
+        </label>
+        <label style={{ fontSize: 14 }}>Remind me when something is within{' '}
+          <DaysPicker value={remindDays} onChange={setRemindDays} choices={REMIND_CHOICES} label="Expiry reminder window" />
+          {' '}of expiring
+        </label>
+      </div>
       <div className="card" style={{ padding: 0, marginTop: 14 }}>
         {rows === undefined ? <p style={{ padding: 16, margin: 0 }}>Loading…</p>
           : rows.length === 0 ? <p style={{ padding: 24, margin: 0, color: 'var(--text-muted)' }}>Nothing expires in the next {days} days.</p>
@@ -512,7 +596,7 @@ function Search({ token, freezers }: { token: string | undefined; freezers: { _i
           <label style={{ fontSize: 13, display: 'inline-flex', gap: 6, alignItems: 'center' }}><input type="radio" name="fz-scope" checked={scope === 'matches'} onChange={() => setScope('matches')} /> Only samples matching my search</label>
           <label style={{ fontSize: 13, display: 'inline-flex', gap: 6, alignItems: 'center' }}><input type="radio" name="fz-scope" checked={scope === 'all'} onChange={() => setScope('all')} /> Everything in the selected freezers</label>
           <label style={{ fontSize: 13, display: 'inline-flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={withLayout} onChange={e => setWithLayout(e.target.checked)} /> Include box layout sheet</label>
-          <button className="btn btn-primary btn-sm" onClick={download} disabled={busy || !ids.length}>{busy ? 'Preparing…' : '⬇ Download Excel'}</button>
+          <button className="btn btn-primary btn-sm" onClick={download} disabled={busy || !ids.length}>{busy ? 'Preparing…' : <><EmojiIcon glyph="⬇" />{" Download Excel"}</>}</button>
         </div>
       </div>
 

@@ -4,6 +4,8 @@ import { hubGuard, hasRole } from "./authHelper";
 import type { Doc, Id } from "./_generated/dataModel";
 import { lineTotal, overBudget, committedFor } from "./cartBudgets";
 import { matchPo } from "./invoiceMatch";
+import { logProcurement } from "./procurementAudit";
+import { recordCommunityVendor } from "./communityVendors";
 // Students only reach this module if their PI allowed this hub.
 const { requireAuth, requireRole } = hubGuard("Resources");
 
@@ -105,25 +107,45 @@ function checkDetails(a: { quantity?: number; unit_price?: number; urgency?: str
   if (a.urgency !== undefined && !URGENCY.includes(a.urgency)) throw new ConvexError("Urgency must be normal or urgent.");
 }
 
+/**
+ * Adds one request. Shared by the app and the browser-extension endpoint (extensionKeys.ts).
+ * `ctx.db` must already be lab-scoped (the tenant wrapper does that; the extension path uses scopeDb).
+ */
+export async function insertRequest(
+  ctx: { db: any },
+  userId: Id<"users">,
+  fields: { name: string; quantity: number; unit_price?: number; urgency?: string; [k: string]: unknown },
+): Promise<Id<"reagent_cart">> {
+  checkDetails(fields);
+  const limit = await autoApproveLimit(ctx);
+  // A request that would exceed a grant/project/budget limit always waits for a manager.
+  const over = overBudget(await ctx.db.query("procurement_budgets").collect(), await ctx.db.query("reagent_cart").collect(), fields as any);
+  const auto = !over.length && limit > 0 && fields.unit_price !== undefined && lineTotal({ unit_price: fields.unit_price, quantity: fields.quantity }) <= limit;
+  const id = await ctx.db.insert("reagent_cart", {
+    ...fields,
+    name: fields.name.trim(),
+    user_id: userId,
+    status: auto ? "approved" : "pending",
+    ...(auto ? { approved_at: Date.now(), decision_note: `Auto-approved (under ${limit})` } : {}),
+    ...(over.length ? { decision_note: `Needs a manager: over budget (${over.map((o: { name: string }) => o.name).join(", ")})` } : {}),
+    created_at: Date.now(),
+  });
+  await logProcurement(ctx as any, userId, "request", id, {
+    item: fields.name.trim(), quantity: fields.quantity, total: lineTotal({ unit_price: fields.unit_price, quantity: fields.quantity }),
+    status: auto ? "approved" : "pending", ...(auto ? { auto_approved_under: limit } : {}), ...(over.length ? { over_budget: over.map((o: { name: string }) => o.name) } : {}),
+  });
+  return id;
+}
+
 export const create = mutation({
   args: { token: v.optional(v.string()), name: v.string(), quantity: v.number(), ...detailArgs },
   handler: async (ctx, args) => {
     const userId = await requireAuth(ctx, args.token);
-    checkDetails(args);
     const { token: _t, ...fields } = args;
-    const limit = await autoApproveLimit(ctx);
-    // A request that would exceed a grant/project/budget limit always waits for a manager.
-    const over = overBudget(await ctx.db.query("procurement_budgets").collect(), await ctx.db.query("reagent_cart").collect(), fields);
-    const auto = !over.length && limit > 0 && fields.unit_price !== undefined && lineTotal({ unit_price: fields.unit_price, quantity: fields.quantity }) <= limit;
-    return await ctx.db.insert("reagent_cart", {
-      ...fields,
-      name: fields.name.trim(),
-      user_id: userId,
-      status: auto ? "approved" : "pending",
-      ...(auto ? { approved_at: Date.now(), decision_note: `Auto-approved (under ${limit})` } : {}),
-      ...(over.length ? { decision_note: `Needs a manager: over budget (${over.map((o) => o.name).join(", ")})` } : {}),
-      created_at: Date.now(),
-    });
+    const id = await insertRequest(ctx, userId, fields);
+    // A product link from a vendor that is not listed yet adds the vendor to Shop & Vendors for every lab.
+    await recordCommunityVendor(ctx.db, { supplier: fields.supplier, url: fields.url });
+    return id;
   },
 });
 
@@ -166,6 +188,9 @@ export const update = mutation({
       patch.approved_at = undefined;
     }
     await ctx.db.patch(id, patch);
+    // Record what changed (old to new) so a price or quantity edit can't pass unnoticed.
+    const changes = Object.fromEntries(Object.entries(patch).filter(([k, val]) => (item as any)[k] !== val).map(([k, val]) => [k, { from: (item as any)[k] ?? null, to: val ?? null }]));
+    if (Object.keys(changes).length) await logProcurement(ctx, userId, patch.status === "cancelled" ? "cancel" : "update", id, { item: item.name, changes });
     return id;
   },
 });
@@ -179,6 +204,7 @@ export const remove = mutation({
     if (!item) throw new ConvexError("Request not found.");
     if (item.user_id !== userId && !hasRole(me.role, "manager")) throw new ConvexError("You can only remove your own requests.");
     if (["ordered", "received"].includes(item.status)) throw new ConvexError("Ordered requests are kept as a record. Cancel it instead.");
+    await logProcurement(ctx, userId, "cancel", id, { item: item.name, status_was: item.status });
     await ctx.db.delete(id);
     return id;
   },
@@ -216,6 +242,9 @@ export const decide = mutation({
         decision_note: note?.trim() || undefined,
       });
       if (decision === "approve") rows = rows.map((r) => (r._id === id ? { ...r, status: "approved" } : r)); // counts for the next one
+      await logProcurement(ctx, manager._id, decision, id, {
+        item: item.name, total: lineTotal(item), ...(note?.trim() ? { note: note.trim() } : {}), ...(override ? { budget_override: true } : {}),
+      });
       changed++;
     }
     return { changed, blocked };
@@ -228,7 +257,7 @@ export const decide = mutation({
 export const placeOrder = mutation({
   args: { token: v.optional(v.string()), ids: v.array(v.id("reagent_cart")) },
   handler: async (ctx, { token, ids }) => {
-    await requireRole(ctx, token, "manager");
+    const orderer = await requireRole(ctx, token, "manager");
     const now = Date.now();
     const stamp = new Date(now).toISOString().slice(0, 10).replace(/-/g, "");
     const rows: Doc<"reagent_cart">[] = [];
@@ -246,6 +275,7 @@ export const placeOrder = mutation({
     for (const [supplier, group] of bySupplier) {
       const po = `PO-${stamp}-${String(++n).padStart(2, "0")}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
       for (const r of group) await ctx.db.patch(r._id, { status: "ordered", po_number: po, ordered_at: now });
+      await logProcurement(ctx, orderer._id, "order", po, { supplier, items: group.map((r) => r.name), total: group.reduce((s, r) => s + lineTotal(r), 0) });
       orders.push({ po_number: po, supplier, total: group.reduce((s, r) => s + lineTotal(r), 0), ids: group.map((r) => r._id as Id<"reagent_cart">) });
     }
     return { ordered: rows.length, skipped: ids.length - rows.length, orders };

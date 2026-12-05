@@ -11,6 +11,17 @@ export default defineSchema({
     created_at: v.number(),
   }).index("by_token", ["token"]).index("by_user", ["user_id"]),
 
+  // Long-lived key for the LabOS Reagent Capture browser extension. One live key per person; only the hash is stored.
+  // Not a lab table: it belongs to a person, and the lab is read from that person when the key is used.
+  extension_keys: defineTable({
+    user_id: v.id("users"),
+    key_hash: v.string(),
+    key_hint: v.string(), // last 4 characters, so a person can tell which key they hold
+    created_at: v.number(),
+    last_used_at: v.optional(v.number()),
+    revoked_at: v.optional(v.number()),
+  }).index("by_hash", ["key_hash"]).index("by_user", ["user_id"]),
+
   // ── Users ────────────────────────────────────────────────────────────
   // Sliding-window counters that slow down password guessing and abuse. Shared by every function instance.
   rate_limits: defineTable({
@@ -127,6 +138,9 @@ export default defineSchema({
     last_calibrated: v.optional(v.number()),
     next_calibration: v.optional(v.number()),
     notes: v.optional(v.string()),
+    // Hours bookable without approval, as minutes after local midnight (default 08:00-18:00); set by an admin/PI
+    work_start_min: v.optional(v.number()),
+    work_end_min: v.optional(v.number()),
     created_at: v.number(),
     updated_at: v.number(),
   }).index("by_lab", ["lab_id"]).searchIndex("search_name", { searchField: "name" }),
@@ -147,6 +161,8 @@ export default defineSchema({
     when_text: v.optional(v.string()), // "Mon, Oct 19, 9:00 AM to Tue, Oct 20, 5:00 PM" in the booker's time zone, for reminders
     remind_every_2_days: v.optional(v.boolean()),
     last_reminded_at: v.optional(v.number()),
+    outside_hours: v.optional(v.boolean()), // status "pending_approval" until an admin/PI decides
+    decided_by: v.optional(v.id("users")),
     created_at: v.number(),
   }).index("by_lab", ["lab_id"])
     .index("by_instrument", ["instrument_id"])
@@ -215,6 +231,14 @@ export default defineSchema({
     .index("by_status", ["status"])
     .index("by_sample_id", ["sample_id"])
     .searchIndex("search_name", { searchField: "name" }),
+
+  // Projects group samples: make Project 1, add samples to it, then Project 2, and so on.
+  sample_projects: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    name: v.string(),
+    description: v.optional(v.string()),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
 
   sample_events: defineTable({
     lab_id: v.optional(v.id("labs")),
@@ -336,6 +360,22 @@ export default defineSchema({
     .index("by_status", ["status"])
     .searchIndex("search_title", { searchField: "title", filterFields: ["status"] }),
 
+  // An SOP/protocol one lab shares with a collaborator's lab on LabOS (cross-lab, so not lab-scoped:
+  // convex/sopSharing.ts checks owner_lab_id / to_lab_id itself).
+  sop_shares: defineTable({
+    sop_id: v.id("sops"),
+    owner_lab_id: v.id("labs"),
+    to_lab_id: v.id("labs"),
+    to_user_id: v.id("users"), // the collaborator it was shared with (their lab gets access)
+    permission: v.union(v.literal("view"), v.literal("view_download")),
+    citation: v.string(), // how the receiving lab must cite it
+    note: v.optional(v.string()),
+    shared_by: v.id("users"),
+    status: v.union(v.literal("active"), v.literal("revoked")),
+    created_at: v.number(),
+  }).index("by_sop", ["sop_id"])
+    .index("by_to_lab", ["to_lab_id"]),
+
   // ── Maintenance ──────────────────────────────────────────────────────
   maintenance: defineTable({
     lab_id: v.optional(v.id("labs")),
@@ -456,6 +496,28 @@ export default defineSchema({
   }).index("by_lab", ["lab_id"]).searchIndex("search_name", { searchField: "name" }),
 
   // ── Notifications ────────────────────────────────────────────────────
+  // Short notes people pin to a day on the instrument calendar (optionally for one instrument)
+  calendar_notes: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    instrument_id: v.optional(v.id("instruments")),
+    user_id: v.id("users"),
+    date: v.string(), // YYYY-MM-DD in the writer's time zone
+    text: v.string(),
+    created_at: v.number(),
+  }).index("by_date", ["date"]).index("by_instrument", ["instrument_id"]),
+
+  // A limited user asks their PI / admin for a hub they can see but not open. Only a PI / admin decides.
+  access_requests: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    user_id: v.id("users"),
+    hub: v.string(),
+    note: v.optional(v.string()),
+    status: v.string(), // pending | approved | declined
+    decided_by: v.optional(v.id("users")),
+    decided_at: v.optional(v.number()),
+    created_at: v.number(),
+  }).index("by_user", ["user_id"]).index("by_status", ["status"]),
+
   notifications: defineTable({
     lab_id: v.optional(v.id("labs")),
     user_id: v.id("users"),
@@ -826,6 +888,10 @@ export default defineSchema({
     amount_requested: v.optional(v.number()),
     outcome: v.optional(v.string()),
     notes: v.optional(v.string()),
+    grant_number: v.optional(v.string()),
+    institute: v.optional(v.string()),
+    score: v.optional(v.number()),
+    percentile: v.optional(v.number()),
     submitted_by: v.id("users"),
     created_at: v.number(),
     updated_at: v.number(),
@@ -870,7 +936,7 @@ export default defineSchema({
     status: v.string(),
     received_quantity: v.optional(v.number()),
     received_at: v.optional(v.number()),
-    // Request details (Quartzy-style): what it is for, who pays, how urgent
+    // Request details (vendor, purpose, who pays, urgency): what it is for, who pays, how urgent
     size: v.optional(v.string()),
     cas: v.optional(v.string()),
     project: v.optional(v.string()),
@@ -998,6 +1064,91 @@ export default defineSchema({
     .index("by_requester", ["requester_id"]),
 
   // ── Video Rooms ─────────────────────────────────────────────────────
+  // exports kept as exported (items, instances, orders, requests), each with its original id and columns.
+  stock_import_records: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    kind: v.string(), // item | instance | order | request
+    external_id: v.string(),
+    category: v.optional(v.string()),
+    name: v.string(),
+    vendor: v.optional(v.string()),
+    catalog: v.optional(v.string()),
+    status: v.optional(v.string()),
+    date: v.optional(v.number()),
+    amount: v.optional(v.number()),
+    data: v.string(), // every original column as JSON
+    source: v.string(), // the file it came from
+    search_text: v.string(),
+    imported_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_key", ["kind", "external_id"])
+    .searchIndex("by_text", { searchField: "search_text", filterFields: ["kind", "category"] }),
+
+  // LabHuddle polls: one row per poll, one row per person's vote (so nobody can vote twice).
+  meeting_polls: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    question: v.string(),
+    options: v.array(v.string()),
+    status: v.string(), // "open" | "closed"
+    meeting_id: v.optional(v.id("meetings")),
+    created_by: v.id("users"),
+    created_by_name: v.optional(v.string()),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
+
+  poll_votes: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    poll_id: v.id("meeting_polls"),
+    user_id: v.id("users"),
+    option_index: v.number(),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_poll", ["poll_id"]),
+
+  // Community reagent catalog: products any LabOS lab has captured from a vendor site with the browser extension.
+  // Shared by every lab on purpose, so it holds public product facts only: no lab, no person, no price, no quantity.
+  community_reagents: defineTable({
+    key: v.string(), // vendor + catalog number (or vendor + name) in lower case, so the same product is stored once
+    name: v.string(),
+    vendor: v.optional(v.string()),
+    catalog_number: v.optional(v.string()),
+    size: v.optional(v.string()),
+    cas: v.optional(v.string()),
+    url: v.optional(v.string()),
+    image_url: v.optional(v.string()),
+    search_text: v.string(),
+    times_added: v.number(), // how many times labs have captured it (a count only)
+    created_at: v.number(),
+    updated_at: v.number(),
+  }).index("by_key", ["key"]).index("by_updated", ["updated_at"])
+    .searchIndex("by_text", { searchField: "search_text" }),
+
+  // Vendors added to Shop & Vendors by LabOS users (automatically from captures and requests, or by hand).
+  // Shared by every lab on purpose: public facts about the vendor only, no lab and no person.
+  community_vendors: defineTable({
+    key: v.string(), // the vendor's website host without www, so one site is stored once
+    name: v.string(),
+    website: v.string(),
+    category: v.string(),
+    source: v.string(), // "auto" or "custom"
+    notes: v.optional(v.string()),
+    times_added: v.number(),
+    created_at: v.number(),
+    updated_at: v.number(),
+  }).index("by_key", ["key"]).index("by_updated", ["updated_at"]),
+
+  // LabHuddle knowledge base: short write-ups captured from meetings.
+  knowledge_articles: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    title: v.string(),
+    category: v.string(),
+    content: v.string(),
+    tags: v.optional(v.string()), // comma separated
+    meeting_id: v.optional(v.id("meetings")),
+    created_by: v.id("users"),
+    created_by_name: v.optional(v.string()),
+    created_at: v.number(),
+    updated_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
+
   video_rooms: defineTable({
     lab_id: v.optional(v.id("labs")),
     room_id: v.string(),
@@ -1009,12 +1160,144 @@ export default defineSchema({
   }).index("by_lab", ["lab_id"]).index("by_room_id", ["room_id"])
     .index("by_meeting", ["meeting_id"]),
 
+  // LabHuddle in-call extras: room state (lock, agenda step), host actions, reactions, chat, whiteboard, shared lab items, saved recordings.
+  huddle_room: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    locked: v.boolean(),
+    agenda_index: v.number(),
+    agenda_started_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_room", ["room_id"]),
+
+  huddle_controls: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    target: v.string(), // a user id, or "all"
+    kind: v.string(), // "mute" | "kick"
+    by: v.string(),
+    at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_room", ["room_id"]),
+
+  huddle_reactions: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    user_id: v.string(), // a member's id, or g_… for a guest
+    name: v.string(),
+    emoji: v.string(),
+    at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_room", ["room_id"]),
+
+  huddle_chat: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    user_id: v.string(), // a member's id, or g_… for a guest
+    name: v.string(),
+    text: v.string(),
+    at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_room", ["room_id"]),
+
+  huddle_strokes: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    user_id: v.string(), // a member's id, or g_… for a guest
+    color: v.string(),
+    width: v.number(),
+    points: v.string(), // JSON [[x,y],...] with x and y from 0 to 1
+    at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_room", ["room_id"]),
+
+  huddle_shared: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    user_id: v.id("users"),
+    name: v.string(),
+    kind: v.string(), // "protocol" | "sample" | "experiment"
+    title: v.string(),
+    detail: v.string(),
+    at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_room", ["room_id"]),
+
+  huddle_recordings: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    meeting_id: v.optional(v.id("meetings")),
+    storage_id: v.id("_storage"),
+    file_name: v.string(),
+    size: v.number(),
+    user_id: v.id("users"),
+    by_name: v.string(),
+    at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_room", ["room_id"]),
+
   video_chat_messages: defineTable({
     lab_id: v.optional(v.id("labs")),
     room_id: v.string(),
     user_id: v.id("users"),
     message: v.string(),
     created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_room", ["room_id"]),
+
+  // LabHuddle live calls: who is in a room, WebRTC hand-shake messages, spoken lines (for the summary) and shared notes.
+  huddle_peers: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    user_id: v.string(), // a member's id, or g_… for a guest
+    name: v.string(),
+    sharing: v.boolean(),
+    hand: v.optional(v.boolean()),
+    admitted: v.optional(v.boolean()),
+    joined_at: v.number(),
+    last_seen: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_room", ["room_id"]),
+
+  huddle_signals: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    from: v.string(),
+    to: v.string(),
+    channel: v.string(), // "cam" or "screen"
+    kind: v.string(), // "offer" | "answer" | "ice" | "stop"
+    data: v.string(),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_room_to", ["room_id", "to"]),
+
+  huddle_lines: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    user_id: v.string(), // a member's id, or g_… for a guest
+    name: v.string(),
+    text: v.string(),
+    at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_room", ["room_id"]),
+
+  // LabHuddle guests: a link a member makes for one call, and the people who joined through it (they wait for the host to let them in).
+  huddle_guest_links: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    title: v.string(),
+    code: v.string(), // secret in the link
+    created_by: v.id("users"),
+    created_at: v.number(),
+    expires_at: v.number(),
+    revoked: v.boolean(),
+  }).index("by_lab", ["lab_id"]).index("by_code", ["code"]).index("by_room", ["room_id"]),
+
+  huddle_guests: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    link_id: v.id("huddle_guest_links"),
+    token_hash: v.string(), // the guest keeps the secret; only its hash is stored
+    name: v.string(),
+    created_at: v.number(),
+    expires_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_token", ["token_hash"]).index("by_link", ["link_id"]),
+
+  huddle_notes: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    room_id: v.string(),
+    text: v.string(),
+    updated_by: v.string(),
+    updated_at: v.number(),
   }).index("by_lab", ["lab_id"]).index("by_room", ["room_id"]),
 
   // ── Payments ────────────────────────────────────────────────────────

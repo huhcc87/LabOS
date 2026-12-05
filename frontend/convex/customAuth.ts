@@ -238,6 +238,47 @@ export const getUserById = internalQuery({
   },
 });
 
+/**
+ * Operator-only (CLI): set an account's password and clear any lockout.
+ * npx convex run customAuth:setPasswordByEmail '{"email":"…","password":"…"}'
+ */
+export const setPasswordByEmail = internalAction({
+  args: { email: v.string(), password: v.string() },
+  handler: async (ctx, { email, password }): Promise<string> => {
+    if (password.length < 8) throw new ConvexError("Password must be at least 8 characters");
+    const user = await ctx.runQuery(internal.customAuth.getUserByEmail, { email: email.trim().toLowerCase() });
+    if (!user) throw new ConvexError("No account with that email");
+    const bcrypt = await import("bcryptjs");
+    const hashed_password = await bcrypt.hash(password, 12);
+    await ctx.runMutation(internal.customAuth.storePassword, { user_id: user._id, hashed_password });
+    return "Password set and lockout cleared";
+  },
+});
+
+/**
+ * Operator-only (CLI): change an account's role, e.g. make the lab owner an admin.
+ * npx convex run customAuth:setRoleByEmail '{"email":"…","role":"admin"}'
+ */
+export const setRoleByEmail = internalMutation({
+  args: {
+    email: v.string(),
+    role: v.union(v.literal("admin"), v.literal("pi"), v.literal("manager"), v.literal("staff"), v.literal("trainee")),
+  },
+  handler: async (ctx, { email, role }): Promise<string> => {
+    const user = await ctx.db.query("users").withIndex("by_email", (q) => q.eq("email", email.trim().toLowerCase())).first();
+    if (!user) throw new ConvexError("No account with that email");
+    await ctx.db.patch(user._id, { role, updated_at: Date.now() });
+    return `${email} is now ${role}`;
+  },
+});
+
+export const storePassword = internalMutation({
+  args: { user_id: v.id("users"), hashed_password: v.string() },
+  handler: async (ctx, { user_id, hashed_password }) => {
+    await ctx.db.patch(user_id, { hashed_password, failed_login_attempts: 0, locked_until: undefined, updated_at: Date.now() });
+  },
+});
+
 export const trackFailedLogin = internalMutation({
   args: {
     user_id: v.id("users"),

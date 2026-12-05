@@ -34,9 +34,11 @@
     <h2>Connection</h2>
     <p class="desc">Point the extension at your LabOS backend. Captured items will sync automatically.</p>
     <label>LabOS API base URL</label>
-    <input id="apiBase" type="url" placeholder="http://localhost:8000/api" />
-    <label>API token (from LabOS → Settings → Tokens)</label>
-    <input id="apiToken" type="password" placeholder="paste your bearer token here" />
+    <input id="apiBase" type="url" placeholder="https://tame-ladybug-197.convex.site/extension" />
+    <label>LabOS web app URL (for the "Open LabOS" button)</label>
+    <input id="appUrl" type="url" placeholder="https://lab-os-eight.vercel.app" />
+    <label>Extension key (LabOS → Settings → Security → Browser extension key)</label>
+    <input id="apiToken" type="password" placeholder="paste your lbx_… key here" />
     <button class="btn btn-primary" id="save-connection">Save</button>
     <button class="btn btn-ghost" id="test-connection">Test connection</button>
     <span class="saved" id="saved-msg"></span>
@@ -68,6 +70,14 @@
       <span class="chip">Promega</span>
       <span class="chip">Takara Bio</span>
     </div>
+  </div>
+
+  <div class="card">
+    <h2>Bottom "Add to LabOS" button</h2>
+    <p class="desc">On any website that looks like a reagent, chemical or lab-supply product page, a button appears at the bottom of the page. Turn this on to show it on every page.</p>
+    <label style="display:flex;align-items:center;gap:8px;">
+      <input id="always-show" type="checkbox" /> <span>Show on every site</span>
+    </label>
   </div>
 
   <div class="card">

@@ -14,6 +14,11 @@ import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { useLabProtocols, errText, type LabProtocol, type ProtocolInput } from '../lib/useLabProtocols';
 import type { Id } from '../../convex/_generated/dataModel';
+import EmojiIcon from '../components/EmojiIcon';
+import LabBanner from '../components/LabBanner';
+import ExperimentsHubPage from './ExperimentsHubPage';
+import MaintenancePanel from '../features/instruments/MaintenancePanel';
+import ProtocolLibrary from '../features/protocols/pages/ProtocolsPage';
 
 // Types
 // Protocols are saved in Convex (shared with the whole lab); see useLabProtocols.
@@ -91,11 +96,12 @@ const LAB_LOCATIONS = [
   'Mass Spec Room', 'Sequencing Core', 'Flow Cytometry Core',
 ];
 
-type HubTab = 'protocols' | 'notebook' | 'sops' | 'instruments' | 'bookings';
+type HubTab = 'protocols' | 'notebook' | 'sops' | 'instruments' | 'bookings' | 'experiments' | 'equipment';
 export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: HubTab }) {
   const navigate = useNavigate();
   const { user, token } = useAuth();
   const sopCount = useQuery(api.sops.overview, token ? { token } : 'skip')?.sops.length ?? 0;
+  const libCount = useQuery(api.protocolLibrary.list, token ? { token } : 'skip')?.length ?? 0;
   const ib = useQuery(api.instrumentBooking.overview, token ? { token } : 'skip');
   const mf = useQuery(api.maintenanceFlow.overview, token ? { token } : 'skip');
   const labProtocols = useLabProtocols(token);
@@ -740,10 +746,12 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
   };
 
   const tabs = [
-    { key: 'protocols', label: 'Protocols', icon: '📋', count: protocols.length },
+    { key: 'protocols', label: 'Protocols', icon: '📋', count: libCount },
     { key: 'notebook', label: 'Lab Notebook', icon: '📓' },
+    { key: 'experiments', label: 'Experiments', icon: '🧫' },
     { key: 'sops', label: 'SOPs', icon: '📚', count: sopCount },
     { key: 'instruments', label: 'Instruments & Booking', icon: '🔬', count: ib?.instruments.length ?? 0 },
+    { key: 'equipment', label: 'Equipment & Maintenance', icon: '🔭' },
   ];
 
   const modalStyle: React.CSSProperties = {
@@ -786,27 +794,9 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
         </div>
       )}
 
-      {/* Header with AI Badge */}
+      {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 4 }}>Lab Operations</h1>
-            <span style={{
-              background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-              color: 'white',
-              padding: '4px 10px',
-              borderRadius: 20,
-              fontSize: 11,
-              fontWeight: 600,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-            }}>
-              AI-Powered
-            </span>
-          </div>
-          <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Manage protocols, instruments, and lab resources with AI assistance</p>
-        </div>
+        <LabBanner art="lab" title="Lab Operations" subtitle="Protocols, SOPs, lab notebook and instrument booking in one place" style={{ flex: 1, marginBottom: 0 }} />
         <button className="btn btn-secondary" onClick={() => setShowHelpGuide(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="help" /> How to use
         </button>
@@ -815,13 +805,13 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
       {/* At a glance: one quiet line instead of five big tiles; each count opens its tab */}
       <nav aria-label="Lab at a glance" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 20px', marginBottom: 20, fontSize: 14, color: 'var(--text-muted)' }}>
         {([
-          { tab: 'protocols', value: protocols.filter(p => ['active', 'approved'].includes((p.status ?? '').toLowerCase())).length, label: 'active protocols' },
+          { tab: 'protocols', value: libCount, label: 'protocols' },
           { tab: 'sops', value: sopCount, label: 'SOPs' },
           { tab: 'instruments', value: ib?.instruments.filter(i => i.bookable).length ?? 0, label: 'instruments available' },
           { tab: 'bookings', value: ib?.bookings.filter(b => b.mine).length ?? 0, label: 'my bookings' },
           { tab: 'maintenance', value: mf?.open ?? 0, label: 'open instrument problems', alert: true },
         ] as const).map(s => (
-          <button key={s.tab} className="auth-link-reset" onClick={() => (s.tab === 'maintenance' ? navigate('equipment') : setActiveTab(s.tab))}
+          <button key={s.tab} className="auth-link-reset" onClick={() => setActiveTab(s.tab === 'maintenance' ? 'equipment' : s.tab)}
             style={{ color: 'inherit', fontSize: 'inherit', padding: '4px 0' }}>
             <strong style={{ color: 'alert' in s && s.value > 0 ? 'var(--bad-text)' : 'var(--text)', fontSize: 16 }}>{s.value}</strong> {s.label}
           </button>
@@ -834,21 +824,9 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
           <Icon name="alert" style={{ color: 'var(--bad-text)' }} />
           <span style={{ color: 'var(--bad-text)', fontWeight: 700, fontSize: 13 }}>{mf.open} open instrument problem{mf.open > 1 ? 's' : ''}:</span>
           <span style={{ color: 'var(--text)', fontSize: 13 }}>{[...new Set(mf.issues.filter(i => i.status !== 'completed').map(i => i.instrument_name))].join(', ')}</span>
-          <button className="btn btn-sm btn-secondary" onClick={() => navigate('equipment')} style={{ marginLeft: 'auto' }}>View</button>
+          <button className="btn btn-sm btn-secondary" onClick={() => setActiveTab('equipment')} style={{ marginLeft: 'auto' }}>View</button>
         </div>
       )}
-
-      {/* More Tools Quick Access */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
-        {([
-          { icon: 'file', label: 'Documents', page: 'documents' },
-        ] as const).map(tool => (
-          <button key={tool.page} className="chip-link" onClick={() => navigate(tool.page)}>
-            <Icon name={tool.icon} />
-            <span>{tool.label}</span>
-          </button>
-        ))}
-      </div>
 
       {/* Tabs */}
       <div style={{ display: 'flex', gap: 4, marginBottom: 24, borderBottom: '1px solid var(--border)', flexWrap: 'wrap' }}>
@@ -864,7 +842,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
               display: 'flex', alignItems: 'center', gap: 8, marginBottom: -1,
             }}
           >
-            <span>{tab.icon}</span>
+            <span><EmojiIcon glyph={tab.icon} /></span>
             <span>{tab.label}</span>
             {tab.count > 0 && (
               <span style={{
@@ -879,199 +857,8 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
         ))}
       </div>
 
-      {/* Protocols Tab */}
-      {activeTab === 'protocols' && (
-        <div>
-          {/* Search, Filter & Actions Bar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <input
-                type="text"
-                placeholder="🔍 Search protocols..."
-                className="form-input"
-                style={{ width: 200 }}
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-              />
-              <select
-                className="form-select"
-                style={{ width: 130 }}
-                value={statusFilter}
-                onChange={e => setStatusFilter(e.target.value)}
-              >
-                <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="draft">Draft</option>
-                <option value="archived">Archived</option>
-                <option value="none">No status</option>
-              </select>
-              <select
-                className="form-select"
-                style={{ width: 150 }}
-                value={categoryFilter}
-                onChange={e => setCategoryFilter(e.target.value)}
-              >
-                <option value="all">All Categories</option>
-                {PROTOCOL_CATEGORIES.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
-              <select
-                className="form-select"
-                style={{ width: 120 }}
-                value={sortBy}
-                onChange={e => setSortBy(e.target.value)}
-              >
-                <option value="name">Sort: Name</option>
-                <option value="date">Sort: Date</option>
-                <option value="status">Sort: Status</option>
-                <option value="version">Sort: Version</option>
-              </select>
-              <button
-                className="icon-btn"
-                style={{ border: '1px solid var(--border)', background: 'var(--surface)' }}
-                onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                aria-label={sortOrder === 'asc' ? 'Sorted ascending. Switch to descending' : 'Sorted descending. Switch to ascending'}
-                title={sortOrder === 'asc' ? 'Ascending' : 'Descending'}
-              >
-                <Icon name={sortOrder === 'asc' ? 'arrowUp' : 'arrowDown'} />
-              </button>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn btn-secondary" onClick={() => exportToCSV('protocols')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <Icon name="download" /> Export
-              </button>
-              <button className="btn btn-primary" onClick={() => setShowProtocolModal(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <Icon name="plus" /> New protocol
-              </button>
-            </div>
-          </div>
-
-          {/* Bulk actions: only appear once something is selected */}
-          {selectedProtocols.size > 0 && (
-            <div role="region" aria-label="Bulk actions" style={{
-              display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10,
-              background: 'var(--accent-light)', border: '1px solid var(--border)',
-              borderRadius: 8, padding: '8px 14px', marginBottom: 12,
-            }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>
-                {selectedProtocols.size} of {filterAndSortProtocols().length} selected
-                <button className="auth-link-reset" onClick={selectNoneProtocols} style={{ marginLeft: 12, fontWeight: 400, color: 'var(--link, var(--accent))' }}>Clear</button>
-              </span>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <select
-                  className="form-select"
-                  aria-label="Change status of selected protocols"
-                  style={{ width: 170 }}
-                  onChange={e => { if (e.target.value) { bulkChangeStatus('protocol', e.target.value); e.target.value = ''; }}}
-                  defaultValue=""
-                >
-                  <option value="" disabled>Change status…</option>
-                  <option value="active">Set active</option>
-                  <option value="draft">Set draft</option>
-                  <option value="archived">Set archived</option>
-                </select>
-                <button className="btn btn-sm" style={{ background: 'var(--bad-bg)', color: 'var(--bad-text)', border: '1px solid transparent', fontWeight: 700 }}
-                  onClick={() => setBulkDeleteConfirm({ type: 'protocol', count: selectedProtocols.size })}>
-                  Delete {selectedProtocols.size}
-                </button>
-              </div>
-            </div>
-          )}
-
-          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr style={{ background: 'var(--surface2)' }}>
-                  <th style={{ padding: 12, width: 40 }}>
-                    <input
-                      type="checkbox"
-                      checked={selectedProtocols.size === filterAndSortProtocols().length && filterAndSortProtocols().length > 0}
-                      onChange={e => e.target.checked ? selectAllProtocols() : selectNoneProtocols()}
-                      style={{ cursor: 'pointer' }}
-                    />
-                  </th>
-                  <th style={{ padding: 12, textAlign: 'left', fontSize: 12, fontWeight: 600 }}>Protocol Name</th>
-                  <th style={{ padding: 12, textAlign: 'left', fontSize: 12, fontWeight: 600 }}>Category</th>
-                  <th style={{ padding: 12, textAlign: 'left', fontSize: 12, fontWeight: 600 }}>Version</th>
-                  <th style={{ padding: 12, textAlign: 'left', fontSize: 12, fontWeight: 600 }}>Status</th>
-                  <th style={{ padding: 12, textAlign: 'left', fontSize: 12, fontWeight: 600 }}>Approval</th>
-                  <th style={{ padding: 12, textAlign: 'left', fontSize: 12, fontWeight: 600 }}>Last Updated</th>
-                  <th style={{ padding: 12, textAlign: 'right', fontSize: 12, fontWeight: 600 }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filterAndSortProtocols().map(p => {
-                  const sc = statusColor(p.status);
-                  const approval = approvalBadge(p.approval);
-                  const canRun = isApproved(p.approval);
-                  const statusLabel = p.status ? p.status.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : '';
-                  return (
-                  <tr key={p.id} style={{ borderTop: '1px solid var(--border)', background: selectedProtocols.has(p.id) ? 'var(--accent-light)' : 'transparent' }}>
-                    <td style={{ padding: 12 }}>
-                      <input
-                        type="checkbox"
-                        aria-label={`Select ${p.name}`}
-                        checked={selectedProtocols.has(p.id)}
-                        onChange={() => toggleProtocolSelection(p.id)}
-                        style={{ cursor: 'pointer' }}
-                      />
-                    </td>
-                    <td style={{ padding: 12, fontSize: 14, fontWeight: 700 }}>
-                      <button className="auth-link-reset" onClick={() => { setViewProtocol(p); setEditMode(false); }} style={{ color: 'var(--text)', fontWeight: 700, fontSize: 14 }}>{p.name}</button>
-                      {p.useCount > 0 && <div style={{ fontSize: 12, fontWeight: 400, color: 'var(--text-muted)' }}>Used {p.useCount}×</div>}
-                    </td>
-                    <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{p.category || 'General'}</td>
-                    <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>v{p.version}</td>
-                    <td style={{ padding: 12 }}>
-                      {p.status ? (
-                        <span style={{ padding: '3px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, background: sc.bg, color: sc.text, whiteSpace: 'nowrap' }}>{statusLabel}</span>
-                      ) : <span style={{ color: 'var(--text-muted)' }} aria-label="No status">—</span>}
-                    </td>
-                    <td style={{ padding: 12 }}>
-                      {approval
-                        ? <span style={{ padding: '3px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, background: approval.bg, color: approval.color, whiteSpace: 'nowrap' }}>{approval.text}</span>
-                        : <span style={{ color: 'var(--text-muted)' }} aria-label="No approval needed">—</span>}
-                    </td>
-                    <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{new Date(p.lastUpdated).toLocaleDateString()}</td>
-                    <td style={{ padding: 12, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                      {p.approval && p.approval.state !== 'approved' && canDecide(p.approval, user) && (
-                        <button className="btn btn-sm btn-primary" style={{ marginRight: 6 }} onClick={() => decideApproval(p, 'approved')}>Approve</button>
-                      )}
-                      <button
-                        className={canRun ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary'}
-                        style={{ marginRight: 4, display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                        onClick={() => runProtocol(p)}
-                        title={canRun ? 'Run this protocol' : 'Needs approval first'}
-                        aria-disabled={!canRun}
-                      >
-                        <Icon name={canRun ? 'play' : 'lock'} size={13} /> Run
-                      </button>
-                      <button className="icon-btn" onClick={() => { setViewProtocol(p); setEditMode(false); }} title="View details" aria-label={`View ${p.name}`}><Icon name="eye" /></button>
-                      <button className="icon-btn" onClick={() => { setViewProtocol(p); setEditMode(true); }} title="Edit" aria-label={`Edit ${p.name}`}><Icon name="pencil" /></button>
-                      <button className="icon-btn" onClick={() => markAsUsed(p.id)} title="Log that it was used" aria-label={`Log use of ${p.name}`}><Icon name="check" /></button>
-                      <button className="icon-btn" onClick={() => duplicateProtocol(p)} title="Duplicate" aria-label={`Duplicate ${p.name}`}><Icon name="copy" /></button>
-                      <button className="icon-btn danger" onClick={() => setDeleteConfirm({ type: 'protocol', id: p.id, name: p.name })} title="Delete" aria-label={`Delete ${p.name}`}><Icon name="trash" /></button>
-                    </td>
-                  </tr>
-                  );
-                })}
-                {filterAndSortProtocols().length === 0 && (
-                  <tr>
-                    <td colSpan={8} style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
-                      {labProtocols.loading ? 'Loading protocols…' : protocols.length > 0 ? 'No protocols found matching your criteria' : (
-                        <>
-                          <div>No protocols yet. Create one or import from the Protocol Library.</div>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      {/* Protocols Tab: one protocol list for the whole app, the Protocol Library (old Lab Hub list copied into it) */}
+      {activeTab === 'protocols' && <ProtocolLibrary embedded />}
 
       {/* SOPs Tab */}
       {activeTab === 'sops' && <SopsPanel />}
@@ -1079,6 +866,8 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
 
       {/* Instruments + Bookings: one screen */}
       {(activeTab === 'instruments' || activeTab === 'bookings') && <InstrumentBooking />}
+      {activeTab === 'experiments' && <ExperimentsHubPage embedded />}
+      {activeTab === 'equipment' && <MaintenancePanel />}
 
       {/* Maintenance Tab */}
 
@@ -1101,14 +890,14 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                 onClick={() => setNewProtocol({ ...newProtocol, useTemplate: true })}
                 style={{ flex: 1 }}
               >
-                📋 Use Template
+                <EmojiIcon glyph="📋" /> Use Template
               </button>
               <button
                 className={`btn ${!newProtocol.useTemplate ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setNewProtocol({ ...newProtocol, useTemplate: false, name: '' })}
                 style={{ flex: 1 }}
               >
-                ✏️ Create Manually
+                <EmojiIcon glyph="✏️" /> Create Manually
               </button>
             </div>
 
@@ -1207,14 +996,14 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   onClick={() => generateAIProtocol(newProtocol.name)}
                   disabled={!newProtocol.name || aiGenerating}
                   style={{
-                    background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                    background: 'var(--accent)',
                     color: 'white',
                     border: 'none',
                     fontSize: 11,
                     padding: '4px 10px',
                   }}
                 >
-                  {aiGenerating ? '⏳ Generating...' : '✨ AI Generate'}
+                  {aiGenerating ? <><EmojiIcon glyph="⏳" />{" Generating..."}</> : <><EmojiIcon glyph="✨" />{" AI Generate"}</>}
                 </button>
               </div>
               <textarea
@@ -1246,7 +1035,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
               <div>
                 <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>Create New SOP</h3>
-                <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>Standard Operating Procedure with AI assistance</p>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>Standard operating procedure</p>
               </div>
               <button onClick={() => setShowSOPModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 24, color: 'var(--text-muted)' }}>×</button>
             </div>
@@ -1258,14 +1047,14 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                 onClick={() => setNewSOP({ ...newSOP, useTemplate: true })}
                 style={{ flex: 1 }}
               >
-                📚 Use Template
+                <EmojiIcon glyph="📚" /> Use Template
               </button>
               <button
                 className={`btn ${!newSOP.useTemplate ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setNewSOP({ ...newSOP, useTemplate: false, title: '' })}
                 style={{ flex: 1 }}
               >
-                ✏️ Create Manually
+                <EmojiIcon glyph="✏️" /> Create Manually
               </button>
             </div>
 
@@ -1335,14 +1124,14 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   onClick={() => generateAISOP(newSOP.title)}
                   disabled={!newSOP.title || aiGenerating}
                   style={{
-                    background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                    background: 'var(--accent)',
                     color: 'white',
                     border: 'none',
                     fontSize: 11,
                     padding: '4px 10px',
                   }}
                 >
-                  {aiGenerating ? '⏳ Generating...' : '✨ AI Generate'}
+                  {aiGenerating ? <><EmojiIcon glyph="⏳" />{" Generating..."}</> : <><EmojiIcon glyph="✨" />{" AI Generate"}</>}
                 </button>
               </div>
               <textarea
@@ -1671,7 +1460,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                 borderRadius: 8, padding: 12, marginBottom: 16
               }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--accent)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
-                  ✨ AI Suggestions
+                  <EmojiIcon glyph="✨" /> AI Suggestions
                 </div>
                 {aiSuggestions.map((suggestion, i) => (
                   <div key={i} style={{ fontSize: 12, color: 'var(--text-soft)', marginBottom: 4 }}>• {suggestion}</div>
@@ -1754,7 +1543,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
           <div style={{ ...modalContentStyle, width: 600 }} onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ fontSize: 28 }}>📋</span>
+                <span style={{ fontSize: 28 }}><EmojiIcon glyph="📋" /></span>
                 <div>
                   <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 2 }}>
                     {editMode ? 'Edit Protocol' : 'Protocol Details'}
@@ -1835,7 +1624,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                     onClick={() => handleUpdateProtocol(viewProtocol)}
                     style={{ flex: 1 }}
                   >
-                    💾 Save Changes
+                    <EmojiIcon glyph="💾" /> Save Changes
                   </button>
                 </div>
               </>
@@ -1844,9 +1633,9 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                 <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 20, marginBottom: 20 }}>
                   <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>{viewProtocol.name}</h2>
                   <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, color: 'var(--text-muted)' }}>
-                    <span>📁 {viewProtocol.category || 'General'}</span>
-                    <span>📌 Version {viewProtocol.version}</span>
-                    <span>📅 Updated {new Date(viewProtocol.lastUpdated).toLocaleDateString()}</span>
+                    <span><EmojiIcon glyph="📁" /> {viewProtocol.category || 'General'}</span>
+                    <span><EmojiIcon glyph="📌" /> Version {viewProtocol.version}</span>
+                    <span><EmojiIcon glyph="📅" /> Updated {new Date(viewProtocol.lastUpdated).toLocaleDateString()}</span>
                   </div>
                 </div>
 
@@ -1873,7 +1662,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                     <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: 16, fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{body}</div>
                   </div>
                 ))}
-                {viewProtocol.duration && <div style={{ marginBottom: 20, fontSize: 13, color: 'var(--text-muted)' }}>⏱ Duration: {viewProtocol.duration}</div>}
+                {viewProtocol.duration && <div style={{ marginBottom: 20, fontSize: 13, color: 'var(--text-muted)' }}><EmojiIcon glyph="⏱" /> Duration: {viewProtocol.duration}</div>}
 
                 {viewProtocol.approval && (() => {
                   const b = approvalBadge(viewProtocol.approval)!;
@@ -1948,7 +1737,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                               setNewVersionNum(''); setNewVersionNote('');
                             } finally { setSavingVersion(false); }
                           }}
-                        >{savingVersion ? '...' : '💾 Save'}</button>
+                        >{savingVersion ? '...' : <><EmojiIcon glyph="💾" />{" Save"}</>}</button>
                       </div>
                     </div>
                   )}
@@ -1959,18 +1748,18 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   <button className="btn btn-secondary" onClick={() => {
                     navigator.clipboard.writeText(`Protocol: ${viewProtocol.name}\nVersion: ${viewProtocol.version}\nCategory: ${viewProtocol.category}\n\n${viewProtocol.description || ''}`);
                   }} style={{ flex: 1 }}>
-                    📋 Copy
+                    <EmojiIcon glyph="📋" /> Copy
                   </button>
                   <button
                     className="btn btn-primary"
                     style={{ flex: 1, background: 'var(--accent)' }}
                     onClick={() => runProtocol(viewProtocol)}
                   >
-                    ▶ Execute
+                    <EmojiIcon glyph="▶" /> Execute
                   </button>
-                  <button className="btn btn-secondary" onClick={() => downloadProtocol(viewProtocol)} style={{ flex: 1 }}>⬇ Download</button>
+                  <button className="btn btn-secondary" onClick={() => downloadProtocol(viewProtocol)} style={{ flex: 1 }}><EmojiIcon glyph="⬇" /> Download</button>
                   <button className="btn btn-primary" onClick={() => setEditMode(true)} style={{ flex: 1 }}>
-                    ✏️ Edit
+                    <EmojiIcon glyph="✏️" /> Edit
                   </button>
                 </div>
               </>
@@ -1985,7 +1774,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
           <div style={{ ...modalContentStyle, width: 600 }} onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ fontSize: 28 }}>📚</span>
+                <span style={{ fontSize: 28 }}><EmojiIcon glyph="📚" /></span>
                 <div>
                   <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 2 }}>
                     {editMode ? 'Edit SOP' : 'SOP Details'}
@@ -2054,7 +1843,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                     onClick={() => handleUpdateSOP(viewSOP)}
                     style={{ flex: 1 }}
                   >
-                    💾 Save Changes
+                    <EmojiIcon glyph="💾" /> Save Changes
                   </button>
                 </div>
               </>
@@ -2063,8 +1852,8 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                 <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 20, marginBottom: 20 }}>
                   <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>{viewSOP.title}</h2>
                   <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, color: 'var(--text-muted)' }}>
-                    <span>📁 {viewSOP.category}</span>
-                    <span>📌 Version {viewSOP.version}</span>
+                    <span><EmojiIcon glyph="📁" /> {viewSOP.category}</span>
+                    <span><EmojiIcon glyph="📌" /> Version {viewSOP.version}</span>
                   </div>
                 </div>
 
@@ -2090,10 +1879,10 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   <button className="btn btn-secondary" onClick={() => {
                     navigator.clipboard.writeText(`SOP: ${viewSOP.title}\nCategory: ${viewSOP.category}\nVersion: ${viewSOP.version}\n\n${viewSOP.description || ''}`);
                   }} style={{ flex: 1 }}>
-                    📋 Copy
+                    <EmojiIcon glyph="📋" /> Copy
                   </button>
                   <button className="btn btn-primary" onClick={() => setEditMode(true)} style={{ flex: 1 }}>
-                    ✏️ Edit
+                    <EmojiIcon glyph="✏️" /> Edit
                   </button>
                 </div>
               </>
@@ -2106,7 +1895,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
       {deleteConfirm && (
         <div style={modalStyle} onClick={() => setDeleteConfirm(null)}>
           <div style={{ ...modalContentStyle, width: 400, textAlign: 'center' }} onClick={e => e.stopPropagation()}>
-            <div style={{ fontSize: 48, marginBottom: 16 }}>⚠️</div>
+            <div style={{ fontSize: 48, marginBottom: 16 }}><EmojiIcon glyph="⚠️" /></div>
             <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Confirm Delete</h3>
             <p style={{ color: 'var(--text-muted)', marginBottom: 8 }}>
               Are you sure you want to delete this {deleteConfirm.type}?
@@ -2130,7 +1919,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                 onClick={handleDelete}
                 style={{ flex: 1, background: '#ef4444', color: 'white', border: 'none' }}
               >
-                🗑️ Delete
+                <EmojiIcon glyph="🗑️" /> Delete
               </button>
             </div>
           </div>
@@ -2141,7 +1930,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
       {bulkDeleteConfirm && (
         <div style={modalStyle} onClick={() => setBulkDeleteConfirm(null)}>
           <div style={{ ...modalContentStyle, width: 420, textAlign: 'center' }} onClick={e => e.stopPropagation()}>
-            <div style={{ fontSize: 48, marginBottom: 16 }}>🗑️</div>
+            <div style={{ fontSize: 48, marginBottom: 16 }}><EmojiIcon glyph="🗑️" /></div>
             <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Bulk Delete Confirmation</h3>
             <p style={{ color: 'var(--text-muted)', marginBottom: 16 }}>
               You are about to delete <strong style={{ color: '#ef4444' }}>{bulkDeleteConfirm.count}</strong> {bulkDeleteConfirm.type}(s).
@@ -2183,7 +1972,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
           <div style={{ ...modalContentStyle, width: 700, maxHeight: '85vh', overflow: 'auto' }} onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ fontSize: 32 }}>📖</span>
+                <span style={{ fontSize: 32 }}><EmojiIcon glyph="📖" /></span>
                 <h2 style={{ fontSize: 24, fontWeight: 700 }}>How to Use Lab Operations</h2>
               </div>
               <button
@@ -2224,7 +2013,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
             {/* Features Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 20 }}>
               <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 16 }}>
-                <div style={{ fontSize: 24, marginBottom: 8 }}>📋</div>
+                <div style={{ fontSize: 24, marginBottom: 8 }}><EmojiIcon glyph="📋" /></div>
                 <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Protocols</h4>
                 <ul style={{ fontSize: 12, color: 'var(--text-muted)', paddingLeft: 16, margin: 0 }}>
                   <li>Create from 10+ templates</li>
@@ -2234,7 +2023,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                 </ul>
               </div>
               <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 16 }}>
-                <div style={{ fontSize: 24, marginBottom: 8 }}>📚</div>
+                <div style={{ fontSize: 24, marginBottom: 8 }}><EmojiIcon glyph="📚" /></div>
                 <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>SOPs</h4>
                 <ul style={{ fontSize: 12, color: 'var(--text-muted)', paddingLeft: 16, margin: 0 }}>
                   <li>Standard Operating Procedures</li>
@@ -2244,7 +2033,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                 </ul>
               </div>
               <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 16 }}>
-                <div style={{ fontSize: 24, marginBottom: 8 }}>🔬</div>
+                <div style={{ fontSize: 24, marginBottom: 8 }}><EmojiIcon glyph="🔬" /></div>
                 <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Instruments</h4>
                 <ul style={{ fontSize: 12, color: 'var(--text-muted)', paddingLeft: 16, margin: 0 }}>
                   <li>Track availability status</li>
@@ -2254,7 +2043,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                 </ul>
               </div>
               <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 16 }}>
-                <div style={{ fontSize: 24, marginBottom: 8 }}>📅</div>
+                <div style={{ fontSize: 24, marginBottom: 8 }}><EmojiIcon glyph="📅" /></div>
                 <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Bookings</h4>
                 <ul style={{ fontSize: 12, color: 'var(--text-muted)', paddingLeft: 16, margin: 0 }}>
                   <li>Multiple time slot options</li>

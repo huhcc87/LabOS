@@ -1,3 +1,4 @@
+
 async function loadCart() {
   return new Promise(r => chrome.runtime.sendMessage({ type: 'LABOS_CART_GET' }, res => r(res?.cart || [])));
 }
@@ -6,9 +7,14 @@ async function testConnection() {
   return new Promise(r => chrome.runtime.sendMessage({ type: 'LABOS_TEST_CONNECTION' }, res => r(res || { ok: false })));
 }
 
+// The hosted LabOS web app. A lab running its own copy sets its address in ⚙️ Settings.
+const DEFAULT_APP_URL = 'https://lab-os-eight.vercel.app';
+
 async function getSettings() {
-  return new Promise(r => chrome.storage.sync.get(['apiBase'], s => r(s)));
+  return new Promise(r => chrome.storage.sync.get(['apiBase', 'appUrl'], s => r(s)));
 }
+
+const appUrlOf = (s) => (s && /^https?:\/\//.test(s.appUrl || '') ? s.appUrl.replace(/\/+$/, '') : DEFAULT_APP_URL);
 
 // Sanitize text to prevent XSS when inserting into DOM
 function esc(str) {
@@ -82,51 +88,29 @@ async function init() {
   document.getElementById('open-options').addEventListener('click', () => {
     chrome.runtime.openOptionsPage();
   });
+  // The link at the bottom always points at the app this extension is set up for.
+  const settings = await getSettings();
+  const appLink = document.getElementById('app-link');
+  appLink.href = `${appUrlOf(settings)}/`;
+  document.getElementById('app-link-host').textContent = new URL(appUrlOf(settings)).host;
+
   document.getElementById('open-labos').addEventListener('click', async () => {
     const s = await getSettings();
-    const base = (s.apiBase || 'http://localhost:8000/api').replace('/api', '');
-    chrome.tabs.create({ url: `${base}/?page=reagent-cart` });
+    chrome.tabs.create({ url: `${appUrlOf(s)}/?page=reagent-cart` });
   });
   document.getElementById('capture-page').addEventListener('click', async () => {
     // Works on ANY website — uses activeTab permission to grab tab metadata,
     // then runs a tiny content-script function to scrape h1 + price + image.
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab || !tab.url || tab.url.startsWith('chrome://')) {
+    if (!tab || !tab.url || !/^https?:/.test(tab.url)) {
       alert('Open the vendor product page in this tab first.');
       return;
     }
-    let scraped = { name: tab.title || tab.url, price: null, image: '', catalog: '' };
+    let scraped = { name: tab.title || tab.url, price: null, image: '', catalog: '', size: '', cas: '' };
     try {
       const [{ result }] = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        func: () => {
-          const text = (sel) => { const e = document.querySelector(sel); return e ? (e.textContent || '').trim() : ''; };
-          // Try schema.org JSON-LD first
-          for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
-            try {
-              const d = JSON.parse(s.textContent);
-              const items = Array.isArray(d) ? d : [d];
-              for (const it of items) {
-                if ((it['@type'] || '').toString().includes('Product')) {
-                  return {
-                    name: it.name || document.title,
-                    price: it.offers ? Number(String(it.offers.price || '').replace(/[^\d.]/g, '')) || null : null,
-                    image: typeof it.image === 'string' ? it.image : (it.image && it.image[0]) || '',
-                    catalog: it.sku || it.mpn || '',
-                  };
-                }
-              }
-            } catch (_) {}
-          }
-          // Fallback: guess
-          const priceTxt = text('[itemprop="price"]') || text('.price') || text('.product-price') || '';
-          return {
-            name: text('h1') || document.title,
-            price: priceTxt ? Number(priceTxt.replace(/[^\d.]/g, '')) || null : null,
-            image: document.querySelector('img.product-image, img[itemprop="image"], img.product')?.src || '',
-            catalog: text('[itemprop="sku"]') || text('.product-code') || text('.catalog-number') || '',
-          };
-        },
+        func: scrapePage,
       });
       if (result) scraped = result;
     } catch (e) {
@@ -136,6 +120,8 @@ async function init() {
       vendor: new URL(tab.url).hostname.replace(/^www\./, ''),
       name: scraped.name,
       catalog: scraped.catalog,
+      size: scraped.size,
+      cas: scraped.cas,
       unitPrice: scraped.price,
       imageUrl: scraped.image,
       currency: 'USD',
@@ -143,11 +129,16 @@ async function init() {
       notes: 'Captured via "Capture this page" — review fields in LabOS',
     };
     chrome.runtime.sendMessage({ type: 'LABOS_CAPTURE', product }, async (r) => {
+      const lastErr = chrome.runtime.lastError && chrome.runtime.lastError.message;
       if (r?.ok) {
         const cart = await loadCart();
         render(cart);
+        // Saved in the extension either way; say why it didn't reach LabOS so it can be fixed.
+        if (r.synced === false) {
+          alert('Saved in the extension only. Not sent to LabOS: ' + (r.syncError || 'not connected') + '\n\nOpen LabOS → Settings → Connect extension.');
+        }
       } else {
-        alert('Failed: ' + (r?.error || 'unknown'));
+        alert('Failed: ' + (r?.error || lastErr || 'no response from the extension. Reload it at chrome://extensions'));
       }
     });
   });

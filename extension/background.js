@@ -6,7 +6,10 @@
  * and works offline; the backend copy is the source of truth for checkout.
  */
 
-const DEFAULT_API_BASE = 'http://localhost:8000/api';
+// Production LabOS (Convex HTTP site). Routes: GET /health, POST /reagent-cart. Key is made in LabOS → Settings → Security.
+const DEFAULT_API_BASE = 'https://tame-ladybug-197.convex.site/extension';
+// The old FastAPI backend also had /procurement/scan and /inventory. The Convex bridge does not, so those checks are skipped.
+const isLegacyApi = (base) => !/\/extension\/?$/.test(base);
 
 async function getSettings() {
   const s = await chrome.storage.sync.get([
@@ -60,10 +63,14 @@ async function pushToLabOS(product) {
         cas: product.cas,
         purity: product.purity,
         notes: product.notes,
+        quantity: 1,
         captured_at: new Date().toISOString(),
       }),
     });
-    if (!res.ok) return { ok: false, status: res.status, error: `HTTP ${res.status}` };
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      return { ok: false, status: res.status, error: err.error || `HTTP ${res.status}` };
+    }
     const data = await res.json().catch(() => ({}));
     return { ok: true, serverId: data.id };
   } catch (e) {
@@ -73,8 +80,29 @@ async function pushToLabOS(product) {
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
+    try {
+      await handleMessage(msg, sender, sendResponse);
+    } catch (e) {
+      // Never leave the popup hanging with "unknown": always answer with the real reason.
+      try { sendResponse({ ok: false, error: (e && e.message) || String(e) || 'Extension error' }); } catch (_) {}
+    }
+  })();
+  return true; // keep channel open for async sendResponse
+});
+
+async function handleMessage(msg, sender, sendResponse) {
+  {
     if (msg.type === 'LABOS_CAPTURE') {
       const cart = await getCart();
+      // Clicking the button again for the same product does not add it twice (same vendor + catalog, or same page).
+      const p = msg.product || {};
+      const samePage = (a, b) => { try { const x = new URL(a), y = new URL(b); return x.host === y.host && x.pathname === y.pathname; } catch (_) { return false; } };
+      const dup = cart.find((c) => (p.catalog && c.catalog && c.catalog === p.catalog && (c.vendor || '') === (p.vendor || ''))
+        || (p.url && c.url && samePage(c.url, p.url)));
+      if (dup) {
+        sendResponse({ ok: true, duplicate: true, cartSize: cart.length, synced: !!dup.synced });
+        return;
+      }
       const product = {
         ...msg.product,
         id: `${msg.product.vendor || 'unknown'}-${msg.product.catalog || Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -93,7 +121,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         await setCart(cart);
       }
 
-      sendResponse({ ok: true, cartSize: cart.length, synced: sync.ok });
+      sendResponse({ ok: true, cartSize: cart.length, synced: sync.ok, syncError: sync.ok ? undefined : sync.error });
+      return;
+    }
+
+    if (msg.type === 'LABOS_PAIR') {
+      // Only from the LabOS app page (content/labos-app.js), and only a LabOS key + a Convex HTTP address.
+      const okKey = typeof msg.apiToken === 'string' && /^lbx_[0-9a-f]{48}$/.test(msg.apiToken);
+      const okBase = typeof msg.apiBase === 'string' && /^https:\/\/[a-z0-9-]+\.convex\.site\/extension$/.test(msg.apiBase);
+      const fromApp = !!(sender.tab && sender.url && sender.id === chrome.runtime.id);
+      if (!fromApp || !okKey || !okBase) { sendResponse({ ok: false, error: 'Rejected pairing request' }); return; }
+      await chrome.storage.sync.set({ apiBase: msg.apiBase, apiToken: msg.apiToken });
+      sendResponse({ ok: true });
       return;
     }
 
@@ -125,7 +164,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
     if (msg.type === 'LABOS_HAZARD_SCAN') {
       const { apiBase, apiToken } = await getSettings();
-      if (!apiBase) { sendResponse({ matches: [] }); return; }
+      if (!apiBase || !isLegacyApi(apiBase)) { sendResponse({ matches: [] }); return; }
       const params = new URLSearchParams();
       if (msg.cas) params.set('cas', msg.cas);
       if (msg.name) params.set('name', msg.name);
@@ -143,7 +182,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.type === 'LABOS_INVENTORY_CHECK') {
       // Check the LabOS inventory for an existing match by CAS or catalog.
       const { apiBase, apiToken } = await getSettings();
-      if (!apiBase) { sendResponse({ matches: [] }); return; }
+      if (!apiBase || !isLegacyApi(apiBase)) { sendResponse({ matches: [] }); return; }
       const q = encodeURIComponent(msg.cas || msg.catalog || msg.name || '');
       try {
         const r = await fetch(`${apiBase}/inventory?search=${q}&per_page=5`, {
@@ -168,7 +207,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.type === 'LABOS_TEST_CONNECTION') {
       const { apiBase, apiToken } = await getSettings();
       try {
-        const res = await fetch(`${apiBase}/reagent-cart/health`, {
+        const res = await fetch(`${apiBase}${isLegacyApi(apiBase) ? '/reagent-cart/health' : '/health'}`, {
           headers: apiToken ? { Authorization: `Bearer ${apiToken}` } : {},
         });
         sendResponse({ ok: res.ok, status: res.status });
@@ -177,9 +216,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
       return;
     }
-  })();
-  return true; // keep channel open for async sendResponse
-});
+  }
+}
 
 // Right-click context menu — capture current page link as a manual item
 chrome.runtime.onInstalled.addListener(() => {

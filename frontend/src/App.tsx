@@ -1,4 +1,6 @@
-import { useState, lazy, Suspense, useEffect } from 'react';
+import { useState, lazy, Suspense, useEffect, useCallback } from 'react';
+import { useScannerWedge } from './features/labels/useScannerWedge';
+import { takeInstrumentScan } from './features/instruments/instrumentQr';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { TwoFactorGate } from './components/TwoFactorGate';
@@ -25,29 +27,28 @@ const AdminHubPage           = lazy(() => import('./pages/AdminHubPage'));
 const ExperimentsHubPage     = lazy(() => import('./pages/ExperimentsHubPage'));
 const ProcurementHubPage     = lazy(() => import('./pages/ProcurementHubPage'));
 const ClinicalResearchHubPage= lazy(() => import('./pages/ClinicalResearchHubPage'));
-const ReagentHubPage         = lazy(() => import('./pages/ReagentHubPage'));
 
-const ProtocolsPage          = lazy(() => import('./pages/ProtocolsPage'));
 const TasksPage              = lazy(() => import('./pages/TasksPage'));
 const CalendarPage           = lazy(() => import('./pages/CalendarPage'));
 const AuditPage              = lazy(() => import('./pages/AuditPage'));
 const LabMeetingsPage        = lazy(() => import('./pages/LabMeetingsPage'));
 const ReportsPage            = lazy(() => import('./pages/ReportsPage'));
-const DocumentsPage          = lazy(() => import('./pages/DocumentsPage'));
 const SuppliersPage          = lazy(() => import('./pages/SuppliersPage'));
 const IoTDashboardPage       = lazy(() => import('./pages/IoTDashboardPage'));
-const EquipmentMaintenancePage = lazy(() => import('./pages/EquipmentMaintenancePage'));
 const LabelsPage              = lazy(() => import('./pages/LabelsPage'));
 const AILabManagerPage       = lazy(() => import('./pages/AILabManagerPage'));
 const ReagentCartPage        = lazy(() => import('./pages/ReagentCartPage'));
+const RequestsPage           = lazy(() => import('./pages/RequestsPage'));
+const ChemicalSearchPage     = lazy(() => import('./pages/ChemicalSearchPage'));
+const ShopPage               = lazy(() => import('./pages/ShopPage'));
 const ReceivingPage          = lazy(() => import('./pages/ReceivingPage'));
 const PaymentMethodsPage     = lazy(() => import('./pages/PaymentMethodsPage'));
 const LabMembersPage         = lazy(() => import('./pages/LabMembersPage'));
 const MyStudentsPage         = lazy(() => import('./pages/MyStudentsPage'));
 const AcceptInvitePage       = lazy(() => import('./pages/AcceptInvitePage'));
+const GuestJoinPage          = lazy(() => import('./pages/GuestJoinPage'));
 const FreezerBiobankPage     = lazy(() => import('./pages/FreezerBiobankPage'));
 const VendorIntelligencePage = lazy(() => import('./pages/VendorIntelligencePage'));
-const TrainingCertPage       = lazy(() => import('./pages/TrainingCertPage'));
 const SecurityCenterPage      = lazy(() => import('./pages/SecurityCenterPage'));
 const SecurityDashboardPage  = lazy(() => import('./pages/SecurityDashboardPage'));
 const CapaPage               = lazy(() => import('./pages/CapaPage'));
@@ -72,7 +73,6 @@ const SubcontractManagerPage     = lazy(() => import('./pages/SubcontractManager
 const ERACommonsPage             = lazy(() => import('./pages/ERACommonsPage'));
 const WritingResourcesPage       = lazy(() => import('./pages/WritingResourcesPage'));
 const VersionHistoryPage         = lazy(() => import('./pages/VersionHistoryPage'));
-const SupplierDirectoryPage      = lazy(() => import('./pages/SupplierDirectoryPage'));
 
 // Page-level loading fallback
 function PageLoader() {
@@ -99,14 +99,46 @@ function AppInner() {
   const [authView, setAuthView] = useState<'login' | 'register'>('login');
   // Invite links look like /?invite=<token>
   const [invite, setInvite] = useState(() => new URLSearchParams(window.location.search).get('invite'));
-  // Someone scanned a label QR code with their phone camera: open Labels once signed in
-  useEffect(() => { if (user && new URLSearchParams(window.location.search).get('label')) setPage('labels'); }, [user]);
+  const [guestCode] = useState(() => new URLSearchParams(window.location.search).get('guest'));
+  // Someone scanned a label QR code with their phone camera: open the Freezer page on it once signed in
+  useEffect(() => { if (user && new URLSearchParams(window.location.search).get('label')) setPage('freezer-biobank'); }, [user]);
+  // The browser extension opens /?page=reagent-cart (or shop): go to that page once signed in.
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get('page');
+    if (user && p && ['reagent-cart', 'shop', 'requests'].includes(p)) setPage(p);
+  }, [user]);
+  // A call invite link (?room=…) lands on LabHuddle, which joins that room.
+  useEffect(() => { if (user && new URLSearchParams(window.location.search).get('room')) setPage('lab-meetings'); }, [user]);
+  // A phone scanned an instrument QR (/?instrument=<id>): open that instrument's booking once signed in
+  useEffect(() => {
+    if (!user || !takeInstrumentScan(window.location.href)) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    setPage('instruments');
+  }, [user]);
+
+  // A USB scanner (keyboard-style) scanned a label from any page:
+  // an instrument label opens it on the booking page; anything else opens the Freezer page to store it.
+  const [scan, setScan] = useState<{ code: string; n: number } | null>(null);
+  const onScan = useCallback((text: string) => {
+    setScan(s => ({ code: text, n: (s?.n ?? 0) + 1 }));
+    setPage(takeInstrumentScan(text.trim()) ? 'instruments' : 'freezer-biobank');
+  }, []);
+  useScannerWedge(!!user, onScan);
 
   // A11y: skip-to-content link
   useEffect(() => { setupSkipToContent(); }, []);
 
   // Analytics: track page views
   useEffect(() => { trackPageView(page); }, [page]);
+
+  // Guest links look like /?guest=<code>: for people with no LabOS account, so this page works without signing in.
+  if (guestCode) {
+    return (
+      <Suspense fallback={null}>
+        <GuestJoinPage code={guestCode} />
+      </Suspense>
+    );
+  }
 
   if (invite) {
     const leaveInvite = () => {
@@ -140,9 +172,9 @@ function AppInner() {
   const renderPage = () => {
     switch (page) {
       case 'dashboard': return <DashboardPage />;
-      case 'protocols': return <ProtocolsPage />;
+      case 'protocols': return <LabHubPage initialTab="protocols" />; // Protocols live in Lab Hub
       case 'lab-hub': return <LabHubPage />;
-      case 'instruments': return <LabHubPage initialTab="instruments" />;
+      case 'instruments': return <LabHubPage key={scan?.n} initialTab="instruments" />;
       case 'bookings': return <LabHubPage initialTab="instruments" />;
       case 'tasks': return <TasksPage />;
       case 'calendar': return <CalendarPage />;
@@ -159,8 +191,8 @@ function AppInner() {
       case 'suppliers': return <SuppliersPage />;
       // Safety Hub
       case 'incidents': return <SafetyHubPage />;
-      case 'compliance': return <SafetyHubPage />;
-      case 'training': return <SafetyHubPage />;
+      case 'compliance': return <SafetyHubPage initialTab="compliance" />;
+      case 'training': return <SafetyHubPage initialTab="training" />;
       // Collaboration Hub
       case 'workspaces': return <CollaborationHubPage />;
       case 'lab-meetings': return <LabMeetingsPage />;
@@ -177,15 +209,15 @@ function AppInner() {
       case 'settings': return <AdminHubPage />;
       // Lab Hub
       case 'sops': return <LabHubPage initialTab="sops" />;
-      case 'maintenance': return <EquipmentMaintenancePage />;
+      case 'maintenance': return <LabHubPage initialTab="equipment" />;
       // Equipment Hub
-      case 'equipment': return <EquipmentMaintenancePage />;
+      case 'equipment': return <LabHubPage initialTab="equipment" />; // Equipment & Maintenance is a Lab Hub tab
       // Experiments Hub
-      case 'experiments': return <ExperimentsHubPage />;
+      case 'experiments': return <LabHubPage initialTab="experiments" />; // Experiments lives inside Lab Hub
       // Reports & Analytics
       case 'reports': return <ReportsPage />;
       // Document Management
-      case 'documents': return <DocumentsPage />;
+      case 'documents': return <ExperimentsHubPage initialTab="files" />; // Document Management merged into Experiments & Documents
       // Grant Hub - Unified Grant Module
       case 'grants': return <GrantHubPage />;
       case 'grant-hub': return <GrantHubPage />;
@@ -209,7 +241,7 @@ function AppInner() {
       // New v2 pages
       case 'lab-notebook': return <LabHubPage initialTab="notebook" />;
       case 'storage-map': return <FreezerBiobankPage />; // old Storage Map merged into Freezer / Biobank
-      case 'supplier-directory': return <SupplierDirectoryPage />;
+      case 'supplier-directory': return <ShopPage />; // Vendor Directory merged into Shop
       // Tier 1 — AI Research Intelligence
       case 'eln': return <LabHubPage initialTab="notebook" />;
       case 'iot-dashboard': return <IoTDashboardPage />;
@@ -218,6 +250,9 @@ function AppInner() {
       case 'barcode-scanner': case 'barcode-labels': case 'label-designer': return <LabelsPage />; // all merged into Sample Hub > Labels
       case 'ai-manager': return <AILabManagerPage />;
       case 'reagent-cart': return <ReagentCartPage />;
+      case 'requests': return <RequestsPage />;
+      case 'chemical-search': return <ChemicalSearchPage />;
+      case 'shop': return <ShopPage />;
       case 'receiving': return <ReceivingPage />;
       case 'payment-methods': return <PaymentMethodsPage />;
       case 'procurement-hub': return <ProcurementHubPage />;
@@ -226,12 +261,12 @@ function AppInner() {
       // Tier 2 — Clinical & Translational Research
       case 'clinical-research': return <ClinicalResearchHubPage />;
       // Tier 4 — Operational Excellence
-      case 'freezer-biobank': return <FreezerBiobankPage />;
+      case 'freezer-biobank': return <FreezerBiobankPage key={scan?.n} scanCode={scan?.code} />;
       case 'vendor-intelligence': return <VendorIntelligencePage />;
-      case 'training-cert': return <TrainingCertPage />;
+      case 'training-cert': return <SafetyHubPage initialTab="training" />; // old mock Training page merged into Safety Hub
       case 'privacy-center': return <SecurityCenterPage />;
       case 'security-dashboard': return <SecurityDashboardPage />;
-      case 'reagent-hub': return <ReagentHubPage />;
+      case 'reagent-hub': return <ResourcesHubPage />; // old Reagents page (dead REST API) merged into Inventory
       case 'capa': return <CapaPage />;
       case 'email-settings': return <EmailSettingsPage />;
       case 'report-builder': return <CustomReportBuilderPage />;

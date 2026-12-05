@@ -1,15 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import toast from 'react-hot-toast';
 import { api } from '../../../convex/_generated/api';
 import type { Id } from '../../../convex/_generated/dataModel';
 import { useAuth } from '../../context/AuthContext';
 import { errText } from '../../lib/errors';
+import EmojiIcon from '../../components/EmojiIcon';
+import { PICK_KEY } from './instrumentQr';
+import BookingCalendar, { fmtMin } from './BookingCalendar';
+import { downloadIcs, googleCalendarUrl } from './calendarLinks';
+import { DATE_FORMATS, allTimeZones, dayIn, detectTimeZone, fmtClock, fmtDay, fmtWhen, timeIn, tzLabel, useDatePrefs, zonedToUtc } from '../../lib/datePrefs';
 
 const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
 const lbl: React.CSSProperties = { fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 3 };
-const when = (ms: number) => new Date(ms).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const today = () => new Date().toISOString().slice(0, 10);
 
 export const OTHER = '__other__';
 /** Common lab instruments, so adding one is a pick from a list. */
@@ -22,18 +25,28 @@ export const statusOf = (i: { bookable: boolean; status: string }) =>
     : i.status === 'maintenance' ? { text: 'Under repair', color: '#b91c1c', bg: 'rgba(220,38,38,0.12)' } // set by a problem report in Maintenance
     : { text: i.status.replace(/_/g, ' '), color: '#b45309', bg: 'rgba(245,158,11,0.14)' };
 
-interface Confirmation { instrument: string; location?: string; start_time: number; end_time: number; reminders: boolean }
+interface Confirmation { instrument: string; location?: string; start_time: number; end_time: number; reminders: boolean; pending?: boolean }
 
 /** Instruments and bookings on one screen: pick an instrument, choose a time, confirm. */
 export default function InstrumentBooking() {
   const { token } = useAuth();
+  const [prefs, setPrefs] = useDatePrefs();
+  const when = (ms: number) => fmtWhen(ms, prefs);
+  const today = () => dayIn(Date.now(), prefs.tz);
+  const zones = allTimeZones();
   const data = useQuery(api.instrumentBooking.overview, token ? { token } : 'skip');
   const book = useMutation(api.instrumentBooking.book);
   const cancel = useMutation(api.instrumentBooking.cancel);
+  const complete = useMutation(api.instrumentBooking.complete);
   const setReminder = useMutation(api.instrumentBooking.setReminder);
   const addInstrument = useMutation(api.instruments.create);
 
-  const [picked, setPicked] = useState<Id<'instruments'> | null>(null);
+  // A scanned instrument QR (INST-<id>) opens this page with that instrument already picked.
+  const [picked, setPicked] = useState<Id<'instruments'> | null>(() => {
+    try { return (sessionStorage.getItem(PICK_KEY) || null) as Id<'instruments'> | null; } catch { return null; }
+  });
+  useEffect(() => { try { sessionStorage.removeItem(PICK_KEY); } catch { /* ignore */ } }, []);
+  const now = Date.now();
   const [date, setDate] = useState(today());
   // Lab, person and room start filled in; the booker can type over them.
   const [labName, setLabName] = useState<string | null>(null);
@@ -48,6 +61,13 @@ export default function InstrumentBooking() {
   const [done, setDone] = useState<Confirmation | null>(null);
   const [adding, setAdding] = useState<{ preset: string; name: string; location: string } | null>(null);
   const setActive = useMutation(api.instrumentBooking.setActive);
+  const decide = useMutation(api.instrumentBooking.decide);
+  const setHours = useMutation(api.instrumentBooking.setHours);
+  const removeDuplicates = useMutation(api.instrumentBooking.removeDuplicates);
+  const notes = useQuery(api.instrumentBooking.notes, token ? { token } : 'skip');
+  const addNote = useMutation(api.instrumentBooking.addNote);
+  const removeNote = useMutation(api.instrumentBooking.removeNote);
+  const [hours, setHoursDraft] = useState<{ start: string; end: string } | null>(null);
 
   const instruments = data?.instruments ?? [];
   const bookings = data?.bookings ?? [];
@@ -57,12 +77,14 @@ export default function InstrumentBooking() {
 
   const submit = async () => {
     if (!token || !picked) return;
-    const start = new Date(`${date}T${from}`).getTime();
-    const end = new Date(`${toDate || date}T${to}`).getTime();
+    const start = zonedToUtc(date, from, prefs.tz);
+    const end = zonedToUtc(toDate || date, to, prefs.tz);
+    const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
     setBusy(true);
     try {
       setDone(await book({
         token, instrument_id: picked, start_time: start, end_time: end, purpose, remind_every_2_days: remind,
+        start_min: mins(from), end_min: mins(to),
         lab_name: labName ?? data?.lab, person_name: personName ?? data?.person, room: room ?? current?.location,
         when_text: `${when(start)} to ${when(end)}`,
       }));
@@ -87,7 +109,10 @@ export default function InstrumentBooking() {
       <section aria-label="Instruments">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
           <h3 style={{ margin: 0, fontSize: 15 }}>1. Choose an instrument</h3>
-          {data.can_add_instrument && <button className="btn btn-secondary btn-sm" onClick={() => setAdding(adding ? null : { preset: PRESETS[0], name: '', location: '' })}>+ Add instrument</button>}
+          <div style={{ display: 'flex', gap: 6 }}>
+            {data.can_manage && data.duplicates > 0 && <button className="btn btn-secondary btn-sm" onClick={() => act(async () => { const r = await removeDuplicates({ token: token! }); toast(`${r.removed} duplicate${r.removed === 1 ? '' : 's'} removed`); }, 'Cleaned up')}>Merge {data.duplicates} duplicate{data.duplicates === 1 ? '' : 's'}</button>}
+            {data.can_add_instrument && <button className="btn btn-secondary btn-sm" onClick={() => setAdding(adding ? null : { preset: PRESETS[0], name: '', location: '' })}>+ Add instrument</button>}
+          </div>
         </div>
         {adding && (
           <div className="card" style={{ padding: 12, marginBottom: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -101,7 +126,7 @@ export default function InstrumentBooking() {
           </div>
         )}
         {instruments.length === 0 && (
-          <div className="card" style={{ padding: 16, marginBottom: 10, textAlign: 'center', color: 'var(--text-muted)' }}>No instruments yet. Use the list below: choose "Other" to add one, or press "+ Add instrument" to pick from common ones.</div>
+          <div className="card" style={{ padding: 16, marginBottom: 10, textAlign: 'center', color: 'var(--text-muted)' }}>No instruments yet. {data.can_add_instrument ? 'Press "+ Add instrument" to add one.' : 'Ask your lab admin or PI to add them.'}</div>
         )}
         {(
           <>
@@ -111,18 +136,22 @@ export default function InstrumentBooking() {
             }} style={{ ...input, marginBottom: 10 }}>
               <option value="">Select an instrument…</option>
               {instruments.map((i) => <option key={i._id} value={i._id} disabled={!i.bookable}>{i.name}{i.location ? ` (${i.location})` : ''} — {statusOf(i).text}</option>)}
-              <option value="__add__">➕ Other: my instrument isn't listed (add it)</option>
+              {data.can_add_instrument && <option value="__add__">Other: my instrument isn't listed (add it)</option>}
             </select>
             <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
               {instruments.map((i, n) => {
                 const st = statusOf(i);
-                const next = bookings.find((b) => b.instrument_id === i._id);
+                const inUse = bookings.find((b) => b.instrument_id === i._id && b.start_time <= now && b.end_time > now);
+                const next = bookings.find((b) => b.instrument_id === i._id && b.start_time > now);
                 return (
                   <div key={i._id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 12px', flexWrap: 'wrap', borderTop: n ? '1px solid var(--border)' : 'none', background: picked === i._id ? 'rgba(0,113,188,0.08)' : undefined }}>
-                    <div style={{ flex: 1, minWidth: 160 }}>
+                    <button type="button" disabled={!i.bookable} onClick={() => { setPicked(i._id); setDone(null); }} title={i.bookable ? 'Book this instrument' : undefined}
+                      style={{ flex: 1, minWidth: 160, background: 'none', border: 0, padding: 0, textAlign: 'left', color: 'var(--text)', cursor: i.bookable ? 'pointer' : 'default' }}>
                       <div style={{ fontWeight: 600, fontSize: 13 }}>{i.name}</div>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{[i.location, next && `next booked ${when(next.start_time)}`].filter(Boolean).join(' · ')}</div>
-                    </div>
+                      <div style={{ fontSize: 11, color: inUse ? '#b45309' : 'var(--text-muted)' }}>
+                        {[i.location, inUse ? `In use until ${fmtClock(inUse.end_time, prefs.tz)} · ${inUse.person_name ?? inUse.user_name}` : i.bookable ? 'Free now' : '', next && `next booked ${when(next.start_time)}`].filter(Boolean).join(' · ')}
+                      </div>
+                    </button>
                     <span style={{ padding: '2px 9px', borderRadius: 12, fontSize: 11, fontWeight: 700, color: st.color, background: st.bg }}>{st.text}</span>
                     {data.can_manage && (
                       <button className="btn btn-secondary btn-sm" onClick={() => act(() => setActive({ token: token!, id: i._id, active: !i.bookable }), i.bookable ? 'Marked not used' : 'Marked active')}>{i.bookable ? 'Mark not used' : 'Mark active'}</button>
@@ -140,7 +169,34 @@ export default function InstrumentBooking() {
         <h3 style={{ margin: '0 0 10px', fontSize: 15 }}>2. Pick a time and confirm</h3>
         {!current ? <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>Choose an instrument on the left.</div> : (
           <>
-            <div style={{ fontWeight: 700, marginBottom: 10 }}>{current.name}</div>
+            <div style={{ fontWeight: 700, marginBottom: 4 }}>{current.name}</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span>Working hours {fmtMin(current.work_start_min)} to {fmtMin(current.work_end_min)}. Other times need admin / PI approval.</span>
+              {data.can_manage && !hours && <button type="button" className="btn btn-sm btn-secondary" onClick={() => setHoursDraft({ start: `${String(Math.floor(current.work_start_min / 60)).padStart(2, '0')}:${String(current.work_start_min % 60).padStart(2, '0')}`, end: `${String(Math.floor(current.work_end_min / 60)).padStart(2, '0')}:${String(current.work_end_min % 60).padStart(2, '0')}` })}>Set hours</button>}
+              {data.can_manage && hours && (
+                <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                  <input aria-label="Working hours start" type="time" value={hours.start} onChange={(e) => setHoursDraft({ ...hours, start: e.target.value })} style={{ ...input, width: 110 }} />
+                  <input aria-label="Working hours end" type="time" value={hours.end} onChange={(e) => setHoursDraft({ ...hours, end: e.target.value })} style={{ ...input, width: 110 }} />
+                  <button type="button" className="btn btn-sm btn-primary" onClick={() => { const m = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)); act(async () => { await setHours({ token: token!, id: current._id, start_min: m(hours.start), end_min: m(hours.end) }); setHoursDraft(null); }, 'Working hours saved'); }}>Save</button>
+                </span>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end', marginBottom: 10 }}>
+              <div style={{ flex: 2, minWidth: 200 }}>
+                <label style={lbl} htmlFor="bk-tz">Time zone</label>
+                <select id="bk-tz" value={prefs.auto ? '__auto__' : prefs.tz} onChange={(e) => { setDone(null); if (e.target.value === '__auto__') setPrefs({ auto: true }); else setPrefs({ auto: false, tz: e.target.value }); }} style={input}>
+                  <option value="__auto__">Auto-detect: {tzLabel(detectTimeZone())}</option>
+                  {zones.map((z) => <option key={z} value={z}>{tzLabel(z)}</option>)}
+                </select>
+              </div>
+              <div style={{ flex: 1, minWidth: 130 }}>
+                <label style={lbl} htmlFor="bk-fmt">Date format</label>
+                <select id="bk-fmt" value={prefs.format} onChange={(e) => setPrefs({ format: e.target.value as typeof prefs.format })} style={input}>
+                  {DATE_FORMATS.map((f) => <option key={f}>{f}</option>)}
+                </select>
+              </div>
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}>Booking {fmtDay(date, prefs.format)} {from} to {fmtDay(toDate || date, prefs.format)} {to} ({prefs.tz}).</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
               <div><label style={lbl} htmlFor="bk-lab">Lab name</label><input id="bk-lab" value={labName ?? data.lab} onChange={(e) => setLabName(e.target.value)} placeholder="Lab name" style={input} /></div>
               <div><label style={lbl} htmlFor="bk-person">Person name</label><input id="bk-person" value={personName ?? data.person} onChange={(e) => setPersonName(e.target.value)} placeholder="Your name" style={input} /></div>
@@ -149,6 +205,18 @@ export default function InstrumentBooking() {
               <div><label style={lbl} htmlFor="bk-from">From time</label><input id="bk-from" type="time" value={from} onChange={(e) => { setFrom(e.target.value); setDone(null); }} style={input} /></div>
               <div><label style={lbl} htmlFor="bk-todate">To date</label><input id="bk-todate" type="date" min={date} value={toDate || date} onChange={(e) => { setToDate(e.target.value); setDone(null); }} style={input} /></div>
               <div><label style={lbl} htmlFor="bk-to">To time</label><input id="bk-to" type="time" value={to} onChange={(e) => { setTo(e.target.value); setDone(null); }} style={input} /></div>
+            </div>
+            {/* Quick lengths: set the end from the start in one click */}
+            <div role="group" aria-label="Quick length" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)', alignSelf: 'center' }}>Length:</span>
+              {[[30, '30 min'], [60, '1 h'], [120, '2 h'], [240, '4 h'], [480, 'Full day']].map(([mins, label]) => (
+                <button key={label} type="button" className="btn btn-sm btn-secondary" onClick={() => {
+                  const end = zonedToUtc(date, from, prefs.tz) + (mins as number) * 60_000;
+                  const endDay = dayIn(end, prefs.tz);
+                  setToDate(endDay === date ? '' : endDay);
+                  setTo(timeIn(end, prefs.tz)); setDone(null);
+                }}>{label}</button>
+              ))}
             </div>
             <label style={lbl} htmlFor="bk-purpose">What for? (optional)</label>
             <input id="bk-purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="e.g. qPCR plate, 96 wells" style={{ ...input, marginBottom: 10 }} />
@@ -159,20 +227,65 @@ export default function InstrumentBooking() {
 
             {done && (
               <div role="status" style={{ marginTop: 12, padding: 12, borderRadius: 8, background: 'rgba(34,197,94,0.12)', color: 'var(--text)', fontSize: 13 }}>
-                <strong>✓ Booked: {done.instrument}</strong><br />
+                <strong>{done.pending ? `⏳ Waiting for approval: ${done.instrument}` : `✓ Booked: ${done.instrument}`}</strong><br />
                 {personName ?? data.person}{(labName ?? data.lab) ? ` · ${labName ?? data.lab}` : ''}<br />
                 From {when(done.start_time)} to {when(done.end_time)}{done.location ? ` · ${done.location}` : ''}<br />
-                {done.reminders ? 'You will get a reminder every 2 days until it starts.' : 'No reminders set.'}
+                {done.pending ? 'This is outside working hours, so an admin or PI must approve it. You will be notified.' : done.reminders ? 'You will get a reminder every 2 days until it starts, and an email with a calendar invite.' : 'No reminders set.'}
+                {!done.pending && (() => {
+                  const ev = { title: `${done.instrument} (LabOS booking)`, details: `Booked by ${personName ?? data.person}${purpose ? ` for ${purpose}` : ''}`, location: done.location, start: done.start_time, end: done.end_time };
+                  return <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                    <a className="btn btn-sm btn-secondary" href={googleCalendarUrl(ev)} target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>
+                    <button type="button" className="btn btn-sm btn-secondary" onClick={() => downloadIcs(ev)}>Download .ics (Outlook / Apple)</button>
+                  </div>;
+                })()}
               </div>
             )}
 
             <h4 style={{ margin: '16px 0 6px', fontSize: 13 }}>Already booked</h4>
             {itsBookings.length === 0 ? <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Nothing yet. Any time is free.</div> : itsBookings.map((b) => (
-              <div key={b._id} style={{ fontSize: 12, padding: '4px 0', borderTop: '1px solid var(--border)' }}>{when(b.start_time)} to {new Date(b.end_time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · {b.person_name ?? b.user_name}{b.room ? ` · ${b.room}` : ''}</div>
+              <div key={b._id} style={{ fontSize: 12, padding: '4px 0', borderTop: '1px solid var(--border)', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <span style={{ flex: 1 }}>{when(b.start_time)} to {fmtClock(b.end_time, prefs.tz)} · {b.person_name ?? b.user_name}{b.room ? ` · ${b.room}` : ''}{b.purpose ? ` · ${b.purpose}` : ''}</span>
+                {b.can_cancel && <>
+                  <button className="btn btn-sm btn-secondary" onClick={() => { if (confirm('Mark this booking complete? The instrument becomes free for others.')) act(() => complete({ token: token!, id: b._id }), 'Booking completed'); }}>Complete</button>
+                  <button className="btn btn-sm btn-secondary" onClick={() => { if (confirm('Cancel this booking?')) act(() => cancel({ token: token!, id: b._id }), 'Booking cancelled'); }}>Cancel</button>
+                </>}
+              </div>
             ))}
           </>
         )}
       </section>
+
+      {/* 3. Calendar of the picked instrument; click days to set the from/to dates */}
+      <section aria-label="Calendar" className="card" style={{ padding: 16 }}>
+        <h3 style={{ margin: '0 0 10px', fontSize: 15 }}>3. Calendar and notes</h3>
+        {!current ? <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>Choose an instrument to see when it is free.</div> : (
+          <BookingCalendar key={current._id} bookings={itsBookings} from={date} to={toDate || date}
+            notes={(notes ?? []).filter((n) => !n.instrument_id || n.instrument_id === current._id)}
+            onAddNote={(day, text) => act(() => addNote({ token: token!, date: day, text, instrument_id: current._id }), 'Note added')}
+            onDeleteNote={(id) => act(() => removeNote({ token: token!, id: id as Id<'calendar_notes'> }), 'Note deleted')}
+            // First click sets the start day; a later day then sets the end day; another click starts over.
+            onPick={(day) => { if (!toDate && day > date) setToDate(day); else { setDate(day); setToDate(''); } setDone(null); }} />
+        )}
+      </section>
+
+      {/* Out-of-hours requests waiting for an admin / PI */}
+      {data.can_manage && bookings.some((b) => b.can_decide) && (
+        <section aria-label="Approvals" style={{ gridColumn: '1 / -1' }}>
+          <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>Waiting for your approval</h3>
+          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            {bookings.filter((b) => b.can_decide).map((b, n) => (
+              <div key={b._id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 14px', flexWrap: 'wrap', borderTop: n ? '1px solid var(--border)' : 'none' }}>
+                <div style={{ flex: 1, minWidth: 220 }}>
+                  <div style={{ fontWeight: 600 }}>{instruments.find((i) => i._id === b.instrument_id)?.name ?? 'Instrument'} · {b.person_name ?? b.user_name}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{when(b.start_time)} to {fmtClock(b.end_time, prefs.tz)}{b.purpose ? ` · ${b.purpose}` : ''}</div>
+                </div>
+                <button className="btn btn-primary btn-sm" onClick={() => act(() => decide({ token: token!, id: b._id, approve: true }), 'Approved')}>Approve</button>
+                <button className="btn btn-secondary btn-sm" onClick={() => act(() => decide({ token: token!, id: b._id, approve: false }), 'Declined')}>Decline</button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* My bookings with the reminder switch */}
       <section aria-label="My bookings" style={{ gridColumn: '1 / -1' }}>
@@ -183,12 +296,13 @@ export default function InstrumentBooking() {
               <div key={b._id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 14px', flexWrap: 'wrap', borderTop: n ? '1px solid var(--border)' : 'none' }}>
                 <div style={{ flex: 1, minWidth: 220 }}>
                   <div style={{ fontWeight: 600 }}>{instruments.find((i) => i._id === b.instrument_id)?.name ?? 'Instrument'}</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{when(b.start_time)} to {new Date(b.end_time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}{[b.room, b.lab_name, b.purpose].filter(Boolean).map((x) => ` · ${x}`).join('')}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{when(b.start_time)} to {fmtClock(b.end_time, prefs.tz)}{[b.room, b.lab_name, b.purpose].filter(Boolean).map((x) => ` · ${x}`).join('')}</div>
                 </div>
                 <label style={{ fontSize: 12, display: 'flex', gap: 6, alignItems: 'center' }}>
                   <input type="checkbox" checked={!!b.remind_every_2_days} disabled={b.start_time <= Date.now()} onChange={(e) => act(() => setReminder({ token: token!, id: b._id, on: e.target.checked }), e.target.checked ? 'Reminders on' : 'Reminders off')} />
                   Remind every 2 days
                 </label>
+                <button className="btn btn-primary btn-sm" onClick={() => { if (confirm('Mark this booking complete? The instrument becomes free for others.')) act(() => complete({ token: token!, id: b._id }), 'Booking completed'); }}>Mark complete</button>
                 <button className="btn btn-secondary btn-sm" onClick={() => { if (confirm('Cancel this booking?')) act(() => cancel({ token: token!, id: b._id }), 'Booking cancelled'); }}>Cancel</button>
               </div>
             ))}

@@ -1,3 +1,4 @@
+import { initials } from '../lib/initials'
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { ExportMenu } from '../components/ExportMenu';
@@ -6,6 +7,8 @@ import { api } from '../../convex/_generated/api';
 import type { Id } from '../../convex/_generated/dataModel';
 import { useAuth } from '../context/AuthContext';
 import { errText } from '../lib/errors';
+import EmojiIcon from '../components/EmojiIcon';
+import LabBanner from '../components/LabBanner';
 
 type TabType = 'experiments' | 'results' | 'timeline' | 'files';
 
@@ -120,7 +123,7 @@ const EVENT_ICONS: Record<string, string> = {
   note_added: '#',
 };
 
-export default function ExperimentsHubPage() {
+export default function ExperimentsHubPage({ initialTab = 'experiments', embedded = false }: { initialTab?: TabType; embedded?: boolean }) {
   const { token } = useAuth();
   const data = useQuery(api.experiments.overview, token ? { token } : 'skip');
   const saveExpM = useMutation(api.experiments.save);
@@ -134,7 +137,7 @@ export default function ExperimentsHubPage() {
   const addFileM = useMutation(api.experiments.addFile);
   const removeFileM = useMutation(api.experiments.removeFile);
 
-  const [activeTab, setActiveTab] = useState<TabType>('experiments');
+  const [activeTab, setActiveTab] = useState<TabType>(initialTab);
 
   // Saved data, shaped for the screens below. `id` is the visible code (EXP-001); `docId` is the database id.
   const experiments: (Experiment & { docId: Id<'experiments'> })[] = (data?.experiments ?? []).map(e => ({
@@ -327,16 +330,18 @@ export default function ExperimentsHubPage() {
     { key: 'experiments', label: 'Experiments', icon: ':::' },
     { key: 'results', label: 'Results', icon: '=' },
     { key: 'timeline', label: 'Timeline', icon: '|' },
-    { key: 'files', label: 'Files', icon: '#' },
+    { key: 'files', label: 'Documents & files', icon: '#' },
   ];
 
   return (
     <div className="page experiments-hub">
-      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, color: 'var(--text)', margin: 0 }}>Experiments Hub</h1>
-          <p style={{ color: 'var(--text-muted)', margin: '4px 0 0', fontSize: 14 }}>Manage experiments, track progress, and document results</p>
-        </div>
+      <div className="page-header" style={{ display: 'flex', justifyContent: embedded ? 'flex-end' : 'space-between', alignItems: 'center', marginBottom: embedded ? 12 : 24 }}>
+        {/* Inside Lab Hub the hub already has its own banner */}
+        {!embedded && (
+          <div>
+            <LabBanner art="lab" title="Experiments & Documents" subtitle="Experiments, results, timeline and all lab documents and files in one place" style={{ flex: 1, minWidth: 0 }} />
+          </div>
+        )}
         <button onClick={() => setShowHelp(true)} className="btn btn-secondary" style={{ padding: '8px 16px' }}>
           ? Help
         </button>
@@ -362,7 +367,7 @@ export default function ExperimentsHubPage() {
               gap: 8,
             }}
           >
-            <span style={{ fontFamily: 'monospace' }}>{tab.icon}</span> {tab.label}
+            <span style={{ fontFamily: 'monospace' }}><EmojiIcon glyph={tab.icon} /></span> {tab.label}
           </button>
         ))}
       </div>
@@ -628,7 +633,7 @@ export default function ExperimentsHubPage() {
       {activeTab === 'files' && (
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text)', margin: 0 }}>Experiment Files</h2>
+            <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text)', margin: 0 }}>Documents & files</h2>
             <button onClick={() => setShowFileModal(true)} className="btn btn-primary" style={{ padding: '10px 20px' }}>
               + Upload File
             </button>
@@ -881,7 +886,7 @@ export default function ExperimentsHubPage() {
                 {viewingExp.team.map(member => (
                   <div key={member.id} style={{ background: 'var(--surface2)', padding: '10px 16px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
                     <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 600 }}>
-                      {member.name.charAt(0)}
+                      {initials(member.name)}
                     </div>
                     <div>
                       <div style={{ fontWeight: 600, color: 'var(--text)', fontSize: 14 }}>{member.name}</div>

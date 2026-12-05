@@ -1,4 +1,5 @@
 import { query, mutation } from "./tenant";
+import type { MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { hubGuard } from "./authHelper";
 // Students only reach this module if their PI allowed this hub.
@@ -82,6 +83,9 @@ export const create = mutation({
   handler: async (ctx, args) => {
     await requireAuth(ctx, args.token);
     const { token: _, ...fields } = args;
+    fields.sample_id = fields.sample_id.trim();
+    const clash = await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", fields.sample_id)).first();
+    if (clash) throw new Error(`Sample ID ${fields.sample_id} is already used.`);
     const now = Date.now();
     return await ctx.db.insert("samples", {
       ...fields,
@@ -95,6 +99,7 @@ export const update = mutation({
   args: {
     token: v.optional(v.string()),
     id: v.id("samples"),
+    sample_id: v.optional(v.string()),
     name: v.optional(v.string()),
     type: v.optional(v.string()),
     status: v.optional(v.string()),
@@ -108,19 +113,49 @@ export const update = mutation({
   handler: async (ctx, args) => {
     await requireAuth(ctx, args.token);
     const { id, token: _, ...fields } = args;
+    if (fields.sample_id !== undefined) {
+      fields.sample_id = fields.sample_id.trim();
+      if (!fields.sample_id) throw new Error("Sample ID can't be empty.");
+      const clash = await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", fields.sample_id!)).first();
+      if (clash && clash._id !== id) throw new Error(`Sample ID ${fields.sample_id} is already used.`);
+    }
     const patch: Record<string, unknown> = { updated_at: Date.now() };
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined) patch[key] = value;
     }
+    const before = await ctx.db.get(id);
     await ctx.db.patch(id, patch);
-    return await ctx.db.get(id);
+    // A used-up or disposed sample no longer occupies a freezer position.
+    const now = await ctx.db.get(id);
+    // Renamed: freezer positions follow the new ID.
+    if (before && now && before.sample_id !== now.sample_id) {
+      const held = await ctx.db.query("freezer_slots").filter((q) => q.eq(q.field("sample_id"), before.sample_id)).collect();
+      for (const s of held) await ctx.db.patch(s._id, { sample_id: now.sample_id });
+    }
+    if (now && ["disposed", "consumed"].includes(now.status.toLowerCase())) await freeFreezerSlots(ctx, now.sample_id);
+    return now;
   },
 });
+
+/** Empty any freezer position holding this sample and detach its label, so the freezer map stays true. */
+async function freeFreezerSlots(ctx: MutationCtx, sampleCode: string) {
+  const slots = await ctx.db.query("freezer_slots").filter((q) => q.eq(q.field("sample_id"), sampleCode)).collect();
+  for (const slot of slots) {
+    if (slot.label_code) {
+      const code = slot.label_code;
+      const label = await ctx.db.query("sample_labels").withIndex("by_code", (q) => q.eq("code", code)).first();
+      if (label?.slot_id === slot._id) await ctx.db.patch(label._id, { slot_id: undefined });
+    }
+    await ctx.db.delete(slot._id);
+  }
+}
 
 export const remove = mutation({
   args: { token: v.optional(v.string()), id: v.id("samples") },
   handler: async (ctx, args) => {
     await requireRole(ctx, args.token, "manager");
+    const doomed = await ctx.db.get(args.id);
+    if (doomed) await freeFreezerSlots(ctx, doomed.sample_id);
     const events = await ctx.db.query("sample_events").withIndex("by_sample", (q) => q.eq("sample_id", args.id)).collect();
     for (const e of events) await ctx.db.delete(e._id);
     await ctx.db.delete(args.id);
@@ -129,7 +164,7 @@ export const remove = mutation({
 });
 
 export const listEvents = query({
-  args: {
+  args: { token: v.optional(v.string()),
     sampleId: v.id("samples"),
     paginationOpts: v.optional(
       v.object({
@@ -139,6 +174,7 @@ export const listEvents = query({
     ),
   },
   handler: async (ctx, args) => {
+    await requireAuth(ctx, args.token);
     const numItems = args.paginationOpts?.numItems ?? 50;
     const cursor = args.paginationOpts?.cursor ?? null;
 

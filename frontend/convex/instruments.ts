@@ -1,6 +1,7 @@
 import { query, mutation } from "./tenant";
 import { v } from "convex/values";
-import { hubGuard } from "./authHelper";
+import { ConvexError } from "convex/values";
+import { hubGuard, hasRole } from "./authHelper";
 // Students only reach this module if their PI allowed this hub.
 const { requireAuth } = hubGuard("Lab Hub");
 
@@ -17,6 +18,7 @@ export const list = query({
     ),
   },
   handler: async (ctx, args) => {
+    await requireAuth(ctx, args.token);
     const numItems = args.paginationOpts?.numItems ?? 20;
     const cursor = args.paginationOpts?.cursor ?? null;
 
@@ -56,8 +58,9 @@ export const list = query({
 });
 
 export const get = query({
-  args: { id: v.id("instruments") },
+  args: { token: v.optional(v.string()), id: v.id("instruments") },
   handler: async (ctx, args) => {
+    await requireAuth(ctx, args.token);
     return await ctx.db.get(args.id);
   },
 });
@@ -75,8 +78,12 @@ export const create = mutation({
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await requireAuth(ctx, args.token);
+    const userId = await requireAuth(ctx, args.token);
+    if (!hasRole((await ctx.db.get(userId))!.role, "manager")) throw new ConvexError("Only an admin or PI can add instruments.");
     const { token: _, ...fields } = args;
+    const key = (x?: string) => (x ?? "").trim().toLowerCase();
+    const dup = (await ctx.db.query("instruments").collect()).find((i) => i.status !== "retired" && key(i.name) === key(fields.name) && key(i.location) === key(fields.location));
+    if (dup) throw new ConvexError(`${dup.name}${dup.location ? ` in ${dup.location}` : ""} is already listed.`);
     const now = Date.now();
     return await ctx.db.insert("instruments", {
       ...fields,
@@ -123,7 +130,7 @@ export const remove = mutation({
 // ── Bookings ────────────────────────────────────────────────────────────────
 
 export const listBookings = query({
-  args: {
+  args: { token: v.optional(v.string()),
     instrumentId: v.optional(v.id("instruments")),
     userId: v.optional(v.id("users")),
     status: v.optional(v.string()),
@@ -135,6 +142,7 @@ export const listBookings = query({
     ),
   },
   handler: async (ctx, args) => {
+    await requireAuth(ctx, args.token);
     const numItems = args.paginationOpts?.numItems ?? 50;
     const cursor = args.paginationOpts?.cursor ?? null;
 

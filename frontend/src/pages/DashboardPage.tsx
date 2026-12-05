@@ -6,8 +6,13 @@ import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from '../context/NavigationContext';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import toast from 'react-hot-toast';
+import BookingCalendar from '../features/instruments/BookingCalendar';
+import { errText } from '../lib/errors';
+import type { Id } from '../../convex/_generated/dataModel';
 import { statusColor } from '../lib/utils';
+import EmojiIcon from '../components/EmojiIcon';
 
 const PIE_COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
 
@@ -61,7 +66,7 @@ function HealthRing({ score }: { score: number }) {
 
 const QUICK_ACTIONS = [
   { icon: '🧪', label: 'New Sample', desc: 'Register a sample', page: 'samples', color: '#6366f1' },
-  { icon: '📅', label: 'Book Equipment', desc: 'Schedule instrument time', page: 'protocols', color: '#22c55e' },
+  { icon: '📅', label: 'Book Equipment', desc: 'Schedule instrument time', page: 'instruments', color: '#22c55e' },
   { icon: '📋', label: 'New Protocol', desc: 'Draft a protocol', page: 'protocols', color: '#f59e0b' },
   { icon: '✓', label: 'Add Task', desc: 'Create a task', page: 'tasks', color: '#38bdf8' },
   { icon: '📝', label: 'Write Grant', desc: 'AI-assisted drafting', page: 'grants', color: '#8b5cf6' },
@@ -70,7 +75,7 @@ const QUICK_ACTIONS = [
 
 const PULSE_STATS = [
   { key: 'samples', label: 'Samples', icon: '🧪', color: '#6366f1', page: 'samples' },
-  { key: 'instruments', label: 'Instruments', icon: '🔬', color: '#8b5cf6', page: 'protocols' },
+  { key: 'instruments', label: 'Instruments', icon: '🔬', color: '#8b5cf6', page: 'instruments' },
   { key: 'protocols', label: 'Protocols', icon: '📋', color: '#22c55e', page: 'protocols' },
   { key: 'tasks_open', label: 'Open Tasks', icon: '✓', color: '#f59e0b', page: 'tasks' },
   { key: 'inventory_items', label: 'Inventory Items', icon: '📦', color: '#06b6d4', page: 'inventory' },
@@ -83,6 +88,14 @@ export default function DashboardPage() {
   const { user, token } = useAuth();
   const navigate = useNavigate();
   const [showAnalytics, setShowAnalytics] = useState(false);
+  // Who has which instrument booked, and when (same data as Lab Hub → Instruments & Booking)
+  const booking = useQuery(api.instrumentBooking.overview, token ? { token } : 'skip');
+  const instName = (id?: string) => booking?.instruments.find(i => i._id === id)?.name ?? 'Instrument';
+  const [showCal, setShowCal] = useState(false);
+  const calRef = useRef<HTMLDivElement>(null);
+  const calNotes = useQuery(api.instrumentBooking.notes, token ? { token } : 'skip');
+  const addNote = useMutation(api.instrumentBooking.addNote);
+  const removeNote = useMutation(api.instrumentBooking.removeNote);
 
   const summary = useQuery(api.dashboard.summary, token ? { token } : 'skip');
   const completeTask = useMutation(api.tasks.complete);
@@ -199,7 +212,7 @@ export default function DashboardPage() {
               gap: 12,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ fontSize: 18 }}>{p.icon}</span>
+                <span style={{ fontSize: 18 }}><EmojiIcon glyph={p.icon} /></span>
                 <div>
                   <span style={{ fontSize: 14, fontWeight: 600, color: p.color }}>{p.count} {p.label}</span>
                   <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 8 }}>
@@ -207,7 +220,7 @@ export default function DashboardPage() {
                   </span>
                 </div>
               </div>
-              <button onClick={() => navigate(p.label.includes('Task') ? 'tasks' : p.label.includes('Incident') ? 'incidents' : p.label.includes('Maintenance') ? 'protocols' : 'reminders')}
+              <button onClick={() => navigate(p.label.includes('Task') ? 'tasks' : p.label.includes('Incident') ? 'incidents' : p.label.includes('Maintenance') ? 'equipment' : 'reminders')}
                 style={{ fontSize: 12, background: `${p.color}20`, color: p.color, border: `1px solid ${p.color}40`, borderRadius: 6, padding: '5px 12px', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}>
                 View →
               </button>
@@ -221,7 +234,10 @@ export default function DashboardPage() {
         {PULSE_STATS.slice(0, 4).map(stat => {
           const val = (summary as any)[stat.key] ?? 0;
           return (
-            <button key={stat.key} onClick={() => navigate(stat.page)}
+            <button key={stat.key}
+              // Instruments opens the calendar right here (with every booking's details and notes); the rest open their page.
+              onClick={() => { if (stat.key === 'instruments') { setShowCal(true); setTimeout(() => calRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); } else navigate(stat.page); }}
+              aria-expanded={stat.key === 'instruments' ? showCal : undefined}
               style={{ all: 'unset', cursor: 'pointer' }}>
               <div className="card" style={{
                 padding: '20px 22px',
@@ -240,7 +256,7 @@ export default function DashboardPage() {
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 20, flexShrink: 0,
                 }}>
-                  {stat.icon}
+                  <EmojiIcon glyph={stat.icon} />
                 </div>
                 <div>
                   <div style={{ fontSize: 26, fontWeight: 800, color: stat.color, lineHeight: 1 }}>{val}</div>
@@ -258,7 +274,7 @@ export default function DashboardPage() {
         {/* Equipment Health */}
         <div className="card" style={{ padding: 18 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <span style={{ fontSize: 18 }}>🔬</span>
+            <span style={{ fontSize: 18 }}><EmojiIcon glyph="🔬" /></span>
             <h3 style={{ fontSize: 14, fontWeight: 700 }}>Equipment Health</h3>
             {equipmentAtRisk.length > 0 && (
               <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, background: '#f59e0b20', color: '#f59e0b', border: '1px solid #f59e0b40', borderRadius: 10, padding: '2px 8px' }}>
@@ -289,7 +305,7 @@ export default function DashboardPage() {
               })}
             </div>
           )}
-          <button onClick={() => navigate('protocols')} style={{ marginTop: 10, width: '100%', padding: '5px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
+          <button onClick={() => navigate('equipment')} style={{ marginTop: 10, width: '100%', padding: '5px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
             View All Equipment →
           </button>
         </div>
@@ -297,7 +313,7 @@ export default function DashboardPage() {
         {/* Inventory Risk */}
         <div className="card" style={{ padding: 18 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <span style={{ fontSize: 18 }}>📦</span>
+            <span style={{ fontSize: 18 }}><EmojiIcon glyph="📦" /></span>
             <h3 style={{ fontSize: 14, fontWeight: 700 }}>Inventory Risk</h3>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
@@ -306,7 +322,7 @@ export default function DashboardPage() {
               { label: 'Expiring Soon', value: expiringItems.length, color: '#ef4444', icon: '⏰' },
             ].map(s => (
               <div key={s.label} style={{ textAlign: 'center', padding: '10px 6px', background: `${s.color}12`, borderRadius: 8, border: `1px solid ${s.color}30` }}>
-                <div style={{ fontSize: 11 }}>{s.icon}</div>
+                <div style={{ fontSize: 11 }}><EmojiIcon glyph={s.icon} /></div>
                 <div style={{ fontSize: 22, fontWeight: 800, color: s.color, lineHeight: 1.2 }}>{s.value}</div>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{s.label}</div>
               </div>
@@ -329,7 +345,7 @@ export default function DashboardPage() {
         {/* Grant Deadlines */}
         <div className="card" style={{ padding: 18 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <span style={{ fontSize: 18 }}>📝</span>
+            <span style={{ fontSize: 18 }}><EmojiIcon glyph="📝" /></span>
             <h3 style={{ fontSize: 14, fontWeight: 700 }}>Grant Deadlines</h3>
             <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-muted)' }}>next 30 days</span>
           </div>
@@ -362,7 +378,7 @@ export default function DashboardPage() {
         {/* Sensor Alerts */}
         <div className="card" style={{ padding: 18 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <span style={{ fontSize: 18 }}>🌡</span>
+            <span style={{ fontSize: 18 }}><EmojiIcon glyph="🌡" /></span>
             <h3 style={{ fontSize: 14, fontWeight: 700 }}>Sensor Alerts</h3>
             {sensorAlerts.length > 0 && (
               <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, background: '#ef444420', color: '#ef4444', border: '1px solid #ef444440', borderRadius: 10, padding: '2px 8px' }}>
@@ -408,6 +424,28 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* ── Instrument bookings ── */}
+      {/* Opens when someone clicks the Instruments card above: one calendar with every booking's details and the notes */}
+      {showCal && (
+        <div ref={calRef} className="card" style={{ padding: 18, marginBottom: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, gap: 8, flexWrap: 'wrap' }}>
+            <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Instrument calendar</h2>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn btn-sm btn-secondary" onClick={() => navigate('instruments')}>Book or manage →</button>
+              <button className="btn btn-sm btn-secondary" aria-label="Close calendar" onClick={() => setShowCal(false)}>✕</button>
+            </div>
+          </div>
+          {!booking ? <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Loading…</div> : (
+            <BookingCalendar
+              bookings={booking.bookings} notes={calNotes ?? []} from={new Date().toISOString().slice(0, 10)}
+              instrumentName={instName}
+              onAddNote={async (day, text) => { try { await addNote({ token: token!, date: day, text }); toast.success('Note added'); } catch (e) { toast.error(errText(e)); } }}
+              onDeleteNote={async (id) => { try { await removeNote({ token: token!, id: id as Id<'calendar_notes'> }); } catch (e) { toast.error(errText(e)); } }}
+            />
+          )}
+        </div>
+      )}
+
       {/* ── Main Content: 2-column ── */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 20, marginBottom: 24, alignItems: 'start' }}>
 
@@ -436,7 +474,7 @@ export default function DashboardPage() {
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: 22, margin: '0 auto 10px',
                   }}>
-                    {action.icon}
+                    <EmojiIcon glyph={action.icon} />
                   </div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 3 }}>{action.label}</div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{action.desc}</div>
@@ -449,13 +487,13 @@ export default function DashboardPage() {
         {/* RIGHT: Today's Priorities */}
         <div className="card" style={{ padding: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <span style={{ fontSize: 18 }}>📌</span>
+            <span style={{ fontSize: 18 }}><EmojiIcon glyph="📌" /></span>
             <h2 style={{ fontSize: 15, fontWeight: 700 }}>Today's Focus</h2>
           </div>
 
           {priorities.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '24px 0' }}>
-              <div style={{ fontSize: 36, marginBottom: 8 }}>✅</div>
+              <div style={{ fontSize: 36, marginBottom: 8 }}><EmojiIcon glyph="✅" /></div>
               <div style={{ fontSize: 14, fontWeight: 600, color: '#22c55e', marginBottom: 4 }}>All clear!</div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>No urgent items today. Great work.</div>
             </div>
@@ -469,7 +507,7 @@ export default function DashboardPage() {
                   borderRadius: 8,
                   border: `1px solid ${p.color}`,
                 }}>
-                  <span style={{ fontSize: 16 }}>{p.icon}</span>
+                  <span style={{ fontSize: 16 }}><EmojiIcon glyph={p.icon} /></span>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 13, fontWeight: 600, color: p.color }}>{p.count}× {p.label}</div>
                   </div>
@@ -486,7 +524,7 @@ export default function DashboardPage() {
                 return (
                   <div key={stat.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span>{stat.icon}</span>{stat.label}
+                      <span><EmojiIcon glyph={stat.icon} /></span>{stat.label}
                     </span>
                     <span style={{ fontSize: 13, fontWeight: 700, color: stat.color }}>{val}</span>
                   </div>
@@ -504,7 +542,7 @@ export default function DashboardPage() {
         <div className="card" style={{ padding: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <h2 style={{ fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span>📊</span> Recent Activity
+              <span><EmojiIcon glyph="📊" /></span> Recent Activity
             </h2>
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{summary.audit_recent.length} events</span>
           </div>
@@ -546,7 +584,7 @@ export default function DashboardPage() {
         <div className="card" style={{ padding: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 18 }}>📋</span>
+              <span style={{ fontSize: 18 }}><EmojiIcon glyph="📋" /></span>
               <h2 style={{ fontSize: 15, fontWeight: 700 }}>Today's Work</h2>
             </div>
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
@@ -561,7 +599,7 @@ export default function DashboardPage() {
               { label: 'Low Stock', value: (summary as any)?.low_stock_items ?? 0, color: '#06b6d4', icon: '📦' },
             ].map(s => (
               <div key={s.label} style={{ textAlign: 'center', padding: '10px 8px', background: 'var(--surface2)', borderRadius: 8, border: `1px solid ${s.color}30` }}>
-                <div style={{ fontSize: 10, marginBottom: 2 }}>{s.icon}</div>
+                <div style={{ fontSize: 10, marginBottom: 2 }}><EmojiIcon glyph={s.icon} /></div>
                 <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.value}</div>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{s.label}</div>
               </div>
@@ -570,7 +608,7 @@ export default function DashboardPage() {
 
           {todayTasks.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '20px 0' }}>
-              <div style={{ fontSize: 28, marginBottom: 6 }}>✅</div>
+              <div style={{ fontSize: 28, marginBottom: 6 }}><EmojiIcon glyph="✅" /></div>
               <div style={{ fontSize: 13, fontWeight: 600, color: '#22c55e' }}>Nothing due today!</div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>You're all caught up.</div>
             </div>
@@ -621,7 +659,7 @@ export default function DashboardPage() {
           style={{ all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 18 }}>📈</span>
+            <span style={{ fontSize: 18 }}><EmojiIcon glyph="📈" /></span>
             <h2 style={{ fontSize: 15, fontWeight: 700 }}>Research Analytics</h2>
           </div>
           <span style={{ color: 'var(--text-muted)', fontSize: 13, transition: 'transform 0.2s', transform: showAnalytics ? 'rotate(180deg)' : 'none' }}>▼</span>
