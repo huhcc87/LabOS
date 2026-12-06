@@ -47,6 +47,7 @@ Your data stays on this Mac (in `~/.convex`) between runs and restarts.
 | Need | Command |
 |---|---|
 | First admin account | `./run-local.sh --admin` |
+| Sign in without a password | `./run-local.sh --login-link` (prints and opens a link that works once, for 10 minutes; also works while LabOS is already running) |
 | Locked out / forgot password | `./run-local.sh --reset-password` |
 | Back up all data | `./run-local.sh --backup` (while LabOS is running, in a 2nd terminal) |
 

@@ -31,6 +31,23 @@ if [ "${1:-}" = "--backup" ]; then
   exit 0
 fi
 
+# One-time sign-in link: no password. Works once, expires in 10 minutes. Only this Mac's terminal can make one.
+make_login_link() {
+  read -r -p "Account email: " EMAIL
+  ARGS="$(EMAIL="$EMAIL" node -e 'process.stdout.write(JSON.stringify({email:process.env.EMAIL}))')"
+  LINK="$(npx convex run customAuth:loginLinkFromTerminal "$ARGS" 2>/dev/null | tr -d '"' | tail -1 || true)"
+  case "$LINK" in
+    http*) echo "Sign-in link (works once, for 10 minutes):"; echo "  $LINK" ;;
+    *) echo "No link made. Check the email (it must already have an account)."; LINK="" ;;
+  esac
+}
+if [ "${1:-}" = "--login-link" ] && curl -fs -m 2 http://127.0.0.1:5173 >/dev/null 2>&1; then
+  # LabOS is already running in another window: just make the link and open it.
+  make_login_link
+  [ -n "$LINK" ] && open "$LINK"
+  exit 0
+fi
+
 PIDS=()
 cleanup() { for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null || true; done; }
 trap cleanup EXIT INT TERM
@@ -83,10 +100,17 @@ if [ "${1:-}" = "--reset-password" ]; then
   unset PW PW2 ARGS
 fi
 
+LINK=""
+[ "${1:-}" = "--login-link" ] && make_login_link
+
 echo "Database ready. Starting the website…"
-npx vite --host 127.0.0.1 --port 5173 &
+# Point the website at THIS local database. Real env vars beat every .env file, including the tracked
+# .env.development (a cloud dev URL), which Vite would otherwise prefer over .env.local.
+VITE_CONVEX_URL=http://127.0.0.1:3210 VITE_CONVEX_SITE_URL=http://127.0.0.1:3211 \
+  npx vite --host 127.0.0.1 --port 5173 &
 PIDS+=($!)
 sleep 3
+[ -n "$LINK" ] && open "$LINK"
 echo
 echo "  LabOS is ready: http://localhost:5173"
 echo "  Stop with Ctrl+C. Database log: $ROOT/.convex-local.log"

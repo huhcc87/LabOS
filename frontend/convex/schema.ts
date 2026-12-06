@@ -11,6 +11,13 @@ export default defineSchema({
     created_at: v.number(),
   }).index("by_token", ["token"]).index("by_user", ["user_id"]),
 
+  // One-time sign-in links made from the terminal (./run-local.sh --login-link). Only the hash is stored.
+  login_links: defineTable({
+    user_id: v.id("users"),
+    code_hash: v.string(),
+    expires_at: v.number(),
+  }).index("by_code", ["code_hash"]),
+
   // Long-lived key for the LabOS Reagent Capture browser extension. One live key per person; only the hash is stored.
   // Not a lab table: it belongs to a person, and the lab is read from that person when the key is used.
   extension_keys: defineTable({
