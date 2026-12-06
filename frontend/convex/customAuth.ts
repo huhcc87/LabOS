@@ -419,6 +419,11 @@ export const setPasswordAndUnlock = internalMutation({
       locked_until: undefined,
       updated_at: Date.now(),
     });
+    // Also clear the per-email login rate limit, so the new password works right away.
+    const user = await ctx.db.get(user_id);
+    const key = `login:${(user?.email ?? "").trim().toLowerCase()}`;
+    const row = await ctx.db.query("rate_limits").withIndex("by_key", (q) => q.eq("key", key)).first();
+    if (row) await ctx.db.delete(row._id);
   },
 });
 
