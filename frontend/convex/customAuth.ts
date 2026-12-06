@@ -419,6 +419,87 @@ export const setPasswordAndUnlock = internalMutation({
       locked_until: undefined,
       updated_at: Date.now(),
     });
+    // Also clear the per-email login rate limit, so the new password works right away.
+    const user = await ctx.db.get(user_id);
+    const key = `login:${(user?.email ?? "").trim().toLowerCase()}`;
+    const row = await ctx.db.query("rate_limits").withIndex("by_key", (q) => q.eq("key", key)).first();
+    if (row) await ctx.db.delete(row._id);
+  },
+});
+
+// ── Owner recovery: set a password and unlock, from the terminal only ─────
+// Internal, so the website cannot call it: only `npx convex run` by whoever controls the
+// deployment (./run-local.sh --reset-password). For an owner locked out with no other admin.
+export const resetPasswordFromTerminal = internalAction({
+  args: { email: v.string(), new_password: v.string() },
+  handler: async (ctx, { email, new_password }): Promise<string> => {
+    const problem = passwordProblem(new_password);
+    if (problem) throw new ConvexError(problem);
+    const target = await ctx.runQuery(internal.customAuth.getUserByEmail, { email: email.trim().toLowerCase() });
+    if (!target) throw new ConvexError("No user found with that email in this database");
+    const bcrypt = await import("bcryptjs");
+    await ctx.runMutation(internal.customAuth.setPasswordAndUnlock, { user_id: target._id, hashed_password: await bcrypt.hash(new_password, 12) });
+    await ctx.runMutation(internal.customAuth.logSecurityEvent, {
+      user_id: target._id, action: "TERMINAL_PASSWORD_RESET", severity: "HIGH",
+      details: `Password reset and account unlocked from the terminal for ${maskEmail(target.email)}`,
+    });
+    return `Password reset and account unlocked for ${maskEmail(target.email)}`;
+  },
+});
+
+// ── Owner sign-in link: made from the terminal only, works once, expires in 10 minutes ─────
+const LOGIN_LINK_TTL_MS = 10 * MIN;
+
+export const loginLinkFromTerminal = internalAction({
+  args: { email: v.string(), base_url: v.optional(v.string()) },
+  handler: async (ctx, { email, base_url }): Promise<string> => {
+    const target = await ctx.runQuery(internal.customAuth.getUserByEmail, { email: email.trim().toLowerCase() });
+    if (!target) throw new ConvexError("No user found with that email in this database");
+    if (!target.is_active) throw new ConvexError("Account is disabled");
+    const code = generateToken();
+    await ctx.runMutation(internal.customAuth.storeLoginLink, {
+      user_id: target._id, code_hash: await sha256Hex(code), expires_at: Date.now() + LOGIN_LINK_TTL_MS,
+    });
+    await ctx.runMutation(internal.customAuth.logSecurityEvent, {
+      user_id: target._id, action: "TERMINAL_LOGIN_LINK", severity: "HIGH",
+      details: `One-time sign-in link made from the terminal for ${maskEmail(target.email)}`,
+    });
+    return `${(base_url ?? "http://localhost:5173").replace(/\/$/, "")}/#signin=${code}`;
+  },
+});
+
+export const storeLoginLink = internalMutation({
+  args: { user_id: v.id("users"), code_hash: v.string(), expires_at: v.number() },
+  handler: async (ctx, args) => { await ctx.db.insert("login_links", args); },
+});
+
+/** Deletes the link (so it works once) and returns its user, or throws if unknown or expired. */
+export const consumeLoginLink = internalMutation({
+  args: { code_hash: v.string() },
+  handler: async (ctx, { code_hash }) => {
+    const link = await ctx.db.query("login_links").withIndex("by_code", (q) => q.eq("code_hash", code_hash)).first();
+    if (!link) throw new ConvexError("This sign-in link is not valid or was already used.");
+    await ctx.db.delete(link._id);
+    if (link.expires_at < Date.now()) throw new ConvexError("This sign-in link has expired. Make a new one.");
+    const user = await ctx.db.get(link.user_id);
+    if (!user || !user.is_active) throw new ConvexError("Account is disabled");
+    // Signing in clears any lock from earlier wrong passwords.
+    await ctx.db.patch(user._id, { failed_login_attempts: 0, locked_until: undefined });
+    return { _id: user._id, email: user.email, full_name: user.full_name, role: user.role, department: user.department, avatar_url: user.avatar_url };
+  },
+});
+
+export const redeemLoginLink = action({
+  args: { code: v.string() },
+  handler: async (ctx, { code }): Promise<{ token: string; user: Record<string, any> }> => {
+    const user = await ctx.runMutation(internal.customAuth.consumeLoginLink, { code_hash: await sha256Hex(code.trim()) });
+    const token = generateToken();
+    await ctx.runMutation(internal.customAuth.createSession, { user_id: user._id, token, expires_at: Date.now() + SESSION_TTL_MS });
+    await ctx.runMutation(internal.customAuth.logSecurityEvent, {
+      user_id: user._id, action: "LOGIN_SUCCESS", severity: "INFO",
+      details: `Signed in with a one-time terminal link for ${maskEmail(user.email)} (${user.role})`,
+    });
+    return { token, user };
   },
 });
 

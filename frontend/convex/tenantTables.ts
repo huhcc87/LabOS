@@ -1,7 +1,7 @@
 /**
  * Which tables hold one lab's data. Every row in these carries `lab_id`, and the lab-scoped database in
  * tenant.ts only ever shows a caller the rows of their own lab. Users are scoped by `home_lab_id`.
- * Not listed on purpose: sessions, invites, organizations, sites, labs, lab_memberships (handled by their own code).
+ * Not listed on purpose: sessions, invites, organizations, sites, labs, lab_memberships, lab_subscriptions (handled by their own code).
  */
 export const LAB_TABLES = [
   "protocols", "protocol_versions", "instruments", "bookings", "inventory", "samples", "sample_events", "sample_projects",

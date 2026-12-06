@@ -236,6 +236,7 @@ export const aiDraft = action({
     if (!session || session.expires_at < Date.now()) {
       throw new ConvexError("Unauthorized");
     }
+    await ctx.runMutation(internal.planLimits.useAiCredit, { token: token! }); // counts against the lab plan's monthly AI requests
 
     const systemPrompt =
       "You are an expert scientific grant writer with extensive experience in NIH, NSF, " +
@@ -664,6 +665,7 @@ export const researchSynthesis = action({
     if (!session || session.expires_at < Date.now()) {
       throw new ConvexError("Unauthorized");
     }
+    await ctx.runMutation(internal.planLimits.useAiCredit, { token: token! }); // counts against the lab plan's monthly AI requests
 
     const gt = grant_type || "NIH R01";
     const dz = disease || "";

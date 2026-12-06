@@ -29,7 +29,7 @@ export default function SecurityCenterPage() {
   const [tab, setTab] = useState<Tab>('overview');
   const status = useQuery(api.security.status, token ? { token } : 'skip');
   const isAdmin = user?.role === 'admin' || user?.role === 'superadmin';
-  const tabs: Array<[Tab, string]> = [['overview', '🛡️ Overview'], ['twofactor', '🔐 Two-factor'], ['sessions', '💻 Sessions & activity'], ['password', '🔑 Password'], ['privacy', '📋 My data & consent'], ...(isAdmin ? [['admin', '⚙️ Lab policy'] as [Tab, string]] : []), ['how', 'ℹ️ How we protect data']];
+  const tabs: Array<[Tab, string]> = [['overview', '🛡️ Overview'], ['twofactor', '🔐 Two-Factor'], ['sessions', '💻 Sessions & Activity'], ['password', '🔑 Password'], ['privacy', '📋 My Data & Consent'], ...(isAdmin ? [['admin', '⚙️ Lab Policy'] as [Tab, string]] : []), ['how', 'ℹ️ How We Protect Data']];
 
   return (
     <div style={{ maxWidth: 920, margin: '0 auto', padding: '24px 16px' }}>
@@ -294,10 +294,10 @@ function How({ status }: { status: Status }) {
     ['Passwords', 'bcrypt hashes (cost 12). New passwords need 12+ characters and are checked against easy guesses and your own name and email.'],
     ['Sign-in', 'Attempts are rate-limited per email and the account locks for 30 minutes after 5 wrong passwords or codes. Sessions last 8 hours and can be ended from the Sessions tab.'],
     ['Two-factor', `Authenticator-app codes plus one-time recovery codes. ${status.secrets_encrypted ? 'Two-factor secrets are encrypted before they are stored.' : 'Two-factor secrets are stored without an extra encryption layer until the admin sets TOTP_ENCRYPTION_KEY.'}`],
-    ['Your lab’s data', 'Hosted on Convex (database) and Vercel (website). Every lab’s records are kept apart, and the server checks your role on every request.'],
+    ['Your lab’s data', 'Data is stored on Convex (database); the website runs from your own computer. Every lab’s records are kept apart, and the server checks your role on every request.'],
     ['Payments', 'LabOS stores only a label and the last four digits of a card. Card numbers are handled by Stripe, not by LabOS.'],
     ['Records', 'Sign-ins, password and two-factor changes, consent and policy changes are written to the audit log.'],
-    ['Analytics', 'Vercel Web Analytics counts page views. No lab records are sent to it.'],
+    ['Analytics', 'Page-view analytics run only if a PostHog key is configured. No lab records are sent to it.'],
   ];
   const gaps = ['No SOC 2, ISO 27001 or HIPAA certification for LabOS itself.', 'No single sign-on (SAML) or IP allow-list yet.', 'Sessions are kept in your browser storage, so keep devices locked and use a trusted browser.', 'Data is encrypted at rest by the hosting provider; the lab does not hold its own keys.'];
   return (

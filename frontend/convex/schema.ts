@@ -11,6 +11,13 @@ export default defineSchema({
     created_at: v.number(),
   }).index("by_token", ["token"]).index("by_user", ["user_id"]),
 
+  // One-time sign-in links made from the terminal (./run-local.sh --login-link). Only the hash is stored.
+  login_links: defineTable({
+    user_id: v.id("users"),
+    code_hash: v.string(),
+    expires_at: v.number(),
+  }).index("by_code", ["code_hash"]),
+
   // Long-lived key for the LabOS Reagent Capture browser extension. One live key per person; only the hash is stored.
   // Not a lab table: it belongs to a person, and the lab is read from that person when the key is used.
   extension_keys: defineTable({
@@ -741,8 +748,112 @@ export default defineSchema({
     description: v.optional(v.string()),
     pi_user_id: v.optional(v.id("users")),
     department: v.optional(v.string()),
+    brand_name: v.optional(v.string()),   // name shown in the app header instead of the lab name
+    logo_url: v.optional(v.string()),     // https link to the lab's logo
+    billing_name: v.optional(v.string()), // who receipts are made out to
+    billing_address: v.optional(v.string()),
+    tax_id: v.optional(v.string()),       // VAT / GST / EIN shown on receipts
+    referral_code: v.optional(v.string()), // share with another lab: both get a free month
+    referred_by: v.optional(v.id("labs")),
     created_at: v.number(),
   }).index("by_site", ["site_id"]),
+
+  // ── Subscriptions (one row per lab, managed by super admins; see plans.ts) ──
+  lab_subscriptions: defineTable({
+    lab_id: v.id("labs"),
+    plan: v.string(),            // basic | pro | advanced
+    status: v.string(),          // trialing | active | past_due | canceled
+    seats: v.optional(v.number()), // override of the plan's included people
+    extra_seats: v.optional(v.number()), // add-on: people beyond the plan, billed per seat
+    billing_cycle: v.optional(v.string()), // monthly | annual (annual = 2 months free)
+    discount_percent: v.optional(v.number()), // coupon / agreed discount, 0-100
+    coupon: v.optional(v.string()),
+    current_period_end: v.optional(v.number()),
+    reminded_stage: v.optional(v.string()), // last renewal reminder sent: "7", "1" or "due"
+    usage_flags: v.optional(v.array(v.string())), // limits already warned about, e.g. "samples:80"
+    past_due_since: v.optional(v.number()),        // when the status became "past due"; hubs lock after the grace period
+    over_seats_since: v.optional(v.number()),      // when the lab first had more people than seats
+    admin_alerts: v.optional(v.array(v.string())), // alerts already sent to super admins
+    tax_percent: v.optional(v.number()),           // tax included in what the lab pays (shown on receipts)
+    custom_price: v.optional(v.number()),          // agreed monthly price (Enterprise or a special deal)
+    pending_change: v.optional(v.object({         // takes effect when the paid period ends
+      kind: v.string(),                            // cancel | downgrade
+      plan: v.optional(v.string()),
+      requested_by: v.optional(v.id("users")),
+      requested_at: v.number(),
+    })),
+    extra_hubs: v.optional(v.array(v.string())),   // hubs switched on beyond the plan
+    blocked_hubs: v.optional(v.array(v.string())), // hubs switched off even though the plan has them
+    notes: v.optional(v.string()),
+    updated_by: v.id("users"),
+    updated_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
+
+  // Who changed which lab's plan, and when (super admins only).
+  subscription_events: defineTable({
+    lab_id: v.id("labs"),
+    actor_id: v.optional(v.id("users")),
+    action: v.string(),   // set | clear | trial | request | downgrade
+    summary: v.string(),
+    at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_at", ["at"]),
+
+  // Payments a super admin recorded for a lab (cheque, bank transfer, card taken elsewhere). Powers invoices and receipts.
+  subscription_payments: defineTable({
+    lab_id: v.id("labs"),
+    invoice_number: v.string(),   // INV-2026-0001
+    amount: v.number(),           // USD
+    paid_at: v.number(),
+    method: v.string(),           // card | bank transfer | cheque | cash | other
+    plan: v.optional(v.string()),
+    period_start: v.optional(v.number()),
+    period_end: v.optional(v.number()),
+    reference: v.optional(v.string()), // bank reference, last 4 of card, cheque number
+    notes: v.optional(v.string()),
+    voided: v.optional(v.boolean()),
+    invoice_id: v.optional(v.id("invoices")), // the invoice this payment settled
+    recorded_by: v.id("users"),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_paid_at", ["paid_at"]),
+
+  // Invoices for buying LabOS: issued when a lab starts or renews a paid plan, kept for audit (never deleted; voided instead).
+  invoices: defineTable({
+    lab_id: v.id("labs"),
+    number: v.string(),                 // INV-2026-0001
+    issued_at: v.number(),
+    due_at: v.number(),
+    plan: v.string(),
+    period_start: v.optional(v.number()),
+    period_end: v.optional(v.number()),
+    lines: v.array(v.object({ description: v.string(), amount: v.number() })),
+    subtotal: v.number(),
+    tax_percent: v.number(),
+    tax: v.number(),
+    total: v.number(),
+    status: v.string(),                 // open | paid | void
+    paid_at: v.optional(v.number()),
+    payment_id: v.optional(v.id("subscription_payments")),
+    billed_to: v.object({ name: v.string(), address: v.string(), tax_id: v.string() }), // copied at issue time
+    created_by: v.optional(v.id("users")),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_issued", ["issued_at"]).index("by_status", ["status"]),
+
+  // AI requests a lab made in a month, counted against its plan's AI credits.
+  ai_usage: defineTable({
+    lab_id: v.id("labs"),
+    month: v.string(), // "2026-12"
+    used: v.number(),
+  }).index("by_lab_month", ["lab_id", "month"]),
+
+  // A PI asking for a different plan; a super admin answers it on the Subscriptions page.
+  upgrade_requests: defineTable({
+    lab_id: v.id("labs"),
+    requested_by: v.id("users"),
+    plan: v.string(),
+    note: v.optional(v.string()),
+    status: v.string(),   // pending | done | declined
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_status", ["status"]),
 
   // ── Lab Members ──────────────────────────────────────────────────────
   lab_memberships: defineTable({

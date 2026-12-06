@@ -69,6 +69,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLoading(true);
   }, [loginAction]);
 
+  // One-time sign-in link from the terminal (./run-local.sh --login-link): http://…/#signin=<code>.
+  const redeemLinkAction = useAction(api.customAuth.redeemLoginLink);
+  const linkTried = useRef('');
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    // A link pasted into an already-open tab only changes the #part, which does not reload the page.
+    const onHash = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  useEffect(() => {
+    const m = hash.match(/^#signin=([A-Za-z0-9]+)$/);
+    if (!m || linkTried.current === m[1]) return;
+    linkTried.current = m[1];
+    // Take the code out of the address bar and history right away.
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    redeemLinkAction({ code: m[1] })
+      .then((result) => {
+        saveToken(result.token, true);
+        setToken(result.token);
+        setLoading(true);
+      })
+      .catch((e) => {
+        const msg = (e?.data as string) || 'This sign-in link did not work. Make a new one.';
+        window.alert(msg);
+      });
+  }, [hash, redeemLinkAction]);
+
   // Dev-only auto-login: set VITE_DEV_AUTOLOGIN_EMAIL/PASSWORD in the gitignored .env.development.local
   // (Vite never loads that file for production builds). Never runs off localhost.
   const autoLoginTried = useRef(false);

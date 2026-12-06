@@ -271,12 +271,12 @@ export default function GrantHubPage() {
             key={tab.key}
             onClick={() => { setActiveTab(tab.key); setActiveTool(null); }}
             style={{
-              padding: '10px 18px', border: 'none', cursor: 'pointer', fontSize: 13,
+              padding: '12px 20px', border: 'none', cursor: 'pointer', fontSize: 14,
               display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap',
               borderBottom: activeTab === tab.key ? '2px solid var(--accent)' : '2px solid transparent',
               background: tab.highlight && activeTab !== tab.key ? 'rgba(99,102,241,0.08)' : 'none',
               color: activeTab === tab.key ? 'var(--accent)' : tab.highlight ? '#818cf8' : 'var(--text-muted)',
-              fontWeight: activeTab === tab.key ? 700 : 400,
+              fontWeight: activeTab === tab.key ? 600 : 400,
               marginBottom: -1,
             }}
           >

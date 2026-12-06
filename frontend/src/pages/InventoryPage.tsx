@@ -1228,7 +1228,7 @@ export default function InventoryPage() {
                 color: activeTab === t.key ? '#1e293b' : 'rgba(255,255,255,0.7)',
                 border: 'none',
                 cursor: 'pointer',
-                fontWeight: activeTab === t.key ? 700 : 500,
+                fontWeight: activeTab === t.key ? 600 : 400,
                 fontSize: 14,
                 display: 'flex',
                 alignItems: 'center',

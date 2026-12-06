@@ -13,6 +13,8 @@ import { errText } from '../lib/errors';
 import { SelectOrCustom } from '../components/SelectOrCustom';
 import EmojiIcon from '../components/EmojiIcon';
 import LabBanner from '../components/LabBanner';
+import PlanSeriesDialog from '../features/samples/PlanSeriesDialog';
+import { nextInSeries } from '../lib/sampleIds';
 
 // Types
 type Sample = LabSample;
@@ -176,6 +178,7 @@ export default function SampleHubPage() {
 
   // Modal states
   const [showSampleModal, setShowSampleModal] = useState(false);
+  const [showPlan, setShowPlan] = useState(false);
   const [showEventModal, setShowEventModal] = useState(false);
   const [viewSample, setViewSample] = useState<Sample | null>(null);
   const [editMode, setEditMode] = useState(false);
@@ -282,6 +285,10 @@ export default function SampleHubPage() {
   const idFor = (n: number) => `SMP-${String(n).padStart(6, '0')}`;
   const topSampleNumber = () => samples.reduce((m, s) => { const n = /^SMP-(\d+)$/i.exec(s.sampleId.trim()); return n ? Math.max(m, Number(n[1])) : m; }, 0);
   const nextSampleId = () => idFor(topSampleNumber() + 1);
+  // Inside a project, continue its own numbering: BRCA_UPN01, 02, 05 → BRCA_UPN06.
+  const projectSampleIds = (pid: string) => samples.filter(s => s.projectId === pid).map(s => s.sampleId)
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const nextInProject = (pid: string) => nextInSeries(projectSampleIds(pid), samples.map(s => s.sampleId));
 
   // Status colors
   // Custom statuses get a neutral colour (see lib/sampleStatus).
@@ -366,7 +373,7 @@ export default function SampleHubPage() {
       return;
     }
 
-    const sampleId = newSample.sampleId.trim() || nextSampleId();
+    const sampleId = newSample.sampleId.trim() || (newSample.projectId && nextInProject(newSample.projectId)) || nextSampleId();
     if (samples.some(s => s.sampleId.toLowerCase() === sampleId.toLowerCase())) {
       showToast(`Sample ID ${sampleId} is already used.`, 'error');
       return;
@@ -983,18 +990,18 @@ export default function SampleHubPage() {
           <FreezerReminders samples={samples} onOpen={() => navigate('freezer-biobank')} />
           {/* Projects: one group of samples per project */}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
-            {[
-              { id: 'all', label: 'All samples', n: samples.length },
-              ...projects.map(p => ({ id: p._id as string, label: p.name, n: countIn(p._id) })),
-              ...(projects.length ? [{ id: 'none', label: 'No project', n: samples.filter(s => !(s.projectId && projects.some(p => p._id === s.projectId))).length }] : []),
-            ].map(t => (
-              <button key={t.id} className={`btn btn-sm ${projectView === t.id ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setProjectView(t.id)}>
-                {t.label} <span style={{ opacity: 0.7 }}>({t.n})</span>
-              </button>
-            ))}
-            {newProjectName === null ? (
-              <button className="btn btn-sm btn-secondary" onClick={() => setNewProjectName('')}>+ New Project</button>
-            ) : (
+            {/* One dropdown instead of a button per project, so many projects stay tidy. */}
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 14 }}>
+              Project
+              <select className="form-select" style={{ minWidth: 220, width: 'auto' }} value={projectView}
+                onChange={e => { if (e.target.value === '__new__') setNewProjectName(''); else setProjectView(e.target.value); }}>
+                <option value="all">All samples ({samples.length})</option>
+                {projects.map(p => <option key={p._id} value={p._id}>{p.name} ({countIn(p._id)})</option>)}
+                {projects.length > 0 && <option value="none">No project ({samples.filter(s => !(s.projectId && projects.some(p => p._id === s.projectId))).length})</option>}
+                <option value="__new__">+ New project…</option>
+              </select>
+            </label>
+            {newProjectName !== null && (
               <span style={{ display: 'inline-flex', gap: 6 }}>
                 <input autoFocus className="form-input" style={{ width: 180, height: 32 }} placeholder="Project name" value={newProjectName}
                   onChange={e => setNewProjectName(e.target.value)}
@@ -1054,9 +1061,33 @@ export default function SampleHubPage() {
                 exportPDF('Sample Registry', ['Sample ID','Type','Status','Location','Collected On','Owner'],
                   visibleSamples.map((s) => [s.sampleId, s.type, s.status, s.location || '', s.date || '', s.owner || '']), 'samples');
               }}><EmojiIcon glyph="⬇" /> PDF</button>
+              <button className="btn btn-secondary btn-sm" title="Plan many samples on different dates in one project" onClick={() => setShowPlan(true)}>Plan samples</button>
               <button className="btn btn-primary" onClick={() => { if (projects.some(p => p._id === projectView)) setNewSample(n => ({ ...n, projectId: projectView })); setShowSampleModal(true); }}>+ New Sample</button>
             </div>
           </div>
+          {showPlan && (
+            <PlanSeriesDialog
+              projects={projects}
+              existingIds={samples.map(s => s.sampleId)}
+              defaultProjectId={projects.some(p => p._id === projectView) ? projectView : ''}
+              defaultOwner={me?.full_name ?? ''}
+              typeOptions={typeOptions}
+              createProject={async name => { const id = await createProjectM({ token: token ?? undefined, name }); showToast(`Project "${name}" created`); return id; }}
+              onClose={() => setShowPlan(false)}
+              onCreate={async v => {
+                for (const r of v.rows) {
+                  await lab.create({
+                    sampleId: r.sampleId.trim(), type: v.type, status: 'not collected', location: 'Awaiting storage',
+                    date: r.date, time: r.time || undefined, method: v.method || undefined,
+                    owner: v.owner || 'Unknown', quantity: v.quantity || '1', unit: v.unit,
+                    temperature: 'Room Temperature (20-25°C)', notes: '', projectId: v.projectId || undefined,
+                  });
+                  try { await evLab.add(r.sampleId.trim(), 'Created', `Planned for ${r.date}${r.time ? ` ${r.time}` : ''}`); } catch { /* the sample itself is saved */ }
+                }
+                if (v.projectId) setProjectView(v.projectId);
+                showToast(`${v.rows.length} planned samples added`, 'success');
+              }} />
+          )}
 
           {/* Bulk Actions Bar */}
           <div style={{
@@ -1752,9 +1783,43 @@ export default function SampleHubPage() {
 
             <div style={{ display: 'grid', gap: 16 }}>
               <div>
+                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }} htmlFor="new-sample-project">Project</label>
+                <select id="new-sample-project" className="form-select" style={{ width: '100%' }} value={newSample.projectId} onChange={async e => {
+                  if (e.target.value !== '__new__') { setNewSample({ ...newSample, projectId: e.target.value, sampleId: '' }); return; }
+                  const name = window.prompt('New project name')?.trim();
+                  if (!name) return;
+                  try { const id = await createProjectM({ token: token ?? undefined, name }); setNewSample(n => ({ ...n, projectId: id, sampleId: '' })); showToast(`Project "${name}" created`); }
+                  catch (err) { showToast(errText(err), 'error'); }
+                }}>
+                  <option value="">No project</option>
+                  {projects.map(p => <option key={p._id} value={p._id}>{p.name} ({countIn(p._id)})</option>)}
+                  <option value="__new__">+ New project…</option>
+                </select>
+                {newSample.projectId && (() => {
+                  const ids = projectSampleIds(newSample.projectId);
+                  return ids.length > 0 && (
+                    <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-muted)' }}>
+                      Already in this project ({ids.length}):
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4, maxHeight: 76, overflowY: 'auto' }}>
+                        {ids.map(id => <span key={id} style={{ padding: '2px 8px', borderRadius: 999, background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)' }}>{id}</span>)}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+              <div>
                 <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }} htmlFor="new-sample-id">Sample ID</label>
-                <input id="new-sample-id" type="text" className="form-input" placeholder={`${nextSampleId()} (next in order, or type your own)`}
-                  value={newSample.sampleId} onChange={e => setNewSample({ ...newSample, sampleId: e.target.value })} />
+                {(() => {
+                  const next = (newSample.projectId && nextInProject(newSample.projectId)) || nextSampleId();
+                  return (
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <input id="new-sample-id" type="text" className="form-input" style={{ flex: 1 }}
+                        placeholder={`${next} (next in order, or type your own)`}
+                        value={newSample.sampleId} onChange={e => setNewSample({ ...newSample, sampleId: e.target.value })} />
+                      {!newSample.sampleId && <button type="button" className="btn btn-secondary" onClick={() => setNewSample({ ...newSample, sampleId: next })}>Use {next}</button>}
+                    </div>
+                  );
+                })()}
               </div>
               <div>
                 <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Sample Type *</label>
@@ -1842,11 +1907,6 @@ export default function SampleHubPage() {
               <div>
                 <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Parent Sample (if derived)</label>
                 <SelectOrCustom label="Parent Sample" noneLabel="None (New Sample)" options={parentOptions} value={newSample.parentSampleId} onChange={v => setNewSample({ ...newSample, parentSampleId: v })} />
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', margin: '12px 0 6px' }}>Project</label>
-                <select className="form-select" value={newSample.projectId} onChange={e => setNewSample({ ...newSample, projectId: e.target.value })}>
-                  <option value="">No project</option>
-                  {projects.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}
-                </select>
               </div>
 
               <div>

@@ -227,19 +227,52 @@ export interface SampleValues {
 export const SAMPLE_TYPES = ['DNA', 'RNA', 'Protein', 'Serum', 'Plasma', 'FFPE', 'Cell line', 'PDX', 'Organoid', 'Reagent', 'Other'];
 
 /** Add, edit or remove the sample at one position. */
-export function SampleDialog({ position, existing, defaultOwner, initial, onSave, onDelete, onClose }: {
+export interface WaitingSample { sampleId: string; type: string; owner: string; volume: string; project: string }
+
+export function SampleDialog({ position, existing, defaultOwner, initial, waiting = [], onSave, onDelete, onClose, onNext }: {
   position: string; existing: boolean; defaultOwner: string; initial?: SampleValues;
+  /** Samples waiting for the freezer: picking one fills the form. */
+  waiting?: WaitingSample[];
   onSave: (v: SampleValues) => Promise<void>; onDelete: () => Promise<void>; onClose: () => void;
+  /** "Save & next well": after saving, open the next empty well. */
+  onNext?: () => void;
 }) {
-  const [v, setV] = useState<SampleValues>(initial ?? { sample_id: '', label: '', sample_type: '', owner: defaultOwner, volume: '', barcode: '', expiry: '', notes: '' });
+  const blank = { sample_id: '', label: '', sample_type: '', owner: defaultOwner, volume: '', barcode: '', expiry: '', notes: '' };
+  const fromWaiting = (w: WaitingSample, s: SampleValues): SampleValues => ({ ...s, sample_id: w.sampleId, sample_type: w.type, owner: w.owner || s.owner, volume: w.volume });
+  const showPicker = !existing && waiting.length > 0;
+  const projectsList = [...new Set(waiting.map(w => w.project))];
+  const [project, setProject] = useState(projectsList[0] ?? '');
+  const [v, setV] = useState<SampleValues>(showPicker ? fromWaiting(waiting[0], { ...blank, ...initial, owner: initial?.owner || defaultOwner }) : initial ?? blank);
   const [confirming, setConfirming] = useState(false);
   const save = useSubmit(() => onSave(v), onClose);
+  const saveNext = useSubmit(() => onSave(v), () => onNext?.());
+  const inProject = waiting.filter(w => w.project === project);
   const del = useSubmit(onDelete, onClose);
   const set = (k: keyof SampleValues) => (e: { target: { value: string } }) => setV(s => ({ ...s, [k]: e.target.value }));
   const ready = !!(v.sample_id.trim() || v.label.trim());
   return (
     <Modal title={`${existing ? 'Sample' : 'Add sample'} · ${position}`} onClose={onClose} width={500}>
       <form onSubmit={save.run}>
+        {showPicker && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: 10, marginBottom: 12, borderRadius: 8, background: 'var(--surface2)' }}>
+            <div style={field}><label style={label} htmlFor="s-proj">Project</label>
+              <select id="s-proj" className="form-select" style={{ width: '100%' }} value={project} onChange={e => {
+                setProject(e.target.value);
+                const first = waiting.find(w => w.project === e.target.value);
+                if (first) setV(s => fromWaiting(first, s));
+              }}>
+                {projectsList.map(p => <option key={p} value={p}>{p} ({waiting.filter(w => w.project === p).length})</option>)}
+              </select></div>
+            <div style={field}><label style={label} htmlFor="s-wait">Sample waiting for the freezer</label>
+              <select id="s-wait" className="form-select" style={{ width: '100%' }} value={inProject.some(w => w.sampleId === v.sample_id) ? v.sample_id : ''} onChange={e => {
+                const w = waiting.find(x => x.sampleId === e.target.value);
+                setV(s => w ? fromWaiting(w, s) : { ...blank, owner: s.owner });
+              }}>
+                {inProject.map(w => <option key={w.sampleId} value={w.sampleId}>{w.sampleId}{w.type ? ` · ${w.type}` : ''}</option>)}
+                <option value="">Other / new sample…</option>
+              </select></div>
+          </div>
+        )}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <div style={field}><label style={label} htmlFor="s-id">Sample ID</label>
             <input id="s-id" className="form-input" style={{ width: '100%' }} value={v.sample_id} onChange={set('sample_id')} placeholder="S-00123" /></div>
@@ -259,7 +292,7 @@ export function SampleDialog({ position, existing, defaultOwner, initial, onSave
           <input id="s-bar" className="form-input" style={{ width: '100%' }} value={v.barcode} onChange={set('barcode')} /></div>
         <div style={field}><label style={label} htmlFor="s-notes">Notes</label>
           <textarea id="s-notes" className="form-input" style={{ width: '100%', resize: 'vertical' }} rows={2} value={v.notes} onChange={set('notes')} /></div>
-        {(save.error || del.error) && <p role="alert" style={{ color: 'var(--bad-text)', fontSize: 13, margin: '0 0 12px' }}>{save.error || del.error}</p>}
+        {(save.error || saveNext.error || del.error) && <p role="alert" style={{ color: 'var(--bad-text)', fontSize: 13, margin: '0 0 12px' }}>{save.error || saveNext.error || del.error}</p>}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between', alignItems: 'center' }}>
           {existing ? (
             confirming
@@ -270,7 +303,11 @@ export function SampleDialog({ position, existing, defaultOwner, initial, onSave
           ) : <span />}
           <span style={{ display: 'flex', gap: 8 }}>
             <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={save.busy || !ready}>{save.busy ? 'Saving…' : 'Save sample'}</button>
+            {!existing && onNext && (
+              <button type="button" className="btn btn-secondary" disabled={saveNext.busy || save.busy || !ready} onClick={() => saveNext.run()}
+                title="Save, then open the next empty well with the next waiting sample">{saveNext.busy ? 'Saving…' : 'Save & next well'}</button>
+            )}
+            <button type="submit" className="btn btn-primary" disabled={save.busy || saveNext.busy || !ready}>{save.busy ? 'Saving…' : 'Save sample'}</button>
           </span>
         </div>
       </form>

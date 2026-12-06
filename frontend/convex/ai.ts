@@ -173,6 +173,7 @@ export const chat = action({
     if (!token) throw new ConvexError("Unauthorized");
     const session = await ctx.runQuery(internal.customAuth.getSessionByToken, { token });
     if (!session || session.expires_at < Date.now()) throw new ConvexError("Unauthorized");
+    await ctx.runMutation(internal.planLimits.useAiCredit, { token: token! }); // counts against the lab plan's monthly AI requests
     const systemPrompt =
       "You are LabOS AI, an expert assistant for scientific laboratory management. " +
       "You help researchers and lab managers with inventory, equipment, protocols, " +
@@ -225,6 +226,7 @@ export const inventoryPredictions = action({
     if (!token) throw new ConvexError("Unauthorized");
     const session = await ctx.runQuery(internal.customAuth.getSessionByToken, { token });
     if (!session || session.expires_at < Date.now()) throw new ConvexError("Unauthorized");
+    await ctx.runMutation(internal.planLimits.useAiCredit, { token: token! }); // counts against the lab plan's monthly AI requests
     const now = Date.now();
 
     // Build a concise inventory snapshot for the prompt

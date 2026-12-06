@@ -1,7 +1,7 @@
 import { query, mutation } from "./tenant";
 import type { MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
-import { hubGuard } from "./authHelper";
+import { hubGuard, assertWithinLimit } from "./authHelper";
 // Students only reach this module if their PI allowed this hub.
 const { requireAuth, requireRole } = hubGuard("Sample Hub");
 
@@ -81,7 +81,8 @@ export const create = mutation({
     metadata: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await requireAuth(ctx, args.token);
+    const uid = await requireAuth(ctx, args.token);
+    await assertWithinLimit(ctx, (await ctx.db.get(uid))!, "samples");
     const { token: _, ...fields } = args;
     fields.sample_id = fields.sample_id.trim();
     const clash = await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", fields.sample_id)).first();
