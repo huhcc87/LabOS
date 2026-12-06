@@ -330,7 +330,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
     { key: 'experiments', label: 'Experiments', icon: ':::' },
     { key: 'results', label: 'Results', icon: '=' },
     { key: 'timeline', label: 'Timeline', icon: '|' },
-    { key: 'files', label: 'Documents & files', icon: '#' },
+    { key: 'files', label: 'Documents & Files', icon: '#' },
   ];
 
   return (
@@ -633,7 +633,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
       {activeTab === 'files' && (
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text)', margin: 0 }}>Documents & files</h2>
+            <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text)', margin: 0 }}>Documents & Files</h2>
             <button onClick={() => setShowFileModal(true)} className="btn btn-primary" style={{ padding: '10px 20px' }}>
               + Upload File
             </button>

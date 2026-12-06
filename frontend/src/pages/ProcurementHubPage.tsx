@@ -12,11 +12,11 @@ const TABS: Array<{ id: Tab; label: string; icon: string; feature: string }> = [
   { id: 'approvals',   label: 'Approvals',           icon: '✓', feature: 'F2' },
   { id: 'budgets',     label: 'Budgets',             icon: '💰', feature: 'F6' },
   { id: 'hazards',     label: 'Hazards / Restricted', icon: '☣️', feature: 'F5' },
-  { id: 'group-buy',   label: 'Group buy',           icon: '🤝', feature: 'F10' },
-  { id: 'rfq',         label: 'Quote requests',      icon: '📄', feature: 'F9' },
-  { id: 'borrow',      label: 'Lab-to-lab borrow',   icon: '🔁', feature: 'F15' },
+  { id: 'group-buy',   label: 'Group Buy',           icon: '🤝', feature: 'F10' },
+  { id: 'rfq',         label: 'Quote Requests',      icon: '📄', feature: 'F9' },
+  { id: 'borrow',      label: 'Lab-to-Lab Borrow',   icon: '🔁', feature: 'F15' },
   { id: 'receive',     label: 'Receive (barcode)',   icon: '📦', feature: 'F7' },
-  { id: 'ocr',         label: 'OCR invoices',        icon: '📸', feature: 'F12' },
+  { id: 'ocr',         label: 'OCR Invoices',        icon: '📸', feature: 'F12' },
   { id: 'webhooks',    label: 'Webhooks',            icon: '🔔', feature: 'F13' },
 ];
 

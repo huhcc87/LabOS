@@ -267,7 +267,7 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
 
       {/* Tabs */}
       <div role="tablist" style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)', marginBottom: 20 }}>
-        {([['storage', 'Freezers & racks'], ['reagents', 'Reagents by location'], ['expiring', 'Expiring soon'], ['search', 'Search & download']] as const).map(([k, l]) => (
+        {([['storage', 'Freezers & Racks'], ['reagents', 'Reagents by Location'], ['expiring', 'Expiring Soon'], ['search', 'Search & Download']] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} style={{
             padding: '12px 20px', background: 'none', border: 0, cursor: 'pointer', fontSize: 14, marginBottom: -1,
             borderBottom: `2px solid ${tab === k ? 'var(--accent)' : 'transparent'}`,

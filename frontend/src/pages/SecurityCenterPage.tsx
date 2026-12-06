@@ -29,7 +29,7 @@ export default function SecurityCenterPage() {
   const [tab, setTab] = useState<Tab>('overview');
   const status = useQuery(api.security.status, token ? { token } : 'skip');
   const isAdmin = user?.role === 'admin' || user?.role === 'superadmin';
-  const tabs: Array<[Tab, string]> = [['overview', '🛡️ Overview'], ['twofactor', '🔐 Two-factor'], ['sessions', '💻 Sessions & activity'], ['password', '🔑 Password'], ['privacy', '📋 My data & consent'], ...(isAdmin ? [['admin', '⚙️ Lab policy'] as [Tab, string]] : []), ['how', 'ℹ️ How we protect data']];
+  const tabs: Array<[Tab, string]> = [['overview', '🛡️ Overview'], ['twofactor', '🔐 Two-Factor'], ['sessions', '💻 Sessions & Activity'], ['password', '🔑 Password'], ['privacy', '📋 My Data & Consent'], ...(isAdmin ? [['admin', '⚙️ Lab Policy'] as [Tab, string]] : []), ['how', 'ℹ️ How We Protect Data']];
 
   return (
     <div style={{ maxWidth: 920, margin: '0 auto', padding: '24px 16px' }}>

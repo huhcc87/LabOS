@@ -11,7 +11,7 @@ const POINTS: Array<[string, string]> = [
   ['Your choices', 'Once signed in you can download your data, withdraw consent and ask for erasure.'],
 ];
 
-/** Plain-language security summary, shown from the sign-in page. Same facts as Security & Privacy → How we protect data. */
+/** Plain-language security summary, shown from the sign-in page. Same facts as Security & Privacy → How We Protect Data. */
 export function SecurityInfo({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };

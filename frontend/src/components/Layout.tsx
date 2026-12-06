@@ -138,7 +138,7 @@ const NAV_CATEGORIES: NavCategory[] = [
     items: [
       { key: 'users', label: 'Users', icon: '👥', minRole: 'admin' },
       { key: 'subscriptions', label: 'Subscriptions', icon: '💳', minRole: 'superadmin' },
-      { key: 'your-plan', label: 'Your plan', icon: '🪪', minRole: 'admin' },
+      { key: 'your-plan', label: 'Your Plan', icon: '🪪', minRole: 'admin' },
       { key: 'my-students', label: 'My Students (PI)', icon: '🎓', minRole: 'pi' },
       { key: 'lab-members', label: 'Lab Members (PI)', icon: '🔑', minRole: 'staff', advanced: true },
       { key: 'org-hierarchy', label: 'Org & Sites', icon: '🏢', minRole: 'admin', advanced: true },
