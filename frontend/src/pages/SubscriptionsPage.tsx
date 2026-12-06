@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useConvex, useMutation, useQuery } from 'convex/react';
 import toast from 'react-hot-toast';
 import { api } from '../../convex/_generated/api';
@@ -184,8 +184,8 @@ export default function SubscriptionsPage() {
             {rows?.map(r => editing === r.lab_id
               ? <EditRow key={r.lab_id} row={r} token={token!} onDone={() => setEditing(null)} />
               : (
-                <>
-                  <tr key={r.lab_id} style={{ borderTop: '1px solid var(--border)' }}>
+                <Fragment key={r.lab_id}>
+                  <tr style={{ borderTop: '1px solid var(--border)' }}>
                     <td data-label="Lab" style={{ padding: 12, fontWeight: 600 }}>
                       <input type="checkbox" aria-label={`Select ${r.lab_name}`} style={{ marginRight: 8 }} checked={picked.has(r.lab_id)}
                         onChange={e => setPicked(s => { const n = new Set(s); if (e.target.checked) n.add(r.lab_id); else n.delete(r.lab_id); return n; })} />
@@ -213,7 +213,7 @@ export default function SubscriptionsPage() {
                   </tr>
                   {paying === r.lab_id && <PaymentsRow key={`${r.lab_id}-p`} row={r} token={token!} />}
                   {history === r.lab_id && <HistoryRow key={`${r.lab_id}-h`} labId={r.lab_id} token={token!} />}
-                </>
+                </Fragment>
               ))}
           </tbody>
         </table>
