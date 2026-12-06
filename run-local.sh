@@ -70,10 +70,11 @@ if [ "${1:-}" = "--reset-password" ]; then
   # Locked out? Sets a new password and clears the lock for an account in THIS (local) database.
   read -r -p "Account email: " EMAIL
   echo "Password rules: 12+ characters; mix 3 of lower/UPPER/numbers/symbols (or use 16+ characters);"
-  echo "nothing common, and not your email name. Typing is hidden."
+  echo "nothing common, and not your email name. Typing is visible here; run 'clear' afterwards."
   for _try in 1 2 3; do
-    read -r -s -p "New password: " PW; echo
-    read -r -s -p "Type it again: " PW2; echo
+    read -r -p "New password: " PW
+    echo "  (${#PW} characters)"
+    read -r -p "Type it again: " PW2
     if [ "$PW" != "$PW2" ]; then echo "The two passwords differ. Try again."; continue; fi
     ARGS="$(EMAIL="$EMAIL" PW="$PW" node -e 'process.stdout.write(JSON.stringify({email:process.env.EMAIL,new_password:process.env.PW}))')"
     if npx convex run customAuth:resetPasswordFromTerminal "$ARGS"; then break; fi
