@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/customAuth.ts": {
-    "mtime": 1796511426.1633928,
-    "ast_hash": "259d03c94b139db9b2abeb8486539fb5",
+    "mtime": 1796523501.0761142,
+    "ast_hash": "ead7e2e0fcff3a230337c24058f7efc4",
     "semantic_hash": ""
   },
   "frontend/convex/dashboard.ts": {
@@ -705,8 +705,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/freezer.ts": {
-    "mtime": 1796511426.164686,
-    "ast_hash": "fa3d532bd1e2f30511d08a519e65f7bd",
+    "mtime": 1796526709.405957,
+    "ast_hash": "d14c3d2a1d8bcf03abb2e5e5787105b8",
     "semantic_hash": ""
   },
   "frontend/convex/funding.ts": {
@@ -805,8 +805,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/schema.ts": {
-    "mtime": 1796511426.1728113,
-    "ast_hash": "ea5f7eefcebba0be2e5ac638a9d482dd",
+    "mtime": 1796523499.3242302,
+    "ast_hash": "75fa8dec26d8a713e12ce17c244725c4",
     "semantic_hash": ""
   },
   "frontend/convex/search.ts": {
@@ -1085,8 +1085,8 @@
     "semantic_hash": ""
   },
   "frontend/src/context/AuthContext.tsx": {
-    "mtime": 1796511436.5577505,
-    "ast_hash": "50984bd1a16b24583ea6819ed427c0bf",
+    "mtime": 1796523700.3684409,
+    "ast_hash": "0ba29f25241321b64092f3466eb33fa8",
     "semantic_hash": ""
   },
   "frontend/src/context/NavigationContext.tsx": {
@@ -1700,8 +1700,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/EquipmentAnalyticsPage.tsx": {
-    "mtime": 1796511436.6145246,
-    "ast_hash": "bb0f152e20beb8156a798d6f25c713fd",
+    "mtime": 1796528880.1530201,
+    "ast_hash": "4165aac23c3d246d5263d037fcc49e05",
     "semantic_hash": ""
   },
   "frontend/src/pages/EquipmentHubPage.tsx": {
@@ -1725,8 +1725,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/FreezerBiobankPage.tsx": {
-    "mtime": 1796511436.6182451,
-    "ast_hash": "e28af360698c8fb66e64dbab0dc06e10",
+    "mtime": 1796528880.1338644,
+    "ast_hash": "ca05dadecdb53856d76e09a8fdc200f1",
     "semantic_hash": ""
   },
   "frontend/src/pages/FundingOpportunitiesPage.tsx": {
@@ -1750,8 +1750,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/GrantHubPage.tsx": {
-    "mtime": 1796511436.6219094,
-    "ast_hash": "931583c4ac81c2d24ca204368e995a24",
+    "mtime": 1796528880.1482067,
+    "ast_hash": "fd5cfc036d698daf963198fa5965e356",
     "semantic_hash": ""
   },
   "frontend/src/pages/GrantTemplatesPage.tsx": {
@@ -1790,8 +1790,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/InventoryPage.tsx": {
-    "mtime": 1796511436.6256115,
-    "ast_hash": "a4d2a3af9f3c3e1bebd7ec754f18fbd2",
+    "mtime": 1796528880.163154,
+    "ast_hash": "bcb5f52ce4c5e02f0c430679e8aa7ae5",
     "semantic_hash": ""
   },
   "frontend/src/pages/IoTDashboardPage.tsx": {
@@ -1820,8 +1820,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/LabelPrinterPage.tsx": {
-    "mtime": 1796511436.6326115,
-    "ast_hash": "fb757e9ced73c9cbdfb8a32cdb3646f3",
+    "mtime": 1796528491.3040648,
+    "ast_hash": "03fc2e0cac449e48843ff0d5140c6d90",
     "semantic_hash": ""
   },
   "frontend/src/pages/LoginPage.tsx": {
@@ -1850,8 +1850,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/PrivacyCenterPage.tsx": {
-    "mtime": 1796511436.6380239,
-    "ast_hash": "683466cd06283129ff178d000533979a",
+    "mtime": 1796528880.1684105,
+    "ast_hash": "bfb04617148b002f7c79d68c4ac51d44",
     "semantic_hash": ""
   },
   "frontend/src/pages/ProcurementHubPage.tsx": {
@@ -1915,13 +1915,13 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/SampleHubPage.tsx": {
-    "mtime": 1796511436.657235,
-    "ast_hash": "d6a16984e42d2ff725841264c5a560aa",
+    "mtime": 1796528363.6955261,
+    "ast_hash": "aab7cecb273078d0dce7da3355f07815",
     "semantic_hash": ""
   },
   "frontend/src/pages/SecurityDashboardPage.tsx": {
-    "mtime": 1796511436.6598012,
-    "ast_hash": "b035c67e370142f5147126533088c6f5",
+    "mtime": 1796528880.1577227,
+    "ast_hash": "7a394bd8c7e82eb3cf595d19892a437a",
     "semantic_hash": ""
   },
   "frontend/src/pages/SettingsPage.tsx": {
@@ -2140,8 +2140,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796510383.353749,
-    "ast_hash": "a4bc7ca606b2ad461bd680f8a5de6fbf",
+    "mtime": 1796523761.5672843,
+    "ast_hash": "cd0b5923252ff5a52bcd3cd79b863181",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -2525,8 +2525,8 @@
     "semantic_hash": ""
   },
   "frontend/src/features/freezer/dialogs.tsx": {
-    "mtime": 1796511436.5611074,
-    "ast_hash": "d9aafbdf9bcba770d4b944c65cf35bad",
+    "mtime": 1796528001.6009927,
+    "ast_hash": "ec3babee05337d5c063e8e0633b8ba7a",
     "semantic_hash": ""
   },
   "frontend/src/lib/errors.ts": {
@@ -2560,8 +2560,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/LabelsPage.tsx": {
-    "mtime": 1796511436.63336,
-    "ast_hash": "d8b571100ec97bb63e8afafb66c3f258",
+    "mtime": 1796528880.1386378,
+    "ast_hash": "c058698f69292d2050786feb555182d0",
     "semantic_hash": ""
   },
   "frontend/convex/crons.ts": {
@@ -3060,8 +3060,8 @@
     "semantic_hash": ""
   },
   "run-local.sh": {
-    "mtime": 1796509715.8288558,
-    "ast_hash": "23450accaf83d85e7211d40d9941d368",
+    "mtime": 1796523660.7427099,
+    "ast_hash": "a6d85160612dd719793dc87b8c99314b",
     "semantic_hash": ""
   },
   ".github/workflows/security.yml": {
@@ -3110,8 +3110,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/NotebookHubPage.tsx": {
-    "mtime": 1792289179.7465231,
-    "ast_hash": "4b2de51059592b92c9daa719f9b2f9d0",
+    "mtime": 1796528880.1424038,
+    "ast_hash": "53b5693dda80052230a4543846642f5f",
     "semantic_hash": ""
   },
   "frontend/convex/protocolLibrary.ts": {
@@ -3542,6 +3542,26 @@
   "LabHuddle-joined-via-link-notes.md": {
     "mtime": 1795659561.9521961,
     "ast_hash": "0a445aea75e2f9207c29c9c02a1c816c",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/freezer/PlaceSamples.tsx": {
+    "mtime": 1796528115.271156,
+    "ast_hash": "b7d6f5a42b2cbabc9198daaa528a95e0",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/samples/PlanSeriesDialog.tsx": {
+    "mtime": 1796528115.275057,
+    "ast_hash": "b67c6b4f805d351c35565414408f9313",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/sampleIds.ts": {
+    "mtime": 1796528355.42855,
+    "ast_hash": "22e75e735d20c0769e6360cf53c230a3",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/sampleIds.test.ts": {
+    "mtime": 1796528407.5635395,
+    "ast_hash": "679ff954c2d8c2ff11ec326b0ba48985",
     "semantic_hash": ""
   }
 }
