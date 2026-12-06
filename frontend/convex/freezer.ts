@@ -7,7 +7,7 @@ import { query, mutation } from "./tenant";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import { hubGuard } from "./authHelper";
+import { hubGuard, assertWithinLimit } from "./authHelper";
 // Students only reach this module if their PI allowed this hub.
 const { requireAuth, requireRole } = hubGuard("Sample Hub");
 
@@ -44,7 +44,8 @@ export const create = mutation({
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await requireRole(ctx, args.token, "staff");
+    const me = await requireRole(ctx, args.token, "staff");
+    await assertWithinLimit(ctx, me, "freezers");
     const { token: _t, name, ...rest } = args;
     return await ctx.db.insert("freezers", { ...rest, name: cleanName(name, "Freezer"), created_at: Date.now() });
   },

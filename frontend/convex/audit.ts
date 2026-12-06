@@ -1,6 +1,7 @@
 import { query, mutation } from "./tenant";
 import { v } from "convex/values";
 import { requireAuth, requireRole } from "./authHelper";
+import { auditCutoff } from "./planLimits";
 
 // ── List audit logs (paginated, filter by entity_type) ────────────────────────
 
@@ -13,7 +14,7 @@ export const list = query({
     user_id: v.optional(v.id("users")),
   },
   handler: async (ctx, { token, entity_type, page, per_page, user_id }) => {
-    await requireRole(ctx, token, "admin");
+    const me = await requireRole(ctx, token, "admin");
 
     let logs;
 
@@ -35,6 +36,9 @@ export const list = query({
     } else {
       logs = await ctx.db.query("audit_logs").order("desc").collect();
     }
+    // The lab's plan decides how far back the audit trail can be viewed (entries are kept, only hidden).
+    const cutoff = await auditCutoff(ctx, me);
+    if (cutoff !== null) logs = logs.filter((l) => l.created_at >= cutoff);
 
     const perPage = per_page ?? 50;
     const pageNum = page ?? 1;

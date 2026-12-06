@@ -11,6 +11,7 @@ import { v, ConvexError } from "convex/values";
 import type { MutationCtx } from "./_generated/server";
 import { requireAuth, assertHub, mustSetUp2fa } from "./authHelper";
 import { sha256Hex } from "./cryptoSecrets";
+import { assertPlanAllows } from "./planLimits";
 import { hitRateLimit } from "./security";
 import { insertRequest } from "./reagentCart";
 import { recordCommunityProduct } from "./community";
@@ -43,6 +44,7 @@ export const create = mutation({
   args: { token: v.optional(v.string()) },
   handler: async (ctx, { token }) => {
     const userId = await requireAuth(ctx, token);
+    await assertPlanAllows(ctx, (await ctx.db.get(userId))!, "apiKeys");
     const now = Date.now();
     const rows = await ctx.db.query("extension_keys").withIndex("by_user", (q) => q.eq("user_id", userId)).collect();
     for (const r of rows) if (!r.revoked_at) await ctx.db.patch(r._id, { revoked_at: now });

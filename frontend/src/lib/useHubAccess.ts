@@ -7,9 +7,12 @@ export interface HubAccess {
   restricted: boolean;
   hubs: string[];
   piName: string | null;
+  /** The lab's plan name ("Basic"…) and the hubs it includes; null / all hubs when no plan is recorded. */
+  planName?: string | null;
+  planHubs?: string[];
 }
 
-const OPEN: HubAccess = { restricted: false, hubs: [...HUBS], piName: null };
+const OPEN: HubAccess = { restricted: false, hubs: [...HUBS], piName: null, planName: null, planHubs: [...HUBS] };
 
 /**
  * Which hubs the signed-in user may open. Students see only what their PI allows.

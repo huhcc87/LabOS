@@ -7,6 +7,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import type { Doc } from "./_generated/dataModel";
 import { DEFAULT_HUBS, type Hub } from "./hubs";
+import { PLANS, effectivePlan, hubsForSubscription, isPlanId, seatLimit } from "./plans";
 import { sha256Hex } from "./cryptoSecrets";
 
 /**
@@ -85,14 +86,61 @@ export function hubGuard(hub: Hub) {
       const user = await ctx.db.get(userId);
       if (!user || !user.is_active) throw new ConvexError("Unauthorized");
       assertHub(user, hub);
+      await assertPlan(ctx, user, hub);
       return userId;
     },
     requireRole: async (ctx: QueryCtx | MutationCtx, token: string | undefined | null, minRole: UserRole) => {
       const user = await requireRole(ctx, token, minRole);
       assertHub(user, hub);
+      await assertPlan(ctx, user, hub);
       return user;
     },
   };
+}
+
+/**
+ * Adding (or re-activating) a person must fit the lab plan's seats. Super admins can go over (they manage plans);
+ * a lab with no plan recorded, or an unlimited plan, has no limit.
+ */
+export async function assertSeatFree(ctx: QueryCtx | MutationCtx, labId: Id<"labs"> | undefined, callerRole: string) {
+  if (callerRole === "superadmin" || !labId) return;
+  const sub = await ctx.db.query("lab_subscriptions").withIndex("by_lab", (q) => q.eq("lab_id", labId)).first();
+  const limit = seatLimit(sub);
+  const eff = effectivePlan(sub);
+  if (!sub || !eff || limit === null) return;
+  const people = await ctx.db.query("users").withIndex("by_home_lab", (q) => q.eq("home_lab_id", labId)).collect();
+  if (people.filter((u) => u.is_active).length >= limit) {
+    throw new ConvexError(`Your lab's ${PLANS[eff].name} plan includes ${limit} active people and all are in use. Deactivate someone, add seats, or ask your administrator to upgrade.`);
+  }
+}
+
+/**
+ * Storing more samples or freezers than the plan allows is blocked with a clear message.
+ * Super admins and labs with no plan recorded are never limited.
+ */
+export async function assertWithinLimit(ctx: QueryCtx | MutationCtx, user: Pick<Doc<"users">, "role" | "home_lab_id">, kind: "samples" | "freezers") {
+  if (user.role === "superadmin" || !user.home_lab_id) return;
+  const labId = user.home_lab_id;
+  const sub = await ctx.db.query("lab_subscriptions").withIndex("by_lab", (q) => q.eq("lab_id", labId)).first();
+  const eff = effectivePlan(sub);
+  if (!sub || !eff || sub.status === "canceled") return;
+  const limit = PLANS[eff].limits[kind];
+  if (limit === null) return;
+  const used = (await ctx.db.query(kind).take(limit)).length;
+  if (used >= limit) {
+    throw new ConvexError(`Your lab's ${PLANS[eff].name} plan includes ${limit} ${kind} and all are used. Ask your administrator to upgrade.`);
+  }
+}
+
+/** The lab's subscription must include this hub. Super admins are never blocked; a lab with no plan recorded keeps every hub. */
+export async function assertPlan(ctx: QueryCtx | MutationCtx, user: Pick<Doc<"users">, "role" | "home_lab_id">, hub: Hub) {
+  if (user.role === "superadmin" || !user.home_lab_id) return;
+  const labId = user.home_lab_id;
+  const sub = await ctx.db.query("lab_subscriptions").withIndex("by_lab", (q) => q.eq("lab_id", labId)).first();
+  if (hubsForSubscription(sub).includes(hub)) return;
+  if (sub?.status === "canceled") throw new ConvexError("Your lab's LabOS subscription has ended. Ask your administrator to renew it.");
+  const name = sub && isPlanId(sub.plan) ? PLANS[sub.plan].name : "current";
+  throw new ConvexError(`Forbidden: ${hub} isn't included in your lab's ${name} plan. Ask your administrator to upgrade.`);
 }
 
 /** Strips password hash and TOTP secret before a user document crosses a function boundary. */

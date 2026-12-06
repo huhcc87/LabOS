@@ -7,6 +7,7 @@ import { query, mutation } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
 import { requireAuth, requireRole } from "./authHelper";
 import { issueInvite, NO_PASSWORD } from "./invites";
+import { startTrial } from "./subscriptions";
 
 /** The lab the caller is working in (for the header), and whether they can switch. */
 export const current = query({
@@ -17,7 +18,7 @@ export const current = query({
     if (!user) return null;
     const labId = user.role === "superadmin" ? user.active_lab_id ?? user.home_lab_id : user.home_lab_id;
     const lab = labId ? await ctx.db.get(labId) : null;
-    return { lab: lab ? { id: lab._id, name: lab.name } : null, canSwitch: user.role === "superadmin" };
+    return { lab: lab ? { id: lab._id, name: lab.brand_name || lab.name, logo_url: lab.logo_url ?? null } : null, canSwitch: user.role === "superadmin" };
   },
 });
 
@@ -54,6 +55,7 @@ export const create = mutation({
       failed_login_attempts: 0, home_lab_id: labId, created_at: now, updated_at: now,
     });
     await ctx.db.patch(labId, { pi_user_id: piId });
+    await startTrial(ctx, labId, me._id);
     const { token: invite_token, emailed } = await issueInvite(ctx, piId, me._id);
     return { lab_id: labId, invite_token, emailed };
   },
