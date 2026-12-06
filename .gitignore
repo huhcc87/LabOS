@@ -62,7 +62,7 @@ env/
 ENV/
 
 # Node
-node_modules/
+node_modules
 .npm
 .eslintcache
 .pnpm-debug.log*
