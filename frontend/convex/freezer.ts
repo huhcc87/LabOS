@@ -340,6 +340,57 @@ export const setSlot = mutation({
   },
 });
 
+/**
+ * Put several samples into several empty positions of one box at once (all or nothing).
+ * Used by "select wells, then place samples in order" on the Freezer page.
+ */
+export const placeMany = mutation({
+  args: {
+    token: v.optional(v.string()),
+    box_id: v.id("freezer_boxes"),
+    items: v.array(v.object({
+      row: v.number(), col: v.number(),
+      sample_id: v.string(), sample_type: v.optional(v.string()), owner: v.optional(v.string()), volume: v.optional(v.string()),
+    })),
+  },
+  handler: async (ctx, { token, box_id, items }) => {
+    const userId = await requireAuth(ctx, token);
+    const box = await ctx.db.get(box_id);
+    if (!box) throw new ConvexError("Box not found");
+    if (!items.length) throw new ConvexError("Pick at least one sample and one position");
+    if (items.length > box.rows * box.cols) throw new ConvexError("More samples than positions in this box");
+    const taken = new Set((await ctx.db.query("freezer_slots").withIndex("by_box", (q) => q.eq("box_id", box_id)).collect()).map((s) => `${s.row}:${s.col}`));
+    const seenPos = new Set<string>();
+    const seenId = new Set<string>();
+    // Check everything first, so a problem leaves the box unchanged.
+    for (const it of items) {
+      const pos = `${String.fromCharCode(65 + it.row)}${it.col + 1}`;
+      if (it.row < 0 || it.row >= box.rows || it.col < 0 || it.col >= box.cols) throw new ConvexError(`${pos} isn't in this box`);
+      if (taken.has(`${it.row}:${it.col}`)) throw new ConvexError(`${pos} already has a sample`);
+      if (seenPos.has(`${it.row}:${it.col}`)) throw new ConvexError(`${pos} was picked twice`);
+      if (!it.sample_id.trim()) throw new ConvexError(`No sample for ${pos}`);
+      if (seenId.has(it.sample_id.trim().toLowerCase())) throw new ConvexError(`${it.sample_id} was picked twice`);
+      seenPos.add(`${it.row}:${it.col}`);
+      seenId.add(it.sample_id.trim().toLowerCase());
+    }
+    const now = Date.now();
+    for (const it of items) {
+      const code = it.sample_id.trim();
+      const slotId = await ctx.db.insert("freezer_slots", {
+        freezer_id: box.freezer_id, box_id, row: it.row, col: it.col,
+        sample_id: code, sample_type: it.sample_type, owner: it.owner, volume: it.volume, updated_at: now,
+      });
+      const slot = await ctx.db.get(slotId);
+      if (!slot) continue;
+      const path = await describe(ctx, slot);
+      await logMove(ctx, userId, code, "Stored", `Stored at ${path}`, path);
+      const sample = await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", code)).first();
+      if (sample) await ctx.db.patch(sample._id, { status: "stored", location: path, updated_at: now });
+    }
+    return items.length;
+  },
+});
+
 /** Empty one position (delete the sample record there). */
 export const clearSlot = mutation({
   args: { token: v.optional(v.string()), box_id: v.id("freezer_boxes"), row: v.number(), col: v.number() },

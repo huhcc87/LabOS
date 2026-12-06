@@ -1226,7 +1226,12 @@ export default function LabelPrinterPage() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <div>
                 <label style={{ fontSize: 11, color: 'var(--text-muted)' }}>Copies</label>
-                <input type="number" min={1} max={500} value={copies} onChange={e => setCopies(Math.max(1, Math.min(500, parseInt(e.target.value) || 1)))}
+                <input type="number" min={1} max={500} value={copies} onChange={e => {
+                  const n = Math.max(1, Math.min(500, parseInt(e.target.value) || 1));
+                  // Going from one copy to several: number them (SN 0001/0010 …) so each label is told apart at a glance.
+                  if (copies === 1 && n > 1) setSerialOn(true);
+                  setCopies(n);
+                }}
                   style={{ width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }} />
               </div>
               <div>
@@ -1322,6 +1327,24 @@ export default function LabelPrinterPage() {
               <LabelCard size={size} fields={labelsToPrint[0].fields} uid={labelsToPrint[0].uid} serial={labelsToPrint[0].serial} stamp={labelsToPrint[0].stamp}codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
             </div>
           </div>
+
+          {/* Every label that will print, each with its own serial and code, at real size. */}
+          {labelsToPrint.length > 1 && (
+            <div className="card">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>All {labelsToPrint.length} labels <span style={{ fontWeight: 400, color: 'var(--text-muted)', fontSize: 12 }}>· actual size, each with its own code</span></div>
+                <button className="btn btn-primary btn-sm" onClick={handlePrint}>Print all {labelsToPrint.length}</button>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, maxHeight: 640, overflowY: 'auto', padding: 4 }}>
+                {labelsToPrint.map((l, j) => (
+                  <figure key={l.uid} style={{ margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                    <LabelCard size={size} fields={l.fields} uid={l.uid} serial={l.serial} stamp={l.stamp} codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
+                    <figcaption style={{ fontSize: 10, color: 'var(--text-muted)' }}>{j + 1}. {l.uid}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Print-only area */}
           <div ref={printAreaRef} className="label-print-area" style={{

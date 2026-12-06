@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import ScanStore from '../features/labels/ScanStore';
 import HowToUse from '../features/labels/HowToUse';
 import { parseScan } from '../features/labels/scanCode';
@@ -11,6 +11,7 @@ import { Icon } from '../components/Icon';
 import { errText } from '../lib/errors';
 import EmojiIcon from '../components/EmojiIcon';
 import FreezerReminders from '../components/FreezerReminders';
+import PlaceSamples, { orderWells, posName, waitingSamples, type FillOrder } from '../features/freezer/PlaceSamples';
 import { useLabSamples } from '../lib/useLabSamples';
 import LabBanner from '../components/LabBanner';
 import {
@@ -72,6 +73,13 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
   const [tab, setTab] = useState<'storage' | 'reagents' | 'expiring' | 'search'>('storage');
   const [remindDays, setRemindDays] = useRemindDays();
   const labSamples = useLabSamples(token ?? null);
+  const sampleProjects = useQuery(api.sampleProjects.list, token ? { token } : 'skip');
+  // Samples waiting for the freezer, for the dropdown in the "Add sample" dialog (grouped by project).
+  const waitingForDialog = useMemo(() => waitingSamples(labSamples.samples).map(s => ({
+    sampleId: s.sampleId, type: s.type, owner: s.owner,
+    volume: s.quantity ? `${s.quantity} ${s.unit}` : '',
+    project: sampleProjects?.find(p => p._id === s.projectId)?.name ?? 'No project',
+  })), [labSamples.samples, sampleProjects]);
 
   const racksByShelf = useMemo(() => {
     const m = new Map<string, Rack[]>();
@@ -85,6 +93,50 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
 
   const slots = useQuery(api.freezer.boxSlots, box && token ? { token: t, box_id: box._id } : 'skip');
   const slotAt = useMemo(() => new Map((slots ?? []).map(s => [`${s.row}:${s.col}`, s])), [slots]);
+
+  // Several wells at once: select empty wells (click or drag), then place ticked samples into them in order.
+  const [wellSet, setWellSet] = useState<Set<string>>(new Set());
+  const [selecting, setSelecting] = useState(false);
+  const [fillOrder, setFillOrder] = useState<FillOrder>('rows');
+  // A drag selects (or unselects) the whole rectangle from the first well to the current one, like a spreadsheet.
+  const [drag, setDrag] = useState<null | { mode: 'add' | 'remove'; start: string; before: Set<string> }>(null);
+  useEffect(() => { setWellSet(new Set()); setSelecting(false); }, [box?._id]);
+  useEffect(() => {
+    const stop = () => setDrag(null);
+    window.addEventListener('pointerup', stop);
+    return () => window.removeEventListener('pointerup', stop);
+  }, []);
+  const emptyWells = useMemo(() => box ? orderWells(
+    Array.from({ length: box.rows * box.cols }, (_, i) => `${Math.floor(i / box.cols)}:${i % box.cols}`).filter(k => !slotAt.has(k)), fillOrder) : [],
+  [box, slotAt, fillOrder]);
+  const selectedWells = useMemo(() => orderWells([...wellSet].filter(k => !slotAt.has(k)), fillOrder), [wellSet, slotAt, fillOrder]);
+  const applyRect = (d: NonNullable<typeof drag>, end: string) => {
+    const [r1, c1] = d.start.split(':').map(Number), [r2, c2] = end.split(':').map(Number);
+    const n = new Set(d.before);
+    for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++)
+      for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) {
+        const k = `${r}:${c}`;
+        if (slotAt.has(k)) continue;
+        if (d.mode === 'add') n.add(k); else n.delete(k);
+      }
+    setWellSet(n);
+  };
+  // Dragging works any time: a plain click on an empty well opens "Add sample"; pressing and moving
+  // onto another well switches on well selection. dragMoved stops that drag from also opening the dialog.
+  const dragMoved = useRef(false);
+  const wellDown = (key: string) => {
+    if (slotAt.has(key)) return;
+    dragMoved.current = false;
+    const d = { mode: selecting && wellSet.has(key) ? 'remove' as const : 'add' as const, start: key, before: selecting ? wellSet : new Set<string>() };
+    setDrag(d);
+    if (selecting) applyRect(d, key);
+  };
+  const wellEnter = (key: string) => {
+    if (!drag) return;
+    if (key !== drag.start) { dragMoved.current = true; setSelecting(true); }
+    if (dragMoved.current || selecting) applyRect(drag, key);
+  };
+  const wasDrag = () => { const m = dragMoved.current; dragMoved.current = false; return m; };
 
   // Impact counts for the delete confirmation (only queried while that dialog is open)
   const impactTarget =
@@ -101,6 +153,7 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
     addRack: useMutation(api.freezer.addRack), renameRack: useMutation(api.freezer.renameRack), removeRack: useMutation(api.freezer.removeRack),
     addBox: useMutation(api.freezer.addBox), renameBox: useMutation(api.freezer.renameBox), removeBox: useMutation(api.freezer.removeBox),
     setSlot: useMutation(api.freezer.setSlot), clearSlot: useMutation(api.freezer.clearSlot),
+    placeMany: useMutation(api.freezer.placeMany),
   };
   const close = () => setDialog(null);
 
@@ -191,15 +244,34 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
       )}
 
       <FreezerReminders samples={labSamples.samples} />
+      {tab === 'storage' && (
+        <PlaceSamples samples={labSamples.samples} boxName={box ? `${rack?.name ? `${rack.name} › ` : ''}${box.name}` : undefined}
+          selectedWells={selectedWells} emptyWells={emptyWells} order={fillOrder} setOrder={setFillOrder}
+          selecting={selecting} setSelecting={setSelecting} setWells={keys => setWellSet(new Set(keys))}
+          onPlace={async pairs => {
+            if (!box) return;
+            try {
+              const n = await m.placeMany({
+                token: t, box_id: box._id,
+                items: pairs.map(({ sample: s, well }) => {
+                  const [row, col] = well.split(':').map(Number);
+                  return { row, col, sample_id: s.sampleId, sample_type: s.type || undefined, owner: s.owner || undefined, volume: s.quantity ? `${s.quantity} ${s.unit}` : undefined };
+                }),
+              });
+              toast.success(`Placed ${n} sample${n > 1 ? 's' : ''} in ${box.name}: ${pairs.map(p => posName(p.well)).join(', ')}`);
+              setSelecting(false);
+            } catch (e) { toast.error(errText(e)); throw e; }
+          }} />
+      )}
       {tab !== 'expiring' && <ExpiryBanner token={t} remindDays={remindDays} onOpen={() => setTab('expiring')} />}
 
       {/* Tabs */}
       <div role="tablist" style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)', marginBottom: 20 }}>
         {([['storage', 'Freezers & racks'], ['reagents', 'Reagents by location'], ['expiring', 'Expiring soon'], ['search', 'Search & download']] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} style={{
-            padding: '10px 16px', background: 'none', border: 0, cursor: 'pointer', fontSize: 14, marginBottom: -1,
+            padding: '12px 20px', background: 'none', border: 0, cursor: 'pointer', fontSize: 14, marginBottom: -1,
             borderBottom: `2px solid ${tab === k ? 'var(--accent)' : 'transparent'}`,
-            color: tab === k ? 'var(--accent)' : 'var(--text-muted)', fontWeight: tab === k ? 700 : 400,
+            color: tab === k ? 'var(--accent)' : 'var(--text-muted)', fontWeight: tab === k ? 600 : 400,
           }}>{l}</button>
         ))}
       </div>
@@ -356,7 +428,8 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
                     <span />
                     {Array.from({ length: box.cols }, (_, c) => <span key={c} style={{ textAlign: 'center', fontSize: 11, color: 'var(--text-muted)' }}>{c + 1}</span>)}
                     {Array.from({ length: box.rows }, (_, r) => (
-                      <RowCells key={r} r={r} box={box} slotAt={slotAt} onPick={(row, col) => setDialog({ kind: 'sample', box, row, col })} />
+                      <RowCells key={r} r={r} box={box} slotAt={slotAt} onPick={(row, col) => setDialog({ kind: 'sample', box, row, col })}
+                        selecting={selecting} selected={wellSet} order={selectedWells} onDown={wellDown} onEnter={wellEnter} wasDrag={wasDrag} />
                     ))}
                   </div>
                   <ul style={{ display: 'flex', gap: 16, flexWrap: 'wrap', listStyle: 'none', padding: 0, margin: '14px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
@@ -409,8 +482,14 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
       {dialog?.kind === 'sample' && (() => {
         const s = slotAt.get(`${dialog.row}:${dialog.col}`);
         const { box: b, row, col } = dialog;
+        // Next empty well after this one, in the chosen fill order.
+        const all = orderWells(Array.from({ length: b.rows * b.cols }, (_, i) => `${Math.floor(i / b.cols)}:${i % b.cols}`), fillOrder);
+        const here = all.indexOf(`${row}:${col}`);
+        const next = [...all.slice(here + 1), ...all.slice(0, here)].find(k => !slotAt.has(k));
         return (
-          <SampleDialog position={`${letter(row)}${col + 1} in ${b.name}`} existing={!!s} initial={sampleValues(s)} defaultOwner={user?.full_name ?? ''} onClose={close}
+          <SampleDialog key={`${b._id}:${row}:${col}`} position={`${letter(row)}${col + 1} in ${b.name}`} existing={!!s} initial={sampleValues(s)} defaultOwner={user?.full_name ?? ''} onClose={close}
+            waiting={waitingForDialog}
+            onNext={next ? () => { const [r2, c2] = next.split(':').map(Number); setDialog({ kind: 'sample', box: b, row: r2, col: c2 }); } : undefined}
             onSave={v => m.setSlot({
               token: t, box_id: b._id, row, col,
               sample_id: v.sample_id.trim() || undefined, label: v.label.trim() || undefined, sample_type: v.sample_type.trim() || undefined,
@@ -424,8 +503,10 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
   );
 }
 
-function RowCells({ r, box, slotAt, onPick }: {
+function RowCells({ r, box, slotAt, onPick, selecting, selected, order, onDown, onEnter, wasDrag }: {
   r: number; box: Box; slotAt: Map<string, Slot>; onPick: (row: number, col: number) => void;
+  selecting: boolean; selected: Set<string>; order: string[]; onDown: (key: string) => void; onEnter: (key: string) => void;
+  wasDrag: () => boolean;
 }) {
   return (
     <>
@@ -438,11 +519,28 @@ function RowCells({ r, box, slotAt, onPick }: {
         const style = st === 'empty'
           ? { background: 'var(--surface2)', color: 'var(--text-muted)', border: '1px dashed var(--border)' }
           : { background: STATE_STYLE[st].bg, color: STATE_STYLE[st].fg, border: '1px solid transparent' };
+        const key = `${r}:${c}`;
+        const isSel = !s && selected.has(key);
+        const n = isSel ? order.indexOf(key) + 1 : 0;
+        const selStyle = isSel ? { background: 'var(--accent)', color: 'white', border: '1px solid var(--accent)' } : {};
         return (
-          <button key={c} onClick={() => onPick(r, c)} style={{ ...style, borderRadius: 6, minHeight: 40, padding: 2, fontSize: 11, cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-            aria-label={s ? `${pos}: ${text}${st === 'soon' ? ', expires soon' : st === 'expired' ? ', expired' : ''}. Open` : `${pos}: empty. Add a sample`}
-            title={s ? `${pos} · ${text}${s.sample_type ? ` · ${s.sample_type}` : ''}` : `${pos} · add a sample`}>
-            {s ? <>{STATE_STYLE[st as 'ok'].mark}{text}</> : <Icon name="plus" size={12} />}
+          <button key={c}
+            onClick={() => { if (wasDrag()) return; if (!selecting || s) onPick(r, c); }}
+            onPointerDown={e => {
+              if (s) return;
+              // Touch scrolls the page unless "Select wells" is on, so touch drags only start in that mode.
+              if (e.pointerType === 'touch' && !selecting) return;
+              e.preventDefault();
+              // Touch captures the pointer to this cell; release it so dragging reaches the next wells.
+              (e.currentTarget as Element).releasePointerCapture?.(e.pointerId);
+              onDown(key);
+            }}
+            onPointerEnter={() => onEnter(key)}
+            style={{ ...style, ...selStyle, borderRadius: 6, minHeight: 40, padding: 2, fontSize: 11, cursor: selecting && !s ? 'cell' : 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', touchAction: selecting ? 'none' : undefined, userSelect: 'none' }}
+            aria-pressed={selecting && !s ? isSel : undefined}
+            aria-label={s ? `${pos}: ${text}${st === 'soon' ? ', expires soon' : st === 'expired' ? ', expired' : ''}. Open` : selecting ? `${pos}: empty. ${isSel ? `Selected, number ${n}` : 'Select'}` : `${pos}: empty. Add a sample`}
+            title={s ? `${pos} · ${text}${s.sample_type ? ` · ${s.sample_type}` : ''}` : selecting ? `${pos} · click or drag to select` : `${pos} · add a sample`}>
+            {s ? <>{STATE_STYLE[st as 'ok'].mark}{text}</> : isSel ? <strong>{n}</strong> : <Icon name="plus" size={12} />}
           </button>
         );
       })}

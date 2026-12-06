@@ -295,7 +295,7 @@ export default function PrivacyCenterPage() {
             padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
             background: tab === t.id ? 'var(--accent)' : 'var(--surface2)',
             color: tab === t.id ? '#fff' : 'var(--text-muted)',
-            fontWeight: tab === t.id ? 700 : 500, fontSize: 13,
+            fontWeight: tab === t.id ? 600 : 400, fontSize: 14,
             transition: 'all 0.15s',
           }}>{t.label}</button>
         ))}

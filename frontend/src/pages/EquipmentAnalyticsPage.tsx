@@ -97,10 +97,10 @@ export default function EquipmentAnalyticsPage() {
         ].map(t => (
           <button key={t.key} onClick={() => setTab(t.key as any)}
             style={{
-              padding: '10px 20px', border: 'none', background: 'none', cursor: 'pointer',
-              fontWeight: tab === t.key ? 700 : 400,
-              color: tab === t.key ? '#6366f1' : 'var(--text-muted)',
-              borderBottom: tab === t.key ? '2px solid #6366f1' : '2px solid transparent',
+              padding: '12px 20px', border: 'none', background: 'none', cursor: 'pointer',
+              fontWeight: tab === t.key ? 600 : 400,
+              color: tab === t.key ? 'var(--accent)' : 'var(--text-muted)',
+              borderBottom: tab === t.key ? '2px solid var(--accent)' : '2px solid transparent',
               fontSize: 14,
             }}>{t.label}</button>
         ))}

@@ -507,14 +507,14 @@ export default function SecurityDashboardPage() {
             key={t.key}
             onClick={() => setTab(t.key)}
             style={{
-              padding: '8px 18px',
+              padding: '12px 20px',
               border: 'none',
               background: 'transparent',
-              borderBottom: tab === t.key ? '2px solid #3b82f6' : '2px solid transparent',
+              borderBottom: tab === t.key ? '2px solid var(--accent)' : '2px solid transparent',
               marginBottom: -2,
               cursor: 'pointer',
-              fontWeight: tab === t.key ? 700 : 400,
-              color: tab === t.key ? '#3b82f6' : '#64748b',
+              fontWeight: tab === t.key ? 600 : 400,
+              color: tab === t.key ? 'var(--accent)' : 'var(--text-muted)',
               fontSize: 14,
               transition: 'all 0.15s',
             }}
