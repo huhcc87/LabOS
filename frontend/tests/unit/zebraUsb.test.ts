@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { labelsToZpl } from '../../src/lib/zebraUsb';
+import { labelsToZpl, pairErrorMessage } from '../../src/lib/zebraUsb';
 
 const base = { widthMm: 50, heightMm: 25, dpi: 300 as const, qr: true, barcode: false };
+
+describe('pairErrorMessage', () => {
+  it('says nothing when the user just closes the USB picker', () => {
+    expect(pairErrorMessage({ name: 'NotFoundError' })).toBeNull();
+  });
+  it('tells the user when the browser blocks USB', () => {
+    expect(pairErrorMessage({ name: 'SecurityError' })).toMatch(/Chrome or Edge/);
+  });
+  it('gives an action for any other failure, such as a busy printer', () => {
+    const msg = pairErrorMessage(new Error('Unable to claim interface'));
+    expect(msg).toMatch(/switch it off and on/i);
+    expect(msg).toMatch(/print job/i);
+  });
+  it('handles a non-error throw', () => {
+    expect(pairErrorMessage(undefined)).toMatch(/switch it off and on/i);
+  });
+});
 
 describe('labelsToZpl', () => {
   it('makes one label per entry sized in dots', () => {

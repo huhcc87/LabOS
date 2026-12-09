@@ -10,7 +10,7 @@ import Fold from '../components/Fold';
 import { SelectOrCustom } from '../components/SelectOrCustom';
 import { INST_PREFIX, qrValueFor } from '../features/instruments/instrumentQr';
 import { PRESETS, OTHER } from '../features/instruments/InstrumentBooking';
-import { ZEBRA_VENDOR_ID, labelsToZpl, sendZpl, type Dpi } from '../lib/zebraUsb';
+import { ZEBRA_VENDOR_ID, labelsToZpl, pairErrorMessage, sendZpl, type Dpi } from '../lib/zebraUsb';
 
 // ─── Label presets (mm) ───────────────────────────────────────────────────────
 interface LabelSize {
@@ -37,6 +37,7 @@ const LABEL_SIZES: LabelSize[] = [
   { id: 'avery5160', name: 'Avery 5160 (Letter sheet)', description: '67.7 × 25.4 mm — 30 per page', widthMm: 67.7, heightMm: 25.4, layout: 'sheet', cols: 3, rows: 10, sheetMarginX: 4.7, sheetMarginY: 12.7, gutterX: 3.2, gutterY: 0 },
   { id: 'avery5163', name: 'Avery 5163 (Letter sheet)', description: '101.6 × 50.8 mm — 10 per page', widthMm: 101.6, heightMm: 50.8, layout: 'sheet', cols: 2, rows: 5, sheetMarginX: 4, sheetMarginY: 12.7, gutterX: 4.7, gutterY: 0 },
   { id: 'generic50', name: 'Generic 50 × 30 mm', description: 'Standard small label', widthMm: 50, heightMm: 30, layout: 'roll' },
+  { id: 'zebra4x6', name: 'Zebra 4 × 6 in (shipping)', description: '101.6 × 152.4 mm — Zebra GX430t roll', widthMm: 101.6, heightMm: 152.4, layout: 'roll' },
 ];
 
 // ─── Custom field types ───────────────────────────────────────────────────────
@@ -669,8 +670,10 @@ export default function LabelPrinterPage() {
       setZebra(device.vendorId === ZEBRA_VENDOR_ID ? device : null);
       setConnectedPrinterName(printerLabel(device));
       setPrinterStatus('connected');
-    } catch {
+    } catch (e) {
       setPrinterStatus('browser');
+      const why = pairErrorMessage(e);
+      if (why) toast.error(why);
     }
   };
 

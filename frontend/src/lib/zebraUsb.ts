@@ -64,6 +64,14 @@ export async function requestZebra(): Promise<any> {
   return usb.requestDevice({ filters: [{ vendorId: ZEBRA_VENDOR_ID }] });
 }
 
+/** Why pairing failed, in words a lab user can act on. Null when they simply closed the picker. */
+export function pairErrorMessage(e: unknown): string | null {
+  const name = (e as { name?: string } | null | undefined)?.name;
+  if (name === 'NotFoundError') return null;
+  if (name === 'SecurityError') return 'The browser blocked USB access. Use Chrome or Edge on localhost or https.';
+  return 'Could not open the printer. Switch it off and on, then try again. If a print job is stuck on your computer, cancel it first.';
+}
+
 /** Sends ZPL to the printer's bulk-out endpoint. */
 export async function sendZpl(device: any, zpl: string): Promise<void> {
   if (!device.opened) await device.open();

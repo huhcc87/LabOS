@@ -3,7 +3,7 @@ import { useQuery } from 'convex/react';
 import toast from 'react-hot-toast';
 import { api } from '../../convex/_generated/api';
 import { useAuth } from '../context/AuthContext';
-import { LABEL_SIZES, LOT_PREFIX, printLabels, type LabelSize, type LabelSpec } from '../lib/labelPrint';
+import { DEFAULT_LABEL_SIZE, LABEL_SIZES, LOT_PREFIX, printLabels, type LabelSize, type LabelSpec } from '../lib/labelPrint';
 import EmojiIcon from '../components/EmojiIcon';
 
 const day = (ms?: number) => (ms ? new Date(ms).toLocaleDateString() : '—');
@@ -13,7 +13,7 @@ export default function BarcodeLabelsPage() {
   const { token } = useAuth();
   const data = useQuery(api.receiving.stockLots, token ? { token } : 'skip');
   const [mode, setMode] = useState<'lot' | 'item'>('lot');
-  const [size, setSize] = useState<LabelSize>('2x1');
+  const [size, setSize] = useState<LabelSize>(DEFAULT_LABEL_SIZE);
   const [kind, setKind] = useState<'barcode' | 'qrcode'>('barcode');
   const [copies, setCopies] = useState('1');
   const [search, setSearch] = useState('');
