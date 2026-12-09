@@ -34,7 +34,7 @@ type Dialog =
 const letter = (n: number) => String.fromCharCode(65 + n);
 /** Tall storage tile (rack or box): grey bar on top, name at the bottom. */
 const tile: React.CSSProperties = {
-  minHeight: 104, padding: '10px 8px 8px', borderRadius: 10, cursor: 'pointer', color: 'var(--text)',
+  minHeight: 104, padding: '10px 8px 8px', borderRadius: 'var(--r-lg)', cursor: 'pointer', color: 'var(--text)',
   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 4,
 };
 const tileBar: React.CSSProperties = { width: 34, height: 4, borderRadius: 2, background: '#b8b9d6', marginBottom: 'auto' };
@@ -393,7 +393,7 @@ export default function FreezerBiobankPage({ scanCode }: { scanCode?: string }) 
                         <span style={{ fontWeight: 600, fontSize: 12, textAlign: 'center', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.name}</span>
                         <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{b.rows} × {b.cols} · {b.filled}/{total}</span>
                         <span style={{ height: 3, width: '100%', borderRadius: 2, background: 'var(--surface3)' }} aria-hidden="true">
-                          <span style={{ display: 'block', width: `${Math.round((b.filled / total) * 100)}%`, height: '100%', borderRadius: 2, background: 'var(--accent)' }} />
+                          <span style={{ display: 'block', width: `${Math.round((b.filled / total) * 100)}%`, height: '100%', borderRadius: 2, background: 'var(--accent-fill)' }} />
                         </span>
                       </button>
                     );
@@ -522,7 +522,7 @@ function RowCells({ r, box, slotAt, onPick, selecting, selected, order, onDown, 
         const key = `${r}:${c}`;
         const isSel = !s && selected.has(key);
         const n = isSel ? order.indexOf(key) + 1 : 0;
-        const selStyle = isSel ? { background: 'var(--accent)', color: 'white', border: '1px solid var(--accent)' } : {};
+        const selStyle = isSel ? { background: 'var(--accent-fill)', color: 'white', border: '1px solid var(--accent-fill)' } : {};
         return (
           <button key={c}
             onClick={() => { if (wasDrag()) return; if (!selecting || s) onPick(r, c); }}
@@ -536,7 +536,7 @@ function RowCells({ r, box, slotAt, onPick, selecting, selected, order, onDown, 
               onDown(key);
             }}
             onPointerEnter={() => onEnter(key)}
-            style={{ ...style, ...selStyle, borderRadius: 6, minHeight: 40, padding: 2, fontSize: 11, cursor: selecting && !s ? 'cell' : 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', touchAction: selecting ? 'none' : undefined, userSelect: 'none' }}
+            style={{ ...style, ...selStyle, borderRadius: 'var(--r-sm)', minHeight: 40, padding: 2, fontSize: 11, cursor: selecting && !s ? 'cell' : 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', touchAction: selecting ? 'none' : undefined, userSelect: 'none' }}
             aria-pressed={selecting && !s ? isSel : undefined}
             aria-label={s ? `${pos}: ${text}${st === 'soon' ? ', expires soon' : st === 'expired' ? ', expired' : ''}. Open` : selecting ? `${pos}: empty. ${isSel ? `Selected, number ${n}` : 'Select'}` : `${pos}: empty. Add a sample`}
             title={s ? `${pos} · ${text}${s.sample_type ? ` · ${s.sample_type}` : ''}` : selecting ? `${pos} · click or drag to select` : `${pos} · add a sample`}>
@@ -581,7 +581,7 @@ function ExpiryBanner({ token, remindDays, onOpen }: { token: string | undefined
   if (!rows?.length) return null;
   const expired = rows.filter(r => r.expired).length;
   return (
-    <div role="alert" style={{ marginBottom: 16, padding: '12px 16px', borderRadius: 10, background: expired ? 'var(--bad-bg)' : 'var(--warn-bg)', color: expired ? 'var(--bad-text)' : 'var(--warn-text)', border: `1px solid ${expired ? 'var(--bad-text)' : 'var(--warn-text)'}` }}>
+    <div role="alert" style={{ marginBottom: 16, padding: '12px 16px', borderRadius: 'var(--r-lg)', background: expired ? 'var(--bad-bg)' : 'var(--warn-bg)', color: expired ? 'var(--bad-text)' : 'var(--warn-text)', border: `1px solid ${expired ? 'var(--bad-text)' : 'var(--warn-text)'}` }}>
       <strong>{expired ? '!! ' : '! '}{rows.length} sample{rows.length > 1 ? 's' : ''} {expired ? `expired or expire` : 'expire'} within {remindDays} days</strong>
       {expired > 0 && <span> ({expired} already expired)</span>}
       <button className="btn btn-sm btn-secondary" style={{ marginLeft: 12 }} onClick={onOpen}>See list</button>

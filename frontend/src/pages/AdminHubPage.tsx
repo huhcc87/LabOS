@@ -412,7 +412,7 @@ export default function AdminHubPage() {
   };
 
   const modalContentStyle: React.CSSProperties = {
-    background: 'var(--surface)', borderRadius: 16, padding: 24, width: 500, maxHeight: '90vh', overflow: 'auto'
+    background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: 24, width: 500, maxHeight: '90vh', overflow: 'auto'
   };
 
   return (
@@ -420,7 +420,7 @@ export default function AdminHubPage() {
       {/* Toast */}
       {toast && (
         <div style={{
-          position: 'fixed', top: 20, right: 20, padding: '12px 20px', borderRadius: 8,
+          position: 'fixed', top: 20, right: 20, padding: '12px 20px', borderRadius: 'var(--r-md)',
           background: toast.type === 'success' ? '#166534' : '#b42318',
           color: 'white', fontWeight: 500, fontSize: 14, zIndex: 2000
         }}>
@@ -462,9 +462,9 @@ export default function AdminHubPage() {
             <span>{tab.label}</span>
             {tab.count !== undefined && tab.count > 0 && (
               <span style={{
-                background: activeTab === tab.key ? 'var(--accent)' : 'var(--surface2)',
+                background: activeTab === tab.key ? 'var(--accent-fill)' : 'var(--surface2)',
                 color: activeTab === tab.key ? 'white' : 'var(--text-muted)',
-                padding: '2px 8px', borderRadius: 10, fontSize: 11
+                padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11
               }}>{tab.count}</span>
             )}
           </button>
@@ -544,7 +544,7 @@ export default function AdminHubPage() {
                     <tr key={user.id} style={{ borderTop: '1px solid var(--border)' }}>
                       <td style={{ padding: 12 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <div style={{ width: 36, height: 36, borderRadius: 18, background: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 600, fontSize: 14 }}>
+                          <div style={{ width: 36, height: 36, borderRadius: 18, background: 'var(--accent-fill)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 600, fontSize: 14 }}>
                             {initials(user.name)}
                           </div>
                           <div>
@@ -555,9 +555,9 @@ export default function AdminHubPage() {
                       </td>
                       <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{user.email}</td>
                       <td style={{ padding: 12 }}>
-                        <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 500, background: roleColors[user.role]?.bg, color: roleColors[user.role]?.text }}>{user.role}</span>
+                        <span style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 500, background: roleColors[user.role]?.bg, color: roleColors[user.role]?.text }}>{user.role}</span>
                         {user.position && (
-                          <span style={{ marginLeft: 6, padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 500, background: 'var(--info-bg)', color: 'var(--info-text)' }}><EmojiIcon glyph="🎓" /> {user.position}</span>
+                          <span style={{ marginLeft: 6, padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 500, background: 'var(--info-bg)', color: 'var(--info-text)' }}><EmojiIcon glyph="🎓" /> {user.position}</span>
                         )}
                       </td>
                       <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{user.department}</td>
@@ -608,7 +608,7 @@ export default function AdminHubPage() {
                 onClick={() => handleToggleNotification(setting)}
                 style={{
                   width: 48, height: 26, borderRadius: 13, border: 'none', cursor: 'pointer',
-                  background: setting.enabled ? 'var(--accent)' : 'var(--surface2)',
+                  background: setting.enabled ? 'var(--accent-fill)' : 'var(--surface2)',
                   position: 'relative', transition: 'background 0.2s'
                 }}
               >
@@ -647,11 +647,11 @@ export default function AdminHubPage() {
                   <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 2, wordBreak: 'break-word' }}>{file.name}</div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>{file.size} • {file.type}</div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>
-                    <span style={{ padding: '2px 6px', background: 'var(--surface2)', borderRadius: 4 }}>{file.category}</span>
+                    <span style={{ padding: '2px 6px', background: 'var(--surface2)', borderRadius: 'var(--r-xs)' }}>{file.category}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn btn-sm btn-primary" style={{ flex: 1 }} onClick={() => handleDownloadFile(file)}><EmojiIcon glyph="⬇️" /> Download</button>
-                    <button className="btn btn-sm" style={{ background: 'var(--bad-bg)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteFile(file)}><EmojiIcon glyph="🗑️" /></button>
+                    <button className="btn btn-sm" style={{ background: 'var(--bad-bg)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteFile(file)}><EmojiIcon glyph="🗑️" /></button>
                   </div>
                 </div>
               ))}
@@ -673,13 +673,13 @@ export default function AdminHubPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {auditLogs.map(log => (
                 <div key={log.id} className="card" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 'var(--r-md)', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {log.targetType === 'user' ? <><EmojiIcon glyph="👤" /></> : log.targetType === 'file' ? <><EmojiIcon glyph="📄" /></> : log.targetType === 'integration' ? <><EmojiIcon glyph="🔗" /></> : log.targetType === 'setting' ? <><EmojiIcon glyph="⚙️" /></> : <><EmojiIcon glyph="📜" /></>}
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 14 }}>
                       <strong>{log.user}</strong> {log.action} <span style={{ color: 'var(--accent)' }}>{log.target}</span>
-                      <span style={{ padding: '2px 6px', marginLeft: 8, borderRadius: 4, fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{log.targetType}</span>
+                      <span style={{ padding: '2px 6px', marginLeft: 8, borderRadius: 'var(--r-xs)', fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{log.targetType}</span>
                     </div>
                     {log.details && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{log.details}</div>}
                     <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{log.timestamp}</div>
@@ -774,7 +774,7 @@ export default function AdminHubPage() {
           <div style={modalContentStyle} onClick={e => e.stopPropagation()}>
             <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}><EmojiIcon glyph="🔗" /> {inviteLink.reset ? 'Password reset link' : 'Invite link'} for {inviteLink.name}</h3>
             {inviteLink.emailed && (
-              <div style={{ padding: '10px 12px', borderRadius: 8, background: 'rgba(34,197,94,0.12)', color: 'var(--ok-text)', fontSize: 13, fontWeight: 600, marginBottom: 12 }}>
+              <div style={{ padding: '10px 12px', borderRadius: 'var(--r-md)', background: 'rgba(34,197,94,0.12)', color: 'var(--ok-text)', fontSize: 13, fontWeight: 600, marginBottom: 12 }}>
                 <EmojiIcon glyph="✉️" /> Invite emailed to {inviteLink.email}. You can also copy the link below.
               </div>
             )}
@@ -902,7 +902,7 @@ export default function AdminHubPage() {
                   </select>
                 </div>
               </div>
-              <div style={{ border: '2px dashed var(--border)', borderRadius: 8, padding: 32, textAlign: 'center' }}>
+              <div style={{ border: '2px dashed var(--border)', borderRadius: 'var(--r-md)', padding: 32, textAlign: 'center' }}>
                 <div style={{ fontSize: 32, marginBottom: 8 }}><EmojiIcon glyph="📁" /></div>
                 <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>Drag & drop files here or click to browse</div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Supported: PDF, DOC, XLS, PPT, Images</div>

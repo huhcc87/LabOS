@@ -8,7 +8,7 @@ import { SUPPLIER_CATEGORIES } from '../data/biomedicalSuppliers';
 
 const TOKEN_KEY = 'labos_auth_token';
 const getToken = () => localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY) ?? undefined;
-const input: React.CSSProperties = { width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, boxSizing: 'border-box' };
+const input: React.CSSProperties = { width: '100%', padding: '9px 12px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, boxSizing: 'border-box' };
 const label: React.CSSProperties = { display: 'block', fontSize: 12, fontWeight: 600, margin: '12px 0 4px', color: 'var(--text-muted)' };
 
 /** "Add vendor": put a vendor that is not listed on Shop & Vendors, for every lab. */

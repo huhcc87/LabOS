@@ -59,7 +59,7 @@ export default function IoTDashboardPage() {
         <>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
             {chips.filter(([, n]) => n > 0).map(([s, n]) => (
-              <span key={s} style={{ background: STATE_STYLE[s].bg, color: STATE_STYLE[s].fg, padding: '5px 12px', borderRadius: 14, fontSize: 13, fontWeight: 600 }}>{n} {STATE_LABEL[s].toLowerCase()}</span>
+              <span key={s} style={{ background: STATE_STYLE[s].bg, color: STATE_STYLE[s].fg, padding: '5px 12px', borderRadius: 'var(--r-xl)', fontSize: 13, fontWeight: 600 }}>{n} {STATE_LABEL[s].toLowerCase()}</span>
             ))}
           </div>
 
@@ -68,7 +68,7 @@ export default function IoTDashboardPage() {
               <h2 style={{ fontSize: 15, margin: '0 0 8px' }}>Open alerts</h2>
               {(alerts ?? []).map((a) => (
                 <div key={a._id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 0', borderTop: '1px solid var(--border)', flexWrap: 'wrap' }}>
-                  <span style={{ background: a.severity === 'critical' ? 'var(--bad-bg)' : 'var(--warn-bg)', color: a.severity === 'critical' ? 'var(--bad-text)' : 'var(--warn-text)', padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 700 }}>{a.severity.toUpperCase()}</span>
+                  <span style={{ background: a.severity === 'critical' ? 'var(--bad-bg)' : 'var(--warn-bg)', color: a.severity === 'critical' ? 'var(--bad-text)' : 'var(--warn-text)', padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11, fontWeight: 700 }}>{a.severity.toUpperCase()}</span>
                   <span style={{ flex: 1, minWidth: 200, fontSize: 14 }}>{a.message}</span>
                   <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{ago(a.created_at)}</span>
                   <button className="btn btn-sm btn-secondary" onClick={() => ack({ token: token ?? undefined, id: a._id as Id<'iot_alerts'> }).catch((e) => toast.error(errText(e)))}>Acknowledge</button>
@@ -84,13 +84,13 @@ export default function IoTDashboardPage() {
               const linked = freezerName(s.freezer_id);
               return (
                 <button key={s._id} type="button" onClick={() => setOpenId(s._id)} aria-label={`${s.name}: ${STATE_LABEL[state]}`}
-                  style={{ textAlign: 'left', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 16, cursor: 'pointer', color: 'var(--text)' }}>
+                  style={{ textAlign: 'left', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: 16, cursor: 'pointer', color: 'var(--text)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
                     <div>
                       <div style={{ fontWeight: 600 }}>{s.name}</div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{[linked ?? s.location, presetById(s.preset)?.label].filter(Boolean).join(' · ')}</div>
                     </div>
-                    <span style={{ background: st.bg, color: st.fg, padding: '3px 9px', borderRadius: 12, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>{STATE_LABEL[state]}</span>
+                    <span style={{ background: st.bg, color: st.fg, padding: '3px 9px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>{STATE_LABEL[state]}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, margin: '12px 0 4px' }}>
                     <span style={{ fontSize: 30, fontWeight: 700 }}>{s.last_reading !== undefined ? s.last_reading : '—'}</span>

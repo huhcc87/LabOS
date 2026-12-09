@@ -67,8 +67,8 @@ export function PWAInstallPrompt() {
       <div style={{
         position: 'fixed', bottom: 80, left: 12, right: 12, zIndex: 9998,
         background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
-        borderRadius: 16, padding: '14px 16px',
-        boxShadow: '0 8px 32px rgba(99,102,241,0.4)',
+        borderRadius: 'var(--r-2xl)', padding: '14px 16px',
+        boxShadow: '0 8px 32px color-mix(in srgb, var(--accent) 40%, transparent)',
         display: 'flex', alignItems: 'center', gap: 12,
         animation: 'slideUp 0.35s cubic-bezier(.16,1,.3,1)',
         maxWidth: 480, margin: '0 auto',
@@ -81,8 +81,8 @@ export function PWAInstallPrompt() {
           </div>
         </div>
         <button onClick={install} style={{
-          padding: '8px 16px', borderRadius: 10, border: 'none',
-          background: '#fff', color: '#4f46e5', fontWeight: 700,
+          padding: '8px 16px', borderRadius: 'var(--r-lg)', border: 'none',
+          background: 'var(--surface)', color: 'var(--accent)', fontWeight: 700,
           fontSize: 13, cursor: 'pointer', flexShrink: 0,
         }}>
           {isIOS ? 'How?' : 'Install'}
@@ -118,8 +118,8 @@ export function PWAInstallPrompt() {
               </div>
             ))}
             <button onClick={() => setShowIOSGuide(false)} style={{
-              width: '100%', padding: '12px', borderRadius: 12, border: 'none',
-              background: '#6366f1', color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer',
+              width: '100%', padding: '12px', borderRadius: 'var(--r-xl)', border: 'none',
+              background: 'var(--accent-fill)', color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer',
               marginTop: 8,
             }}>Got it</button>
           </div>

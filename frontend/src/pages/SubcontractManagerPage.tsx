@@ -95,17 +95,17 @@ export default function SubcontractManagerPage() {
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#22c55e' }}>
           <span className="metric-label">Active Subcontracts</span>
-          <div className="metric-value" style={{ color: '#22c55e' }}>{activeSubcontracts}</div>
+          <div className="metric-value" style={{ color: 'var(--ok-text)' }}>{activeSubcontracts}</div>
           <div className="metric-sub">Currently active</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">Pending Documents</span>
-          <div className="metric-value" style={{ color: '#f59e0b' }}>{pendingDocuments}</div>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>{pendingDocuments}</div>
           <div className="metric-sub">Need attention</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#3b82f6' }}>
           <span className="metric-label">Pending Invoices</span>
-          <div className="metric-value" style={{ color: '#3b82f6' }}>{pendingInvoices}</div>
+          <div className="metric-value" style={{ color: 'var(--info-text)' }}>{pendingInvoices}</div>
           <div className="metric-sub">Awaiting approval</div>
         </div>
       </div>
@@ -137,7 +137,7 @@ export default function SubcontractManagerPage() {
                     </div>
                     <span style={{
                       padding: '4px 10px',
-                      borderRadius: 6,
+                      borderRadius: 'var(--r-sm)',
                       fontSize: 10,
                       fontWeight: 600,
                       background: `${getStatusColor(sub.status)}20`,
@@ -159,7 +159,7 @@ export default function SubcontractManagerPage() {
                     </div>
                     <div>
                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Documents</div>
-                      <div style={{ fontSize: 14, fontWeight: 600, color: docsComplete === totalDocs ? '#22c55e' : '#f59e0b' }}>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: docsComplete === totalDocs ? 'var(--ok-text)' : 'var(--warn-text)' }}>
                         {docsComplete}/{totalDocs}
                       </div>
                     </div>
@@ -170,7 +170,7 @@ export default function SubcontractManagerPage() {
                     {Object.entries(sub.documentsStatus).map(([doc, status]) => (
                       <span key={doc} style={{
                         padding: '3px 8px',
-                        borderRadius: 4,
+                        borderRadius: 'var(--r-xs)',
                         fontSize: 10,
                         background: `${getStatusColor(status)}15`,
                         color: getStatusColor(status),
@@ -201,7 +201,7 @@ export default function SubcontractManagerPage() {
             </div>
 
             {/* Contact Info */}
-            <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 8, marginBottom: 16 }}>
+            <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)', marginBottom: 16 }}>
               <div style={{ fontSize: 14, fontWeight: 600 }}>{selectedSubcontract.subcontractorName}</div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{selectedSubcontract.subcontractorEmail}</div>
             </div>
@@ -214,9 +214,9 @@ export default function SubcontractManagerPage() {
                   onClick={() => setActiveTab(tab)}
                   style={{
                     padding: '8px 16px',
-                    borderRadius: 6,
+                    borderRadius: 'var(--r-sm)',
                     border: 'none',
-                    background: activeTab === tab ? 'var(--accent)' : 'var(--surface2)',
+                    background: activeTab === tab ? 'var(--accent-fill)' : 'var(--surface2)',
                     color: activeTab === tab ? 'white' : 'var(--text-soft)',
                     fontSize: 12,
                     fontWeight: 600,
@@ -237,7 +237,7 @@ export default function SubcontractManagerPage() {
                     <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Status</div>
                     <span style={{
                       padding: '4px 10px',
-                      borderRadius: 6,
+                      borderRadius: 'var(--r-sm)',
                       fontSize: 11,
                       fontWeight: 600,
                       background: `${getStatusColor(selectedSubcontract.status)}20`,
@@ -286,7 +286,7 @@ export default function SubcontractManagerPage() {
                       alignItems: 'center',
                       padding: 12,
                       background: 'var(--surface2)',
-                      borderRadius: 8,
+                      borderRadius: 'var(--r-md)',
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <span style={{
@@ -310,7 +310,7 @@ export default function SubcontractManagerPage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{
                           padding: '3px 8px',
-                          borderRadius: 4,
+                          borderRadius: 'var(--r-xs)',
                           fontSize: 10,
                           fontWeight: 600,
                           background: `${getStatusColor(status)}20`,
@@ -350,7 +350,7 @@ export default function SubcontractManagerPage() {
                         alignItems: 'center',
                         padding: 12,
                         background: 'var(--surface2)',
-                        borderRadius: 8,
+                        borderRadius: 'var(--r-md)',
                       }}>
                         <div>
                           <div style={{ fontSize: 13, fontWeight: 600 }}>{invoice.period}</div>
@@ -363,7 +363,7 @@ export default function SubcontractManagerPage() {
                           <div style={{ fontSize: 14, fontWeight: 600 }}>{formatCurrency(invoice.amount)}</div>
                           <span style={{
                             padding: '2px 6px',
-                            borderRadius: 4,
+                            borderRadius: 'var(--r-xs)',
                             fontSize: 10,
                             fontWeight: 600,
                             background: `${getStatusColor(invoice.status)}20`,
@@ -383,7 +383,7 @@ export default function SubcontractManagerPage() {
                 )}
 
                 {/* Invoice Summary */}
-                <div style={{ marginTop: 16, padding: 12, background: 'var(--accent-light)', borderRadius: 8 }}>
+                <div style={{ marginTop: 16, padding: 12, background: 'var(--accent-light)', borderRadius: 'var(--r-md)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                     <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Total Invoiced</span>
                     <span style={{ fontSize: 13, fontWeight: 600 }}>
@@ -392,7 +392,7 @@ export default function SubcontractManagerPage() {
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                     <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Paid</span>
-                    <span style={{ fontSize: 13, fontWeight: 600, color: '#22c55e' }}>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ok-text)' }}>
                       {formatCurrency(selectedSubcontract.invoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + i.amount, 0))}
                     </span>
                   </div>

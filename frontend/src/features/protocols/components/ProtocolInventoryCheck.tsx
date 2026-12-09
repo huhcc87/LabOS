@@ -152,7 +152,7 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 16, textAlign: 'center',
         }}>
           <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--accent)' }}>
             {protocol.reagents.length}
@@ -163,9 +163,9 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
         </div>
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 16, textAlign: 'center',
         }}>
-          <div style={{ fontSize: 24, fontWeight: 700, color: '#10b981' }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--ok-text)' }}>
             {linkedCount}
           </div>
           <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 4 }}>
@@ -174,9 +174,9 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
         </div>
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 16, textAlign: 'center',
         }}>
-          <div style={{ fontSize: 24, fontWeight: 700, color: availableCount === linkedCount ? '#10b981' : '#ef4444' }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: availableCount === linkedCount ? 'var(--ok-text)' : 'var(--bad-text)' }}>
             {availableCount}/{linkedCount}
           </div>
           <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 4 }}>
@@ -186,9 +186,9 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
         <div style={{
           background: warningCount > 0 ? '#f59e0b22' : 'var(--surface)',
           border: `1px solid ${warningCount > 0 ? '#f59e0b' : 'var(--border)'}`,
-          borderRadius: 12, padding: 16, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 16, textAlign: 'center',
         }}>
-          <div style={{ fontSize: 24, fontWeight: 700, color: warningCount > 0 ? '#f59e0b' : 'var(--text-muted)' }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: warningCount > 0 ? 'var(--warn-text)' : 'var(--text-muted)' }}>
             {warningCount}
           </div>
           <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 4 }}>
@@ -201,14 +201,14 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
       {!allAvailable && (
         <div style={{
           background: '#7f1d1d22', border: '1px solid #ef4444',
-          borderRadius: 12, padding: 16, display: 'flex', alignItems: 'center', gap: 12,
+          borderRadius: 'var(--r-xl)', padding: 16, display: 'flex', alignItems: 'center', gap: 12,
         }}>
           <span style={{ fontSize: 24 }}><EmojiIcon glyph="⚠️" /></span>
           <div>
-            <div style={{ color: '#ef4444', fontWeight: 600, fontSize: 14 }}>
+            <div style={{ color: 'var(--bad-text)', fontWeight: 600, fontSize: 14 }}>
               Some reagents are unavailable
             </div>
-            <div style={{ color: '#fca5a5', fontSize: 13, marginTop: 2 }}>
+            <div style={{ color: 'var(--bad-text)', fontSize: 13, marginTop: 2 }}>
               {linkedReagents.filter(r => r.isLinked && !r.isAvailable).length} linked reagent(s)
               are out of stock or have insufficient quantity
             </div>
@@ -219,7 +219,7 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
       {/* Reagent List */}
       <div style={{
         background: 'var(--surface)', border: '1px solid var(--border)',
-        borderRadius: 12, overflow: 'hidden',
+        borderRadius: 'var(--r-xl)', overflow: 'hidden',
       }}>
         <div style={{
           padding: '12px 16px', borderBottom: '1px solid var(--border)',
@@ -273,7 +273,7 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
                   </div>
                 )}
                 {!lr.isLinked && (
-                  <div style={{ color: '#60a5fa', fontSize: 12, marginTop: 2 }}>
+                  <div style={{ color: 'var(--info-text)', fontSize: 12, marginTop: 2 }}>
                     Not linked to inventory
                   </div>
                 )}
@@ -283,7 +283,7 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 {lr.isLinked && (
                   <span style={{
-                    fontSize: 11, padding: '4px 10px', borderRadius: 4, fontWeight: 500,
+                    fontSize: 11, padding: '4px 10px', borderRadius: 'var(--r-xs)', fontWeight: 500,
                     background: !lr.isAvailable ? '#7f1d1d' : lr.willDeplete ? '#78350f' : '#065f46',
                     color: !lr.isAvailable ? '#fca5a5' : lr.willDeplete ? '#fcd34d' : '#6ee7b7',
                   }}>
@@ -294,7 +294,7 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
                   onClick={() => setShowLinkModal(lr.protocolReagent)}
                   style={{
                     background: 'var(--surface-hover)', border: '1px solid var(--border)',
-                    borderRadius: 4, color: 'var(--text-muted)', padding: '4px 8px',
+                    borderRadius: 'var(--r-xs)', color: 'var(--text-muted)', padding: '4px 8px',
                     cursor: 'pointer', fontSize: 11,
                   }}
                 >
@@ -313,7 +313,7 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
           disabled={!allAvailable && linkedCount > 0}
           style={{
             background: allAvailable || linkedCount === 0 ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 'var(--surface)',
-            border: 'none', borderRadius: 8, color: '#fff',
+            border: 'none', borderRadius: 'var(--r-md)', color: '#fff',
             padding: '12px 24px', cursor: allAvailable || linkedCount === 0 ? 'pointer' : 'not-allowed',
             fontSize: 14, fontWeight: 600, opacity: allAvailable || linkedCount === 0 ? 1 : 0.5,
           }}
@@ -331,7 +331,7 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-2xl)',
             width: 500, maxHeight: '70vh', overflow: 'hidden', zIndex: 301,
           }}>
             <div style={{
@@ -348,7 +348,7 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
                 onClick={() => setShowLinkModal(null)}
                 style={{
                   background: 'var(--surface-hover)', border: '1px solid var(--border)',
-                  borderRadius: 6, color: 'var(--text-muted)', padding: '6px 10px',
+                  borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '6px 10px',
                   cursor: 'pointer', fontSize: 16,
                 }}
               >
@@ -362,7 +362,7 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
                   onClick={() => handleLink(showLinkModal, item.id)}
                   style={{
                     width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12,
-                    padding: 12, marginBottom: 8, borderRadius: 8, cursor: 'pointer',
+                    padding: 12, marginBottom: 8, borderRadius: 'var(--r-md)', cursor: 'pointer',
                     background: 'var(--bg)', border: '1px solid var(--border)',
                   }}
                 >
@@ -380,7 +380,7 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
                     </div>
                   </div>
                   <span style={{
-                    fontSize: 11, padding: '4px 8px', borderRadius: 4,
+                    fontSize: 11, padding: '4px 8px', borderRadius: 'var(--r-xs)',
                     background: item.status === 'in_stock' ? '#065f46' : item.status === 'low_stock' ? '#78350f' : '#7f1d1d',
                     color: item.status === 'in_stock' ? '#6ee7b7' : item.status === 'low_stock' ? '#fcd34d' : '#fca5a5',
                   }}>
@@ -398,7 +398,7 @@ export default function ProtocolInventoryCheck({ protocol, onStartProtocol, onDe
                   setShowLinkModal(null)
                 }}
                 style={{
-                  width: '100%', textAlign: 'center', padding: 12, borderRadius: 8,
+                  width: '100%', textAlign: 'center', padding: 12, borderRadius: 'var(--r-md)',
                   background: 'transparent', border: '1px dashed var(--border)',
                   color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13,
                 }}

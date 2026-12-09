@@ -19,7 +19,7 @@ export function printReceipt(labName: string, p: PaymentLine, billing?: Billing 
   // The amount paid includes tax; show how much of it is tax.
   const tax = billing && billing.tax_percent > 0 ? p.amount - p.amount / (1 + billing.tax_percent / 100) : 0;
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(p.invoice_number)}</title></head>
-<body style="font-family:Lato,Arial,sans-serif;color:#15192D;max-width:560px;margin:40px auto;padding:0 20px">
+<body style="font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#15192D;max-width:560px;margin:40px auto;padding:0 20px">
 <h1 style="margin:0 0 4px">LabOS</h1><div style="color:#6b7085;margin-bottom:28px">Payment receipt</div>
 <table style="border-collapse:collapse;font-size:15px">
 ${row('Receipt number', p.invoice_number)}${row('Billed to', billing?.name || labName)}${row('Address', billing?.address ?? '')}${row('Tax ID', billing?.tax_id ?? '')}
@@ -51,7 +51,7 @@ export function printInvoice(inv: InvoiceDoc) {
     : inv.status === 'void' ? '<div style="color:#c0392b;font-weight:800;font-size:20px">VOID</div>'
     : `<div style="font-weight:700">Due ${day(inv.due_at)}</div>`;
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(inv.number)}</title></head>
-<body style="font-family:Lato,Arial,sans-serif;color:#15192D;max-width:640px;margin:40px auto;padding:0 20px">
+<body style="font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#15192D;max-width:640px;margin:40px auto;padding:0 20px">
 <div style="display:flex;justify-content:space-between;align-items:flex-start">
   <div><h1 style="margin:0">LabOS</h1><div style="color:#6b7085">Invoice</div></div>
   <div style="text-align:right"><div style="font-size:18px;font-weight:800">${esc(inv.number)}</div><div style="color:#6b7085">Issued ${day(inv.issued_at)}</div>${stamp}</div>

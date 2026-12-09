@@ -53,10 +53,10 @@ export default function AuditPage() {
   const columns: Column<AuditLog>[] = [
     { key: 'action', header: 'Action', width: '90px', render: (r) => {
       const m = ACTION_META[r.action] || { color: '#94a3b8', bg: '#f1f5f9' };
-      return <span style={{ background: m.bg, color: m.color, fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 4 }}>{r.action.toUpperCase()}</span>;
+      return <span style={{ background: m.bg, color: m.color, fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}>{r.action.toUpperCase()}</span>;
     }},
     { key: 'entity_type', header: 'Entity', render: (r) => (
-      <span style={{ background: 'var(--surface2)', border: '1px solid var(--border)', fontSize: 11, padding: '2px 8px', borderRadius: 4, color: 'var(--text-soft)' }}>{r.entity_type}</span>
+      <span style={{ background: 'var(--surface2)', border: '1px solid var(--border)', fontSize: 11, padding: '2px 8px', borderRadius: 'var(--r-xs)', color: 'var(--text-soft)' }}>{r.entity_type}</span>
     )},
     { key: 'entity_id', header: 'ID', width: '60px', render: (r) => <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>#{r.entity_id ?? '—'}</span> },
     { key: 'user_email', header: 'User', render: (r) => <span style={{ color: 'var(--text-soft)', fontSize: 13 }}>{r.user_email}</span> },
@@ -91,7 +91,7 @@ export default function AuditPage() {
             return (
               <div key={a} onClick={() => setActionFilter(active ? '' : a)} style={{
                 background: active ? m.bg : 'var(--surface)', border: `1px solid ${active ? m.color : 'var(--border)'}`,
-                borderLeft: `4px solid ${m.color}`, borderRadius: 10, padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
+                borderLeft: `4px solid ${m.color}`, borderRadius: 'var(--r-lg)', padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
               }}>
                 <div style={{ fontSize: 24, fontWeight: 900, color: m.color }}>{actionCounts[a] || 0}</div>
                 <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2, textTransform: 'capitalize' }}>{a}d</div>
@@ -103,9 +103,9 @@ export default function AuditPage() {
         {/* Search + filter */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search by entity or user..."
-            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
+            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
           <select value={actionFilter} onChange={(e) => { setActionFilter(e.target.value); setPage(1); }}
-            style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '8px 12px', fontSize: 13, cursor: 'pointer' }}>
+            style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, cursor: 'pointer' }}>
             <option value="">All actions</option>
             <option value="create">Create</option>
             <option value="update">Update</option>
@@ -115,7 +115,7 @@ export default function AuditPage() {
 
         {/* Timeline view for recent items */}
         {!loading && items.length > 0 && (
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, marginBottom: 16, overflow: 'hidden' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', marginBottom: 16, overflow: 'hidden' }}>
             <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ color: 'var(--text)', fontSize: 13, fontWeight: 700 }}>Recent Activity</span>
               <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>Latest {Math.min(items.length, 8)} entries</span>
@@ -145,7 +145,7 @@ export default function AuditPage() {
         <Pagination page={page} pages={pages} total={total} perPage={perPage} onPageChange={setPage} onPerPageChange={setPerPage} />
 
         {/* Tamper-evident chain verification */}
-        <div style={{ marginTop: 28, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 20 }}>
+        <div style={{ marginTop: 28, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <div>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}><EmojiIcon glyph="🔗" /> Tamper-Evident Chain Verification</h3>
@@ -154,20 +154,20 @@ export default function AuditPage() {
               </p>
             </div>
             <button onClick={verifyChain} disabled={verifying}
-              style={{ padding: '8px 18px', borderRadius: 6, border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600, fontSize: 13, opacity: verifying ? 0.6 : 1 }}>
+              style={{ padding: '8px 18px', borderRadius: 'var(--r-sm)', border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontWeight: 600, fontSize: 13, opacity: verifying ? 0.6 : 1 }}>
               {verifying ? '⟳ Verifying…' : <><EmojiIcon glyph="🔍" />{" Verify Chain"}</>}
             </button>
           </div>
 
           {chainResult && (
             <div style={{
-              padding: '14px 16px', borderRadius: 8,
+              padding: '14px 16px', borderRadius: 'var(--r-md)',
               background: chainResult.valid ? '#22c55e11' : '#ef444411',
               border: `1px solid ${chainResult.valid ? '#22c55e44' : '#ef444444'}`,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                 <span style={{ fontSize: 20 }}>{chainResult.valid ? <><EmojiIcon glyph="✅" /></> : <><EmojiIcon glyph="⚠️" /></>}</span>
-                <span style={{ fontWeight: 700, fontSize: 15, color: chainResult.valid ? '#22c55e' : '#ef4444' }}>
+                <span style={{ fontWeight: 700, fontSize: 15, color: chainResult.valid ? 'var(--ok-text)' : 'var(--bad-text)' }}>
                   {chainResult.valid ? 'Chain Intact' : 'Tampering Detected'}
                 </span>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
@@ -177,9 +177,9 @@ export default function AuditPage() {
               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{chainResult.message}</div>
               {chainResult.tampered_entries?.length > 0 && (
                 <div style={{ marginTop: 12 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#ef4444', marginBottom: 6 }}>TAMPERED ENTRIES:</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--bad-text)', marginBottom: 6 }}>TAMPERED ENTRIES:</div>
                   {chainResult.tampered_entries.map((e: any) => (
-                    <div key={e.id} style={{ fontSize: 11, fontFamily: 'monospace', color: '#ef4444', marginBottom: 4 }}>
+                    <div key={e.id} style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--bad-text)', marginBottom: 4 }}>
                       Entry #{e.id} ({e.timestamp.slice(0, 19)}) — {e.entity_type}<br/>
                       Expected: {e.expected_hash}<br/>
                       Stored:&nbsp;&nbsp; {e.stored_hash}

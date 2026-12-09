@@ -65,13 +65,13 @@ export default function UsersPage() {
     catch (err: any) { toast.error(err.response?.data?.detail || 'Delete failed'); } finally { setSaving(false); }
   }
 
-  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
+  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
   const lbl = { color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 as const, display: 'block' as const, marginBottom: 4 };
 
   const columns: Column<User>[] = [
     { key: 'full_name', header: 'Name', render: (r) => (
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ width: 32, height: 32, borderRadius: '50%', background: ROLE_META[r.role]?.bg || '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: ROLE_META[r.role]?.color || '#64748b', fontWeight: 700, fontSize: 13, flexShrink: 0 }}>
+        <div style={{ width: 32, height: 32, borderRadius: '50%', background: ROLE_META[r.role]?.bg || 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: ROLE_META[r.role]?.color || '#64748b', fontWeight: 700, fontSize: 13, flexShrink: 0 }}>
           {initials(r.full_name)}
         </div>
         <span style={{ fontWeight: 600, color: 'var(--text)' }}>{r.full_name}</span>
@@ -80,7 +80,7 @@ export default function UsersPage() {
     { key: 'email', header: 'Email', render: (r) => <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{r.email}</span> },
     { key: 'role', header: 'Role', render: (r) => <RoleBadge role={r.role} /> },
     { key: 'is_active', header: 'Status', render: (r) => (
-      <span style={{ background: r.is_active ? '#dcfce7' : '#fee2e2', color: r.is_active ? '#16a34a' : '#dc2626', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4 }}>
+      <span style={{ background: r.is_active ? 'var(--ok-bg)' : 'var(--bad-bg)', color: r.is_active ? 'var(--ok-text)' : 'var(--bad-text)', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}>
         {r.is_active ? '● Active' : '○ Inactive'}
       </span>
     )},
@@ -97,14 +97,14 @@ export default function UsersPage() {
             <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '4px 0 0' }}>{total} total · {activeCount} active</p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <div style={{ display: 'flex', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+            <div style={{ display: 'flex', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', overflow: 'hidden' }}>
               {(['cards', 'table'] as const).map(m => (
-                <button key={m} onClick={() => setViewMode(m)} style={{ background: viewMode === m ? 'var(--accent)' : 'transparent', border: 'none', color: viewMode === m ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: viewMode === m ? 700 : 400 }}>
+                <button key={m} onClick={() => setViewMode(m)} style={{ background: viewMode === m ? 'var(--accent-fill)' : 'transparent', border: 'none', color: viewMode === m ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: viewMode === m ? 700 : 400 }}>
                   {m === 'cards' ? '⊞ Cards' : '☰ Table'}
                 </button>
               ))}
             </div>
-            <button onClick={openCreate} style={{ background: 'var(--accent)', border: 'none', borderRadius: 8, color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New User</button>
+            <button onClick={openCreate} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New User</button>
           </div>
         </div>
       </div>
@@ -118,7 +118,7 @@ export default function UsersPage() {
             return (
               <div key={r} onClick={() => setRoleFilter(active ? '' : r)} style={{
                 background: active ? m.bg : 'var(--surface)', border: `1px solid ${active ? m.color : 'var(--border)'}`,
-                borderLeft: `4px solid ${m.color}`, borderRadius: 10, padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
+                borderLeft: `4px solid ${m.color}`, borderRadius: 'var(--r-lg)', padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
               }}>
                 <div style={{ fontSize: 20, fontWeight: 900, color: m.color }}>{roleCounts[r] || 0}</div>
                 <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2, textTransform: 'capitalize' }}>{r}</div>
@@ -130,8 +130,8 @@ export default function UsersPage() {
         {/* Search */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search users..."
-            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
-          {roleFilter && <button onClick={() => setRoleFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear filter ✕</button>}
+            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
+          {roleFilter && <button onClick={() => setRoleFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear filter ✕</button>}
         </div>
 
         {viewMode === 'table' ? (
@@ -144,7 +144,7 @@ export default function UsersPage() {
             {loading ? <div style={{ color: 'var(--text-muted)', padding: 20 }}>Loading...</div> : filtered.map(u => {
               const rm = ROLE_META[u.role] || { color: '#64748b', bg: '#f1f5f9' };
               return (
-                <div key={u.id} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div key={u.id} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <div style={{ width: 44, height: 44, borderRadius: '50%', background: rm.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: rm.color, fontWeight: 800, fontSize: 18, flexShrink: 0 }}>
                       {initials(u.full_name)}
@@ -156,14 +156,14 @@ export default function UsersPage() {
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <RoleBadge role={u.role} />
-                    <span style={{ background: u.is_active ? '#dcfce7' : '#fee2e2', color: u.is_active ? '#16a34a' : '#dc2626', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4 }}>
+                    <span style={{ background: u.is_active ? 'var(--ok-bg)' : 'var(--bad-bg)', color: u.is_active ? 'var(--ok-text)' : 'var(--bad-text)', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}>
                       {u.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Joined {formatDate(u.created_at)}</div>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    <button onClick={() => openEdit(u)} style={{ flex: 1, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '6px 0', cursor: 'pointer', fontSize: 12 }}>Edit</button>
-                    <button onClick={() => setDeleting(u)} style={{ background: '#fee2e2', border: 'none', borderRadius: 6, color: '#dc2626', padding: '6px 10px', cursor: 'pointer', fontSize: 12 }}>Delete</button>
+                    <button onClick={() => openEdit(u)} style={{ flex: 1, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '6px 0', cursor: 'pointer', fontSize: 12 }}>Edit</button>
+                    <button onClick={() => setDeleting(u)} style={{ background: 'var(--bad-bg)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--bad-text)', padding: '6px 10px', cursor: 'pointer', fontSize: 12 }}>Delete</button>
                   </div>
                 </div>
               );

@@ -19,13 +19,13 @@ export default function SubcategoryBrowser({ categories, activeCategory, activeS
   })
 
   return (
-    <div style={{ width: 240, flexShrink: 0, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 16 }}>
+    <div style={{ width: 240, flexShrink: 0, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: 16 }}>
       <div style={{ color: 'var(--text)', fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', padding: '0 0 12px', marginBottom: 12, borderBottom: '1px solid var(--border)' }}>
         Browse Categories
       </div>
       {/* All protocols */}
       <button onClick={() => { onSelectCategory(''); onSelectSubcategory('') }}
-        style={{ width: '100%', textAlign: 'left', background: !activeCategory ? 'var(--accent-light)' : 'transparent', border: !activeCategory ? '1px solid var(--accent)' : '1px solid transparent', borderRadius: 8, padding: '10px 12px', color: 'var(--text)', fontSize: 14, cursor: 'pointer', marginBottom: 8, fontWeight: 500 }}>
+        style={{ width: '100%', textAlign: 'left', background: !activeCategory ? 'var(--accent-light)' : 'transparent', border: !activeCategory ? '1px solid var(--accent)' : '1px solid transparent', borderRadius: 'var(--r-md)', padding: '10px 12px', color: 'var(--text)', fontSize: 14, cursor: 'pointer', marginBottom: 8, fontWeight: 500 }}>
         <EmojiIcon glyph="🧫" /> All Protocols
       </button>
       {categories.map(cat => {
@@ -42,7 +42,7 @@ export default function SubcategoryBrowser({ categories, activeCategory, activeS
               <button onClick={() => { onSelectCategory(isCatActive ? '' : cat.id); onSelectSubcategory('') }}
                 style={{
                   flex: 1, textAlign: 'left', background: isCatActive && !activeSubcategory ? 'var(--surface-hover)' : 'transparent',
-                  border: 'none', borderRadius: 8, padding: '8px 10px', cursor: 'pointer',
+                  border: 'none', borderRadius: 'var(--r-md)', padding: '8px 10px', cursor: 'pointer',
                   color: 'var(--text)', fontSize: 14, fontWeight: isCatActive ? 600 : 500,
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 }}>
@@ -57,7 +57,7 @@ export default function SubcategoryBrowser({ categories, activeCategory, activeS
                     onClick={() => { onSelectCategory(cat.id); onSelectSubcategory(sub.id) }}
                     style={{
                       width: '100%', textAlign: 'left', background: activeSubcategory === sub.id ? 'var(--accent-light)' : 'transparent',
-                      border: 'none', borderRadius: 6, padding: '6px 10px', cursor: 'pointer',
+                      border: 'none', borderRadius: 'var(--r-sm)', padding: '6px 10px', cursor: 'pointer',
                       color: activeSubcategory === sub.id ? 'var(--accent)' : 'var(--text-soft)', fontSize: 13, fontWeight: activeSubcategory === sub.id ? 600 : 400,
                       display: 'flex', justifyContent: 'space-between', marginBottom: 2,
                     }}>

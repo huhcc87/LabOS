@@ -123,7 +123,7 @@ export default function ReviewerFeedbackPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                   <span style={{
                     padding: '3px 8px',
-                    borderRadius: 6,
+                    borderRadius: 'var(--r-sm)',
                     fontSize: 10,
                     fontWeight: 600,
                     background: review.status === 'funded' ? 'rgba(34, 197, 94, 0.15)' :
@@ -166,7 +166,7 @@ export default function ReviewerFeedbackPage() {
                     {selectedReview.grantId} | Reviewed: {new Date(selectedReview.reviewDate).toLocaleDateString()}
                   </div>
                 </div>
-                <div style={{ textAlign: 'center', padding: '12px 20px', background: 'var(--surface2)', borderRadius: 12 }}>
+                <div style={{ textAlign: 'center', padding: '12px 20px', background: 'var(--surface2)', borderRadius: 'var(--r-xl)' }}>
                   <div style={{ fontSize: 32, fontWeight: 800, color: getScoreColor(Math.floor(selectedReview.overallScore / 10)) }}>
                     {selectedReview.overallScore}
                   </div>
@@ -182,7 +182,7 @@ export default function ReviewerFeedbackPage() {
               {/* Criteria Scores */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12 }}>
                 {Object.entries(selectedReview.criteriaScores).map(([key, score]) => (
-                  <div key={key} style={{ textAlign: 'center', padding: 12, background: 'var(--surface2)', borderRadius: 8 }}>
+                  <div key={key} style={{ textAlign: 'center', padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
                     <div style={{ fontSize: 24, fontWeight: 700, color: getScoreColor(score) }}>{score}</div>
                     <div style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'capitalize' }}>{key}</div>
                   </div>
@@ -207,25 +207,25 @@ export default function ReviewerFeedbackPage() {
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Total Comments</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: 28, fontWeight: 700, color: '#22c55e' }}>{progressStats.addressed}</div>
+                  <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--ok-text)' }}>{progressStats.addressed}</div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Addressed</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: 28, fontWeight: 700, color: '#f59e0b' }}>{progressStats.pending}</div>
+                  <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--warn-text)' }}>{progressStats.pending}</div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Pending</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: 28, fontWeight: 700, color: '#ef4444' }}>{progressStats.major}</div>
+                  <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--bad-text)' }}>{progressStats.major}</div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Major Concerns</div>
                 </div>
               </div>
               <div style={{ marginTop: 16 }}>
-                <div style={{ height: 8, background: 'var(--bg)', borderRadius: 4 }}>
+                <div style={{ height: 8, background: 'var(--bg)', borderRadius: 'var(--r-xs)' }}>
                   <div style={{
                     height: '100%',
                     width: `${(progressStats.addressed / progressStats.total) * 100}%`,
                     background: 'linear-gradient(90deg, #22c55e, #4ade80)',
-                    borderRadius: 4,
+                    borderRadius: 'var(--r-xs)',
                     transition: 'width 0.3s ease',
                   }} />
                 </div>
@@ -266,7 +266,7 @@ export default function ReviewerFeedbackPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <span style={{
                         padding: '3px 8px',
-                        borderRadius: 4,
+                        borderRadius: 'var(--r-xs)',
                         fontSize: 10,
                         fontWeight: 600,
                         background: comment.severity === 'major' ? 'rgba(239, 68, 68, 0.15)' :
@@ -282,7 +282,7 @@ export default function ReviewerFeedbackPage() {
                     </div>
                     <span style={{
                       padding: '3px 8px',
-                      borderRadius: 4,
+                      borderRadius: 'var(--r-xs)',
                       fontSize: 10,
                       fontWeight: 600,
                       background: comment.status === 'addressed' ? 'rgba(34, 197, 94, 0.15)' :
@@ -300,7 +300,7 @@ export default function ReviewerFeedbackPage() {
 
                   {/* Response Section */}
                   {comment.response ? (
-                    <div style={{ background: 'var(--surface2)', padding: 12, borderRadius: 8 }}>
+                    <div style={{ background: 'var(--surface2)', padding: 12, borderRadius: 'var(--r-md)' }}>
                       <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--accent)', marginBottom: 8 }}>YOUR RESPONSE:</div>
                       <p style={{ fontSize: 13, color: 'var(--text-soft)', lineHeight: 1.6, margin: 0 }}>
                         {comment.response}

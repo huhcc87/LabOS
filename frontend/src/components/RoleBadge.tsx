@@ -23,7 +23,7 @@ export function RoleBadge({ role }: { role: UserRole }) {
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 4,
-      padding: '2px 8px', borderRadius: 12,
+      padding: '2px 8px', borderRadius: 'var(--r-xl)',
       fontSize: 11, fontWeight: 600,
       background: `${color}22`, color, border: `1px solid ${color}44`,
     }}>

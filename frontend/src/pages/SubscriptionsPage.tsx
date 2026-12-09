@@ -145,7 +145,7 @@ export default function SubscriptionsPage() {
           const p = PLANS[id];
           return (
             <div key={id} className="card" style={{ padding: 20, border: id === 'pro' ? '2px solid var(--accent)' : undefined, position: 'relative' }}>
-              {id === 'pro' && <span style={{ position: 'absolute', top: -11, left: 16, background: 'var(--accent)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '2px 10px', borderRadius: 999 }}>Most popular</span>}
+              {id === 'pro' && <span style={{ position: 'absolute', top: -11, left: 16, background: 'var(--accent-fill)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '2px 10px', borderRadius: 999 }}>Most popular</span>}
               <h2 style={{ margin: 0, fontSize: 18 }}>{p.name}</h2>
               <div style={{ margin: '6px 0 12px' }}><span style={{ fontSize: 32, fontWeight: 800 }}>{p.custom ? 'Custom' : `$${p.price}`}</span><span style={{ color: 'var(--text-muted)' }}>{p.custom ? ' price per customer' : ' / lab / month'}</span></div>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.8 }}>{p.features.map(f => <li key={f}>{f}</li>)}</ul>
@@ -284,7 +284,7 @@ function PaymentsRow({ row, token }: { row: Row; token: string }) {
   const [notes, setNotes] = useState('');
   const [renew, setRenew] = useState(!!row.plan);
   const [busy, setBusy] = useState(false);
-  const box: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
+  const box: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
 
   const submit = async () => {
     setBusy(true);
@@ -346,7 +346,7 @@ function Reports({ token }: { token: string }) {
       <div role="img" aria-label={`Monthly revenue, highest ${money(max)}`} style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 120, margin: '12px 0 4px' }}>
         {r.months.map((m, i) => (
           <div key={i} style={{ flex: 1, textAlign: 'center', fontSize: 10, color: 'var(--text-muted)' }} title={`${m.label}: ${money(m.revenue)}`}>
-            <div style={{ height: Math.max(2, Math.round((m.revenue / max) * 90)), background: 'var(--accent)', borderRadius: 3, margin: '0 auto', width: '70%' }} />
+            <div style={{ height: Math.max(2, Math.round((m.revenue / max) * 90)), background: 'var(--accent-fill)', borderRadius: 3, margin: '0 auto', width: '70%' }} />
             {m.label}
           </div>
         ))}
@@ -410,7 +410,7 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
   // Per hub: follow the plan, or switch it on / off for this lab only.
   const [hubSwitch, setHubSwitch] = useState<Record<string, 'plan' | 'on' | 'off'>>(
     () => Object.fromEntries(HUBS.map(h => [h, row.extra_hubs.includes(h) ? 'on' : row.blocked_hubs.includes(h) ? 'off' : 'plan'])));
-  const box: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
+  const box: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
 
   const submit = async () => {
     setBusy(true);
@@ -474,7 +474,7 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
             <input style={box} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} />
           </label>
         </div>
-        <fieldset style={{ margin: '12px 0 0', padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
+        <fieldset style={{ margin: '12px 0 0', padding: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-md)' }}>
           <legend style={{ fontSize: 12, fontWeight: 700, padding: '0 6px' }}>Hubs for this lab (the plan decides unless you switch one)</legend>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
             {HUBS.map(h => (

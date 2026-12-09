@@ -69,17 +69,17 @@ export default function GrantsPage() {
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#60a5fa' }}>
           <span className="metric-label">In Progress</span>
-          <div className="metric-value" style={{ color: '#60a5fa' }}>{stats.inProgress}</div>
+          <div className="metric-value" style={{ color: 'var(--info-text)' }}>{stats.inProgress}</div>
           <div className="metric-sub">Being written</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#fbbf24' }}>
           <span className="metric-label">Submitted</span>
-          <div className="metric-value" style={{ color: '#fbbf24' }}>{stats.submitted}</div>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>{stats.submitted}</div>
           <div className="metric-sub">Awaiting decision</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#4ade80' }}>
           <span className="metric-label">Total Funded</span>
-          <div className="metric-value" style={{ color: '#4ade80' }}>${(stats.totalFunding / 1000000).toFixed(1)}M</div>
+          <div className="metric-value" style={{ color: 'var(--ok-text)' }}>${(stats.totalFunding / 1000000).toFixed(1)}M</div>
           <div className="metric-sub">{stats.funded} grants funded</div>
         </div>
       </div>
@@ -92,7 +92,7 @@ export default function GrantsPage() {
         <div style={{
           background: 'rgba(234, 179, 8, 0.1)',
           border: '1px solid rgba(234, 179, 8, 0.3)',
-          borderRadius: 12,
+          borderRadius: 'var(--r-xl)',
           padding: '16px 20px',
           marginBottom: 24,
           display: 'flex',
@@ -101,7 +101,7 @@ export default function GrantsPage() {
         }}>
           <span style={{ fontSize: 24 }}><EmojiIcon glyph="⏰" /></span>
           <div>
-            <div style={{ fontWeight: 600, color: '#fbbf24', marginBottom: 4 }}>Upcoming Deadlines</div>
+            <div style={{ fontWeight: 600, color: 'var(--warn-text)', marginBottom: 4 }}>Upcoming Deadlines</div>
             <div style={{ fontSize: 13, color: 'var(--text-soft)' }}>
               {grants.filter(g => {
                 const daysUntil = Math.ceil((new Date(g.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
@@ -142,7 +142,7 @@ export default function GrantsPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                 <span style={{
                   padding: '4px 10px',
-                  borderRadius: 6,
+                  borderRadius: 'var(--r-sm)',
                   fontSize: 11,
                   fontWeight: 600,
                   background: STATUS_COLORS[grant.status].bg,
@@ -173,7 +173,7 @@ export default function GrantsPage() {
                   <div style={{
                     height: '100%',
                     width: `${grant.progress}%`,
-                    background: grant.progress === 100 ? 'var(--success)' : 'var(--accent)',
+                    background: grant.progress === 100 ? 'var(--success)' : 'var(--accent-fill)',
                     borderRadius: 3,
                     transition: 'width 0.3s ease',
                   }} />

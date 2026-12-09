@@ -52,8 +52,8 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
         <span>{label}</span>
         <strong style={{ color: hot ? 'var(--bad-text)' : undefined }}>{used.toLocaleString()} / {limit === null ? 'Unlimited' : limit.toLocaleString()}</strong>
       </div>
-      <div role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} style={{ height: 8, borderRadius: 4, background: 'var(--surface2)', overflow: 'hidden' }}>
-        <div style={{ width: `${limit === null ? 4 : pct}%`, height: '100%', background: hot ? '#ef4444' : 'var(--accent)' }} />
+      <div role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} style={{ height: 8, borderRadius: 'var(--r-xs)', background: 'var(--surface2)', overflow: 'hidden' }}>
+        <div style={{ width: `${limit === null ? 4 : pct}%`, height: '100%', background: hot ? '#ef4444' : 'var(--accent-fill)' }} />
       </div>
     </div>
   );
@@ -188,7 +188,7 @@ function Branding() {
   if (!current) return null;
   const n = name ?? current.brand_name;
   const l = logo ?? current.logo_url;
-  const box: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
+  const box: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
 
   const submit = async () => {
     setBusy(true);
@@ -213,7 +213,7 @@ function Branding() {
   );
 }
 
-const boxStyle: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
+const boxStyle: React.CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
 
 /** Cancel or move to a cheaper plan when the paid period ends, after seeing what would change. */
 function ChangePlan({ current, pending, endsOn }: { current: PlanId; pending: { kind: string; plan: string | null } | null; endsOn: number | null }) {

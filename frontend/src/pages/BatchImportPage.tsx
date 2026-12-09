@@ -126,7 +126,7 @@ export default function BatchImportPage() {
         {step !== 'select' && (
           <button onClick={reset} style={{
             padding: '7px 16px',
-            borderRadius: 8,
+            borderRadius: 'var(--r-md)',
             background: 'var(--surface2)',
             color: 'var(--text)',
             border: '1px solid var(--border)',
@@ -151,7 +151,7 @@ export default function BatchImportPage() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: step === s ? 'var(--accent)' : ['select', 'upload', 'review', 'complete'].indexOf(step) > i ? 'var(--success)' : 'var(--surface2)',
+                background: step === s ? 'var(--accent-fill)' : ['select', 'upload', 'review', 'complete'].indexOf(step) > i ? 'var(--success)' : 'var(--surface2)',
                 color: step === s || ['select', 'upload', 'review', 'complete'].indexOf(step) > i ? '#fff' : 'var(--text-muted)',
                 fontWeight: 600,
                 fontSize: 14,
@@ -176,7 +176,7 @@ export default function BatchImportPage() {
                   style={{
                     padding: 20,
                     border: '1px solid var(--border)',
-                    borderRadius: 12,
+                    borderRadius: 'var(--r-xl)',
                     cursor: 'pointer',
                     background: 'var(--surface)',
                     transition: 'all 0.15s',
@@ -206,7 +206,7 @@ export default function BatchImportPage() {
               <button onClick={downloadTemplate} style={{
                 marginTop: 12,
                 padding: '6px 12px',
-                borderRadius: 6,
+                borderRadius: 'var(--r-sm)',
                 background: 'var(--surface2)',
                 color: 'var(--accent)',
                 border: '1px solid var(--border)',
@@ -221,11 +221,11 @@ export default function BatchImportPage() {
               {...getRootProps()}
               style={{
                 border: `2px dashed ${isDragActive ? 'var(--accent)' : 'var(--border)'}`,
-                borderRadius: 12,
+                borderRadius: 'var(--r-xl)',
                 padding: 60,
                 textAlign: 'center',
                 cursor: 'pointer',
-                background: isDragActive ? 'rgba(99, 102, 241, 0.1)' : 'var(--surface)',
+                background: isDragActive ? 'color-mix(in srgb, var(--accent) 10%, transparent)' : 'var(--surface)',
                 transition: 'all 0.15s',
               }}
             >
@@ -257,8 +257,8 @@ export default function BatchImportPage() {
                 disabled={importing || validCount === 0}
                 style={{
                   padding: '10px 24px',
-                  borderRadius: 8,
-                  background: validCount > 0 ? 'var(--accent)' : 'var(--surface2)',
+                  borderRadius: 'var(--r-md)',
+                  background: validCount > 0 ? 'var(--accent-fill)' : 'var(--surface2)',
                   color: validCount > 0 ? '#fff' : 'var(--text-muted)',
                   border: 'none',
                   cursor: validCount > 0 ? 'pointer' : 'not-allowed',
@@ -270,7 +270,7 @@ export default function BatchImportPage() {
               </button>
             </div>
 
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', overflow: 'hidden' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ background: 'var(--surface2)' }}>
@@ -288,11 +288,11 @@ export default function BatchImportPage() {
                         <span style={{
                           display: 'inline-block',
                           padding: '3px 10px',
-                          borderRadius: 12,
+                          borderRadius: 'var(--r-xl)',
                           fontSize: 12,
                           fontWeight: 600,
                           background: r.status === 'valid' ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                          color: r.status === 'valid' ? '#22c55e' : '#ef4444',
+                          color: r.status === 'valid' ? 'var(--ok-text)' : 'var(--bad-text)',
                         }}>{r.status}</span>
                       </td>
                       <td style={{ padding: '10px 16px', fontSize: 12, fontFamily: 'monospace' }}>
@@ -325,8 +325,8 @@ export default function BatchImportPage() {
             <button onClick={reset} style={{
               marginTop: 24,
               padding: '10px 24px',
-              borderRadius: 8,
-              background: 'var(--accent)',
+              borderRadius: 'var(--r-md)',
+              background: 'var(--accent-fill)',
               color: '#fff',
               border: 'none',
               cursor: 'pointer',

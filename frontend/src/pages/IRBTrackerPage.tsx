@@ -101,22 +101,22 @@ export default function IRBTrackerPage() {
       <div className="metrics-grid">
         <div className="metric-card">
           <span className="metric-label">Active Protocols</span>
-          <div className="metric-value" style={{ color: '#22c55e' }}>{activeCount}</div>
+          <div className="metric-value" style={{ color: 'var(--ok-text)' }}>{activeCount}</div>
           <div className="metric-sub">Currently approved</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">Pending Review</span>
-          <div className="metric-value" style={{ color: '#f59e0b' }}>{pendingCount}</div>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>{pendingCount}</div>
           <div className="metric-sub">Awaiting approval</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#ef4444' }}>
           <span className="metric-label">Expiring Soon</span>
-          <div className="metric-value" style={{ color: '#ef4444' }}>{expiringCount}</div>
+          <div className="metric-value" style={{ color: 'var(--bad-text)' }}>{expiringCount}</div>
           <div className="metric-sub">Within 60 days</div>
         </div>
-        <div className="metric-card" style={{ borderLeftColor: '#6366f1' }}>
+        <div className="metric-card" style={{ borderLeftColor: 'var(--accent)' }}>
           <span className="metric-label">Total Protocols</span>
-          <div className="metric-value" style={{ color: '#6366f1' }}>{protocols.length}</div>
+          <div className="metric-value" style={{ color: 'var(--accent)' }}>{protocols.length}</div>
           <div className="metric-sub">All time</div>
         </div>
       </div>
@@ -127,7 +127,7 @@ export default function IRBTrackerPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={{ fontSize: 24 }}><EmojiIcon glyph="⚠️" /></span>
             <div>
-              <div style={{ fontWeight: 600, color: '#ef4444' }}>Protocol Renewal Required</div>
+              <div style={{ fontWeight: 600, color: 'var(--bad-text)' }}>Protocol Renewal Required</div>
               <div style={{ fontSize: 13, color: 'var(--text-soft)' }}>
                 {expiringCount} protocol(s) will expire within 60 days. Submit continuing review applications.
               </div>
@@ -199,11 +199,11 @@ export default function IRBTrackerPage() {
                     <td style={{ padding: '14px 16px' }}>
                       <span style={{
                         padding: '4px 10px',
-                        borderRadius: 6,
+                        borderRadius: 'var(--r-sm)',
                         fontSize: 11,
                         fontWeight: 600,
-                        background: protocol.type === 'irb' ? 'rgba(99, 102, 241, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-                        color: protocol.type === 'irb' ? '#6366f1' : '#10b981',
+                        background: protocol.type === 'irb' ? 'color-mix(in srgb, var(--accent) 15%, transparent)' : 'rgba(16, 185, 129, 0.15)',
+                        color: protocol.type === 'irb' ? 'var(--accent)' : 'var(--ok-text)',
                         textTransform: 'uppercase',
                       }}>
                         {protocol.type}
@@ -212,7 +212,7 @@ export default function IRBTrackerPage() {
                     <td style={{ padding: '14px 16px' }}>
                       <span style={{
                         padding: '4px 10px',
-                        borderRadius: 6,
+                        borderRadius: 'var(--r-sm)',
                         fontSize: 11,
                         fontWeight: 600,
                         background: `${getStatusColor(protocol.status)}20`,
@@ -229,7 +229,7 @@ export default function IRBTrackerPage() {
                           {daysLeft !== null && daysLeft > 0 && (
                             <div style={{
                               fontSize: 11,
-                              color: isExpiring ? '#ef4444' : 'var(--text-muted)',
+                              color: isExpiring ? 'var(--bad-text)' : 'var(--text-muted)',
                               fontWeight: isExpiring ? 600 : 400,
                             }}>
                               {daysLeft} days left
@@ -247,7 +247,7 @@ export default function IRBTrackerPage() {
                             <span key={grant} style={{
                               padding: '2px 8px',
                               background: 'var(--surface2)',
-                              borderRadius: 4,
+                              borderRadius: 'var(--r-xs)',
                               fontSize: 10,
                               fontWeight: 500,
                             }}>
@@ -281,11 +281,11 @@ export default function IRBTrackerPage() {
               <div>
                 <span style={{
                   padding: '4px 10px',
-                  borderRadius: 6,
+                  borderRadius: 'var(--r-sm)',
                   fontSize: 11,
                   fontWeight: 600,
-                  background: selectedProtocol.type === 'irb' ? 'rgba(99, 102, 241, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-                  color: selectedProtocol.type === 'irb' ? '#6366f1' : '#10b981',
+                  background: selectedProtocol.type === 'irb' ? 'color-mix(in srgb, var(--accent) 15%, transparent)' : 'rgba(16, 185, 129, 0.15)',
+                  color: selectedProtocol.type === 'irb' ? 'var(--accent)' : 'var(--ok-text)',
                   textTransform: 'uppercase',
                 }}>
                   {selectedProtocol.type}
@@ -302,7 +302,7 @@ export default function IRBTrackerPage() {
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Status</div>
                 <span style={{
                   padding: '4px 10px',
-                  borderRadius: 6,
+                  borderRadius: 'var(--r-sm)',
                   fontSize: 11,
                   fontWeight: 600,
                   background: `${getStatusColor(selectedProtocol.status)}20`,
@@ -343,7 +343,7 @@ export default function IRBTrackerPage() {
 
             {/* Next Action */}
             {selectedProtocol.nextAction && (
-              <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 8, marginBottom: 16 }}>
+              <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)', marginBottom: 16 }}>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Next Required Action</div>
                 <div style={{ fontSize: 13, fontWeight: 600 }}>{selectedProtocol.nextAction}</div>
                 <div style={{ fontSize: 12, color: 'var(--accent)' }}>
@@ -361,7 +361,7 @@ export default function IRBTrackerPage() {
                     <span key={grant} style={{
                       padding: '6px 12px',
                       background: 'var(--accent-light)',
-                      borderRadius: 6,
+                      borderRadius: 'var(--r-sm)',
                       fontSize: 12,
                       fontWeight: 500,
                       color: 'var(--accent)',
@@ -381,22 +381,22 @@ export default function IRBTrackerPage() {
               {protocolAmendments.length > 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {protocolAmendments.map(amendment => (
-                    <div key={amendment.id} style={{ padding: 10, background: 'var(--surface2)', borderRadius: 6 }}>
+                    <div key={amendment.id} style={{ padding: 10, background: 'var(--surface2)', borderRadius: 'var(--r-sm)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                         <span style={{
                           padding: '2px 6px',
-                          borderRadius: 4,
+                          borderRadius: 'var(--r-xs)',
                           fontSize: 10,
                           fontWeight: 600,
-                          background: 'rgba(99, 102, 241, 0.15)',
-                          color: '#6366f1',
+                          background: 'color-mix(in srgb, var(--accent) 15%, transparent)',
+                          color: 'var(--accent)',
                           textTransform: 'capitalize',
                         }}>
                           {amendment.type}
                         </span>
                         <span style={{
                           padding: '2px 6px',
-                          borderRadius: 4,
+                          borderRadius: 'var(--r-xs)',
                           fontSize: 10,
                           fontWeight: 600,
                           background: `${getStatusColor(amendment.status)}20`,

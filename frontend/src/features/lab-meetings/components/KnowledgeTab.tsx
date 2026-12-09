@@ -11,7 +11,7 @@ export interface MeetingSource { id: string; title: string; minutes: string }
 
 const CATEGORIES = ['Protocols', 'Troubleshooting', 'Analysis', 'Equipment', 'Other']
 const errText = (e: unknown) => (e as { data?: string; message?: string })?.data ?? (e as Error)?.message ?? 'Something went wrong.'
-const field: React.CSSProperties = { padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, width: '100%', boxSizing: 'border-box' }
+const field: React.CSSProperties = { padding: '8px 12px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, width: '100%', boxSizing: 'border-box' }
 const tagList = (t?: string) => (t ?? '').split(',').map((x) => x.trim()).filter(Boolean)
 const EMPTY = { id: undefined as string | undefined, title: '', category: 'Protocols', content: '', tags: '', meeting_id: undefined as string | undefined }
 
@@ -118,7 +118,7 @@ export default function KnowledgeTab({ meetings }: { meetings: MeetingSource[] }
               <h3 style={{ margin: '0 0 6px', fontSize: 16 }}>{a.title}</h3>
               <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{expanded ? a.content : `${a.content.slice(0, 140)}${a.content.length > 140 ? '…' : ''}`}</p>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-                {tagList(a.tags).map((t) => <span key={t} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>#{t}</span>)}
+                {tagList(a.tags).map((t) => <span key={t} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 'var(--r-lg)', background: 'var(--surface2)', color: 'var(--text-muted)' }}>#{t}</span>)}
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--text-muted)' }}>
                 <span>{a.created_by_name ? `By ${a.created_by_name}` : ''}</span>

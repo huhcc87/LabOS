@@ -54,7 +54,7 @@ export default function ProtocolAIHelper({ protocol, onInsert }: Props) {
               key={action.id}
               onClick={() => { setSelectedAction(action); setResult('') }}
               style={{
-                padding: '10px 8px', borderRadius: 8, border: `1px solid ${selectedAction.id === action.id ? 'var(--accent)' : 'var(--border)'}`,
+                padding: '10px 8px', borderRadius: 'var(--r-md)', border: `1px solid ${selectedAction.id === action.id ? 'var(--accent)' : 'var(--border)'}`,
                 background: selectedAction.id === action.id ? 'var(--accent-light, rgba(37,99,235,0.12))' : 'var(--surface)',
                 color: selectedAction.id === action.id ? 'var(--accent)' : 'var(--text)',
                 cursor: 'pointer', textAlign: 'left', fontSize: 12,
@@ -68,7 +68,7 @@ export default function ProtocolAIHelper({ protocol, onInsert }: Props) {
       </div>
 
       {/* Description */}
-      <div style={{ padding: '10px 14px', background: 'var(--surface2)', borderRadius: 8, borderLeft: '3px solid var(--accent)' }}>
+      <div style={{ padding: '10px 14px', background: 'var(--surface2)', borderRadius: 'var(--r-md)', borderLeft: '3px solid var(--accent)' }}>
         <div style={{ color: 'var(--text)', fontSize: 13 }}>{selectedAction.description}</div>
       </div>
 
@@ -81,7 +81,7 @@ export default function ProtocolAIHelper({ protocol, onInsert }: Props) {
           rows={4}
           style={{
             width: '100%', padding: 12, background: 'var(--surface)', border: '1px solid var(--border)',
-            borderRadius: 8, color: 'var(--text)', fontSize: 13, resize: 'vertical', fontFamily: 'inherit',
+            borderRadius: 'var(--r-md)', color: 'var(--text)', fontSize: 13, resize: 'vertical', fontFamily: 'inherit',
             boxSizing: 'border-box',
           }}
         />
@@ -92,7 +92,7 @@ export default function ProtocolAIHelper({ protocol, onInsert }: Props) {
         disabled={loading}
         style={{
           padding: '11px 20px', background: loading ? 'var(--surface2)' : '#6d28d9',
-          color: loading ? 'var(--text-muted)' : '#fff', border: 'none', borderRadius: 8,
+          color: loading ? 'var(--text-muted)' : '#fff', border: 'none', borderRadius: 'var(--r-md)',
           cursor: loading ? 'default' : 'pointer', fontSize: 14, fontWeight: 600,
         }}
       >
@@ -104,7 +104,7 @@ export default function ProtocolAIHelper({ protocol, onInsert }: Props) {
         <div style={{ flex: 1 }}>
           <div style={{
             padding: 14, background: 'var(--surface)', border: '1px solid var(--border)',
-            borderRadius: 8, fontSize: 13, color: 'var(--text)', whiteSpace: 'pre-line', lineHeight: 1.6,
+            borderRadius: 'var(--r-md)', fontSize: 13, color: 'var(--text)', whiteSpace: 'pre-line', lineHeight: 1.6,
           }}>
             {result}
           </div>
@@ -112,7 +112,7 @@ export default function ProtocolAIHelper({ protocol, onInsert }: Props) {
             <button
               onClick={() => onInsert(result)}
               style={{
-                marginTop: 8, padding: '8px 14px', background: 'var(--accent)', color: '#fff',
+                marginTop: 8, padding: '8px 14px', background: 'var(--accent-fill)', color: '#fff',
                 border: 'none', borderRadius: 7, cursor: 'pointer', fontSize: 12, fontWeight: 600,
               }}
             >
@@ -123,7 +123,7 @@ export default function ProtocolAIHelper({ protocol, onInsert }: Props) {
       )}
 
       {/* API key notice */}
-      <div style={{ padding: '10px 14px', background: 'var(--surface2)', borderRadius: 8, fontSize: 12, color: 'var(--text-muted)', display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+      <div style={{ padding: '10px 14px', background: 'var(--surface2)', borderRadius: 'var(--r-md)', fontSize: 12, color: 'var(--text-muted)', display: 'flex', gap: 8, alignItems: 'flex-start' }}>
         <span><EmojiIcon glyph="ℹ️" /></span>
         <span>Live AI features require an OpenAI API key. Configure in <strong>Settings → Integrations → AI Settings</strong>. All protocol data stays within your lab instance.</span>
       </div>

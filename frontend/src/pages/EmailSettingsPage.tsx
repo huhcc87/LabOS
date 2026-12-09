@@ -282,14 +282,14 @@ export default function EmailSettingsPage() {
                 { label: 'From Address', val: status.from_address },
                 { label: 'TLS', val: status.tls ? 'Enabled' : 'Disabled' },
               ].map(({ label, val }) => (
-                <div key={label} style={{ padding: '10px 14px', background: 'var(--bg-surface, rgba(0,0,0,.04))', borderRadius: 8 }}>
+                <div key={label} style={{ padding: '10px 14px', background: 'var(--bg-surface, rgba(0,0,0,.04))', borderRadius: 'var(--r-md)' }}>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>{label}</div>
                   <div style={{ fontSize: 14, fontWeight: 500 }}>{String(val)}</div>
                 </div>
               ))}
             </div>
 
-            <div style={{ marginTop: 16, padding: 14, background: 'rgba(99,102,241,.06)', borderRadius: 8, fontSize: 13 }}>
+            <div style={{ marginTop: 16, padding: 14, background: 'color-mix(in srgb, var(--accent) 6%, transparent)', borderRadius: 'var(--r-md)', fontSize: 13 }}>
               <strong>To configure SMTP</strong>, add these to your <code>backend/.env</code>:
               <pre style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--text-muted)', overflow: 'auto' }}>{`SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
@@ -315,7 +315,7 @@ SMTP_TLS=true`}</pre>
               value={testTo}
               onChange={e => setTestTo(e.target.value)}
               placeholder="you@example.com"
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}
             />
           </div>
           <div>
@@ -324,16 +324,16 @@ SMTP_TLS=true`}</pre>
               value={testMsg}
               onChange={e => setTestMsg(e.target.value)}
               rows={3}
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', resize: 'vertical' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', resize: 'vertical' }}
             />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <button onClick={sendTest} disabled={sending || !testTo}
-              style={{ padding: '8px 20px', borderRadius: 6, border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600, opacity: sending || !testTo ? 0.6 : 1 }}>
+              style={{ padding: '8px 20px', borderRadius: 'var(--r-sm)', border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontWeight: 600, opacity: sending || !testTo ? 0.6 : 1 }}>
               {sending ? 'Sending…' : 'Send Test Email'}
             </button>
             {result && (
-              <span style={{ fontSize: 13, color: result.ok ? '#22c55e' : '#ef4444' }}>
+              <span style={{ fontSize: 13, color: result.ok ? 'var(--ok-text)' : 'var(--bad-text)' }}>
                 {result.ok ? '✓' : '✕'} {result.msg}
               </span>
             )}
@@ -349,7 +349,7 @@ SMTP_TLS=true`}</pre>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <h3 style={{ margin: 0, fontSize: 16 }}>Email Templates</h3>
           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-            Use <code style={{ background: 'rgba(99,102,241,.12)', padding: '1px 5px', borderRadius: 4 }}>{'{{variable}}'}</code> placeholders
+            Use <code style={{ background: 'color-mix(in srgb, var(--accent) 12%, transparent)', padding: '1px 5px', borderRadius: 'var(--r-xs)' }}>{'{{variable}}'}</code> placeholders
           </span>
         </div>
 
@@ -362,9 +362,9 @@ SMTP_TLS=true`}</pre>
                 onClick={() => setSelectedTplId(t.id)}
                 style={{
                   display: 'flex', alignItems: 'flex-start', gap: 10, textAlign: 'left',
-                  padding: '10px 12px', borderRadius: 8, cursor: 'pointer',
+                  padding: '10px 12px', borderRadius: 'var(--r-md)', cursor: 'pointer',
                   border: '1px solid ' + (selectedTplId === t.id ? '#6366f1' : 'var(--border)'),
-                  background: selectedTplId === t.id ? 'rgba(99,102,241,.08)' : 'transparent',
+                  background: selectedTplId === t.id ? 'color-mix(in srgb, var(--accent) 8%, transparent)' : 'transparent',
                   color: 'var(--text)',
                 }}
               >
@@ -387,7 +387,7 @@ SMTP_TLS=true`}</pre>
                 type="text"
                 value={selectedTpl.subject}
                 onChange={e => updateTpl({ subject: e.target.value })}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', fontSize: 13 }}
+                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', fontSize: 13 }}
               />
             </div>
             <div>
@@ -396,7 +396,7 @@ SMTP_TLS=true`}</pre>
                 value={selectedTpl.body}
                 onChange={e => updateTpl({ body: e.target.value })}
                 rows={12}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', fontSize: 13, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', lineHeight: 1.55, resize: 'vertical' }}
+                style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', fontSize: 13, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', lineHeight: 1.55, resize: 'vertical' }}
               />
             </div>
 
@@ -419,8 +419,8 @@ SMTP_TLS=true`}</pre>
                       }
                     }}
                     style={{
-                      fontSize: 11, padding: '3px 8px', borderRadius: 12,
-                      border: '1px solid var(--border)', background: 'rgba(99,102,241,.08)',
+                      fontSize: 11, padding: '3px 8px', borderRadius: 'var(--r-xl)',
+                      border: '1px solid var(--border)', background: 'color-mix(in srgb, var(--accent) 8%, transparent)',
                       color: 'var(--text)', cursor: 'pointer', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
                     }}
                     title={`Insert {{${v}}}`}
@@ -430,10 +430,10 @@ SMTP_TLS=true`}</pre>
                 ))}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                {tplSaved && <span style={{ fontSize: 12, color: '#22c55e' }}>✓ Saved</span>}
+                {tplSaved && <span style={{ fontSize: 12, color: 'var(--ok-text)' }}>✓ Saved</span>}
                 <button
                   onClick={resetTpl}
-                  style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: 12 }}
+                  style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: 12 }}
                 >
                   Reset to default
                 </button>
@@ -443,7 +443,7 @@ SMTP_TLS=true`}</pre>
             {/* Preview */}
             <details style={{ marginTop: 4 }}>
               <summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--text-muted)' }}>Preview with sample values</summary>
-              <div style={{ marginTop: 10, padding: 14, background: 'rgba(99,102,241,.05)', borderRadius: 8, border: '1px solid var(--border)' }}>
+              <div style={{ marginTop: 10, padding: 14, background: 'color-mix(in srgb, var(--accent) 5%, transparent)', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Subject</div>
                 <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12 }}>{renderPreview(selectedTpl.subject, selectedTpl.variables)}</div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Body</div>
@@ -471,7 +471,7 @@ SMTP_TLS=true`}</pre>
             { icon: '📅', title: 'Task Reminders', desc: 'Scheduled — emails users before task due dates', status: 'active' },
             { icon: '🙋', title: 'Welcome Emails', desc: 'Triggered — sent when admins create new user accounts', status: 'active' },
           ].map(({ icon, title, desc, status: s }) => (
-            <div key={title} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 16px', borderRadius: 8, border: '1px solid var(--border)' }}>
+            <div key={title} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 16px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
               <span style={{ fontSize: 20 }}><EmojiIcon glyph={icon} /></span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{title}</div>
@@ -565,7 +565,7 @@ function NotificationPreferencesCard() {
             Choose how you want to be alerted for each event type — email, SMS, push, or in-app
           </p>
         </div>
-        {saved && <span style={{ fontSize: 12, color: '#22c55e', fontWeight: 600 }}>✓ Saved</span>}
+        {saved && <span style={{ fontSize: 12, color: 'var(--ok-text)', fontWeight: 600 }}>✓ Saved</span>}
       </div>
 
       {/* Phone number */}
@@ -579,16 +579,16 @@ function NotificationPreferencesCard() {
             value={phone}
             onChange={e => savePhone(e.target.value)}
             placeholder="+1 555 123 4567"
-            style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', fontSize: 13 }}
+            style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', fontSize: 13 }}
           />
         </div>
         <div>
           <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>SMS gateway</label>
           <div style={{
-            padding: '8px 12px', borderRadius: 6,
+            padding: '8px 12px', borderRadius: 'var(--r-sm)',
             background: smsConfigured ? 'rgba(34,197,94,0.08)' : 'rgba(234,179,8,0.08)',
             border: '1px solid ' + (smsConfigured ? 'rgba(34,197,94,0.3)' : 'rgba(234,179,8,0.3)'),
-            fontSize: 12, color: smsConfigured ? '#22c55e' : '#fbbf24', fontWeight: 600,
+            fontSize: 12, color: smsConfigured ? 'var(--ok-text)' : 'var(--warn-text)', fontWeight: 600,
           }}>
             {smsConfigured ? '● Twilio connected' : '○ Not configured — set TWILIO_SID / TWILIO_TOKEN in backend/.env'}
           </div>
@@ -596,7 +596,7 @@ function NotificationPreferencesCard() {
       </div>
 
       {/* Event matrix */}
-      <div style={{ overflow: 'auto', border: '1px solid var(--border)', borderRadius: 8 }}>
+      <div style={{ overflow: 'auto', border: '1px solid var(--border)', borderRadius: 'var(--r-md)' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
             <tr style={{ background: 'var(--surface2, rgba(0,0,0,0.04))' }}>
@@ -640,7 +640,7 @@ function NotificationPreferencesCard() {
         </table>
       </div>
 
-      <div style={{ marginTop: 12, padding: 12, background: 'rgba(99,102,241,0.06)', borderRadius: 8, fontSize: 12, lineHeight: 1.55 }}>
+      <div style={{ marginTop: 12, padding: 12, background: 'color-mix(in srgb, var(--accent) 6%, transparent)', borderRadius: 'var(--r-md)', fontSize: 12, lineHeight: 1.55 }}>
         <strong>Recommended setup</strong> — turn on SMS for <em>IoT sensor alerts</em> only. Email for everything else.
         That way you'll get woken up for a freezer failure, but not for a routine task reminder.
       </div>

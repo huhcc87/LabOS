@@ -8,7 +8,7 @@ import { errText } from '../../lib/errors';
 import { PRESETS, statusOf } from './InstrumentBooking';
 import EmojiIcon from '../../components/EmojiIcon';
 
-const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
+const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
 const lbl: React.CSSProperties = { fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 3 };
 const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginBottom: 10 };
 
@@ -173,8 +173,8 @@ export default function MaintenancePanel() {
                     <div style={{ fontWeight: 600, fontSize: 13 }}>{i.name}</div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{[i.location, i.model, i.serial_number && `S/N ${i.serial_number}`, i.next_calibration && `calibration due ${dayOnly(i.next_calibration)}`].filter(Boolean).join(' · ') || 'No details'}</div>
                   </div>
-                  {problems > 0 && <span style={{ fontSize: 11, color: '#b91c1c', fontWeight: 700 }}>{problems} open problem{problems > 1 ? 's' : ''}</span>}
-                  <span style={{ padding: '2px 9px', borderRadius: 12, fontSize: 11, fontWeight: 700, color: st.color, background: st.bg }}>{st.text}</span>
+                  {problems > 0 && <span style={{ fontSize: 11, color: 'var(--bad-text)', fontWeight: 700 }}>{problems} open problem{problems > 1 ? 's' : ''}</span>}
+                  <span style={{ padding: '2px 9px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 700, color: st.color, background: st.bg }}>{st.text}</span>
                   <button className="btn btn-secondary btn-sm" onClick={() => setForm({ customName: '', instrument: i._id, type: 'repair', category: 'mechanical', priority: 'normal', impact: 'not_working', code: '', note: '' })}>Report problem</button>
                 </div>
               );
@@ -248,7 +248,7 @@ export default function MaintenancePanel() {
                   {[m.location && `Where: ${m.location}`, `Reported ${stamp(m.created_at)} by ${m.reporter}`, m.priority && `Priority: ${m.priority}`, m.impact && `State: ${pretty(m.impact)}`, m.error_code && `Error ${m.error_code}`].filter(Boolean).join(' · ')}
                 </div>
               </div>
-              <span style={{ padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 700, color: st.color, background: st.bg }}>{st.text}</span>
+              <span style={{ padding: '3px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 700, color: st.color, background: st.bg }}>{st.text}</span>
               {data.can_handle && open(m.status) && <button className="btn btn-primary btn-sm" onClick={() => setPlan(planning ? null : { id: m._id, p: { status: m.status === 'reported' ? 'planned' : m.status, vendor: m.vendor ?? '', expected: m.expected_date ? new Date(m.expected_date).toISOString().slice(0, 10) : '', cost: m.cost !== undefined ? String(m.cost) : '', note: '' } })}>{planning ? 'Close' : 'Update status'}</button>}
               <button className="btn btn-secondary btn-sm" onClick={() => setHistory(history === m._id ? null : m._id)}>History</button>
               {m.can_delete && <button className="btn btn-secondary btn-sm" aria-label={`Delete report for ${m.instrument_name}`} onClick={() => { if (confirm('Delete this report?')) act(() => remove({ token: token!, id: m._id }), 'Deleted'); }}><EmojiIcon glyph="🗑" /></button>}
@@ -259,7 +259,7 @@ export default function MaintenancePanel() {
             </div>
 
             {planning && plan && (
-              <div role="region" aria-label="Update status" style={{ marginTop: 10, padding: 12, borderRadius: 8, background: 'var(--surface2)' }}>
+              <div role="region" aria-label="Update status" style={{ marginTop: 10, padding: 12, borderRadius: 'var(--r-md)', background: 'var(--surface2)' }}>
                 <div style={grid}>
                   <Select id="pl-status" label="Next step" value={plan.p.status} onChange={(v) => setPlan({ ...plan, p: { ...plan.p, status: v } })} options={PI_ACTIONS} />
                   <div><label style={lbl} htmlFor="pl-vendor">Vendor / service company</label><input id="pl-vendor" value={plan.p.vendor} onChange={(e) => setPlan({ ...plan, p: { ...plan.p, vendor: e.target.value } })} placeholder="e.g. Bio-Rad service" style={input} /></div>

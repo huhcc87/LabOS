@@ -8,7 +8,7 @@ interface PollRow {
 }
 
 const errText = (e: unknown) => (e as { data?: string; message?: string })?.data ?? (e as Error)?.message ?? 'Something went wrong.'
-const field: React.CSSProperties = { padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, width: '100%', boxSizing: 'border-box' }
+const field: React.CSSProperties = { padding: '8px 12px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, width: '100%', boxSizing: 'border-box' }
 
 /** Lab polls: quick group decisions. One vote each, changeable until the poll is closed. Shared by the whole lab. */
 export default function PollsTab() {
@@ -93,8 +93,8 @@ export default function PollsTab() {
                 const mine = p.my_vote === i
                 return (
                   <button key={i} disabled={p.status !== 'open'} onClick={() => void run(() => huddleApi.vote(p.id, i))} aria-pressed={mine}
-                    style={{ position: 'relative', textAlign: 'left', padding: '10px 12px', borderRadius: 8, border: `1px solid ${mine ? 'var(--accent)' : 'var(--border)'}`, background: 'var(--surface)', color: 'var(--text)', cursor: p.status === 'open' ? 'pointer' : 'default', overflow: 'hidden' }}>
-                    <span aria-hidden="true" style={{ position: 'absolute', inset: 0, width: `${pct}%`, background: 'var(--accent)', opacity: 0.14 }} />
+                    style={{ position: 'relative', textAlign: 'left', padding: '10px 12px', borderRadius: 'var(--r-md)', border: `1px solid ${mine ? 'var(--accent)' : 'var(--border)'}`, background: 'var(--surface)', color: 'var(--text)', cursor: p.status === 'open' ? 'pointer' : 'default', overflow: 'hidden' }}>
+                    <span aria-hidden="true" style={{ position: 'absolute', inset: 0, width: `${pct}%`, background: 'var(--accent-fill)', opacity: 0.14 }} />
                     <span style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                       <span>{mine ? '✓ ' : ''}{text}</span>
                       <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{p.counts[i]} · {pct}%</span>

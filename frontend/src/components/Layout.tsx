@@ -592,7 +592,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                   <div className="notifications-header">
                     <span className="notifications-title">
                       Notifications
-                      {unreadCount > 0 && <span style={{ marginLeft: 6, background: '#ef4444', color: 'white', borderRadius: 10, padding: '1px 7px', fontSize: 11, fontWeight: 700 }}>{unreadCount}</span>}
+                      {unreadCount > 0 && <span style={{ marginLeft: 6, background: '#ef4444', color: 'white', borderRadius: 'var(--r-lg)', padding: '1px 7px', fontSize: 11, fontWeight: 700 }}>{unreadCount}</span>}
                     </span>
                     <button className="mark-all-read" onClick={() => {
                       notifications.forEach(n => { if (n.id !== 'all-clear') dismissNotification(n.id); });
@@ -614,8 +614,8 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                               onClick={() => { onNavigate(notif.page); setNotificationsOpen(false); }}
                               style={{
                                 marginTop: 6, padding: '3px 10px', fontSize: 11, fontWeight: 600,
-                                border: 'none', borderRadius: 6, cursor: 'pointer',
-                                background: notif.type === 'danger' ? 'rgba(239,68,68,0.15)' : notif.type === 'warning' ? 'rgba(245,158,11,0.15)' : 'rgba(99,102,241,0.15)',
+                                border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer',
+                                background: notif.type === 'danger' ? 'rgba(239,68,68,0.15)' : notif.type === 'warning' ? 'rgba(245,158,11,0.15)' : 'color-mix(in srgb, var(--accent) 15%, transparent)',
                                 color: notif.type === 'danger' ? '#f87171' : notif.type === 'warning' ? '#fbbf24' : '#818cf8',
                               }}
                             >
@@ -674,7 +674,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                     display: 'flex', alignItems: 'center', gap: 10,
                     background: 'var(--surface)',
                     border: `1px solid ${action.color}50`,
-                    borderRadius: 10,
+                    borderRadius: 'var(--r-lg)',
                     padding: '9px 14px',
                     cursor: 'pointer',
                     boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
@@ -688,7 +688,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                   onMouseLeave={e => (e.currentTarget.style.transform = 'none')}
                 >
                   <span style={{
-                    width: 30, height: 30, borderRadius: 8,
+                    width: 30, height: 30, borderRadius: 'var(--r-md)',
                     background: `${action.color}20`,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: 16, flexShrink: 0,
@@ -703,7 +703,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
             style={{
               width: 52, height: 52,
               borderRadius: '50%',
-              background: fabOpen ? '#ef4444' : 'var(--accent)',
+              background: fabOpen ? '#ef4444' : 'var(--accent-fill)',
               border: 'none',
               color: '#fff',
               fontSize: fabOpen ? 22 : 28,
@@ -853,15 +853,15 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                         width: '100%', textAlign: 'left',
                         display: 'flex', alignItems: 'center', gap: 12,
                         padding: '10px 20px',
-                        background: activePage === item.key ? 'rgba(99,102,241,0.12)' : 'transparent',
-                        color: activePage === item.key ? '#6366f1' : 'var(--text)',
+                        background: activePage === item.key ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'transparent',
+                        color: activePage === item.key ? 'var(--accent)' : 'var(--text)',
                         border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: activePage === item.key ? 700 : 400,
                       }}
                     >
                       <span style={{ fontSize: 18, width: 28, textAlign: 'center' }}><EmojiIcon glyph={item.icon} /></span>
                       <span>{item.label}</span>
                       {activePage === item.key && (
-                        <span style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: '#6366f1', display: 'inline-block' }} />
+                        <span style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: 'var(--accent-fill)', display: 'inline-block' }} />
                       )}
                     </button>
                   ))}

@@ -45,7 +45,7 @@ export default function ProtocolTable({ protocols, onView, onDelete, onApprove, 
 
   return (
     <div>
-      <div style={{ overflowX: 'auto', borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface)' }}>
+      <div style={{ overflowX: 'auto', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', background: 'var(--surface)' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead>
             <tr>
@@ -114,7 +114,7 @@ export default function ProtocolTable({ protocols, onView, onDelete, onApprove, 
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={() => onPageChange(page - 1)} disabled={page <= 1} style={pageBtn(page <= 1)}>← Prev</button>
           {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => i + 1).map(n => (
-            <button key={n} onClick={() => onPageChange(n)} style={{ ...pageBtn(false), background: n === page ? 'var(--accent)' : 'var(--surface)', color: n === page ? '#fff' : 'var(--text)' }}>{n}</button>
+            <button key={n} onClick={() => onPageChange(n)} style={{ ...pageBtn(false), background: n === page ? 'var(--accent-fill)' : 'var(--surface)', color: n === page ? '#fff' : 'var(--text)' }}>{n}</button>
           ))}
           <button onClick={() => onPageChange(page + 1)} disabled={page >= totalPages} style={pageBtn(page >= totalPages)}>Next →</button>
         </div>
@@ -124,11 +124,11 @@ export default function ProtocolTable({ protocols, onView, onDelete, onApprove, 
 }
 
 const btnStyle = (color: string): React.CSSProperties => ({
-  background: `color-mix(in srgb, ${color} 15%, transparent)`, border: `1px solid ${color}`, borderRadius: 6, color,
+  background: `color-mix(in srgb, ${color} 15%, transparent)`, border: `1px solid ${color}`, borderRadius: 'var(--r-sm)', color,
   padding: '5px 10px', fontSize: 12, cursor: 'pointer', fontWeight: 600,
 })
 const pageBtn = (disabled: boolean): React.CSSProperties => ({
-  background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6,
+  background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
   color: disabled ? 'var(--text-muted)' : 'var(--text)', padding: '6px 14px', fontSize: 13, fontWeight: 500,
   cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1,
 })

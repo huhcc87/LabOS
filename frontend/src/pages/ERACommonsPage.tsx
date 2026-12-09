@@ -99,17 +99,17 @@ export default function ERACommonsPage() {
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">Pending Decision</span>
-          <div className="metric-value" style={{ color: '#f59e0b' }}>{pendingCount}</div>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>{pendingCount}</div>
           <div className="metric-sub">Awaiting outcome</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#22c55e' }}>
           <span className="metric-label">Funded</span>
-          <div className="metric-value" style={{ color: '#22c55e' }}>{fundedCount}</div>
+          <div className="metric-value" style={{ color: 'var(--ok-text)' }}>{fundedCount}</div>
           <div className="metric-sub">Awards received</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#3b82f6' }}>
           <span className="metric-label">Under Review</span>
-          <div className="metric-value" style={{ color: '#3b82f6' }}>{underReviewCount}</div>
+          <div className="metric-value" style={{ color: 'var(--info-text)' }}>{underReviewCount}</div>
           <div className="metric-sub">Currently reviewing</div>
         </div>
       </div>
@@ -120,7 +120,7 @@ export default function ERACommonsPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={{ fontSize: 24 }}><EmojiIcon glyph="📋" /></span>
             <div>
-              <div style={{ fontWeight: 600, color: '#8b5cf6' }}>Just-in-Time Information Requested</div>
+              <div style={{ fontWeight: 600, color: 'var(--purple-text)' }}>Just-in-Time Information Requested</div>
               <div style={{ fontSize: 13, color: 'var(--text-soft)' }}>
                 {applications.filter(a => a.justInTimeStatus === 'requested').length} application(s) require JIT submission.
               </div>
@@ -169,7 +169,7 @@ export default function ERACommonsPage() {
                         <span style={{ fontSize: 12, color: 'var(--accent)', fontWeight: 600 }}>{app.applicationNumber}</span>
                         <span style={{
                           padding: '2px 6px',
-                          borderRadius: 4,
+                          borderRadius: 'var(--r-xs)',
                           fontSize: 9,
                           fontWeight: 600,
                           background: 'var(--surface2)',
@@ -185,7 +185,7 @@ export default function ERACommonsPage() {
                     </div>
                     <span style={{
                       padding: '4px 10px',
-                      borderRadius: 6,
+                      borderRadius: 'var(--r-sm)',
                       fontSize: 10,
                       fontWeight: 600,
                       background: `${decision.color}20`,
@@ -208,7 +208,7 @@ export default function ERACommonsPage() {
 
                     {app.score && (
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                        Score: <span style={{ fontWeight: 600, color: app.score <= 30 ? '#22c55e' : '#f59e0b' }}>{app.score}</span>
+                        Score: <span style={{ fontWeight: 600, color: app.score <= 30 ? 'var(--ok-text)' : 'var(--warn-text)' }}>{app.score}</span>
                         {app.percentile && <span> ({app.percentile}%ile)</span>}
                       </div>
                     )}
@@ -216,11 +216,11 @@ export default function ERACommonsPage() {
                     {jitStatus && (
                       <span style={{
                         padding: '3px 8px',
-                        borderRadius: 4,
+                        borderRadius: 'var(--r-xs)',
                         fontSize: 10,
                         fontWeight: 600,
                         background: 'rgba(139, 92, 246, 0.15)',
-                        color: '#8b5cf6',
+                        color: 'var(--purple-text)',
                       }}>
                         {jitStatus}
                       </span>
@@ -257,7 +257,7 @@ export default function ERACommonsPage() {
                 background: selectedApp.score <= 20 ? 'rgba(34, 197, 94, 0.1)' :
                            selectedApp.score <= 30 ? 'rgba(245, 158, 11, 0.1)' :
                            'rgba(239, 68, 68, 0.1)',
-                borderRadius: 8,
+                borderRadius: 'var(--r-md)',
                 marginBottom: 16,
                 textAlign: 'center',
               }}>
@@ -265,8 +265,8 @@ export default function ERACommonsPage() {
                 <div style={{
                   fontSize: 36,
                   fontWeight: 700,
-                  color: selectedApp.score <= 20 ? '#22c55e' :
-                         selectedApp.score <= 30 ? '#f59e0b' : '#ef4444',
+                  color: selectedApp.score <= 20 ? 'var(--ok-text)' :
+                         selectedApp.score <= 30 ? 'var(--warn-text)' : 'var(--bad-text)',
                 }}>
                   {selectedApp.score}
                 </div>
@@ -312,7 +312,7 @@ export default function ERACommonsPage() {
               <div style={{
                 padding: 12,
                 background: `${getStatusColor(selectedApp.currentStatus)}15`,
-                borderRadius: 8,
+                borderRadius: 'var(--r-md)',
                 borderLeft: `4px solid ${getStatusColor(selectedApp.currentStatus)}`,
               }}>
                 <div style={{ fontSize: 14, fontWeight: 600, color: getStatusColor(selectedApp.currentStatus) }}>

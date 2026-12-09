@@ -276,7 +276,7 @@ export default function EquipmentHubPage() {
   };
 
   const modalContentStyle: React.CSSProperties = {
-    background: 'var(--surface)', borderRadius: 16, padding: 24, width: 550, maxHeight: '90vh', overflow: 'auto'
+    background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: 24, width: 550, maxHeight: '90vh', overflow: 'auto'
   };
 
   // Generate QR Code data
@@ -289,7 +289,7 @@ export default function EquipmentHubPage() {
       {/* Toast */}
       {toast && (
         <div style={{
-          position: 'fixed', top: 20, right: 20, padding: '12px 20px', borderRadius: 8,
+          position: 'fixed', top: 20, right: 20, padding: '12px 20px', borderRadius: 'var(--r-md)',
           background: toast.type === 'success' ? 'rgba(34,197,94,0.95)' : 'rgba(239,68,68,0.95)',
           color: 'white', fontWeight: 500, fontSize: 14, zIndex: 2000
         }}>
@@ -340,9 +340,9 @@ export default function EquipmentHubPage() {
             <span>{tab.label}</span>
             {tab.count > 0 && (
               <span style={{
-                background: activeTab === tab.key ? 'var(--accent)' : 'var(--surface2)',
+                background: activeTab === tab.key ? 'var(--accent-fill)' : 'var(--surface2)',
                 color: activeTab === tab.key ? 'white' : 'var(--text-muted)',
-                padding: '2px 8px', borderRadius: 10, fontSize: 11
+                padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11
               }}>{tab.count}</span>
             )}
           </button>
@@ -395,7 +395,7 @@ export default function EquipmentHubPage() {
                 <div key={eq.id} className="card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24 }}>
+                      <div style={{ width: 48, height: 48, borderRadius: 'var(--r-xl)', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24 }}>
                         {eq.category === 'Microscope' ? <><EmojiIcon glyph="🔬" /></> : eq.category === 'Centrifuge' ? <><EmojiIcon glyph="🌀" /></> : eq.category === 'PCR Machine' ? <><EmojiIcon glyph="🧬" /></> : eq.category === 'Freezer' ? <><EmojiIcon glyph="❄️" /></> : eq.category === 'Incubator' ? <><EmojiIcon glyph="🌡️" /></> : <><EmojiIcon glyph="⚗️" /></>}
                       </div>
                       <div>
@@ -403,7 +403,7 @@ export default function EquipmentHubPage() {
                         <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{eq.model} • {eq.serialNumber}</div>
                       </div>
                     </div>
-                    <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 10, fontWeight: 500, background: statusColors[eq.status]?.bg, color: statusColors[eq.status]?.text }}>
+                    <span style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 10, fontWeight: 500, background: statusColors[eq.status]?.bg, color: statusColors[eq.status]?.text }}>
                       {eq.status.replace('-', ' ')}
                     </span>
                   </div>
@@ -419,7 +419,7 @@ export default function EquipmentHubPage() {
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn btn-sm btn-secondary" style={{ flex: 1 }} onClick={() => setViewingEquipment(eq)}><EmojiIcon glyph="👁️" /> View</button>
                     <button className="btn btn-sm btn-secondary" onClick={() => setEditingEquipment(eq)}><EmojiIcon glyph="✏️" /></button>
-                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteEquipment(eq)}><EmojiIcon glyph="🗑️" /></button>
+                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteEquipment(eq)}><EmojiIcon glyph="🗑️" /></button>
                   </div>
                 </div>
               ))}
@@ -447,14 +447,14 @@ export default function EquipmentHubPage() {
               {maintenances.map(m => (
                 <div key={m.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                    <div style={{ width: 48, height: 48, borderRadius: 12, background: statusColors[m.status]?.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
+                    <div style={{ width: 48, height: 48, borderRadius: 'var(--r-xl)', background: statusColors[m.status]?.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
                       {m.type === 'calibration' ? <><EmojiIcon glyph="📏" /></> : m.type === 'preventive' ? <><EmojiIcon glyph="🛡️" /></> : <><EmojiIcon glyph="🔧" /></>}
                     </div>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
                         <h4 style={{ fontSize: 14, fontWeight: 600 }}>{m.equipmentName}</h4>
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 500, background: statusColors[m.status]?.bg, color: statusColors[m.status]?.text }}>{m.status}</span>
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{m.type}</span>
+                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 500, background: statusColors[m.status]?.bg, color: statusColors[m.status]?.text }}>{m.status}</span>
+                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{m.type}</span>
                       </div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                         {m.description || 'No description'} • Scheduled: {m.scheduledDate} • Technician: {m.technician || 'TBD'}
@@ -463,12 +463,12 @@ export default function EquipmentHubPage() {
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     {m.status === 'scheduled' && (
-                      <button className="btn btn-sm" style={{ background: 'rgba(59,130,246,0.15)', color: '#60a5fa', border: 'none' }} onClick={() => handleMaintenanceStatus(m, 'in-progress')}><EmojiIcon glyph="▶️" /> Start</button>
+                      <button className="btn btn-sm" style={{ background: 'rgba(59,130,246,0.15)', color: 'var(--info-text)', border: 'none' }} onClick={() => handleMaintenanceStatus(m, 'in-progress')}><EmojiIcon glyph="▶️" /> Start</button>
                     )}
                     {m.status === 'in-progress' && (
-                      <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e', border: 'none' }} onClick={() => handleMaintenanceStatus(m, 'completed')}>✓ Complete</button>
+                      <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: 'var(--ok-text)', border: 'none' }} onClick={() => handleMaintenanceStatus(m, 'completed')}>✓ Complete</button>
                     )}
-                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteMaintenance(m)}><EmojiIcon glyph="🗑️" /></button>
+                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteMaintenance(m)}><EmojiIcon glyph="🗑️" /></button>
                   </div>
                 </div>
               ))}
@@ -496,11 +496,11 @@ export default function EquipmentHubPage() {
               {bookings.map(b => (
                 <div key={b.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                    <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}><EmojiIcon glyph="📅" /></div>
+                    <div style={{ width: 48, height: 48, borderRadius: 'var(--r-xl)', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}><EmojiIcon glyph="📅" /></div>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
                         <h4 style={{ fontSize: 14, fontWeight: 600 }}>{b.equipmentName}</h4>
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 500, background: statusColors[b.status]?.bg, color: statusColors[b.status]?.text }}>{b.status}</span>
+                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 500, background: statusColors[b.status]?.bg, color: statusColors[b.status]?.text }}>{b.status}</span>
                       </div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                         <EmojiIcon glyph="👤" /> {b.user} • {b.startDate} {b.startTime} - {b.endDate} {b.endTime}
@@ -511,17 +511,17 @@ export default function EquipmentHubPage() {
                   <div style={{ display: 'flex', gap: 8 }}>
                     {b.status === 'pending' && (
                       <>
-                        <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e', border: 'none' }} onClick={() => handleBookingStatus(b, 'approved')}>✓ Approve</button>
-                        <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleBookingStatus(b, 'cancelled')}>✕ Reject</button>
+                        <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: 'var(--ok-text)', border: 'none' }} onClick={() => handleBookingStatus(b, 'approved')}>✓ Approve</button>
+                        <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleBookingStatus(b, 'cancelled')}>✕ Reject</button>
                       </>
                     )}
                     {b.status === 'approved' && (
                       <button className="btn btn-sm btn-primary" onClick={() => handleBookingStatus(b, 'in-use')}><EmojiIcon glyph="▶️" /> Start Use</button>
                     )}
                     {b.status === 'in-use' && (
-                      <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e', border: 'none' }} onClick={() => handleBookingStatus(b, 'completed')}>✓ Complete</button>
+                      <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: 'var(--ok-text)', border: 'none' }} onClick={() => handleBookingStatus(b, 'completed')}>✓ Complete</button>
                     )}
-                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteBooking(b)}><EmojiIcon glyph="🗑️" /></button>
+                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteBooking(b)}><EmojiIcon glyph="🗑️" /></button>
                   </div>
                 </div>
               ))}
@@ -543,7 +543,7 @@ export default function EquipmentHubPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {usageLogs.map(log => (
                 <div key={log.id} className="card" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: 12 }}>
-                  <div style={{ width: 36, height: 36, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}><EmojiIcon glyph="📋" /></div>
+                  <div style={{ width: 36, height: 36, borderRadius: 'var(--r-md)', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}><EmojiIcon glyph="📋" /></div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 13 }}>
                       <strong>{log.user}</strong> {log.action} on <span style={{ color: 'var(--accent)' }}>{log.equipmentName}</span>
@@ -667,8 +667,8 @@ export default function EquipmentHubPage() {
               <div>
                 <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>{viewingEquipment.name}</h3>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, background: statusColors[viewingEquipment.status]?.bg, color: statusColors[viewingEquipment.status]?.text }}>{viewingEquipment.status}</span>
-                  <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{viewingEquipment.category}</span>
+                  <span style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, background: statusColors[viewingEquipment.status]?.bg, color: statusColors[viewingEquipment.status]?.text }}>{viewingEquipment.status}</span>
+                  <span style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{viewingEquipment.category}</span>
                 </div>
               </div>
               <button onClick={() => setViewingEquipment(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 24, color: 'var(--text-muted)' }}>×</button>
@@ -684,13 +684,13 @@ export default function EquipmentHubPage() {
               <div><div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>Calibration Due</div><div style={{ fontWeight: 500 }}>{viewingEquipment.calibrationDue || '-'}</div></div>
             </div>
             {viewingEquipment.notes && (
-              <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 12, marginBottom: 20 }}>
+              <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 12, marginBottom: 20 }}>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Notes</div>
                 <div style={{ fontSize: 13 }}>{viewingEquipment.notes}</div>
               </div>
             )}
             {/* QR Code placeholder */}
-            <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 16, textAlign: 'center', marginBottom: 20 }}>
+            <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 16, textAlign: 'center', marginBottom: 20 }}>
               <div style={{ fontSize: 64, marginBottom: 8 }}><EmojiIcon glyph="📱" /></div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>QR Code for quick lookup</div>
               <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', wordBreak: 'break-all' }}>{generateQRData(viewingEquipment)}</div>

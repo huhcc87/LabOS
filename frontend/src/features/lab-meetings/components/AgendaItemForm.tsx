@@ -46,14 +46,14 @@ export default function AgendaItemForm({ meetingTitle, currentUserName, currentU
   }
 
   const inp: React.CSSProperties = {
-    background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 6,
-    color: '#1e293b', padding: '8px 10px', fontSize: 13, outline: 'none', width: '100%', boxSizing: 'border-box',
+    background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
+    color: 'var(--text)', padding: '8px 10px', fontSize: 13, outline: 'none', width: '100%', boxSizing: 'border-box',
   }
-  const lbl: React.CSSProperties = { color: '#475569', fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }
+  const lbl: React.CSSProperties = { color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 8, padding: '10px 14px', color: '#1e40af', fontSize: 12 }}>
+      <div style={{ background: 'var(--info-bg)', border: '1px solid #bfdbfe', borderRadius: 'var(--r-md)', padding: '10px 14px', color: 'var(--info-text)', fontSize: 12 }}>
         <EmojiIcon glyph="📋" /> Submitting agenda topic for: <strong>{meetingTitle}</strong>
         <br />Your topic will be visible to the PI for approval before it appears on the agenda.
       </div>
@@ -94,11 +94,11 @@ export default function AgendaItemForm({ meetingTitle, currentUserName, currentU
         <input style={inp} value={form.slideLink} onChange={e => set('slideLink', e.target.value)} placeholder="Google Slides, OneDrive, or Figma URL..." />
       </div>
 
-      {error && <div style={{ color: '#dc2626', fontSize: 13, background: '#fee2e2', padding: '8px 12px', borderRadius: 6 }}>{error}</div>}
+      {error && <div style={{ color: 'var(--bad-text)', fontSize: 13, background: 'var(--bad-bg)', padding: '8px 12px', borderRadius: 'var(--r-sm)' }}>{error}</div>}
 
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-        <button onClick={onCancel} style={{ background: '#f1f5f9', border: 'none', borderRadius: 6, color: '#64748b', padding: '8px 16px', cursor: 'pointer', fontSize: 13 }}>Cancel</button>
-        <button onClick={handleSubmit} style={{ background: '#6366f1', border: 'none', borderRadius: 6, color: '#fff', padding: '8px 20px', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+        <button onClick={onCancel} style={{ background: 'var(--surface2)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '8px 16px', cursor: 'pointer', fontSize: 13 }}>Cancel</button>
+        <button onClick={handleSubmit} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)', color: '#fff', padding: '8px 20px', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
           Submit Topic for Approval
         </button>
       </div>

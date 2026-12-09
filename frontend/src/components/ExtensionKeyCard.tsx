@@ -10,8 +10,8 @@ export function extensionApiBase(): string {
   return site ? `${site.replace(/\/$/, '')}/extension` : '';
 }
 
-const btn: React.CSSProperties = { padding: '8px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13, cursor: 'pointer' };
-const mono: React.CSSProperties = { fontFamily: 'monospace', fontSize: 12, padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface2)', wordBreak: 'break-all' };
+const btn: React.CSSProperties = { padding: '8px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13, cursor: 'pointer' };
+const mono: React.CSSProperties = { fontFamily: 'monospace', fontSize: 12, padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'var(--surface2)', wordBreak: 'break-all' };
 
 /** Make or revoke the key the LabOS Reagent Capture browser extension uses to send products to your Reagent Cart. */
 export default function ExtensionKeyCard() {
@@ -54,7 +54,7 @@ export default function ExtensionKeyCard() {
   };
 
   return (
-    <div style={{ marginTop: 24, padding: 16, border: '1px solid var(--border)', borderRadius: 10 }}>
+    <div style={{ marginTop: 24, padding: 16, border: '1px solid var(--border)', borderRadius: 'var(--r-lg)' }}>
       <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>Browser extension key</div>
       <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>
         Lets the LabOS Reagent Capture extension send products from vendor pages to your Reagent Cart. It can only add requests, as you. Anyone with the key can do the same, so keep it private.
@@ -83,14 +83,14 @@ export default function ExtensionKeyCard() {
       )}
       <div style={{ display: 'flex', gap: 8 }}>
         {extReady && (
-          <button style={{ ...btn, background: 'var(--accent)', color: '#fff', border: 'none' }} onClick={() => make(true)}>
+          <button style={{ ...btn, background: 'var(--accent-fill)', color: '#fff', border: 'none' }} onClick={() => make(true)}>
             {status?.has_key ? 'Connect extension (replaces the old key)' : 'Connect extension'}
           </button>
         )}
-        <button style={extReady ? btn : { ...btn, background: 'var(--accent)', color: '#fff', border: 'none' }} onClick={() => make(false)}>
+        <button style={extReady ? btn : { ...btn, background: 'var(--accent-fill)', color: '#fff', border: 'none' }} onClick={() => make(false)}>
           {status?.has_key ? 'Make a new key (replaces the old one)' : 'Make extension key'}
         </button>
-        {status?.has_key && <button style={{ ...btn, color: '#ef4444' }} onClick={remove}>Revoke</button>}
+        {status?.has_key && <button style={{ ...btn, color: 'var(--bad-text)' }} onClick={remove}>Revoke</button>}
       </div>
     </div>
   );

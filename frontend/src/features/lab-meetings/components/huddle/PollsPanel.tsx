@@ -33,14 +33,14 @@ export default function PollsPanel({ meetingId }: { meetingId?: string | number 
       </div>
       {open.length === 0 && <p style={muted}>No open polls.</p>}
       {open.map((p) => (
-        <div key={p._id} style={{ background: '#020617', border: '1px solid #334155', borderRadius: 8, padding: 10, marginBottom: 10 }}>
+        <div key={p._id} style={{ background: '#020617', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 10, marginBottom: 10 }}>
           <strong>{p.question}</strong> <span style={muted}>by {p.created_by_name ?? 'someone'}</span>
           {p.options.map((o: string, i: number) => {
             const pct = p.total ? Math.round((p.counts[i] / p.total) * 100) : 0
             return (
               <button key={i} onClick={() => vote({ token: getToken(), poll_id: p._id, option_index: i }).catch((e) => toast.error(errorText(e, 'Could not vote')))}
-                style={{ display: 'block', width: '100%', textAlign: 'left', marginTop: 6, padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#fff', fontSize: 13,
-                  border: p.my_vote === i ? '1px solid #60a5fa' : '1px solid #334155', background: `linear-gradient(90deg, rgba(37,99,235,.45) ${pct}%, transparent ${pct}%)` }}>
+                style={{ display: 'block', width: '100%', textAlign: 'left', marginTop: 6, padding: '6px 8px', borderRadius: 'var(--r-sm)', cursor: 'pointer', color: '#fff', fontSize: 13,
+                  border: p.my_vote === i ? '1px solid #60a5fa' : '1px solid var(--border)', background: `linear-gradient(90deg, rgba(37,99,235,.45) ${pct}%, transparent ${pct}%)` }}>
                 {o} <span style={{ float: 'right' }}>{p.counts[i]} · {pct}%</span>
               </button>
             )

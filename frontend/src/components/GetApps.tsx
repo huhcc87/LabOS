@@ -8,9 +8,9 @@ const EXTENSION_ZIP = '/get/labos-extension.zip';
 
 type InstallPrompt = Event & { prompt: () => Promise<void> };
 
-const card: React.CSSProperties = { border: '1px solid var(--border)', borderRadius: 10, padding: 14, marginBottom: 12 };
-const btn: React.CSSProperties = { display: 'inline-block', padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: 'none', cursor: 'pointer', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' };
-const primary: React.CSSProperties = { ...btn, background: 'var(--accent)', color: '#fff', border: 'none' };
+const card: React.CSSProperties = { border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 14, marginBottom: 12 };
+const btn: React.CSSProperties = { display: 'inline-block', padding: '8px 14px', borderRadius: 'var(--r-md)', fontSize: 13, fontWeight: 600, textDecoration: 'none', cursor: 'pointer', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' };
+const primary: React.CSSProperties = { ...btn, background: 'var(--accent-fill)', color: '#fff', border: 'none' };
 
 /** Footer link in the sidebar that opens a small "Get the extension and the app" window. */
 export default function GetApps() {
@@ -34,7 +34,7 @@ export default function GetApps() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        style={{ margin: '8px 12px', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--sidebar-border)', background: 'transparent', color: 'var(--text-soft)', fontSize: 12, cursor: 'pointer', textAlign: 'left' }}
+        style={{ margin: '8px 12px', padding: '8px 10px', borderRadius: 'var(--r-md)', border: '1px solid var(--sidebar-border)', background: 'transparent', color: 'var(--text-soft)', fontSize: 12, cursor: 'pointer', textAlign: 'left' }}
       >
         ⬇ Get the extension &amp; app
       </button>

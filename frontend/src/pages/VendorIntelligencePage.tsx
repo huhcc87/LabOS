@@ -49,7 +49,7 @@ const STATUS_META: Record<PurchaseOrder['status'], { label: string; color: strin
   delivered:        { label: 'Delivered',        color: '#4ade80', bg: 'rgba(34,197,94,0.15)' },
 };
 
-const INP: React.CSSProperties = { padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
+const INP: React.CSSProperties = { padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
 
 type Tab = 'compare' | 'orders' | 'vendors';
 
@@ -141,7 +141,7 @@ export default function VendorIntelligencePage() {
           <LabBanner art="inventory" title="Vendor Intelligence" subtitle="AI price comparison · PO management · Vendor scoring · Grant linkage" style={{ flex: 1, minWidth: 0 }} />
         </div>
         {cart.length > 0 && (
-          <button onClick={() => setShowCart(!showCart)} style={{ padding: '8px 18px', border: 'none', borderRadius: 10, background: 'var(--primary)', color: '#fff', cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>
+          <button onClick={() => setShowCart(!showCart)} style={{ padding: '8px 18px', border: 'none', borderRadius: 'var(--r-lg)', background: 'var(--primary)', color: '#fff', cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>
             <EmojiIcon glyph="🛒" /> Cart ({cart.length} items) — ${cartTotal.toFixed(2)}
           </button>
         )}
@@ -149,7 +149,7 @@ export default function VendorIntelligencePage() {
 
       {/* Cart panel */}
       {showCart && cart.length > 0 && (
-        <div className="card" style={{ marginBottom: 20, borderColor: 'rgba(99,102,241,0.4)', background: 'rgba(99,102,241,0.04)' }}>
+        <div className="card" style={{ marginBottom: 20, borderColor: 'color-mix(in srgb, var(--accent) 40%, transparent)', background: 'color-mix(in srgb, var(--accent) 4%, transparent)' }}>
           <h4 style={{ fontWeight: 600, marginBottom: 12 }}>Purchase Cart</h4>
           {cart.map((c, idx) => {
             const item = apiItems.find(i => i.id === c.itemId);
@@ -161,9 +161,9 @@ export default function VendorIntelligencePage() {
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{c.vendorName} · ${vendor?.price} / {item?.unit}</div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <input type="number" value={c.qty} onChange={e => setCart(prev => prev.map((x, i) => i === idx ? { ...x, qty: parseInt(e.target.value) || 1 } : x))} style={{ width: 60, padding: '4px 8px', border: '1px solid var(--border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }} min={1} />
+                  <input type="number" value={c.qty} onChange={e => setCart(prev => prev.map((x, i) => i === idx ? { ...x, qty: parseInt(e.target.value) || 1 } : x))} style={{ width: 60, padding: '4px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }} min={1} />
                   <div style={{ fontWeight: 600, width: 80, textAlign: 'right' }}>${((vendor?.price || 0) * c.qty).toFixed(2)}</div>
-                  <button onClick={() => setCart(prev => prev.filter((_, i) => i !== idx))} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#f87171', fontSize: 16 }}>×</button>
+                  <button onClick={() => setCart(prev => prev.filter((_, i) => i !== idx))} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--bad-text)', fontSize: 16 }}>×</button>
                 </div>
               </div>
             );
@@ -179,8 +179,8 @@ export default function VendorIntelligencePage() {
               </select>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 13 }}>Save as Draft</button>
-              <button style={{ padding: '8px 20px', border: 'none', borderRadius: 8, background: 'var(--primary)', color: '#fff', cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>Generate PO</button>
+              <button style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 13 }}>Save as Draft</button>
+              <button style={{ padding: '8px 20px', border: 'none', borderRadius: 'var(--r-md)', background: 'var(--primary)', color: '#fff', cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>Generate PO</button>
             </div>
           </div>
         </div>
@@ -224,7 +224,7 @@ export default function VendorIntelligencePage() {
                       <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 2 }}>{item.name}</div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Cat#: {item.catalog} · {item.category} · Per {item.unit}</div>
                     </div>
-                    <div style={{ padding: '4px 12px', borderRadius: 8, background: 'rgba(34,197,94,0.12)', color: '#4ade80', fontSize: 12, fontWeight: 600 }}>
+                    <div style={{ padding: '4px 12px', borderRadius: 'var(--r-md)', background: 'rgba(34,197,94,0.12)', color: 'var(--ok-text)', fontSize: 12, fontWeight: 600 }}>
                       Best: ${bestPrice.toFixed(2)} / {item.unit}
                     </div>
                   </div>
@@ -233,20 +233,20 @@ export default function VendorIntelligencePage() {
                     {sorted.map((v, i) => {
                       const savings = ((v.price - bestPrice) / bestPrice * 100);
                       return (
-                        <div key={v.name} style={{ padding: 12, borderRadius: 10, border: `1px solid ${i === 0 ? 'rgba(34,197,94,0.4)' : 'var(--border)'}`, background: i === 0 ? 'rgba(34,197,94,0.04)' : 'var(--surface2)' }}>
+                        <div key={v.name} style={{ padding: 12, borderRadius: 'var(--r-lg)', border: `1px solid ${i === 0 ? 'rgba(34,197,94,0.4)' : 'var(--border)'}`, background: i === 0 ? 'rgba(34,197,94,0.04)' : 'var(--surface2)' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                             <span style={{ fontWeight: 600, fontSize: 13 }}>{v.name}</span>
-                            {i === 0 && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 10, background: '#4ade80', color: '#000', fontWeight: 700 }}>BEST</span>}
+                            {i === 0 && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 'var(--r-lg)', background: '#4ade80', color: '#000', fontWeight: 700 }}>BEST</span>}
                           </div>
                           <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>${v.price.toFixed(2)}</div>
-                          {savings > 0 && <div style={{ fontSize: 11, color: '#f87171', marginBottom: 6 }}>+{savings.toFixed(0)}% vs best</div>}
+                          {savings > 0 && <div style={{ fontSize: 11, color: 'var(--bad-text)', marginBottom: 6 }}>+{savings.toFixed(0)}% vs best</div>}
                           <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>
-                            {v.inStock ? <span style={{ color: '#4ade80' }}>✓ In Stock</span> : <span style={{ color: '#f87171' }}>✗ Out of Stock</span>}
+                            {v.inStock ? <span style={{ color: 'var(--ok-text)' }}>✓ In Stock</span> : <span style={{ color: 'var(--bad-text)' }}>✗ Out of Stock</span>}
                             {' · '}{v.leadDays}d lead time
                           </div>
                           {v.lastOrdered && <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 8 }}>Last ordered: {v.lastOrdered}</div>}
                           <button onClick={() => addToCart(item.id, v.name)} disabled={!v.inStock}
-                            style={{ width: '100%', padding: '5px', fontSize: 12, border: 'none', borderRadius: 6, background: v.inStock ? 'var(--primary)' : 'var(--surface)', color: v.inStock ? '#fff' : 'var(--text-muted)', cursor: v.inStock ? 'pointer' : 'not-allowed', fontWeight: 600 }}>
+                            style={{ width: '100%', padding: '5px', fontSize: 12, border: 'none', borderRadius: 'var(--r-sm)', background: v.inStock ? 'var(--primary)' : 'var(--surface)', color: v.inStock ? '#fff' : 'var(--text-muted)', cursor: v.inStock ? 'pointer' : 'not-allowed', fontWeight: 600 }}>
                             {v.inStock ? '+ Add to Cart' : 'Out of Stock'}
                           </button>
                         </div>
@@ -277,11 +277,11 @@ export default function VendorIntelligencePage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
                         <span style={{ fontWeight: 700, fontSize: 15 }}>{po.id}</span>
                         <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, background: sm.bg, color: sm.color }}>{sm.label}</span>
-                        {po.grantCode && <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, background: 'rgba(99,102,241,0.12)', color: '#818cf8' }}><EmojiIcon glyph="📝" /> {po.grantCode}</span>}
+                        {po.grantCode && <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, background: 'color-mix(in srgb, var(--accent) 12%, transparent)', color: 'var(--accent)' }}><EmojiIcon glyph="📝" /> {po.grantCode}</span>}
                       </div>
                       <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Vendor: {po.vendor} · Created: {po.createdDate}{po.eta ? ` · ETA: ${po.eta}` : ''}</div>
                     </div>
-                    <div style={{ fontSize: 24, fontWeight: 700, color: '#4ade80' }}>${po.total.toFixed(2)}</div>
+                    <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--ok-text)' }}>${po.total.toFixed(2)}</div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, fontSize: 12, color: 'var(--text-muted)', flexWrap: 'wrap', marginBottom: 12 }}>
                     {po.items.map((item, i) => (
@@ -290,10 +290,10 @@ export default function VendorIntelligencePage() {
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     {po.status === 'pending_approval' && (
-                      <button style={{ padding: '5px 12px', fontSize: 12, border: 'none', borderRadius: 6, background: '#22c55e', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>Approve PO</button>
+                      <button style={{ padding: '5px 12px', fontSize: 12, border: 'none', borderRadius: 'var(--r-sm)', background: '#22c55e', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>Approve PO</button>
                     )}
-                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><EmojiIcon glyph="⬇" /> Download PO</button>
-                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Track Delivery</button>
+                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><EmojiIcon glyph="⬇" /> Download PO</button>
+                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Track Delivery</button>
                   </div>
                 </div>
               );
@@ -320,9 +320,9 @@ export default function VendorIntelligencePage() {
                       </div>
                     </div>
                     <div style={{ textAlign: 'center' }}>
-                      <div style={{ fontSize: 28, fontWeight: 700, color: overall >= 90 ? '#4ade80' : overall >= 75 ? '#fbbf24' : '#f87171' }}>{overall}</div>
+                      <div style={{ fontSize: 28, fontWeight: 700, color: overall >= 90 ? 'var(--ok-text)' : overall >= 75 ? 'var(--warn-text)' : 'var(--bad-text)' }}>{overall}</div>
                       <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Overall</div>
-                      {rank === 0 && <div style={{ fontSize: 10, color: '#fbbf24', fontWeight: 700 }}><EmojiIcon glyph="🥇" /> TOP</div>}
+                      {rank === 0 && <div style={{ fontSize: 10, color: 'var(--warn-text)', fontWeight: 700 }}><EmojiIcon glyph="🥇" /> TOP</div>}
                     </div>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

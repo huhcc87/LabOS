@@ -53,7 +53,7 @@ export default function ChemicalSearchPage() {
     navigate('requests');
   };
 
-  const field: React.CSSProperties = { padding: '10px 14px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, flex: 1, minWidth: 0 };
+  const field: React.CSSProperties = { padding: '10px 14px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, flex: 1, minWidth: 0 };
   const kinds = Array.from(new Set(VENDOR_SEARCHES.map((v) => v.kind)));
 
   return (
@@ -64,8 +64,8 @@ export default function ChemicalSearchPage() {
         <input value={q} onChange={(e) => setQ(e.target.value)} style={field} aria-label="Chemical name or CAS number" placeholder="Product name, manufacturer, or CAS # (for example 67-56-1)" autoFocus />
         <button className="btn btn-primary" type="submit" disabled={busy || !q.trim()}>{busy ? 'Searching…' : 'Search'}</button>
       </form>
-      {looksLikeCas && !cas && <p role="alert" style={{ color: '#b45309', fontSize: 13, margin: '4px 0 0' }}>That looks like a CAS number but the check digit does not match. Check for a typo.</p>}
-      {err && <p role="alert" style={{ color: '#dc2626', fontSize: 13 }}>{err}</p>}
+      {looksLikeCas && !cas && <p role="alert" style={{ color: 'var(--warn-text)', fontSize: 13, margin: '4px 0 0' }}>That looks like a CAS number but the check digit does not match. Check for a typo.</p>}
+      {err && <p role="alert" style={{ color: 'var(--bad-text)', fontSize: 13 }}>{err}</p>}
 
       {term && (
         <div style={{ marginTop: 18, display: 'grid', gap: 16 }}>
@@ -85,7 +85,7 @@ export default function ChemicalSearchPage() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 600 }}>{s.name}</div>
                   <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>{[s.supplier, s.catalog_number && `Cat. ${s.catalog_number}`, s.location].filter(Boolean).join(' · ')}</div>
-                  {s.hazards && <div style={{ fontSize: 12, color: '#b45309' }}>Hazards: {s.hazards}</div>}
+                  {s.hazards && <div style={{ fontSize: 12, color: 'var(--warn-text)' }}>Hazards: {s.hazards}</div>}
                 </div>
                 <div style={{ whiteSpace: 'nowrap' }}>{s.quantity} {s.unit ?? ''}</div>
                 {s.sds_url && /^https?:\/\//i.test(s.sds_url) && <a href={s.sds_url} target="_blank" rel="noopener noreferrer">SDS</a>}

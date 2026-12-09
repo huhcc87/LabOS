@@ -81,7 +81,7 @@ export default function MeetingDetailDrawer({
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: '#00000077', zIndex: 100, opacity: m ? 1 : 0, pointerEvents: m ? 'auto' : 'none', transition: 'opacity 0.3s' }} />
       <div style={{
         position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(760px, 98vw)',
-        background: '#fff', borderLeft: '1px solid #e2e8f0', zIndex: 101, overflowY: 'auto',
+        background: 'var(--surface)', borderLeft: '1px solid var(--border)', zIndex: 101, overflowY: 'auto',
         transform: m ? 'translateX(0)' : 'translateX(100%)', transition: 'transform 0.3s cubic-bezier(0.4,0,0.2,1)',
         boxShadow: '-8px 0 32px rgba(0,0,0,0.1)',
         display: 'flex', flexDirection: 'column',
@@ -89,28 +89,28 @@ export default function MeetingDetailDrawer({
         {m && (
           <>
             {/* Sticky header */}
-            <div style={{ position: 'sticky', top: 0, background: '#fff', borderBottom: '1px solid #f1f5f9', padding: '16px 20px', zIndex: 10 }}>
+            <div style={{ position: 'sticky', top: 0, background: 'var(--surface)', borderBottom: '1px solid var(--border)', padding: '16px 20px', zIndex: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
                     <MeetingTypeBadge type={m.type} />
                     <MeetingStatusBadge status={m.status} />
                     {isPiOrAdmin && pendingCount > 0 && (
-                      <span style={{ background: '#fef9c3', color: '#92400e', fontSize: 11, padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>
+                      <span style={{ background: 'var(--warn-bg)', color: 'var(--warn-text)', fontSize: 11, padding: '2px 8px', borderRadius: 'var(--r-xs)', fontWeight: 700 }}>
                         <EmojiIcon glyph="⏳" /> {pendingCount} pending approval
                       </span>
                     )}
                     {overdueActions > 0 && (
-                      <span style={{ background: '#fee2e2', color: '#dc2626', fontSize: 11, padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>
+                      <span style={{ background: 'var(--bad-bg)', color: 'var(--bad-text)', fontSize: 11, padding: '2px 8px', borderRadius: 'var(--r-xs)', fontWeight: 700 }}>
                         <EmojiIcon glyph="⚠" /> {overdueActions} overdue
                       </span>
                     )}
                   </div>
-                  <h2 style={{ color: '#1e293b', fontSize: 17, fontWeight: 800, margin: 0, lineHeight: 1.3 }}>{m.title}</h2>
+                  <h2 style={{ color: 'var(--text)', fontSize: 17, fontWeight: 800, margin: 0, lineHeight: 1.3 }}>{m.title}</h2>
                   <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 5 }}>
-                    <span style={{ color: '#64748b', fontSize: 12 }}><EmojiIcon glyph="📅" /> {formatMeetingDate(m.scheduledAt)}</span>
-                    <span style={{ color: '#64748b', fontSize: 12 }}><EmojiIcon glyph="🕐" /> {formatTime(m.scheduledAt)} – {formatTime(m.endTime)} ({formatMeetingDuration(m.scheduledAt, m.endTime)})</span>
-                    <span style={{ color: '#64748b', fontSize: 12 }}><EmojiIcon glyph="📍" /> {m.location}</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: 12 }}><EmojiIcon glyph="📅" /> {formatMeetingDate(m.scheduledAt)}</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: 12 }}><EmojiIcon glyph="🕐" /> {formatTime(m.scheduledAt)} – {formatTime(m.endTime)} ({formatMeetingDuration(m.scheduledAt, m.endTime)})</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: 12 }}><EmojiIcon glyph="📍" /> {m.location}</span>
                   </div>
                   {m.status !== 'cancelled' && m.status !== 'completed' && <MeetingShare meeting={m} />}
                   {/* Video Meeting Buttons */}
@@ -121,10 +121,10 @@ export default function MeetingDetailDrawer({
                         onClick={onStartVideoCall}
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: 6,
-                          background: 'var(--accent)',
+                          background: 'var(--accent-fill)',
                           color: '#fff', fontSize: 13, fontWeight: 700,
-                          padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
-                          boxShadow: '0 2px 8px rgba(99,102,241,0.3)',
+                          padding: '8px 16px', borderRadius: 'var(--r-md)', border: 'none', cursor: 'pointer',
+                          boxShadow: '0 2px 8px color-mix(in srgb, var(--accent) 30%, transparent)',
                         }}
                       >
                         <EmojiIcon glyph="🎥" /> Join LabOS Video Call
@@ -139,7 +139,7 @@ export default function MeetingDetailDrawer({
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: 6,
                           background: '#22c55e', color: '#fff', fontSize: 13, fontWeight: 700,
-                          padding: '8px 16px', borderRadius: 8, textDecoration: 'none',
+                          padding: '8px 16px', borderRadius: 'var(--r-md)', textDecoration: 'none',
                           boxShadow: '0 2px 8px rgba(34,197,94,0.3)',
                         }}
                       >
@@ -149,27 +149,27 @@ export default function MeetingDetailDrawer({
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end', flexShrink: 0 }}>
-                  <button onClick={onClose} style={{ background: '#f1f5f9', border: 'none', borderRadius: 8, color: '#64748b', padding: '8px 12px', cursor: 'pointer', fontSize: 16 }}>✕</button>
+                  <button onClick={onClose} style={{ background: 'var(--surface2)', border: 'none', borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 16 }}>✕</button>
                   {/* Admin controls */}
                   {isPiOrAdmin && m.status !== 'cancelled' && (
                     <div style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                       {onRemindNow && m.status === 'scheduled' && (
-                        <button onClick={onRemindNow} title="Send a reminder to attendees now" style={{ background: '#e0e7ff', border: 'none', borderRadius: 6, color: '#4338ca', padding: '6px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                        <button onClick={onRemindNow} title="Send a reminder to attendees now" style={{ background: 'var(--accent-light)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--accent)', padding: '6px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                           <EmojiIcon glyph="🔔" /> Remind now
                         </button>
                       )}
                       {onEdit && (
-                        <button onClick={onEdit} style={{ background: '#6366f1', border: 'none', borderRadius: 6, color: '#fff', padding: '6px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                        <button onClick={onEdit} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)', color: '#fff', padding: '6px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                           Edit
                         </button>
                       )}
                       {onCancel && m.status === 'scheduled' && (
-                        <button onClick={onCancel} style={{ background: '#fef9c3', border: 'none', borderRadius: 6, color: '#92400e', padding: '6px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                        <button onClick={onCancel} style={{ background: 'var(--warn-bg)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--warn-text)', padding: '6px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                           Cancel
                         </button>
                       )}
                       {onDelete && (
-                        <button onClick={onDelete} style={{ background: '#fee2e2', border: 'none', borderRadius: 6, color: '#dc2626', padding: '6px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                        <button onClick={onDelete} style={{ background: 'var(--bad-bg)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--bad-text)', padding: '6px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                           Delete
                         </button>
                       )}
@@ -179,20 +179,20 @@ export default function MeetingDetailDrawer({
               </div>
 
               {/* Tabs */}
-              <div style={{ display: 'flex', gap: 2, marginTop: 14, background: '#f8fafc', borderRadius: 8, padding: 4 }}>
+              <div style={{ display: 'flex', gap: 2, marginTop: 14, background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 4 }}>
                 {TABS.filter(t => t.show).map(t => (
                   <button key={t.key} onClick={() => setTab(t.key)} style={{
-                    flex: 1, background: tab === t.key ? '#fff' : 'transparent',
-                    border: 'none', borderRadius: 6, color: tab === t.key ? '#1e293b' : '#94a3b8',
+                    flex: 1, background: tab === t.key ? 'var(--surface)' : 'transparent',
+                    border: 'none', borderRadius: 'var(--r-sm)', color: tab === t.key ? 'var(--text)' : 'var(--text-muted)',
                     padding: '7px 8px', cursor: 'pointer', fontSize: 12, fontWeight: tab === t.key ? 700 : 400,
                     boxShadow: tab === t.key ? '0 1px 4px rgba(0,0,0,0.08)' : 'none', transition: 'all 0.15s',
                   }}>
                     <EmojiIcon glyph={t.icon} /> {t.label}
                     {t.key === 'agenda' && isPiOrAdmin && pendingCount > 0 && (
-                      <span style={{ marginLeft: 4, background: '#f59e0b', color: '#fff', fontSize: 10, padding: '1px 5px', borderRadius: 10 }}>{pendingCount}</span>
+                      <span style={{ marginLeft: 4, background: '#f59e0b', color: '#fff', fontSize: 10, padding: '1px 5px', borderRadius: 'var(--r-lg)' }}>{pendingCount}</span>
                     )}
                     {t.key === 'actions' && overdueActions > 0 && (
-                      <span style={{ marginLeft: 4, background: '#ef4444', color: '#fff', fontSize: 10, padding: '1px 5px', borderRadius: 10 }}>{overdueActions}</span>
+                      <span style={{ marginLeft: 4, background: '#ef4444', color: '#fff', fontSize: 10, padding: '1px 5px', borderRadius: 'var(--r-lg)' }}>{overdueActions}</span>
                     )}
                   </button>
                 ))}
@@ -204,13 +204,13 @@ export default function MeetingDetailDrawer({
               {tab === 'agenda' && (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                    <div style={{ color: '#475569', fontSize: 13 }}>{m.agenda.filter(a => a.status === 'approved').length} approved · {m.agenda.filter(a => a.status === 'pending_approval').length} pending</div>
-                    <button onClick={() => setShowAgendaForm(true)} style={{ background: '#6366f1', border: 'none', borderRadius: 8, color: '#fff', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                    <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>{m.agenda.filter(a => a.status === 'approved').length} approved · {m.agenda.filter(a => a.status === 'pending_approval').length} pending</div>
+                    <button onClick={() => setShowAgendaForm(true)} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                       + Submit Topic
                     </button>
                   </div>
                   {showAgendaForm && (
-                    <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, padding: 16, marginBottom: 16 }}>
+                    <div style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16, marginBottom: 16 }}>
                       <AgendaItemForm
                         meetingTitle={m.title}
                         currentUserName={currentUserName}

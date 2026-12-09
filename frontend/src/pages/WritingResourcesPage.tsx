@@ -331,17 +331,17 @@ export default function WritingResourcesPage() {
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">Writing Tips</span>
-          <div className="metric-value" style={{ color: '#f59e0b' }}>{WRITING_TIPS.length}</div>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>{WRITING_TIPS.length}</div>
           <div className="metric-sub">Section-specific</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#ef4444' }}>
           <span className="metric-label">Favorites</span>
-          <div className="metric-value" style={{ color: '#ef4444' }}>{resources.filter(r => r.isFavorite).length}</div>
+          <div className="metric-value" style={{ color: 'var(--bad-text)' }}>{resources.filter(r => r.isFavorite).length}</div>
           <div className="metric-sub">Saved resources</div>
         </div>
-        <div className="metric-card" style={{ borderLeftColor: '#6366f1' }}>
+        <div className="metric-card" style={{ borderLeftColor: 'var(--accent)' }}>
           <span className="metric-label">Templates</span>
-          <div className="metric-value" style={{ color: '#6366f1' }}>{resources.filter(r => r.category === 'templates').length}</div>
+          <div className="metric-value" style={{ color: 'var(--accent)' }}>{resources.filter(r => r.category === 'templates').length}</div>
           <div className="metric-sub">Ready to use</div>
         </div>
       </div>
@@ -352,9 +352,9 @@ export default function WritingResourcesPage() {
           onClick={() => setActiveTab('resources')}
           style={{
             padding: '10px 20px',
-            borderRadius: 8,
+            borderRadius: 'var(--r-md)',
             border: 'none',
-            background: activeTab === 'resources' ? 'var(--accent)' : 'var(--surface2)',
+            background: activeTab === 'resources' ? 'var(--accent-fill)' : 'var(--surface2)',
             color: activeTab === 'resources' ? 'white' : 'var(--text-soft)',
             fontSize: 13,
             fontWeight: 600,
@@ -367,9 +367,9 @@ export default function WritingResourcesPage() {
           onClick={() => setActiveTab('tips')}
           style={{
             padding: '10px 20px',
-            borderRadius: 8,
+            borderRadius: 'var(--r-md)',
             border: 'none',
-            background: activeTab === 'tips' ? 'var(--accent)' : 'var(--surface2)',
+            background: activeTab === 'tips' ? 'var(--accent-fill)' : 'var(--surface2)',
             color: activeTab === 'tips' ? 'white' : 'var(--text-soft)',
             fontSize: 13,
             fontWeight: 600,
@@ -423,7 +423,7 @@ export default function WritingResourcesPage() {
                       <span style={{ fontSize: 20 }}>{getCategoryIcon(resource.category)}</span>
                       <span style={{
                         padding: '3px 8px',
-                        borderRadius: 4,
+                        borderRadius: 'var(--r-xs)',
                         fontSize: 10,
                         fontWeight: 600,
                         background: 'var(--surface2)',
@@ -461,7 +461,7 @@ export default function WritingResourcesPage() {
                     <span style={{ fontSize: 24 }}>{getCategoryIcon(selectedResource.category)}</span>
                     <span style={{
                       padding: '4px 10px',
-                      borderRadius: 6,
+                      borderRadius: 'var(--r-sm)',
                       fontSize: 11,
                       fontWeight: 600,
                       background: 'var(--surface2)',
@@ -485,7 +485,7 @@ export default function WritingResourcesPage() {
                     <span key={tag} style={{
                       padding: '4px 10px',
                       background: 'var(--accent-light)',
-                      borderRadius: 4,
+                      borderRadius: 'var(--r-xs)',
                       fontSize: 11,
                       color: 'var(--accent)',
                     }}>
@@ -498,7 +498,7 @@ export default function WritingResourcesPage() {
                 {selectedResource.content ? (
                   <div style={{
                     background: 'var(--surface2)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     padding: 16,
                     maxHeight: 400,
                     overflow: 'auto',
@@ -548,7 +548,7 @@ export default function WritingResourcesPage() {
                   padding: '8px 16px',
                   borderRadius: 20,
                   border: 'none',
-                  background: selectedSection === section ? 'var(--accent)' : 'var(--surface2)',
+                  background: selectedSection === section ? 'var(--accent-fill)' : 'var(--surface2)',
                   color: selectedSection === section ? 'white' : 'var(--text-soft)',
                   fontSize: 12,
                   fontWeight: 500,
@@ -586,10 +586,10 @@ export default function WritingResourcesPage() {
                     <div style={{
                       padding: 12,
                       background: 'rgba(34, 197, 94, 0.1)',
-                      borderRadius: 8,
+                      borderRadius: 'var(--r-md)',
                       borderLeft: '3px solid #22c55e',
                     }}>
-                      <div style={{ fontSize: 11, fontWeight: 600, color: '#22c55e', marginBottom: 6 }}>✓ DO</div>
+                      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ok-text)', marginBottom: 6 }}>✓ DO</div>
                       <div style={{ fontSize: 12, color: 'var(--text-soft)', fontStyle: 'italic', lineHeight: 1.5 }}>
                         "{tip.doExample}"
                       </div>
@@ -599,10 +599,10 @@ export default function WritingResourcesPage() {
                     <div style={{
                       padding: 12,
                       background: 'rgba(239, 68, 68, 0.1)',
-                      borderRadius: 8,
+                      borderRadius: 'var(--r-md)',
                       borderLeft: '3px solid #ef4444',
                     }}>
-                      <div style={{ fontSize: 11, fontWeight: 600, color: '#ef4444', marginBottom: 6 }}>✗ DON'T</div>
+                      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--bad-text)', marginBottom: 6 }}>✗ DON'T</div>
                       <div style={{ fontSize: 12, color: 'var(--text-soft)', fontStyle: 'italic', lineHeight: 1.5 }}>
                         "{tip.dontExample}"
                       </div>

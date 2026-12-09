@@ -37,7 +37,7 @@ function BarChart({ data, height = 200 }: { data: { label: string; value: number
               width: '100%', maxWidth: 40,
               height: `${(item.value / max) * 100}%`,
               minHeight: item.value > 0 ? 4 : 0,
-              background: item.color || 'var(--accent)',
+              background: item.color || 'var(--accent-fill)',
               borderRadius: '4px 4px 0 0',
               transition: 'height 0.3s ease',
             }}
@@ -189,14 +189,14 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
             Performance metrics and execution statistics
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 4, background: 'var(--surface)', borderRadius: 8, padding: 4 }}>
+        <div style={{ display: 'flex', gap: 4, background: 'var(--surface)', borderRadius: 'var(--r-md)', padding: 4 }}>
           {(['7d', '30d', '90d', 'all'] as const).map(range => (
             <button
               key={range}
               onClick={() => setTimeRange(range)}
               style={{
-                background: timeRange === range ? 'var(--accent)' : 'transparent',
-                border: 'none', borderRadius: 6,
+                background: timeRange === range ? 'var(--accent-fill)' : 'transparent',
+                border: 'none', borderRadius: 'var(--r-sm)',
                 color: timeRange === range ? '#fff' : 'var(--text-muted)',
                 padding: '6px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 500,
               }}
@@ -211,7 +211,7 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 20, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 20, textAlign: 'center',
         }}>
           <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--accent)' }}>
             {stats.totalExecutions}
@@ -222,9 +222,9 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
         </div>
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 20, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 20, textAlign: 'center',
         }}>
-          <div style={{ fontSize: 32, fontWeight: 700, color: '#10b981' }}>
+          <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--ok-text)' }}>
             {stats.successRate.toFixed(0)}%
           </div>
           <div style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>
@@ -233,9 +233,9 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
         </div>
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 20, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 20, textAlign: 'center',
         }}>
-          <div style={{ fontSize: 32, fontWeight: 700, color: '#3b82f6' }}>
+          <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--info-text)' }}>
             {formatDuration(stats.avgDuration)}
           </div>
           <div style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>
@@ -245,9 +245,9 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
         </div>
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 20, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 20, textAlign: 'center',
         }}>
-          <div style={{ fontSize: 32, fontWeight: 700, color: '#8b5cf6' }}>
+          <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--purple-text)' }}>
             {stats.stepSuccessRate.toFixed(0)}%
           </div>
           <div style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>
@@ -261,7 +261,7 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
         {/* Executions Over Time */}
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 20,
+          borderRadius: 'var(--r-xl)', padding: 20,
         }}>
           <h4 style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600, margin: '0 0 16px' }}>
             Executions Over Time
@@ -278,7 +278,7 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
         {/* Success/Failure Donut */}
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', alignItems: 'center',
+          borderRadius: 'var(--r-xl)', padding: 20, display: 'flex', flexDirection: 'column', alignItems: 'center',
         }}>
           <h4 style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600, margin: '0 0 16px' }}>
             Completion Status
@@ -302,7 +302,7 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
         {/* Top Users */}
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 20,
+          borderRadius: 'var(--r-xl)', padding: 20,
         }}>
           <h4 style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600, margin: '0 0 16px' }}>
             Top Executors
@@ -335,7 +335,7 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
         {/* Step Performance */}
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 20,
+          borderRadius: 'var(--r-xl)', padding: 20,
         }}>
           <h4 style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600, margin: '0 0 16px' }}>
             Step Performance
@@ -347,11 +347,11 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
                   <div style={{ width: 60, color: 'var(--text-muted)', fontSize: 12 }}>
                     Step {step.stepIndex + 1}
                   </div>
-                  <div style={{ flex: 1, height: 8, background: 'var(--bg)', borderRadius: 4, overflow: 'hidden' }}>
+                  <div style={{ flex: 1, height: 8, background: 'var(--bg)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
                     <div style={{
                       width: `${step.successRate}%`, height: '100%',
                       background: step.successRate >= 90 ? '#10b981' : step.successRate >= 70 ? '#f59e0b' : '#ef4444',
-                      borderRadius: 4,
+                      borderRadius: 'var(--r-xs)',
                     }} />
                   </div>
                   <div style={{ width: 40, color: 'var(--text)', fontSize: 12, fontWeight: 600, textAlign: 'right' }}>
@@ -370,7 +370,7 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
         {/* Common Issues */}
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 20,
+          borderRadius: 'var(--r-xl)', padding: 20,
         }}>
           <h4 style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600, margin: '0 0 16px' }}>
             Common Issues
@@ -380,14 +380,14 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
               {failureReasons.map((item, i) => (
                 <div key={i} style={{
                   display: 'flex', alignItems: 'flex-start', gap: 10,
-                  padding: 10, background: '#7f1d1d11', borderRadius: 6,
+                  padding: 10, background: '#7f1d1d11', borderRadius: 'var(--r-sm)',
                 }}>
-                  <span style={{ color: '#ef4444', fontSize: 14 }}><EmojiIcon glyph="⚠️" /></span>
+                  <span style={{ color: 'var(--bad-text)', fontSize: 14 }}><EmojiIcon glyph="⚠️" /></span>
                   <div style={{ flex: 1 }}>
-                    <div style={{ color: '#fca5a5', fontSize: 12, lineHeight: 1.4 }}>
+                    <div style={{ color: 'var(--bad-text)', fontSize: 12, lineHeight: 1.4 }}>
                       {item.reason.length > 60 ? item.reason.slice(0, 60) + '...' : item.reason}
                     </div>
-                    <div style={{ color: '#ef4444', fontSize: 11, marginTop: 4 }}>
+                    <div style={{ color: 'var(--bad-text)', fontSize: 11, marginTop: 4 }}>
                       {item.count} occurrence{item.count !== 1 ? 's' : ''}
                     </div>
                   </div>
@@ -395,7 +395,7 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
               ))}
             </div>
           ) : (
-            <div style={{ color: '#10b981', fontSize: 13, textAlign: 'center', padding: 20 }}>
+            <div style={{ color: 'var(--ok-text)', fontSize: 13, textAlign: 'center', padding: 20 }}>
               No issues reported
             </div>
           )}
@@ -405,7 +405,7 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
       {/* Recent Executions Table */}
       <div style={{
         background: 'var(--surface)', border: '1px solid var(--border)',
-        borderRadius: 12, overflow: 'hidden',
+        borderRadius: 'var(--r-xl)', overflow: 'hidden',
       }}>
         <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)' }}>
           <h4 style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600, margin: 0 }}>
@@ -443,7 +443,7 @@ export default function ProtocolAnalyticsDashboard({ protocolId, protocolTitle, 
                   </div>
                 </div>
                 <span style={{
-                  fontSize: 11, padding: '4px 10px', borderRadius: 4, fontWeight: 500,
+                  fontSize: 11, padding: '4px 10px', borderRadius: 'var(--r-xs)', fontWeight: 500,
                   background: exec.status === 'completed' ? '#065f46' : '#7f1d1d',
                   color: exec.status === 'completed' ? '#6ee7b7' : '#fca5a5',
                 }}>

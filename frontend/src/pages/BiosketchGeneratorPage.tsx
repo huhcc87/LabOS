@@ -154,7 +154,7 @@ export default function BiosketchGeneratorPage() {
               onClick={() => setSelectedFormat(format.value)}
               style={{
                 padding: 16,
-                borderRadius: 10,
+                borderRadius: 'var(--r-lg)',
                 border: selectedFormat === format.value ? '2px solid var(--accent)' : '1px solid var(--border)',
                 background: selectedFormat === format.value ? 'var(--accent-light)' : 'var(--surface)',
                 cursor: 'pointer',
@@ -358,11 +358,11 @@ export default function BiosketchGeneratorPage() {
                 <div style={{ display: 'flex', gap: 8 }}>
                   <span style={{
                     padding: '6px 12px',
-                    borderRadius: 6,
+                    borderRadius: 'var(--r-sm)',
                     fontSize: 12,
                     fontWeight: 600,
                     background: selectedPubCount <= 4 ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                    color: selectedPubCount <= 4 ? '#22c55e' : '#ef4444',
+                    color: selectedPubCount <= 4 ? 'var(--ok-text)' : 'var(--bad-text)',
                   }}>
                     {selectedPubCount}/4 selected
                   </span>
@@ -376,7 +376,7 @@ export default function BiosketchGeneratorPage() {
                     onClick={() => togglePublication(pub.id)}
                     style={{
                       padding: 16,
-                      borderRadius: 10,
+                      borderRadius: 'var(--r-lg)',
                       border: pub.isSelected ? '2px solid var(--accent)' : '1px solid var(--border)',
                       background: pub.isSelected ? 'var(--accent-light)' : 'var(--surface)',
                       cursor: 'pointer',
@@ -413,9 +413,9 @@ export default function BiosketchGeneratorPage() {
                 {grants.map(grant => (
                   <div key={grant.id} style={{
                     padding: 16,
-                    borderRadius: 10,
+                    borderRadius: 'var(--r-lg)',
                     border: '1px solid var(--border)',
-                    borderLeft: `4px solid ${grant.status === 'active' ? '#22c55e' : grant.status === 'completed' ? '#6366f1' : '#f59e0b'}`,
+                    borderLeft: `4px solid ${grant.status === 'active' ? '#22c55e' : grant.status === 'completed' ? 'var(--accent)' : '#f59e0b'}`,
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div>
@@ -423,11 +423,11 @@ export default function BiosketchGeneratorPage() {
                           <span style={{ fontWeight: 700, color: 'var(--accent)' }}>{grant.number}</span>
                           <span style={{
                             padding: '2px 8px',
-                            borderRadius: 4,
+                            borderRadius: 'var(--r-xs)',
                             fontSize: 10,
                             fontWeight: 600,
                             background: grant.status === 'active' ? 'rgba(34, 197, 94, 0.15)' :
-                                       grant.status === 'completed' ? 'rgba(99, 102, 241, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+                                       grant.status === 'completed' ? 'color-mix(in srgb, var(--accent) 15%, transparent)' : 'rgba(245, 158, 11, 0.15)',
                             color: grant.status === 'active' ? '#22c55e' :
                                    grant.status === 'completed' ? '#6366f1' : '#f59e0b',
                             textTransform: 'uppercase',
@@ -475,13 +475,13 @@ export default function BiosketchGeneratorPage() {
             maxWidth: '95%',
             maxHeight: '90vh',
             overflow: 'auto',
-            background: '#fff',
-            borderRadius: 8,
+            background: 'var(--surface)',
+            borderRadius: 'var(--r-md)',
             padding: 40,
             fontFamily: 'Times New Roman, serif',
             fontSize: 12,
             lineHeight: 1.5,
-            color: '#000',
+            color: 'var(--text)',
           }} onClick={e => e.stopPropagation()}>
             <div style={{ textAlign: 'center', marginBottom: 24 }}>
               <h1 style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 8 }}>BIOGRAPHICAL SKETCH</h1>

@@ -293,7 +293,7 @@ export default function ReagentCartPage() {
           {cfg.can_manage && <button onClick={() => setShowInvoices(s => !s)} className="btn btn-secondary btn-sm" title="Enter supplier invoices and check them against the PO and what was received"><EmojiIcon glyph="🧾" /> Invoices</button>}
           {cfg.can_manage && <button onClick={changeLimit} className="btn btn-secondary btn-sm" title="Requests up to this total skip approval"><EmojiIcon glyph="⚙" /> Auto-approve: {cfg.auto_approve_limit > 0 ? `$${cfg.auto_approve_limit}` : 'off'}</button>}
           <button onClick={load}
-            style={{ padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer' }}>
+            style={{ padding: '8px 14px', borderRadius: 'var(--r-md)', fontSize: 13, fontWeight: 600, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer' }}>
             ↻ Refresh
           </button>
         </div>
@@ -321,7 +321,7 @@ export default function ReagentCartPage() {
 
       {/* Extension install banner */}
       {items.length === 0 && !loading && (
-        <div className="card" style={{ marginBottom: 20, padding: 20, background: 'linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.05))', borderColor: 'rgba(99,102,241,0.3)' }}>
+        <div className="card" style={{ marginBottom: 20, padding: 20, background: 'linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, transparent), rgba(139,92,246,0.05))', borderColor: 'color-mix(in srgb, var(--accent) 30%, transparent)' }}>
           <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
             <div style={{ fontSize: 36 }}><EmojiIcon glyph="🧪" /></div>
             <div style={{ flex: 1 }}>
@@ -333,9 +333,9 @@ export default function ReagentCartPage() {
                 product page and it shows up here, ready for in-app purchase.
               </p>
               <ol style={{ margin: 0, fontSize: 13, paddingLeft: 18, lineHeight: 1.7 }}>
-                <li>Open <code style={{ background: 'var(--surface2)', padding: '1px 6px', borderRadius: 4 }}>chrome://extensions</code></li>
+                <li>Open <code style={{ background: 'var(--surface2)', padding: '1px 6px', borderRadius: 'var(--r-xs)' }}>chrome://extensions</code></li>
                 <li>Toggle <strong>Developer mode</strong></li>
-                <li>Click <strong>Load unpacked</strong> and select the <code style={{ background: 'var(--surface2)', padding: '1px 6px', borderRadius: 4 }}>extension/</code> folder in this repo</li>
+                <li>Click <strong>Load unpacked</strong> and select the <code style={{ background: 'var(--surface2)', padding: '1px 6px', borderRadius: 'var(--r-xs)' }}>extension/</code> folder in this repo</li>
                 <li>Pin it to your toolbar, click <EmojiIcon glyph="⚙️" />, paste your LabOS API URL + token</li>
                 <li>Visit a vendor product page — click the orange <strong>Add to LabOS</strong> button</li>
               </ol>
@@ -361,15 +361,15 @@ export default function ReagentCartPage() {
         </div>
         <div className="card" style={{ padding: 14 }}>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Pending review</div>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#f59e0b' }}>{items.filter(i => i.status === 'pending').length}</div>
+          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--warn-text)' }}>{items.filter(i => i.status === 'pending').length}</div>
         </div>
         <div className="card" style={{ padding: 14 }}>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Vendors</div>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#6366f1' }}>{vendors.length}</div>
+          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--accent)' }}>{vendors.length}</div>
         </div>
         <div className="card" style={{ padding: 14 }}>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Cart value</div>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#22c55e' }}>
+          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--ok-text)' }}>
             ${items.reduce((s, i) => s + (i.unit_price || 0) * (i.quantity || 1), 0).toFixed(2)}
           </div>
         </div>
@@ -378,9 +378,9 @@ export default function ReagentCartPage() {
       {/* Toolbar */}
       <div className="card" style={{ padding: 12, marginBottom: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name / catalog / vendor…"
-          style={{ flex: 1, minWidth: 200, padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }} />
+          style={{ flex: 1, minWidth: 200, padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }} />
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value as any)}
-          style={{ padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }}>
+          style={{ padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }}>
           <option value="all">All statuses</option>
           <option value="pending">Pending review</option>
           <option value="approved">Approved</option>
@@ -390,22 +390,22 @@ export default function ReagentCartPage() {
           <option value="cancelled">Cancelled</option>
         </select>
         <select value={filterVendor} onChange={e => setFilterVendor(e.target.value)}
-          style={{ padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }}>
+          style={{ padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }}>
           <option value="all">All vendors</option>
           {vendors.map(v => <option key={v} value={v}>{v}</option>)}
         </select>
         <button onClick={selectAllFiltered}
-          style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontSize: 12 }}>
+          style={{ padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontSize: 12 }}>
           Select all visible
         </button>
         <button onClick={startVoiceCapture}
           title="Speak an item to add (Web Speech API)"
-          style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: voiceListening ? '#ef4444' : 'var(--surface2)', color: voiceListening ? '#fff' : 'var(--text)', cursor: 'pointer', fontSize: 12 }}>
+          style={{ padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: voiceListening ? '#ef4444' : 'var(--surface2)', color: voiceListening ? '#fff' : 'var(--text)', cursor: 'pointer', fontSize: 12 }}>
           {voiceListening ? <><EmojiIcon glyph="🔴" />{" Listening…"}</> : <><EmojiIcon glyph="🎤" />{" Voice add"}</>}
         </button>
         <button onClick={handlePunchOut}
           title="Export selected as PunchOut OCI XML for ERP procurement"
-          style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontSize: 12 }}>
+          style={{ padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontSize: 12 }}>
           <EmojiIcon glyph="⬇" /> PunchOut (OCI)
         </button>
       </div>
@@ -445,7 +445,7 @@ export default function ReagentCartPage() {
                     </td>
                     <td style={{ padding: '10px 12px' }}>
                       <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                        {item.image_url && <img src={item.image_url} alt="" style={{ width: 36, height: 36, objectFit: 'contain', background: 'var(--surface2)', borderRadius: 4 }} />}
+                        {item.image_url && <img src={item.image_url} alt="" style={{ width: 36, height: 36, objectFit: 'contain', background: 'var(--surface2)', borderRadius: 'var(--r-xs)' }} />}
                         <div>
                           <div style={{ fontWeight: 600 }}>
                             {item.url ? <a href={item.url} target="_blank" rel="noreferrer" style={{ color: 'var(--text)', textDecoration: 'none' }}>{item.name}</a> : item.name}
@@ -453,9 +453,9 @@ export default function ReagentCartPage() {
                           {item.cas && <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>CAS {item.cas}</div>}
                           <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             {[item.requested_by && `by ${item.requested_by}`, item.project, item.grant, item.budget_code, item.po_number].filter(Boolean).join(' · ')}
-                            {item.urgency === 'urgent' && <strong style={{ color: '#dc2626', marginLeft: 6 }}>URGENT</strong>}
+                            {item.urgency === 'urgent' && <strong style={{ color: 'var(--bad-text)', marginLeft: 6 }}>URGENT</strong>}
                             {item.needed_by ? <span> · needed by {new Date(item.needed_by).toLocaleDateString()}</span> : null}
-                            {item.over_budget && item.over_budget.length > 0 && <strong style={{ color: '#dc2626', marginLeft: 6 }}>OVER BUDGET: {item.over_budget.join(', ')}</strong>}
+                            {item.over_budget && item.over_budget.length > 0 && <strong style={{ color: 'var(--bad-text)', marginLeft: 6 }}>OVER BUDGET: {item.over_budget.join(', ')}</strong>}
                           </div>
                           {item.decision_note && <div style={{ fontSize: 11, fontStyle: 'italic', color: 'var(--text-muted)' }}>“{item.decision_note}”</div>}
                         </div>
@@ -467,48 +467,48 @@ export default function ReagentCartPage() {
                     <td style={{ textAlign: 'center', padding: '10px 12px' }}>
                       <input type="number" min={1} value={item.quantity} onChange={e => handleQuantity(item.id, parseInt(e.target.value) || 1)}
                         disabled={item.status === 'ordered' || item.status === 'received'}
-                        style={{ width: 50, padding: '4px 8px', borderRadius: 4, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, textAlign: 'center' }} />
+                        style={{ width: 50, padding: '4px 8px', borderRadius: 'var(--r-xs)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, textAlign: 'center' }} />
                     </td>
                     <td style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 600 }}>
                       {item.unit_price != null ? `$${(item.unit_price * item.quantity).toFixed(2)}` : '—'}
                     </td>
                     <td style={{ textAlign: 'center', padding: '10px 12px' }}>
-                      <span style={{ padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 700, background: sm.bg, color: sm.color }}>
+                      <span style={{ padding: '3px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 700, background: sm.bg, color: sm.color }}>
                         {sm.label}
                       </span>
                     </td>
                     <td style={{ padding: '10px 10px', textAlign: 'right' }}>
                       <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
                         <button onClick={() => setExpandedId(expandedId === item.id ? null : item.id)} title="Compare prices / set recurrence"
-                          style={{ padding: '4px 8px', borderRadius: 4, border: 'none', background: 'rgba(99,102,241,0.12)', color: '#818cf8', cursor: 'pointer', fontSize: 11 }}>
+                          style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', border: 'none', background: 'color-mix(in srgb, var(--accent) 12%, transparent)', color: 'var(--accent)', cursor: 'pointer', fontSize: 11 }}>
                           {expandedId === item.id ? '▴' : '▾'}
                         </button>
                         {item.status === 'pending' && cfg.can_manage && (
                           <>
                             <button onClick={() => handleApprove(item.id)} title="Approve" aria-label="Approve"
-                              style={{ padding: '4px 8px', borderRadius: 4, border: 'none', background: 'rgba(99,102,241,0.15)', color: '#818cf8', cursor: 'pointer', fontSize: 11 }}>
+                              style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', border: 'none', background: 'color-mix(in srgb, var(--accent) 15%, transparent)', color: 'var(--accent)', cursor: 'pointer', fontSize: 11 }}>
                               ✓
                             </button>
                             <button onClick={() => handleReject(item.id)} title="Reject" aria-label="Reject"
-                              style={{ padding: '4px 8px', borderRadius: 4, border: 'none', background: 'rgba(220,38,38,0.12)', color: '#dc2626', cursor: 'pointer', fontSize: 11 }}>
+                              style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', border: 'none', background: 'rgba(220,38,38,0.12)', color: 'var(--bad-text)', cursor: 'pointer', fontSize: 11 }}>
                               ✕
                             </button>
                           </>
                         )}
                         {item.status === 'ordered' && (
                           <button onClick={() => { sessionStorage.setItem('labos_receive_order', String(item.id)); navigate('receiving'); }} title="Receive this order" aria-label="Receive this order"
-                            style={{ padding: '4px 8px', borderRadius: 4, border: 'none', background: 'rgba(34,197,94,0.12)', color: '#16a34a', cursor: 'pointer', fontSize: 11 }}>
+                            style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', border: 'none', background: 'rgba(34,197,94,0.12)', color: 'var(--ok-text)', cursor: 'pointer', fontSize: 11 }}>
                             <EmojiIcon glyph="📥" />
                           </button>
                         )}
                         {(item.status === 'ordered' || item.status === 'received') && (
                           <button onClick={() => orderAgain(item)} title="Order again" aria-label="Order again"
-                            style={{ padding: '4px 8px', borderRadius: 4, border: 'none', background: 'rgba(8,145,178,0.12)', color: '#0891b2', cursor: 'pointer', fontSize: 11 }}>
+                            style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', border: 'none', background: 'rgba(8,145,178,0.12)', color: '#0891b2', cursor: 'pointer', fontSize: 11 }}>
                             ↻
                           </button>
                         )}
                         <button onClick={() => handleDelete(item.id)} title="Remove"
-                          style={{ padding: '4px 8px', borderRadius: 4, border: 'none', background: 'rgba(239,68,68,0.12)', color: '#f87171', cursor: 'pointer', fontSize: 11 }}>
+                          style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', border: 'none', background: 'rgba(239,68,68,0.12)', color: 'var(--bad-text)', cursor: 'pointer', fontSize: 11 }}>
                           ×
                         </button>
                       </div>
@@ -533,31 +533,31 @@ export default function ReagentCartPage() {
       {selectedIds.size > 0 && (
         <div style={{
           position: 'sticky', bottom: 0, marginTop: 16, padding: '14px 18px',
-          background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12,
+          background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)',
           boxShadow: '0 -4px 16px rgba(0,0,0,0.08)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap',
         }}>
           <div>
             <div style={{ fontSize: 13, fontWeight: 600 }}>{selectedIds.size} item{selectedIds.size > 1 ? 's' : ''} selected</div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              Total: <strong style={{ color: '#22c55e' }}>${totalSelected.toFixed(2)}</strong>
+              Total: <strong style={{ color: 'var(--ok-text)' }}>${totalSelected.toFixed(2)}</strong>
               {cfg.can_manage ? <> · only approved requests are ordered; one PO per supplier</> : <> · a manager approves and orders requests</>}
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button onClick={clearSelection}
-              style={{ padding: '10px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+              style={{ padding: '10px 16px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
               Clear selection
             </button>
             {cfg.can_manage && (
               <button onClick={approveSelected}
-                style={{ padding: '10px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+                style={{ padding: '10px 16px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
                 ✓ Approve selected
               </button>
             )}
             {cfg.can_manage && (
               <button onClick={handleCheckout} disabled={checkingOut}
-                style={{ padding: '10px 22px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#fff', background: '#6366f1', opacity: checkingOut ? 0.6 : 1 }}>
+                style={{ padding: '10px 22px', borderRadius: 'var(--r-md)', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#fff', background: 'var(--accent-fill)', opacity: checkingOut ? 0.6 : 1 }}>
                 {checkingOut ? 'Processing…' : `📋 Place order ($${totalSelected.toFixed(2)})`}
               </button>
             )}
@@ -625,7 +625,7 @@ function ItemDetailRow({
   const savings = cheapest !== null && currentPrice > cheapest ? (currentPrice - cheapest) * (item.quantity || 1) : 0;
 
   return (
-    <div style={{ padding: 16, background: 'rgba(99,102,241,0.04)', borderTop: '1px solid var(--border)' }}>
+    <div style={{ padding: 16, background: 'color-mix(in srgb, var(--accent) 4%, transparent)', borderTop: '1px solid var(--border)' }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
         {/* Price comparison */}
         <div>
@@ -633,7 +633,7 @@ function ItemDetailRow({
             <EmojiIcon glyph="💵" /> Cross-vendor prices
           </div>
           {savings > 0 && (
-            <div style={{ padding: 8, marginBottom: 8, background: 'rgba(34,197,94,0.1)', borderRadius: 6, fontSize: 12, color: '#22c55e', fontWeight: 700 }}>
+            <div style={{ padding: 8, marginBottom: 8, background: 'rgba(34,197,94,0.1)', borderRadius: 'var(--r-sm)', fontSize: 12, color: 'var(--ok-text)', fontWeight: 700 }}>
               <EmojiIcon glyph="💰" /> Save ${savings.toFixed(2)} by switching vendors
             </div>
           )}
@@ -643,17 +643,17 @@ function ItemDetailRow({
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {VENDOR_SEARCHES.filter(v => v.kind !== 'Reference').slice(0, 8).map(v => (
                   <a key={v.name} href={vendorSearchUrl(v, item.catalog || item.name)} target="_blank" rel="noopener noreferrer"
-                    style={{ padding: '3px 8px', fontSize: 11, border: '1px solid var(--border)', borderRadius: 6, background: 'var(--surface2)', color: 'var(--text)', textDecoration: 'none' }}>{v.name}</a>
+                    style={{ padding: '3px 8px', fontSize: 11, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'var(--surface2)', color: 'var(--text)', textDecoration: 'none' }}>{v.name}</a>
                 ))}
               </div>
             </div>
           ) : altPrices.map((p, i) => (
-            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 8px', fontSize: 12, borderRadius: 4, background: p.vendor === item.vendor ? 'rgba(99,102,241,0.1)' : 'transparent' }}>
+            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 8px', fontSize: 12, borderRadius: 'var(--r-xs)', background: p.vendor === item.vendor ? 'color-mix(in srgb, var(--accent) 10%, transparent)' : 'transparent' }}>
               <span>{p.vendor === item.vendor ? '● ' : '○ '}{p.vendor}</span>
               <span>
                 <strong>${p.unit_price.toFixed(2)}</strong>
                 {p.vendor !== item.vendor && (
-                  <button onClick={() => swap(p)} style={{ marginLeft: 8, padding: '2px 6px', fontSize: 10, background: '#6366f1', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer' }}>Switch</button>
+                  <button onClick={() => swap(p)} style={{ marginLeft: 8, padding: '2px 6px', fontSize: 10, background: 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer' }}>Switch</button>
                 )}
               </span>
             </div>
@@ -666,7 +666,7 @@ function ItemDetailRow({
             <EmojiIcon glyph="⏰" /> Recurrence
           </div>
           <select onChange={e => onRecurrence(e.target.value)} defaultValue=""
-            style={{ width: '100%', padding: '6px 8px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text)', marginBottom: 12 }}>
+            style={{ width: '100%', padding: '6px 8px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'var(--surface)', color: 'var(--text)', marginBottom: 12 }}>
             <option value="">No recurrence</option>
             <option value="weekly">Reorder weekly</option>
             <option value="biweekly">Reorder every 2 weeks</option>
@@ -677,7 +677,7 @@ function ItemDetailRow({
             <EmojiIcon glyph="📄" /> RFQ
           </div>
           <button onClick={requestQuote}
-            style={{ width: '100%', padding: '6px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontWeight: 600 }}>
+            style={{ width: '100%', padding: '6px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontWeight: 600 }}>
             Request formal quote
           </button>
         </div>

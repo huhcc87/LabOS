@@ -86,7 +86,7 @@ export default function ProtocolMediaAttachments({
           onClick={() => fileInputRef.current?.click()}
           style={{
             border: `2px dashed ${dragOver ? 'var(--accent)' : 'var(--border)'}`,
-            borderRadius: 12, padding: 32, textAlign: 'center', cursor: 'pointer',
+            borderRadius: 'var(--r-xl)', padding: 32, textAlign: 'center', cursor: 'pointer',
             background: dragOver ? 'var(--accent-light)' : 'var(--surface)',
             transition: 'all 0.2s ease',
           }}
@@ -121,7 +121,7 @@ export default function ProtocolMediaAttachments({
                 key={img.id}
                 onClick={() => setSelectedMedia(img)}
                 style={{
-                  position: 'relative', paddingTop: '75%', borderRadius: 8,
+                  position: 'relative', paddingTop: '75%', borderRadius: 'var(--r-md)',
                   overflow: 'hidden', cursor: 'pointer', background: 'var(--surface)',
                   border: '1px solid var(--border)',
                 }}
@@ -137,8 +137,8 @@ export default function ProtocolMediaAttachments({
                 {img.stepIndex !== undefined && (
                   <span style={{
                     position: 'absolute', top: 8, left: 8,
-                    background: 'var(--accent)', color: '#fff',
-                    fontSize: 10, padding: '2px 6px', borderRadius: 4,
+                    background: 'var(--accent-fill)', color: '#fff',
+                    fontSize: 10, padding: '2px 6px', borderRadius: 'var(--r-xs)',
                   }}>
                     Step {img.stepIndex + 1}
                   </span>
@@ -147,7 +147,7 @@ export default function ProtocolMediaAttachments({
                   <span style={{
                     position: 'absolute', top: 8, right: 8,
                     background: '#f59e0b', color: '#fff',
-                    fontSize: 10, padding: '2px 6px', borderRadius: 4,
+                    fontSize: 10, padding: '2px 6px', borderRadius: 'var(--r-xs)',
                   }}>
                     {img.annotations.length} annotations
                   </span>
@@ -157,7 +157,7 @@ export default function ProtocolMediaAttachments({
                     onClick={e => { e.stopPropagation(); onDelete(img.id) }}
                     style={{
                       position: 'absolute', bottom: 8, right: 8,
-                      background: '#ef4444', border: 'none', borderRadius: 4,
+                      background: '#ef4444', border: 'none', borderRadius: 'var(--r-xs)',
                       color: '#fff', padding: '4px 8px', cursor: 'pointer', fontSize: 10,
                     }}
                   >
@@ -182,7 +182,7 @@ export default function ProtocolMediaAttachments({
                 key={vid.id}
                 style={{
                   background: 'var(--surface)', border: '1px solid var(--border)',
-                  borderRadius: 8, overflow: 'hidden',
+                  borderRadius: 'var(--r-md)', overflow: 'hidden',
                 }}
               >
                 <video
@@ -200,7 +200,7 @@ export default function ProtocolMediaAttachments({
                       <button
                         onClick={() => onDelete(vid.id)}
                         style={{
-                          background: 'none', border: 'none', color: '#ef4444',
+                          background: 'none', border: 'none', color: 'var(--bad-text)',
                           cursor: 'pointer', fontSize: 11, padding: 0,
                         }}
                       >
@@ -231,7 +231,7 @@ export default function ProtocolMediaAttachments({
                 style={{
                   display: 'flex', alignItems: 'center', gap: 12, padding: 12,
                   background: 'var(--surface)', border: '1px solid var(--border)',
-                  borderRadius: 8, textDecoration: 'none',
+                  borderRadius: 'var(--r-md)', textDecoration: 'none',
                 }}
               >
                 <span style={{ fontSize: 24 }}><EmojiIcon glyph="📄" /></span>
@@ -248,7 +248,7 @@ export default function ProtocolMediaAttachments({
                     onClick={e => { e.preventDefault(); onDelete(doc.id) }}
                     style={{
                       background: 'var(--surface-hover)', border: '1px solid var(--border)',
-                      borderRadius: 4, color: '#ef4444', padding: '6px 10px',
+                      borderRadius: 'var(--r-xs)', color: 'var(--bad-text)', padding: '6px 10px',
                       cursor: 'pointer', fontSize: 11,
                     }}
                   >
@@ -289,7 +289,7 @@ export default function ProtocolMediaAttachments({
                 alt={selectedMedia.name}
                 onClick={handleImageClick}
                 style={{
-                  maxWidth: '100%', maxHeight: '80vh', borderRadius: 8,
+                  maxWidth: '100%', maxHeight: '80vh', borderRadius: 'var(--r-md)',
                   cursor: isAnnotating ? 'crosshair' : 'default',
                 }}
               />
@@ -314,7 +314,7 @@ export default function ProtocolMediaAttachments({
                   <div style={{
                     position: 'absolute', top: 28, left: '50%', transform: 'translateX(-50%)',
                     background: 'var(--surface)', border: '1px solid var(--border)',
-                    borderRadius: 6, padding: 8, minWidth: 150, fontSize: 12,
+                    borderRadius: 'var(--r-sm)', padding: 8, minWidth: 150, fontSize: 12,
                     color: 'var(--text)', whiteSpace: 'nowrap',
                   }}>
                     {ann.text}
@@ -330,7 +330,7 @@ export default function ProtocolMediaAttachments({
                 }}>
                   <div style={{
                     background: 'var(--surface)', border: '1px solid var(--accent)',
-                    borderRadius: 8, padding: 12, width: 200,
+                    borderRadius: 'var(--r-md)', padding: 12, width: 200,
                   }}>
                     <textarea
                       value={annotationText}
@@ -339,7 +339,7 @@ export default function ProtocolMediaAttachments({
                       autoFocus
                       style={{
                         width: '100%', padding: 8, background: 'var(--bg)',
-                        border: '1px solid var(--border)', borderRadius: 4,
+                        border: '1px solid var(--border)', borderRadius: 'var(--r-xs)',
                         color: 'var(--text)', fontSize: 12, resize: 'none',
                         fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
                       }}
@@ -349,7 +349,7 @@ export default function ProtocolMediaAttachments({
                       <button
                         onClick={handleSaveAnnotation}
                         style={{
-                          flex: 1, background: 'var(--accent)', border: 'none', borderRadius: 4,
+                          flex: 1, background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-xs)',
                           color: '#fff', padding: '6px', cursor: 'pointer', fontSize: 11, fontWeight: 600,
                         }}
                       >
@@ -359,7 +359,7 @@ export default function ProtocolMediaAttachments({
                         onClick={() => { setNewAnnotation(null); setAnnotationText('') }}
                         style={{
                           flex: 1, background: 'transparent', border: '1px solid var(--border)',
-                          borderRadius: 4, color: 'var(--text-muted)', padding: '6px',
+                          borderRadius: 'var(--r-xs)', color: 'var(--text-muted)', padding: '6px',
                           cursor: 'pointer', fontSize: 11,
                         }}
                       >
@@ -381,7 +381,7 @@ export default function ProtocolMediaAttachments({
                   style={{
                     background: isAnnotating ? '#f59e0b' : 'var(--surface)',
                     border: `1px solid ${isAnnotating ? '#f59e0b' : 'var(--border)'}`,
-                    borderRadius: 6, color: isAnnotating ? '#fff' : 'var(--text)',
+                    borderRadius: 'var(--r-sm)', color: isAnnotating ? '#fff' : 'var(--text)',
                     padding: '8px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 500,
                   }}
                 >
@@ -392,7 +392,7 @@ export default function ProtocolMediaAttachments({
                 onClick={() => { setSelectedMedia(null); setIsAnnotating(false) }}
                 style={{
                   background: 'var(--surface)', border: '1px solid var(--border)',
-                  borderRadius: 6, color: 'var(--text)', padding: '8px 16px',
+                  borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '8px 16px',
                   cursor: 'pointer', fontSize: 13,
                 }}
               >

@@ -1044,11 +1044,11 @@ export default function InventoryPage() {
         <span style={{
           display: 'inline-block',
           padding: '3px 10px',
-          borderRadius: 12,
+          borderRadius: 'var(--r-xl)',
           fontSize: 11,
           fontWeight: 500,
-          background: '#f1f5f9',
-          color: '#475569',
+          background: 'var(--surface2)',
+          color: 'var(--text-muted)',
         }}>{r.category}</span>
       ),
     },
@@ -1063,12 +1063,12 @@ export default function InventoryPage() {
         return (
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontWeight: 700, color: isOut ? '#dc2626' : isLow ? '#f59e0b' : '#22c55e' }}>
+              <span style={{ fontWeight: 700, color: isOut ? 'var(--bad-text)' : isLow ? 'var(--warn-text)' : 'var(--ok-text)' }}>
                 {r.quantity}
               </span>
               <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{r.unit}</span>
             </div>
-            <div style={{ height: 4, background: '#e5e7eb', borderRadius: 2, marginTop: 4, overflow: 'hidden' }}>
+            <div style={{ height: 4, background: 'var(--surface3)', borderRadius: 2, marginTop: 4, overflow: 'hidden' }}>
               <div style={{
                 height: '100%',
                 width: `${percent}%`,
@@ -1092,10 +1092,10 @@ export default function InventoryPage() {
             alignItems: 'center',
             gap: 4,
             padding: '2px 8px',
-            borderRadius: 6,
+            borderRadius: 'var(--r-sm)',
             fontSize: 11,
             fontWeight: 600,
-            background: r.storage_temp === '-80C' ? '#1e40af' : r.storage_temp === '-20C' ? '#4338ca' : r.storage_temp === '4C' ? '#166534' : r.storage_temp === 'LN2' ? '#0891b2' : '#6b7280',
+            background: r.storage_temp === '-80C' ? '#1e40af' : r.storage_temp === '-20C' ? 'var(--accent-fill)' : r.storage_temp === '4C' ? '#166534' : r.storage_temp === 'LN2' ? '#0891b2' : '#6b7280',
             color: '#fff',
           }}>
             {r.storage_temp === '-80C' ? <><EmojiIcon glyph="🧊" /></> : r.storage_temp === '-20C' ? <><EmojiIcon glyph="❄️" /></> : r.storage_temp === '4C' ? <><EmojiIcon glyph="🌡️" /></> : r.storage_temp === 'LN2' ? <><EmojiIcon glyph="🥶" /></> : <><EmojiIcon glyph="📦" /></>}
@@ -1122,10 +1122,10 @@ export default function InventoryPage() {
         return (
           <div style={{
             padding: '4px 8px',
-            borderRadius: 6,
+            borderRadius: 'var(--r-sm)',
             fontSize: 11,
             fontWeight: 600,
-            background: isExpired ? '#fef2f2' : isUrgent ? '#fef3c7' : isSoon ? '#fefce8' : '#f0fdf4',
+            background: isExpired ? 'var(--bad-bg)' : isUrgent ? 'var(--warn-bg)' : isSoon ? 'var(--warn-bg)' : 'var(--ok-bg)',
             color: isExpired ? '#dc2626' : isUrgent ? '#d97706' : isSoon ? '#ca8a04' : '#16a34a',
           }}>
             {isExpired ? <><EmojiIcon glyph="⚠️" />{" EXPIRED"}</> : isUrgent ? `⏰ ${Math.ceil((d.getTime() - now.getTime()) / (24*60*60*1000))}d` : r.expires_on}
@@ -1142,7 +1142,7 @@ export default function InventoryPage() {
           <button
             onClick={(e) => { e.stopPropagation(); openUsageLog(r); }}
             title="Log Usage"
-            style={{ padding: '4px 8px', borderRadius: 4, background: '#dbeafe', border: 'none', cursor: 'pointer', fontSize: 12 }}
+            style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', background: 'var(--info-bg)', border: 'none', cursor: 'pointer', fontSize: 12 }}
           >
             <EmojiIcon glyph="📝" />
           </button>
@@ -1170,13 +1170,13 @@ export default function InventoryPage() {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#f8fafc' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--surface2)' }}>
       {/* Premium Header */}
       <div style={{
         background: 'linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%)',
         padding: '20px 24px',
         color: '#fff',
-        borderBottom: '3px solid #6366f1',
+        borderBottom: '3px solid var(--accent)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
@@ -1196,19 +1196,19 @@ export default function InventoryPage() {
             {/* Quick Action Buttons */}
             <button
               onClick={() => setScannerOpen(true)}
-              style={{ padding: '10px 16px', borderRadius: 10, background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', cursor: 'pointer', fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}
+              style={{ padding: '10px 16px', borderRadius: 'var(--r-lg)', background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', cursor: 'pointer', fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}
             >
               <EmojiIcon glyph="📷" /> Scan
             </button>
             <button
               onClick={exportToCSV}
-              style={{ padding: '10px 16px', borderRadius: 10, background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', cursor: 'pointer', fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}
+              style={{ padding: '10px 16px', borderRadius: 'var(--r-lg)', background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', cursor: 'pointer', fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}
             >
               <EmojiIcon glyph="📥" /> Export
             </button>
             <button
               onClick={openCreate}
-              style={{ padding: '10px 20px', borderRadius: 10, background: '#6366f1', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: 14, boxShadow: '0 4px 12px rgba(99,102,241,0.4)' }}
+              style={{ padding: '10px 20px', borderRadius: 'var(--r-lg)', background: 'var(--accent-fill)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: 14, boxShadow: '0 4px 12px color-mix(in srgb, var(--accent) 40%, transparent)' }}
             >
               + Add Item
             </button>
@@ -1224,8 +1224,8 @@ export default function InventoryPage() {
               style={{
                 padding: '12px 20px',
                 borderRadius: '12px 12px 0 0',
-                background: activeTab === t.key ? '#fff' : 'rgba(255,255,255,0.05)',
-                color: activeTab === t.key ? '#1e293b' : 'rgba(255,255,255,0.7)',
+                background: activeTab === t.key ? 'var(--surface)' : 'rgba(255,255,255,0.05)',
+                color: activeTab === t.key ? 'var(--text)' : 'rgba(255,255,255,0.7)',
                 border: 'none',
                 cursor: 'pointer',
                 fontWeight: activeTab === t.key ? 600 : 400,
@@ -1246,7 +1246,7 @@ export default function InventoryPage() {
                   fontSize: 10,
                   fontWeight: 700,
                   padding: '2px 6px',
-                  borderRadius: 10,
+                  borderRadius: 'var(--r-lg)',
                   minWidth: 18,
                   textAlign: 'center',
                 }}>{t.badge}</span>
@@ -1265,7 +1265,7 @@ export default function InventoryPage() {
               <div style={{
                 background: 'linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)',
                 border: '2px solid #fca5a5',
-                borderRadius: 16,
+                borderRadius: 'var(--r-2xl)',
                 padding: '20px 24px',
                 marginBottom: 24,
               }}>
@@ -1273,16 +1273,16 @@ export default function InventoryPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                     <span style={{ fontSize: 40 }}><EmojiIcon glyph="🚨" /></span>
                     <div>
-                      <div style={{ fontWeight: 800, fontSize: 18, color: '#991b1b' }}>Critical Attention Required</div>
+                      <div style={{ fontWeight: 800, fontSize: 18, color: 'var(--bad-text)' }}>Critical Attention Required</div>
                       <div style={{ display: 'flex', gap: 20, marginTop: 4 }}>
                         {stats.expiredItems.length > 0 && (
-                          <span style={{ color: '#dc2626', fontWeight: 600 }}><EmojiIcon glyph="☠️" /> {stats.expiredItems.length} EXPIRED</span>
+                          <span style={{ color: 'var(--bad-text)', fontWeight: 600 }}><EmojiIcon glyph="☠️" /> {stats.expiredItems.length} EXPIRED</span>
                         )}
                         {stats.outOfStock.length > 0 && (
-                          <span style={{ color: '#dc2626', fontWeight: 600 }}><EmojiIcon glyph="❌" /> {stats.outOfStock.length} out of stock</span>
+                          <span style={{ color: 'var(--bad-text)', fontWeight: 600 }}><EmojiIcon glyph="❌" /> {stats.outOfStock.length} out of stock</span>
                         )}
                         {stats.expiringIn7.length > 0 && (
-                          <span style={{ color: '#f59e0b', fontWeight: 600 }}><EmojiIcon glyph="⏰" /> {stats.expiringIn7.length} expiring in 7 days</span>
+                          <span style={{ color: 'var(--warn-text)', fontWeight: 600 }}><EmojiIcon glyph="⏰" /> {stats.expiringIn7.length} expiring in 7 days</span>
                         )}
                       </div>
                     </div>
@@ -1291,7 +1291,7 @@ export default function InventoryPage() {
                     onClick={generateQuickReorderList}
                     style={{
                       padding: '12px 24px',
-                      borderRadius: 10,
+                      borderRadius: 'var(--r-lg)',
                       background: '#dc2626',
                       color: '#fff',
                       border: 'none',
@@ -1324,8 +1324,8 @@ export default function InventoryPage() {
                     <div style={{
                       width: 56,
                       height: 56,
-                      borderRadius: 16,
-                      background: 'var(--accent)',
+                      borderRadius: 'var(--r-2xl)',
+                      background: 'var(--accent-fill)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1346,7 +1346,7 @@ export default function InventoryPage() {
                     <div style={{
                       background: 'rgba(255,255,255,0.15)',
                       padding: '8px 16px',
-                      borderRadius: 10,
+                      borderRadius: 'var(--r-lg)',
                       fontSize: 14,
                       fontWeight: 600,
                     }}>
@@ -1375,7 +1375,7 @@ export default function InventoryPage() {
                             key={pred.item.id}
                             style={{
                               background: 'rgba(255,255,255,0.95)',
-                              borderRadius: 14,
+                              borderRadius: 'var(--r-xl)',
                               padding: '18px',
                               position: 'relative',
                               overflow: 'hidden',
@@ -1397,20 +1397,20 @@ export default function InventoryPage() {
                             </div>
 
                             <div style={{ marginBottom: 12 }}>
-                              <div style={{ fontWeight: 700, fontSize: 15, color: '#1e293b', paddingRight: 80 }}>{pred.item.name}</div>
-                              <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{pred.item.category}</div>
+                              <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)', paddingRight: 80 }}>{pred.item.name}</div>
+                              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{pred.item.category}</div>
                             </div>
 
                             {/* Current stock visual */}
                             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
                               <div style={{ flex: 1 }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 4 }}>
-                                  <span style={{ color: '#64748b' }}>Current Stock</span>
-                                  <span style={{ fontWeight: 700, color: pred.item.quantity === 0 ? '#dc2626' : '#1e293b' }}>
+                                  <span style={{ color: 'var(--text-muted)' }}>Current Stock</span>
+                                  <span style={{ fontWeight: 700, color: pred.item.quantity === 0 ? 'var(--bad-text)' : 'var(--text)' }}>
                                     {pred.item.quantity} {pred.item.unit}
                                   </span>
                                 </div>
-                                <div style={{ height: 6, background: '#e5e7eb', borderRadius: 3, overflow: 'hidden' }}>
+                                <div style={{ height: 6, background: 'var(--surface3)', borderRadius: 3, overflow: 'hidden' }}>
                                   <div style={{
                                     height: '100%',
                                     width: `${Math.min(100, (pred.item.quantity / (pred.item.reorder_threshold * 2 || 10)) * 100)}%`,
@@ -1423,8 +1423,8 @@ export default function InventoryPage() {
 
                             {/* AI Prediction reason */}
                             <div style={{
-                              background: '#f8fafc',
-                              borderRadius: 8,
+                              background: 'var(--surface2)',
+                              borderRadius: 'var(--r-md)',
                               padding: '10px 12px',
                               marginBottom: 12,
                               display: 'flex',
@@ -1433,8 +1433,8 @@ export default function InventoryPage() {
                             }}>
                               <span style={{ fontSize: 14 }}><EmojiIcon glyph="🔮" /></span>
                               <div>
-                                <div style={{ fontSize: 12, color: '#1e293b', fontWeight: 500 }}>{pred.reason}</div>
-                                <div style={{ fontSize: 10, color: '#64748b' }}>
+                                <div style={{ fontSize: 12, color: 'var(--text)', fontWeight: 500 }}>{pred.reason}</div>
+                                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>
                                   {pred.daysUntilStockout < 999 ? `~${pred.daysUntilStockout} days until stockout` : 'Monitor usage'}
                                 </div>
                               </div>
@@ -1443,28 +1443,28 @@ export default function InventoryPage() {
                             {/* Recommendation */}
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                               <div>
-                                <div style={{ fontSize: 11, color: '#64748b' }}>Suggested Order</div>
-                                <div style={{ fontSize: 18, fontWeight: 800, color: '#6366f1' }}>
+                                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Suggested Order</div>
+                                <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--accent)' }}>
                                   {pred.suggestedQty} {pred.item.unit}
                                 </div>
-                                <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 600 }}>${pred.estimatedCost.toFixed(2)}</div>
+                                <div style={{ fontSize: 11, color: 'var(--ok-text)', fontWeight: 600 }}>${pred.estimatedCost.toFixed(2)}</div>
                               </div>
                               <div style={{ textAlign: 'right' }}>
                                 <div style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: 4,
-                                  background: pred.confidence >= 90 ? '#dcfce7' : pred.confidence >= 75 ? '#fef3c7' : '#f1f5f9',
+                                  background: pred.confidence >= 90 ? 'var(--ok-bg)' : pred.confidence >= 75 ? 'var(--warn-bg)' : 'var(--surface2)',
                                   color: pred.confidence >= 90 ? '#166534' : pred.confidence >= 75 ? '#92400e' : '#64748b',
                                   padding: '4px 10px',
-                                  borderRadius: 6,
+                                  borderRadius: 'var(--r-sm)',
                                   fontSize: 11,
                                   fontWeight: 700,
                                 }}>
                                   {pred.confidence}% confidence
                                 </div>
                                 {pred.recommendedSupplier && (
-                                  <div style={{ fontSize: 10, color: '#64748b', marginTop: 4 }}>
+                                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
                                     via {pred.recommendedSupplier.company}
                                   </div>
                                 )}
@@ -1489,7 +1489,7 @@ export default function InventoryPage() {
                         }}
                         style={{
                           padding: '12px 24px',
-                          borderRadius: 12,
+                          borderRadius: 'var(--r-xl)',
                           background: '#dc2626',
                           color: '#fff',
                           border: 'none',
@@ -1515,7 +1515,7 @@ export default function InventoryPage() {
                         }}
                         style={{
                           padding: '12px 24px',
-                          borderRadius: 12,
+                          borderRadius: 'var(--r-xl)',
                           background: 'rgba(255,255,255,0.2)',
                           color: '#fff',
                           border: '2px solid rgba(255,255,255,0.3)',
@@ -1534,7 +1534,7 @@ export default function InventoryPage() {
                           onClick={() => setActiveTab('inventory')}
                           style={{
                             padding: '12px 24px',
-                            borderRadius: 12,
+                            borderRadius: 'var(--r-xl)',
                             background: 'transparent',
                             color: '#fff',
                             border: '2px solid rgba(255,255,255,0.3)',
@@ -1563,14 +1563,14 @@ export default function InventoryPage() {
               ].map((s) => (
                 <div key={s.label} style={{
                   background: s.bg,
-                  borderRadius: 16,
+                  borderRadius: 'var(--r-2xl)',
                   padding: '24px',
                   boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <div style={{ fontSize: 36, fontWeight: 800, color: s.color }}>{s.value}</div>
-                      <div style={{ fontSize: 13, color: '#64748b', marginTop: 4, fontWeight: 500 }}>{s.label}</div>
+                      <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>{s.label}</div>
                     </div>
                     <span style={{ fontSize: 32, opacity: 0.8 }}><EmojiIcon glyph={s.icon} /></span>
                   </div>
@@ -1581,7 +1581,7 @@ export default function InventoryPage() {
             {/* Two Column Layout */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
               {/* Expiration Timeline - Enhanced Dashboard */}
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                   <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <EmojiIcon glyph="⏰" /> Expiration Dashboard
@@ -1591,10 +1591,10 @@ export default function InventoryPage() {
                       onClick={() => { setActiveTab('inventory'); setStockFilter('expiring'); }}
                       style={{
                         padding: '6px 12px',
-                        borderRadius: 8,
-                        border: '1px solid #e2e8f0',
-                        background: '#f8fafc',
-                        color: '#64748b',
+                        borderRadius: 'var(--r-md)',
+                        border: '1px solid var(--border)',
+                        background: 'var(--surface2)',
+                        color: 'var(--text-muted)',
                         fontSize: 12,
                         fontWeight: 500,
                         cursor: 'pointer',
@@ -1619,7 +1619,7 @@ export default function InventoryPage() {
                         gap: 12,
                         padding: '14px 16px',
                         background: period.bg,
-                        borderRadius: 10,
+                        borderRadius: 'var(--r-lg)',
                         borderLeft: `4px solid ${period.color}`,
                         cursor: period.items.length > 0 ? 'pointer' : 'default',
                         transition: 'transform 0.15s, box-shadow 0.15s',
@@ -1631,7 +1631,7 @@ export default function InventoryPage() {
                       <span style={{ fontSize: 24 }}><EmojiIcon glyph={period.icon} /></span>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 700, color: period.color, fontSize: 14 }}>{period.label}</div>
-                        <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                           {period.items.length > 0
                             ? period.items.slice(0, 2).map(i => i.name).join(', ') + (period.items.length > 2 ? ` +${period.items.length - 2} more` : '')
                             : 'No items'
@@ -1647,7 +1647,7 @@ export default function InventoryPage() {
                             fontWeight: 600,
                             padding: '2px 8px',
                             background: `${period.color}15`,
-                            borderRadius: 4,
+                            borderRadius: 'var(--r-xs)',
                             marginTop: 4,
                           }}>
                             {period.action}
@@ -1663,14 +1663,14 @@ export default function InventoryPage() {
                     marginTop: 16,
                     padding: '12px 16px',
                     background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
-                    borderRadius: 10,
+                    borderRadius: 'var(--r-lg)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <span style={{ fontSize: 20 }}><EmojiIcon glyph="💡" /></span>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: '#92400e' }}>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--warn-text)' }}>
                         {stats.expiredItems.length + stats.expiringIn7.length} items need immediate attention
                       </span>
                     </div>
@@ -1678,7 +1678,7 @@ export default function InventoryPage() {
                       onClick={generateQuickReorderList}
                       style={{
                         padding: '8px 16px',
-                        borderRadius: 8,
+                        borderRadius: 'var(--r-md)',
                         background: '#f59e0b',
                         color: '#fff',
                         border: 'none',
@@ -1694,7 +1694,7 @@ export default function InventoryPage() {
               </div>
 
               {/* Storage Temperature Distribution */}
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <EmojiIcon glyph="🌡️" /> Storage Distribution
                 </h3>
@@ -1716,8 +1716,8 @@ export default function InventoryPage() {
                             <span style={{ fontSize: 13, fontWeight: 600 }}>{s.label}</span>
                             <span style={{ fontSize: 13, fontWeight: 700, color: s.color }}>{count}</span>
                           </div>
-                          <div style={{ height: 8, background: '#f1f5f9', borderRadius: 4, overflow: 'hidden' }}>
-                            <div style={{ height: '100%', width: `${percent}%`, background: s.color, borderRadius: 4, transition: 'width 0.3s' }} />
+                          <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
+                            <div style={{ height: '100%', width: `${percent}%`, background: s.color, borderRadius: 'var(--r-xs)', transition: 'width 0.3s' }} />
                           </div>
                         </div>
                       </div>
@@ -1727,12 +1727,12 @@ export default function InventoryPage() {
               </div>
 
               {/* Hazardous Materials */}
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <EmojiIcon glyph="☣️" /> Hazardous Materials ({stats.hazardous.length})
                 </h3>
                 {stats.hazardous.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '20px', color: '#64748b' }}>
+                  <div style={{ textAlign: 'center', padding: '20px', color: 'var(--text-muted)' }}>
                     <span style={{ fontSize: 32 }}><EmojiIcon glyph="✅" /></span>
                     <div style={{ marginTop: 8 }}>No hazardous materials tracked</div>
                   </div>
@@ -1751,15 +1751,15 @@ export default function InventoryPage() {
                           alignItems: 'center',
                           gap: 8,
                           padding: '10px 14px',
-                          borderRadius: 10,
+                          borderRadius: 'var(--r-lg)',
                           background: `${GHS_HAZARDS[hazard]?.color || '#6b7280'}15`,
                           border: `2px solid ${GHS_HAZARDS[hazard]?.color || '#6b7280'}`,
                         }}
                       >
                         <span style={{ fontSize: 24 }}>{GHS_HAZARDS[hazard]?.icon || <><EmojiIcon glyph="⚠️" /></>}</span>
                         <div>
-                          <div style={{ fontWeight: 700, color: GHS_HAZARDS[hazard]?.color || '#6b7280' }}>{hazard}</div>
-                          <div style={{ fontSize: 11, color: '#64748b' }}>{count} items</div>
+                          <div style={{ fontWeight: 700, color: GHS_HAZARDS[hazard]?.color || 'var(--text-muted)' }}>{hazard}</div>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{count} items</div>
                         </div>
                       </div>
                     ))}
@@ -1768,32 +1768,32 @@ export default function InventoryPage() {
               </div>
 
               {/* Recent Orders */}
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <EmojiIcon glyph="📋" /> Recent Orders
                 </h3>
                 {orders.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '20px', color: '#64748b' }}>
+                  <div style={{ textAlign: 'center', padding: '20px', color: 'var(--text-muted)' }}>
                     <span style={{ fontSize: 32 }}><EmojiIcon glyph="📦" /></span>
                     <div style={{ marginTop: 8 }}>No orders yet</div>
                   </div>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {orders.slice(0, 5).map(o => (
-                      <div key={o.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', background: '#f8fafc', borderRadius: 8 }}>
+                      <div key={o.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontWeight: 600, fontSize: 13 }}>{o.po_number}</div>
-                          <div style={{ fontSize: 11, color: '#64748b' }}>{o.supplier_name}</div>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{o.supplier_name}</div>
                         </div>
                         <span style={{
                           padding: '4px 10px',
                           borderRadius: 20,
                           fontSize: 10,
                           fontWeight: 700,
-                          background: o.status === 'received' ? '#dcfce7' : o.status === 'ordered' ? '#dbeafe' : '#fef3c7',
+                          background: o.status === 'received' ? 'var(--ok-bg)' : o.status === 'ordered' ? 'var(--info-bg)' : 'var(--warn-bg)',
                           color: o.status === 'received' ? '#166534' : o.status === 'ordered' ? '#1e40af' : '#92400e',
                         }}>{o.status.toUpperCase()}</span>
-                        <span style={{ fontWeight: 700, color: '#6366f1' }}>${(o.total / 100).toFixed(0)}</span>
+                        <span style={{ fontWeight: 700, color: 'var(--accent)' }}>${(o.total / 100).toFixed(0)}</span>
                       </div>
                     ))}
                   </div>
@@ -1807,7 +1807,7 @@ export default function InventoryPage() {
         {activeTab === 'inventory' && (
           <>
             {/* Advanced Filter Bar */}
-            <div style={{ background: '#fff', borderRadius: 16, padding: '20px', marginBottom: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '20px', marginBottom: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                 {/* Search */}
                 <div style={{ flex: 1, minWidth: 250, position: 'relative' }}>
@@ -1816,8 +1816,8 @@ export default function InventoryPage() {
                     style={{
                       width: '100%',
                       padding: '12px 12px 12px 42px',
-                      border: '2px solid #e2e8f0',
-                      borderRadius: 12,
+                      border: '2px solid var(--border)',
+                      borderRadius: 'var(--r-xl)',
                       fontSize: 14,
                       transition: 'border-color 0.2s',
                     }}
@@ -1831,7 +1831,7 @@ export default function InventoryPage() {
                 <select
                   value={stockFilter}
                   onChange={(e) => setStockFilter(e.target.value)}
-                  style={{ padding: '12px 16px', borderRadius: 12, border: '2px solid #e2e8f0', fontSize: 13, fontWeight: 500, background: stockFilter !== 'all' ? '#eef2ff' : '#fff' }}
+                  style={{ padding: '12px 16px', borderRadius: 'var(--r-xl)', border: '2px solid var(--border)', fontSize: 13, fontWeight: 500, background: stockFilter !== 'all' ? 'var(--accent-light)' : 'var(--surface)' }}
                 >
                   <option value="all">All Stock</option>
                   <option value="low">Low Stock</option>
@@ -1843,7 +1843,7 @@ export default function InventoryPage() {
                 <select
                   value={tempFilter}
                   onChange={(e) => setTempFilter(e.target.value)}
-                  style={{ padding: '12px 16px', borderRadius: 12, border: '2px solid #e2e8f0', fontSize: 13, fontWeight: 500, background: tempFilter !== 'all' ? '#e0f2fe' : '#fff' }}
+                  style={{ padding: '12px 16px', borderRadius: 'var(--r-xl)', border: '2px solid var(--border)', fontSize: 13, fontWeight: 500, background: tempFilter !== 'all' ? 'var(--info-bg)' : 'var(--surface)' }}
                 >
                   <option value="all">All Temps</option>
                   <option value="-80C">-80°C</option>
@@ -1856,7 +1856,7 @@ export default function InventoryPage() {
                 <select
                   value={hazardFilter}
                   onChange={(e) => setHazardFilter(e.target.value)}
-                  style={{ padding: '12px 16px', borderRadius: 12, border: '2px solid #e2e8f0', fontSize: 13, fontWeight: 500, background: hazardFilter !== 'all' ? '#fef3c7' : '#fff' }}
+                  style={{ padding: '12px 16px', borderRadius: 'var(--r-xl)', border: '2px solid var(--border)', fontSize: 13, fontWeight: 500, background: hazardFilter !== 'all' ? 'var(--warn-bg)' : 'var(--surface)' }}
                 >
                   <option value="all">All Hazards</option>
                   <option value="hazardous">Hazardous Only</option>
@@ -1868,7 +1868,7 @@ export default function InventoryPage() {
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  style={{ padding: '12px 16px', borderRadius: 12, border: '2px solid #e2e8f0', fontSize: 13, fontWeight: 500, background: categoryFilter !== 'all' ? '#f0fdf4' : '#fff' }}
+                  style={{ padding: '12px 16px', borderRadius: 'var(--r-xl)', border: '2px solid var(--border)', fontSize: 13, fontWeight: 500, background: categoryFilter !== 'all' ? 'var(--ok-bg)' : 'var(--surface)' }}
                 >
                   <option value="all">All Categories</option>
                   {categories.map(c => (
@@ -1877,16 +1877,16 @@ export default function InventoryPage() {
                 </select>
 
                 {/* View Mode Toggle */}
-                <div style={{ display: 'flex', background: '#f1f5f9', borderRadius: 10, padding: 4 }}>
+                <div style={{ display: 'flex', background: 'var(--surface2)', borderRadius: 'var(--r-lg)', padding: 4 }}>
                   {(['table', 'grid'] as ViewMode[]).map(mode => (
                     <button
                       key={mode}
                       onClick={() => setViewMode(mode)}
                       style={{
                         padding: '8px 14px',
-                        borderRadius: 8,
+                        borderRadius: 'var(--r-md)',
                         border: 'none',
-                        background: viewMode === mode ? '#fff' : 'transparent',
+                        background: viewMode === mode ? 'var(--surface)' : 'transparent',
                         cursor: 'pointer',
                         fontWeight: viewMode === mode ? 600 : 400,
                         boxShadow: viewMode === mode ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
@@ -1903,9 +1903,9 @@ export default function InventoryPage() {
                     onClick={clearAllFilters}
                     style={{
                       padding: '10px 14px',
-                      borderRadius: 10,
-                      background: '#fee2e2',
-                      color: '#dc2626',
+                      borderRadius: 'var(--r-lg)',
+                      background: 'var(--bad-bg)',
+                      color: 'var(--bad-text)',
                       border: 'none',
                       cursor: 'pointer',
                       fontWeight: 600,
@@ -1920,8 +1920,8 @@ export default function InventoryPage() {
                     onClick={() => setShowSaveFilterInput(true)}
                     style={{
                       padding: '10px 14px',
-                      borderRadius: 10,
-                      background: '#6366f1',
+                      borderRadius: 'var(--r-lg)',
+                      background: 'var(--accent-fill)',
                       color: '#fff',
                       border: 'none',
                       cursor: 'pointer',
@@ -1941,7 +1941,7 @@ export default function InventoryPage() {
                   gap: 8,
                   marginTop: 12,
                   paddingTop: 12,
-                  borderTop: '1px solid #e2e8f0',
+                  borderTop: '1px solid var(--border)',
                   alignItems: 'center',
                 }}>
                   <span style={{ fontSize: 14 }}><EmojiIcon glyph="💾" /></span>
@@ -1950,8 +1950,8 @@ export default function InventoryPage() {
                       flex: 1,
                       maxWidth: 250,
                       padding: '10px 14px',
-                      borderRadius: 8,
-                      border: '2px solid #6366f1',
+                      borderRadius: 'var(--r-md)',
+                      border: '2px solid var(--accent)',
                       fontSize: 13,
                     }}
                     placeholder="Enter filter name..."
@@ -1964,8 +1964,8 @@ export default function InventoryPage() {
                     onClick={saveCurrentFilter}
                     style={{
                       padding: '10px 20px',
-                      borderRadius: 8,
-                      background: '#6366f1',
+                      borderRadius: 'var(--r-md)',
+                      background: 'var(--accent-fill)',
                       color: '#fff',
                       border: 'none',
                       cursor: 'pointer',
@@ -1979,9 +1979,9 @@ export default function InventoryPage() {
                     onClick={() => { setShowSaveFilterInput(false); setFilterNameInput(''); }}
                     style={{
                       padding: '10px 14px',
-                      borderRadius: 8,
-                      background: '#f1f5f9',
-                      color: '#64748b',
+                      borderRadius: 'var(--r-md)',
+                      background: 'var(--surface2)',
+                      color: 'var(--text-muted)',
                       border: 'none',
                       cursor: 'pointer',
                       fontSize: 13,
@@ -1999,11 +1999,11 @@ export default function InventoryPage() {
                   gap: 8,
                   marginTop: 12,
                   paddingTop: 12,
-                  borderTop: '1px solid #e2e8f0',
+                  borderTop: '1px solid var(--border)',
                   alignItems: 'center',
                   flexWrap: 'wrap',
                 }}>
-                  <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>Saved Filters:</span>
+                  <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>Saved Filters:</span>
                   {savedFilters.map(filter => (
                     <div
                       key={filter.id}
@@ -2012,8 +2012,8 @@ export default function InventoryPage() {
                         alignItems: 'center',
                         gap: 6,
                         padding: '6px 10px',
-                        borderRadius: 8,
-                        background: '#f1f5f9',
+                        borderRadius: 'var(--r-md)',
+                        background: 'var(--surface2)',
                         fontSize: 12,
                       }}
                     >
@@ -2024,7 +2024,7 @@ export default function InventoryPage() {
                           border: 'none',
                           cursor: 'pointer',
                           fontWeight: 600,
-                          color: '#6366f1',
+                          color: 'var(--accent)',
                           padding: 0,
                         }}
                       >
@@ -2036,7 +2036,7 @@ export default function InventoryPage() {
                           background: 'none',
                           border: 'none',
                           cursor: 'pointer',
-                          color: '#dc2626',
+                          color: 'var(--bad-text)',
                           padding: 0,
                           fontSize: 14,
                           lineHeight: 1,
@@ -2051,15 +2051,15 @@ export default function InventoryPage() {
 
               {/* Selection Actions */}
               {selectedItems.size > 0 && (
-                <div style={{ display: 'flex', gap: 8, marginTop: 12, paddingTop: 12, borderTop: '1px solid #e2e8f0', alignItems: 'center' }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: '#6366f1' }}>{selectedItems.size} selected</span>
-                  <button onClick={clearSelection} style={{ padding: '6px 12px', borderRadius: 6, background: '#f1f5f9', border: 'none', cursor: 'pointer', fontSize: 12 }}>
+                <div style={{ display: 'flex', gap: 8, marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--accent)' }}>{selectedItems.size} selected</span>
+                  <button onClick={clearSelection} style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', background: 'var(--surface2)', border: 'none', cursor: 'pointer', fontSize: 12 }}>
                     Clear
                   </button>
-                  <button style={{ padding: '6px 12px', borderRadius: 6, background: '#dbeafe', border: 'none', cursor: 'pointer', fontSize: 12 }}>
+                  <button style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', background: 'var(--info-bg)', border: 'none', cursor: 'pointer', fontSize: 12 }}>
                     <EmojiIcon glyph="📤" /> Export Selected
                   </button>
-                  <button style={{ padding: '6px 12px', borderRadius: 6, background: '#dcfce7', border: 'none', cursor: 'pointer', fontSize: 12 }}>
+                  <button style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', background: 'var(--ok-bg)', border: 'none', cursor: 'pointer', fontSize: 12 }}>
                     <EmojiIcon glyph="🛒" /> Add to Order
                   </button>
                 </div>
@@ -2068,14 +2068,14 @@ export default function InventoryPage() {
 
             {/* Results Info */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <span style={{ fontSize: 13, color: '#64748b' }}>
+              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                 Showing {filteredItems.length} of {items.length} items
               </span>
             </div>
 
             {/* Table View */}
             {viewMode === 'table' && (
-              <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', border: '1px solid var(--border)', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <Table
                   columns={columns}
                   data={filteredItems}
@@ -2099,12 +2099,12 @@ export default function InventoryPage() {
                       key={item.id}
                       onClick={() => openEdit(item)}
                       style={{
-                        background: '#fff',
-                        borderRadius: 16,
+                        background: 'var(--surface)',
+                        borderRadius: 'var(--r-2xl)',
                         padding: '20px',
                         cursor: 'pointer',
                         boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-                        border: `2px solid ${isOut ? '#fca5a5' : isLow ? '#fcd34d' : '#e2e8f0'}`,
+                        border: `2px solid ${isOut ? '#fca5a5' : isLow ? '#fcd34d' : 'var(--border)'}`,
                         transition: 'all 0.2s',
                       }}
                     >
@@ -2116,8 +2116,8 @@ export default function InventoryPage() {
                             justifyContent: 'center',
                             width: 40,
                             height: 40,
-                            borderRadius: 10,
-                            background: item.storage_temp === '-80C' ? '#1e40af' : item.storage_temp === '-20C' ? '#4338ca' : item.storage_temp === '4C' ? '#166534' : '#6b7280',
+                            borderRadius: 'var(--r-lg)',
+                            background: item.storage_temp === '-80C' ? '#1e40af' : item.storage_temp === '-20C' ? 'var(--accent-fill)' : item.storage_temp === '4C' ? '#166534' : '#6b7280',
                             color: '#fff',
                             fontSize: 18,
                           }}>
@@ -2125,7 +2125,7 @@ export default function InventoryPage() {
                           </span>
                           <div>
                             <div style={{ fontWeight: 700, fontSize: 15 }}>{item.name}</div>
-                            <div style={{ fontSize: 11, color: '#64748b' }}>{item.category}</div>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{item.category}</div>
                           </div>
                         </div>
                         <button
@@ -2137,14 +2137,14 @@ export default function InventoryPage() {
                       </div>
 
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                        <span style={{ fontSize: 28, fontWeight: 800, color: isOut ? '#dc2626' : isLow ? '#f59e0b' : '#22c55e' }}>
+                        <span style={{ fontSize: 28, fontWeight: 800, color: isOut ? 'var(--bad-text)' : isLow ? 'var(--warn-text)' : 'var(--ok-text)' }}>
                           {item.quantity}
                         </span>
-                        <span style={{ fontSize: 13, color: '#64748b' }}>{item.unit}</span>
+                        <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{item.unit}</span>
                       </div>
 
                       {/* Progress bar */}
-                      <div style={{ height: 6, background: '#e5e7eb', borderRadius: 3, marginBottom: 12, overflow: 'hidden' }}>
+                      <div style={{ height: 6, background: 'var(--surface3)', borderRadius: 3, marginBottom: 12, overflow: 'hidden' }}>
                         <div style={{
                           height: '100%',
                           width: `${Math.min(100, (item.quantity / (item.reorder_threshold * 2 || 10)) * 100)}%`,
@@ -2157,7 +2157,7 @@ export default function InventoryPage() {
                         {item.hazard_class && item.hazard_class !== 'None' && (
                           <span style={{
                             padding: '3px 8px',
-                            borderRadius: 6,
+                            borderRadius: 'var(--r-sm)',
                             fontSize: 10,
                             fontWeight: 600,
                             background: `${GHS_HAZARDS[item.hazard_class]?.color || '#6b7280'}20`,
@@ -2167,12 +2167,12 @@ export default function InventoryPage() {
                           </span>
                         )}
                         {isExpiring && (
-                          <span style={{ padding: '3px 8px', borderRadius: 6, fontSize: 10, fontWeight: 600, background: '#fef3c7', color: '#d97706' }}>
+                          <span style={{ padding: '3px 8px', borderRadius: 'var(--r-sm)', fontSize: 10, fontWeight: 600, background: 'var(--warn-bg)', color: 'var(--warn-text)' }}>
                             <EmojiIcon glyph="⏰" /> Expiring
                           </span>
                         )}
                         {item.storage_location && (
-                          <span style={{ padding: '3px 8px', borderRadius: 6, fontSize: 10, background: '#f1f5f9', color: '#64748b' }}>
+                          <span style={{ padding: '3px 8px', borderRadius: 'var(--r-sm)', fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>
                             <EmojiIcon glyph="📍" /> {item.storage_location}
                           </span>
                         )}
@@ -2192,7 +2192,7 @@ export default function InventoryPage() {
           <div>
             <div style={{ marginBottom: 24 }}>
               <h2 style={{ margin: '0 0 8px', fontSize: 22, fontWeight: 700 }}><EmojiIcon glyph="🗺️" /> Lab Storage Map</h2>
-              <p style={{ margin: 0, color: '#64748b' }}>Visual overview of storage locations and their contents</p>
+              <p style={{ margin: 0, color: 'var(--text-muted)' }}>Visual overview of storage locations and their contents</p>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 20 }}>
@@ -2205,11 +2205,11 @@ export default function InventoryPage() {
                   <div
                     key={loc.id}
                     style={{
-                      background: '#fff',
-                      borderRadius: 16,
+                      background: 'var(--surface)',
+                      borderRadius: 'var(--r-2xl)',
                       padding: '24px',
                       boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-                      border: `2px solid ${usagePercent > 80 ? '#fca5a5' : '#e2e8f0'}`,
+                      border: `2px solid ${usagePercent > 80 ? '#fca5a5' : 'var(--border)'}`,
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
@@ -2219,7 +2219,7 @@ export default function InventoryPage() {
                         justifyContent: 'center',
                         width: 48,
                         height: 48,
-                        borderRadius: 12,
+                        borderRadius: 'var(--r-xl)',
                         background: tempColor,
                         color: '#fff',
                         fontSize: 24,
@@ -2228,7 +2228,7 @@ export default function InventoryPage() {
                       </span>
                       <div>
                         <div style={{ fontWeight: 700, fontSize: 16 }}>{loc.name}</div>
-                        <div style={{ fontSize: 12, color: '#64748b' }}>{loc.type} Storage</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{loc.type} Storage</div>
                       </div>
                     </div>
 
@@ -2237,7 +2237,7 @@ export default function InventoryPage() {
                         <span style={{ fontSize: 13, fontWeight: 600 }}>Capacity</span>
                         <span style={{ fontSize: 13, fontWeight: 700, color: tempColor }}>{locStats.count} / {loc.capacity}</span>
                       </div>
-                      <div style={{ height: 10, background: '#f1f5f9', borderRadius: 5, overflow: 'hidden' }}>
+                      <div style={{ height: 10, background: 'var(--surface2)', borderRadius: 5, overflow: 'hidden' }}>
                         <div style={{
                           height: '100%',
                           width: `${Math.min(100, usagePercent)}%`,
@@ -2249,23 +2249,23 @@ export default function InventoryPage() {
                     </div>
 
                     {locStats.items.length > 0 ? (
-                      <div style={{ fontSize: 12, color: '#64748b' }}>
+                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                         <div style={{ fontWeight: 600, marginBottom: 8 }}>Items:</div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                           {locStats.items.slice(0, 5).map(item => (
-                            <span key={item.id} style={{ padding: '2px 8px', background: '#f1f5f9', borderRadius: 4 }}>
+                            <span key={item.id} style={{ padding: '2px 8px', background: 'var(--surface2)', borderRadius: 'var(--r-xs)' }}>
                               {item.name}
                             </span>
                           ))}
                           {locStats.items.length > 5 && (
-                            <span style={{ padding: '2px 8px', background: '#e0e7ff', borderRadius: 4, fontWeight: 600, color: '#6366f1' }}>
+                            <span style={{ padding: '2px 8px', background: 'var(--accent-light)', borderRadius: 'var(--r-xs)', fontWeight: 600, color: 'var(--accent)' }}>
                               +{locStats.items.length - 5} more
                             </span>
                           )}
                         </div>
                       </div>
                     ) : (
-                      <div style={{ fontSize: 12, color: '#94a3b8', textAlign: 'center', padding: '12px 0' }}>
+                      <div style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', padding: '12px 0' }}>
                         No items assigned
                       </div>
                     )}
@@ -2281,7 +2281,7 @@ export default function InventoryPage() {
           <>
             {/* AI Search */}
             <div style={{
-              background: 'var(--accent)',
+              background: 'var(--accent-fill)',
               borderRadius: 20,
               padding: '32px',
               marginBottom: 24,
@@ -2299,7 +2299,7 @@ export default function InventoryPage() {
                   style={{
                     flex: 1,
                     padding: '16px 20px',
-                    borderRadius: 14,
+                    borderRadius: 'var(--r-xl)',
                     border: 'none',
                     fontSize: 16,
                     background: 'rgba(255,255,255,0.95)',
@@ -2314,9 +2314,9 @@ export default function InventoryPage() {
                   disabled={aiLoading}
                   style={{
                     padding: '16px 32px',
-                    borderRadius: 14,
-                    background: '#fff',
-                    color: '#6366f1',
+                    borderRadius: 'var(--r-xl)',
+                    background: 'var(--surface)',
+                    color: 'var(--accent)',
                     border: 'none',
                     cursor: 'pointer',
                     fontWeight: 800,
@@ -2337,21 +2337,21 @@ export default function InventoryPage() {
                         onClick={() => setViewingSupplier(rec)}
                         style={{
                           background: 'rgba(255,255,255,0.95)',
-                          borderRadius: 12,
+                          borderRadius: 'var(--r-xl)',
                           padding: '16px',
                           cursor: 'pointer',
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                          <div style={{ fontWeight: 700, color: '#1e293b', fontSize: 15 }}>{rec.company}</div>
-                          <span style={{ background: '#22c55e', color: '#fff', fontSize: 11, padding: '3px 8px', borderRadius: 6, fontWeight: 700 }}>
+                          <div style={{ fontWeight: 700, color: 'var(--text)', fontSize: 15 }}>{rec.company}</div>
+                          <span style={{ background: '#22c55e', color: '#fff', fontSize: 11, padding: '3px 8px', borderRadius: 'var(--r-sm)', fontWeight: 700 }}>
                             {rec.relevance_score}% match
                           </span>
                         </div>
-                        <div style={{ fontSize: 12, color: '#64748b', marginBottom: 8 }}>{rec.match_reason}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>{rec.match_reason}</div>
                         <div style={{ display: 'flex', gap: 6 }}>
-                          {rec.is_preferred && <span style={{ background: '#dcfce7', color: '#166534', fontSize: 10, padding: '2px 6px', borderRadius: 4 }}><EmojiIcon glyph="⭐" /> Preferred</span>}
-                          <span style={{ background: '#dbeafe', color: '#1e40af', fontSize: 10, padding: '2px 6px', borderRadius: 4 }}>{rec.budget_tier}</span>
+                          {rec.is_preferred && <span style={{ background: 'var(--ok-bg)', color: 'var(--ok-text)', fontSize: 10, padding: '2px 6px', borderRadius: 'var(--r-xs)' }}><EmojiIcon glyph="⭐" /> Preferred</span>}
+                          <span style={{ background: 'var(--info-bg)', color: 'var(--info-text)', fontSize: 10, padding: '2px 6px', borderRadius: 'var(--r-xs)' }}>{rec.budget_tier}</span>
                         </div>
                       </div>
                     ))}
@@ -2369,12 +2369,12 @@ export default function InventoryPage() {
                   { label: 'Approved', value: supplierStats.approved, icon: '✓', color: '#0ea5e9' },
                   { label: 'Pending Review', value: supplierStats.pending_review, icon: '⏳', color: '#f59e0b' },
                 ].map(s => (
-                  <div key={s.label} style={{ background: '#fff', borderRadius: 16, padding: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+                  <div key={s.label} style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <div style={{ fontSize: 32, fontWeight: 800, color: s.color }}>{s.value}</div>
                       <span style={{ fontSize: 28 }}><EmojiIcon glyph={s.icon} /></span>
                     </div>
-                    <div style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>{s.label}</div>
+                    <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{s.label}</div>
                   </div>
                 ))}
               </div>
@@ -2383,7 +2383,7 @@ export default function InventoryPage() {
             {/* Search */}
             <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
               <input
-                style={{ flex: 1, padding: '12px 16px', borderRadius: 12, border: '2px solid #e2e8f0', background: '#fff', fontSize: 14 }}
+                style={{ flex: 1, padding: '12px 16px', borderRadius: 'var(--r-xl)', border: '2px solid var(--border)', background: 'var(--surface)', fontSize: 14 }}
                 placeholder="Search suppliers..."
                 value={supplierSearch}
                 onChange={(e) => { setSupplierSearch(e.target.value); setTimeout(loadSuppliers, 300); }}
@@ -2397,12 +2397,12 @@ export default function InventoryPage() {
                   key={s.id}
                   onClick={() => setViewingSupplier(s)}
                   style={{
-                    background: '#fff',
-                    borderRadius: 16,
+                    background: 'var(--surface)',
+                    borderRadius: 'var(--r-2xl)',
                     padding: '20px',
                     cursor: 'pointer',
                     boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-                    border: s.is_preferred ? '2px solid #22c55e' : '2px solid #e2e8f0',
+                    border: s.is_preferred ? '2px solid #22c55e' : '2px solid var(--border)',
                     transition: 'all 0.2s',
                   }}
                 >
@@ -2410,30 +2410,30 @@ export default function InventoryPage() {
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
                         {s.company}
-                        {s.is_preferred && <span style={{ background: '#22c55e', color: '#fff', fontSize: 9, padding: '2px 6px', borderRadius: 4 }}>PREFERRED</span>}
+                        {s.is_preferred && <span style={{ background: '#22c55e', color: '#fff', fontSize: 9, padding: '2px 6px', borderRadius: 'var(--r-xs)' }}>PREFERRED</span>}
                       </div>
-                      <div style={{ fontSize: 12, color: '#64748b' }}>{s.supplier_id}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{s.supplier_id}</div>
                     </div>
                     <div style={{ display: 'flex', gap: 2 }}>
                       {[1,2,3,4,5].map(i => (
-                        <span key={i} style={{ color: i <= s.rating ? '#fbbf24' : '#e5e7eb', fontSize: 12 }}>★</span>
+                        <span key={i} style={{ color: i <= s.rating ? 'var(--warn-text)' : 'var(--text)', fontSize: 12 }}>★</span>
                       ))}
                     </div>
                   </div>
-                  <div style={{ fontSize: 12, color: '#64748b', marginBottom: 12 }}>{s.category.split(',')[0]}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>{s.category.split(',')[0]}</div>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <span style={{
-                      padding: '4px 10px', borderRadius: 8, fontSize: 11, fontWeight: 600,
-                      background: s.budget_tier === 'Premium' ? '#fef3c7' : s.budget_tier === 'Mid-market' ? '#dbeafe' : '#f3f4f6',
+                      padding: '4px 10px', borderRadius: 'var(--r-md)', fontSize: 11, fontWeight: 600,
+                      background: s.budget_tier === 'Premium' ? 'var(--warn-bg)' : s.budget_tier === 'Mid-market' ? 'var(--info-bg)' : 'var(--surface2)',
                       color: s.budget_tier === 'Premium' ? '#92400e' : s.budget_tier === 'Mid-market' ? '#1e40af' : '#4b5563',
                     }}>{s.budget_tier}</span>
                     <span style={{
-                      padding: '4px 10px', borderRadius: 8, fontSize: 11, fontWeight: 600,
-                      background: s.procurement_priority === 'High' ? '#fee2e2' : '#f3f4f6',
-                      color: s.procurement_priority === 'High' ? '#dc2626' : '#6b7280',
+                      padding: '4px 10px', borderRadius: 'var(--r-md)', fontSize: 11, fontWeight: 600,
+                      background: s.procurement_priority === 'High' ? 'var(--bad-bg)' : 'var(--surface2)',
+                      color: s.procurement_priority === 'High' ? 'var(--bad-text)' : 'var(--text-muted)',
                     }}>{s.procurement_priority}</span>
-                    {s.research_use && <span style={{ background: '#dbeafe', color: '#1e40af', padding: '4px 8px', borderRadius: 8, fontSize: 10 }}>Research</span>}
-                    {s.clinical_use && <span style={{ background: '#dcfce7', color: '#166534', padding: '4px 8px', borderRadius: 8, fontSize: 10 }}>Clinical</span>}
+                    {s.research_use && <span style={{ background: 'var(--info-bg)', color: 'var(--info-text)', padding: '4px 8px', borderRadius: 'var(--r-md)', fontSize: 10 }}>Research</span>}
+                    {s.clinical_use && <span style={{ background: 'var(--ok-bg)', color: 'var(--ok-text)', padding: '4px 8px', borderRadius: 'var(--r-md)', fontSize: 10 }}>Clinical</span>}
                   </div>
                 </div>
               ))}
@@ -2452,12 +2452,12 @@ export default function InventoryPage() {
                   { label: 'In Transit', value: orderStats.in_transit, icon: '🚚', color: '#0ea5e9' },
                   { label: 'Total Spend', value: `$${((orderStats.total_spend || 0) / 100).toLocaleString()}`, icon: '💰', color: '#22c55e' },
                 ].map(s => (
-                  <div key={s.label} style={{ background: '#fff', borderRadius: 16, padding: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+                  <div key={s.label} style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <div style={{ fontSize: 32, fontWeight: 800, color: s.color }}>{s.value}</div>
                       <span style={{ fontSize: 28 }}><EmojiIcon glyph={s.icon} /></span>
                     </div>
-                    <div style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>{s.label}</div>
+                    <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{s.label}</div>
                   </div>
                 ))}
               </div>
@@ -2467,15 +2467,15 @@ export default function InventoryPage() {
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Purchase Orders</h3>
               <button
                 onClick={() => setOrderModal(true)}
-                style={{ padding: '10px 20px', borderRadius: 10, background: '#6366f1', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 700 }}
+                style={{ padding: '10px 20px', borderRadius: 'var(--r-lg)', background: 'var(--accent-fill)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 700 }}
               >
                 + New Order
               </button>
             </div>
 
-            <div style={{ background: '#fff', borderRadius: 16, overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
               {orders.length === 0 ? (
-                <div style={{ padding: 60, textAlign: 'center', color: '#64748b' }}>
+                <div style={{ padding: 60, textAlign: 'center', color: 'var(--text-muted)' }}>
                   <span style={{ fontSize: 64 }}><EmojiIcon glyph="📋" /></span>
                   <div style={{ fontSize: 18, fontWeight: 700, marginTop: 16 }}>No purchase orders yet</div>
                   <div style={{ fontSize: 14, marginTop: 4 }}>Create your first order to track procurement</div>
@@ -2483,27 +2483,27 @@ export default function InventoryPage() {
               ) : (
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ background: '#f8fafc' }}>
-                      <th style={{ padding: '14px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: '#64748b' }}>PO Number</th>
-                      <th style={{ padding: '14px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Supplier</th>
-                      <th style={{ padding: '14px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Status</th>
-                      <th style={{ padding: '14px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Items</th>
-                      <th style={{ padding: '14px 20px', textAlign: 'right', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Total</th>
-                      <th style={{ padding: '14px 20px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Actions</th>
+                    <tr style={{ background: 'var(--surface2)' }}>
+                      <th style={{ padding: '14px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>PO Number</th>
+                      <th style={{ padding: '14px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Supplier</th>
+                      <th style={{ padding: '14px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Status</th>
+                      <th style={{ padding: '14px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Items</th>
+                      <th style={{ padding: '14px 20px', textAlign: 'right', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Total</th>
+                      <th style={{ padding: '14px 20px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {orders.map(o => (
-                      <tr key={o.id} style={{ borderTop: '1px solid #e2e8f0' }}>
+                      <tr key={o.id} style={{ borderTop: '1px solid var(--border)' }}>
                         <td style={{ padding: '16px 20px' }}>
                           <div style={{ fontWeight: 700 }}>{o.po_number}</div>
-                          <div style={{ fontSize: 11, color: '#64748b' }}>{new Date(o.created_at).toLocaleDateString()}</div>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{new Date(o.created_at).toLocaleDateString()}</div>
                         </td>
                         <td style={{ padding: '16px 20px' }}>{o.supplier_name}</td>
                         <td style={{ padding: '16px 20px' }}>
                           <span style={{
                             padding: '6px 12px', borderRadius: 20, fontSize: 11, fontWeight: 700,
-                            background: o.status === 'received' ? '#dcfce7' : o.status === 'ordered' || o.status === 'shipped' ? '#dbeafe' : o.status === 'approved' ? '#fef3c7' : '#f3f4f6',
+                            background: o.status === 'received' ? 'var(--ok-bg)' : o.status === 'ordered' || o.status === 'shipped' ? 'var(--info-bg)' : o.status === 'approved' ? 'var(--warn-bg)' : 'var(--surface2)',
                             color: o.status === 'received' ? '#166534' : o.status === 'ordered' || o.status === 'shipped' ? '#1e40af' : o.status === 'approved' ? '#92400e' : '#4b5563',
                           }}>{o.status.toUpperCase()}</span>
                         </td>
@@ -2511,12 +2511,12 @@ export default function InventoryPage() {
                         <td style={{ padding: '16px 20px', textAlign: 'right', fontWeight: 700, fontSize: 16 }}>${(o.total / 100).toFixed(2)}</td>
                         <td style={{ padding: '16px 20px', textAlign: 'center' }}>
                           {(o.status === 'draft' || o.status === 'pending_approval') && (
-                            <button onClick={() => approveOrder(o.id)} style={{ padding: '6px 14px', borderRadius: 8, background: '#22c55e', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
+                            <button onClick={() => approveOrder(o.id)} style={{ padding: '6px 14px', borderRadius: 'var(--r-md)', background: '#22c55e', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
                               ✓ Approve
                             </button>
                           )}
                           {(o.status === 'ordered' || o.status === 'shipped') && (
-                            <button onClick={() => receiveOrder(o.id)} style={{ padding: '6px 14px', borderRadius: 8, background: '#0ea5e9', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
+                            <button onClick={() => receiveOrder(o.id)} style={{ padding: '6px 14px', borderRadius: 'var(--r-md)', background: '#0ea5e9', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
                               <EmojiIcon glyph="📦" /> Receive
                             </button>
                           )}
@@ -2565,11 +2565,11 @@ export default function InventoryPage() {
                   bg: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
                 },
               ].map(s => (
-                <div key={s.label} style={{ background: s.bg, borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+                <div key={s.label} style={{ background: s.bg, borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <div style={{ fontSize: 32, fontWeight: 800, color: s.color }}>{s.value}</div>
-                      <div style={{ fontSize: 13, color: '#64748b', marginTop: 4, fontWeight: 500 }}>{s.label}</div>
+                      <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>{s.label}</div>
                     </div>
                     <span style={{ fontSize: 28, opacity: 0.8 }}><EmojiIcon glyph={s.icon} /></span>
                   </div>
@@ -2589,8 +2589,8 @@ export default function InventoryPage() {
                 <span style={{
                   width: 48,
                   height: 48,
-                  borderRadius: 12,
-                  background: 'var(--accent)',
+                  borderRadius: 'var(--r-xl)',
+                  background: 'var(--accent-fill)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -2604,7 +2604,7 @@ export default function InventoryPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
                 {/* High Consumption Items */}
-                <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: 14, padding: '20px' }}>
+                <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: 'var(--r-xl)', padding: '20px' }}>
                   <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{ background: '#ef4444', width: 8, height: 8, borderRadius: '50%' }} />
                     High Consumption Rate
@@ -2625,7 +2625,7 @@ export default function InventoryPage() {
                 </div>
 
                 {/* Stable Items */}
-                <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: 14, padding: '20px' }}>
+                <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: 'var(--r-xl)', padding: '20px' }}>
                   <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{ background: '#22c55e', width: 8, height: 8, borderRadius: '50%' }} />
                     Stable Inventory
@@ -2636,14 +2636,14 @@ export default function InventoryPage() {
                     .map(i => (
                       <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
                         <span style={{ fontSize: 13, opacity: 0.9 }}>{i.name.slice(0, 20)}{i.name.length > 20 ? '...' : ''}</span>
-                        <span style={{ fontSize: 12, color: '#22c55e' }}>✓ Well stocked</span>
+                        <span style={{ fontSize: 12, color: 'var(--ok-text)' }}>✓ Well stocked</span>
                       </div>
                     ))
                   }
                 </div>
 
                 {/* Expiring Soon */}
-                <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: 14, padding: '20px' }}>
+                <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: 'var(--r-xl)', padding: '20px' }}>
                   <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{ background: '#f59e0b', width: 8, height: 8, borderRadius: '50%' }} />
                     Expiring Items to Use
@@ -2653,7 +2653,7 @@ export default function InventoryPage() {
                     return (
                       <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
                         <span style={{ fontSize: 13, opacity: 0.9 }}>{i.name.slice(0, 20)}{i.name.length > 20 ? '...' : ''}</span>
-                        <span style={{ fontSize: 12, color: daysLeft <= 7 ? '#ef4444' : '#f59e0b' }}>{daysLeft}d left</span>
+                        <span style={{ fontSize: 12, color: daysLeft <= 7 ? 'var(--bad-text)' : 'var(--warn-text)' }}>{daysLeft}d left</span>
                       </div>
                     );
                   })}
@@ -2666,7 +2666,7 @@ export default function InventoryPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 24 }}>
             {/* Category Distribution */}
-            <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
               <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700 }}><EmojiIcon glyph="📊" /> Inventory by Category</h3>
               {Object.entries(stats.byCategory).sort((a, b) => b[1] - a[1]).map(([cat, count]) => {
                 const percent = (count / stats.total) * 100;
@@ -2674,10 +2674,10 @@ export default function InventoryPage() {
                   <div key={cat} style={{ marginBottom: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                       <span style={{ fontSize: 13, fontWeight: 500 }}>{cat}</span>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#6366f1' }}>{count} ({percent.toFixed(0)}%)</span>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--accent)' }}>{count} ({percent.toFixed(0)}%)</span>
                     </div>
-                    <div style={{ height: 8, background: '#f1f5f9', borderRadius: 4, overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: `${percent}%`, background: '#6366f1', borderRadius: 4 }} />
+                    <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${percent}%`, background: 'var(--accent-fill)', borderRadius: 'var(--r-xs)' }} />
                     </div>
                   </div>
                 );
@@ -2685,7 +2685,7 @@ export default function InventoryPage() {
             </div>
 
             {/* Supplier Categories */}
-            <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
               <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700 }}><EmojiIcon glyph="🏢" /> Suppliers by Category</h3>
               {supplierStats.by_category?.slice(0, 6).map((c: any) => (
                 <div key={c.name} style={{ marginBottom: 12 }}>
@@ -2693,15 +2693,15 @@ export default function InventoryPage() {
                     <span style={{ fontSize: 13 }}>{c.name?.split(',')[0] || 'Other'}</span>
                     <span style={{ fontSize: 13, fontWeight: 700 }}>{c.value}</span>
                   </div>
-                  <div style={{ height: 8, background: '#f1f5f9', borderRadius: 4, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${(c.value / supplierStats.total) * 100}%`, background: '#8b5cf6', borderRadius: 4 }} />
+                  <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${(c.value / supplierStats.total) * 100}%`, background: '#8b5cf6', borderRadius: 'var(--r-xs)' }} />
                   </div>
                 </div>
               ))}
             </div>
 
             {/* Stock Health */}
-            <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
               <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700 }}><EmojiIcon glyph="💚" /> Stock Health</h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
                 {[
@@ -2710,25 +2710,25 @@ export default function InventoryPage() {
                   { label: 'Out', value: stats.outOfStock.length, color: '#dc2626', icon: '❌' },
                   { label: 'Expiring', value: stats.expiringIn30.length + stats.expiringIn7.length, color: '#f97316', icon: '⏰' },
                 ].map(s => (
-                  <div key={s.label} style={{ background: '#f8fafc', borderRadius: 12, padding: '20px', textAlign: 'center' }}>
+                  <div key={s.label} style={{ background: 'var(--surface2)', borderRadius: 'var(--r-xl)', padding: '20px', textAlign: 'center' }}>
                     <span style={{ fontSize: 32 }}><EmojiIcon glyph={s.icon} /></span>
                     <div style={{ fontSize: 36, fontWeight: 800, color: s.color, marginTop: 8 }}>{s.value}</div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>{s.label}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{s.label}</div>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Budget Tiers */}
-            <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
               <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700 }}><EmojiIcon glyph="💰" /> Budget Tiers</h3>
               {supplierStats.by_budget_tier?.map((t: any) => {
                 const colors: Record<string, string> = { 'Premium': '#8b5cf6', 'Mid-market': '#0ea5e9', 'Economy': '#22c55e' };
                 return (
-                  <div key={t.name} style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16, padding: '16px', background: '#f8fafc', borderRadius: 12 }}>
+                  <div key={t.name} style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16, padding: '16px', background: 'var(--surface2)', borderRadius: 'var(--r-xl)' }}>
                     <div style={{ width: 16, height: 16, borderRadius: '50%', background: colors[t.name] || '#6b7280' }} />
                     <span style={{ flex: 1, fontSize: 15, fontWeight: 500 }}>{t.name}</span>
-                    <span style={{ fontSize: 24, fontWeight: 800, color: colors[t.name] || '#6b7280' }}>{t.value}</span>
+                    <span style={{ fontSize: 24, fontWeight: 800, color: colors[t.name] || 'var(--text-muted)' }}>{t.value}</span>
                   </div>
                 );
               })}
@@ -2753,7 +2753,7 @@ export default function InventoryPage() {
                   <span style={{
                     width: 56,
                     height: 56,
-                    borderRadius: 14,
+                    borderRadius: 'var(--r-xl)',
                     background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
                     display: 'flex',
                     alignItems: 'center',
@@ -2768,16 +2768,16 @@ export default function InventoryPage() {
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 12 }}>
-                  <div style={{ textAlign: 'center', padding: '12px 20px', background: 'rgba(34,197,94,0.2)', borderRadius: 12 }}>
-                    <div style={{ fontSize: 24, fontWeight: 800, color: '#22c55e' }}>{iotDevices.filter(d => d.status === 'normal').length}</div>
+                  <div style={{ textAlign: 'center', padding: '12px 20px', background: 'rgba(34,197,94,0.2)', borderRadius: 'var(--r-xl)' }}>
+                    <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--ok-text)' }}>{iotDevices.filter(d => d.status === 'normal').length}</div>
                     <div style={{ fontSize: 11, opacity: 0.8 }}>Normal</div>
                   </div>
-                  <div style={{ textAlign: 'center', padding: '12px 20px', background: 'rgba(245,158,11,0.2)', borderRadius: 12 }}>
-                    <div style={{ fontSize: 24, fontWeight: 800, color: '#f59e0b' }}>{iotDevices.filter(d => d.status === 'warning').length}</div>
+                  <div style={{ textAlign: 'center', padding: '12px 20px', background: 'rgba(245,158,11,0.2)', borderRadius: 'var(--r-xl)' }}>
+                    <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--warn-text)' }}>{iotDevices.filter(d => d.status === 'warning').length}</div>
                     <div style={{ fontSize: 11, opacity: 0.8 }}>Warning</div>
                   </div>
-                  <div style={{ textAlign: 'center', padding: '12px 20px', background: 'rgba(220,38,38,0.2)', borderRadius: 12 }}>
-                    <div style={{ fontSize: 24, fontWeight: 800, color: '#dc2626' }}>{iotDevices.filter(d => d.status === 'critical').length}</div>
+                  <div style={{ textAlign: 'center', padding: '12px 20px', background: 'rgba(220,38,38,0.2)', borderRadius: 'var(--r-xl)' }}>
+                    <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--bad-text)' }}>{iotDevices.filter(d => d.status === 'critical').length}</div>
                     <div style={{ fontSize: 11, opacity: 0.8 }}>Critical</div>
                   </div>
                 </div>
@@ -2800,8 +2800,8 @@ export default function InventoryPage() {
                   <div
                     key={device.id}
                     style={{
-                      background: '#fff',
-                      borderRadius: 16,
+                      background: 'var(--surface)',
+                      borderRadius: 'var(--r-2xl)',
                       padding: '24px',
                       boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
                       border: `2px solid ${colors.border}`,
@@ -2815,7 +2815,7 @@ export default function InventoryPage() {
                           </span>
                           <span style={{ fontWeight: 700, fontSize: 16 }}>{device.name}</span>
                         </div>
-                        <div style={{ fontSize: 12, color: '#64748b' }}>Last reading: {new Date(device.lastReading).toLocaleTimeString()}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Last reading: {new Date(device.lastReading).toLocaleTimeString()}</div>
                       </div>
                       <span style={{
                         padding: '6px 12px',
@@ -2833,36 +2833,36 @@ export default function InventoryPage() {
                     {/* Temperature Display */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 16 }}>
                       <div style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 42, fontWeight: 800, color: tempDiff > 2 ? '#dc2626' : tempDiff > 1 ? '#f59e0b' : '#22c55e' }}>
+                        <div style={{ fontSize: 42, fontWeight: 800, color: tempDiff > 2 ? 'var(--bad-text)' : tempDiff > 1 ? 'var(--warn-text)' : 'var(--ok-text)' }}>
                           {device.currentTemp.toFixed(1)}°C
                         </div>
-                        <div style={{ fontSize: 12, color: '#64748b' }}>Current</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Current</div>
                       </div>
                       <div style={{ flex: 1, textAlign: 'center' }}>
-                        <div style={{ fontSize: 11, color: '#64748b', marginBottom: 4 }}>Target: {device.targetTemp}°C</div>
-                        <div style={{ height: 8, background: '#e5e7eb', borderRadius: 4, overflow: 'hidden' }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Target: {device.targetTemp}°C</div>
+                        <div style={{ height: 8, background: 'var(--surface3)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
                           <div style={{
                             height: '100%',
                             width: `${Math.max(0, Math.min(100, 100 - tempDiff * 20))}%`,
                             background: tempDiff > 2 ? '#dc2626' : tempDiff > 1 ? '#f59e0b' : '#22c55e',
-                            borderRadius: 4,
+                            borderRadius: 'var(--r-xs)',
                           }} />
                         </div>
-                        <div style={{ fontSize: 11, color: tempDiff > 1 ? '#f59e0b' : '#22c55e', marginTop: 4 }}>
+                        <div style={{ fontSize: 11, color: tempDiff > 1 ? 'var(--warn-text)' : 'var(--ok-text)', marginTop: 4 }}>
                           {tempDiff > 1 ? `⚠️ ${tempDiff.toFixed(1)}°C off target` : '✓ On target'}
                         </div>
                       </div>
                       {device.humidity !== undefined && (
                         <div style={{ textAlign: 'center' }}>
                           <div style={{ fontSize: 24, fontWeight: 700, color: '#0ea5e9' }}>{device.humidity}%</div>
-                          <div style={{ fontSize: 12, color: '#64748b' }}>Humidity</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Humidity</div>
                         </div>
                       )}
                     </div>
 
                     {/* Mini Temperature Chart */}
-                    <div style={{ background: '#f8fafc', borderRadius: 10, padding: '12px', marginBottom: 12 }}>
-                      <div style={{ fontSize: 11, fontWeight: 600, color: '#64748b', marginBottom: 8 }}>24h Temperature History</div>
+                    <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-lg)', padding: '12px', marginBottom: 12 }}>
+                      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>24h Temperature History</div>
                       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 40 }}>
                         {device.history.slice(-24).map((point, i) => {
                           const range = device.type === 'freezer' ? 4 : device.type === 'fridge' ? 2 : device.type === 'incubator' ? 1 : 5;
@@ -2887,9 +2887,9 @@ export default function InventoryPage() {
 
                     {/* Alerts */}
                     {device.alerts.length > 0 && (
-                      <div style={{ background: '#fef2f2', borderRadius: 8, padding: '10px 12px' }}>
+                      <div style={{ background: 'var(--bad-bg)', borderRadius: 'var(--r-md)', padding: '10px 12px' }}>
                         {device.alerts.map((alert, i) => (
-                          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#991b1b' }}>
+                          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--bad-text)' }}>
                             <span><EmojiIcon glyph="⚠️" /></span>
                             <span>{alert.message}</span>
                           </div>
@@ -2899,13 +2899,13 @@ export default function InventoryPage() {
 
                     {/* Actions */}
                     <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                      <button style={{ flex: 1, padding: '8px', borderRadius: 8, background: '#f1f5f9', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                      <button style={{ flex: 1, padding: '8px', borderRadius: 'var(--r-md)', background: 'var(--surface2)', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                         <EmojiIcon glyph="📊" /> Full History
                       </button>
-                      <button style={{ flex: 1, padding: '8px', borderRadius: 8, background: '#f1f5f9', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                      <button style={{ flex: 1, padding: '8px', borderRadius: 'var(--r-md)', background: 'var(--surface2)', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                         <EmojiIcon glyph="🔔" /> Set Alert
                       </button>
-                      <button style={{ flex: 1, padding: '8px', borderRadius: 8, background: '#f1f5f9', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                      <button style={{ flex: 1, padding: '8px', borderRadius: 'var(--r-md)', background: 'var(--surface2)', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                         <EmojiIcon glyph="⚙️" /> Settings
                       </button>
                     </div>
@@ -2941,9 +2941,9 @@ export default function InventoryPage() {
                   onClick={() => setWasteModalOpen(true)}
                   style={{
                     padding: '12px 24px',
-                    borderRadius: 12,
-                    background: '#fff',
-                    color: '#065f46',
+                    borderRadius: 'var(--r-xl)',
+                    background: 'var(--surface)',
+                    color: 'var(--ok-text)',
                     border: 'none',
                     cursor: 'pointer',
                     fontWeight: 700,
@@ -2963,11 +2963,11 @@ export default function InventoryPage() {
                 { label: 'Disposed This Month', value: wasteRecords.filter(w => w.status === 'disposed').length, icon: '✅', color: '#22c55e' },
                 { label: 'Total Containers', value: wasteRecords.length, icon: '🗑️', color: '#6366f1' },
               ].map(s => (
-                <div key={s.label} style={{ background: '#fff', borderRadius: 16, padding: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+                <div key={s.label} style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <div style={{ fontSize: 32, fontWeight: 800, color: s.color }}>{s.value}</div>
-                      <div style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>{s.label}</div>
+                      <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{s.label}</div>
                     </div>
                     <span style={{ fontSize: 28 }}><EmojiIcon glyph={s.icon} /></span>
                   </div>
@@ -2976,25 +2976,25 @@ export default function InventoryPage() {
             </div>
 
             {/* Waste Records Table */}
-            <div style={{ background: '#fff', borderRadius: 16, overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
-              <div style={{ padding: '16px 20px', borderBottom: '1px solid #e2e8f0' }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Waste Inventory</h3>
               </div>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
-                  <tr style={{ background: '#f8fafc' }}>
-                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Category</th>
-                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Description</th>
-                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Hazard Class</th>
-                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Quantity</th>
-                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Location</th>
-                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Status</th>
-                    <th style={{ padding: '12px 20px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#64748b' }}>Actions</th>
+                  <tr style={{ background: 'var(--surface2)' }}>
+                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Category</th>
+                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Description</th>
+                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Hazard Class</th>
+                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Quantity</th>
+                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Location</th>
+                    <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Status</th>
+                    <th style={{ padding: '12px 20px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {wasteRecords.map(w => (
-                    <tr key={w.id} style={{ borderTop: '1px solid #e2e8f0' }}>
+                    <tr key={w.id} style={{ borderTop: '1px solid var(--border)' }}>
                       <td style={{ padding: '14px 20px', fontWeight: 600 }}>{w.category}</td>
                       <td style={{ padding: '14px 20px', fontSize: 13 }}>{w.description}</td>
                       <td style={{ padding: '14px 20px' }}>
@@ -3003,10 +3003,10 @@ export default function InventoryPage() {
                           alignItems: 'center',
                           gap: 4,
                           padding: '4px 10px',
-                          borderRadius: 6,
+                          borderRadius: 'var(--r-sm)',
                           fontSize: 11,
                           fontWeight: 600,
-                          background: GHS_HAZARDS[w.hazardClass]?.color ? `${GHS_HAZARDS[w.hazardClass].color}20` : '#f1f5f9',
+                          background: GHS_HAZARDS[w.hazardClass]?.color ? `${GHS_HAZARDS[w.hazardClass].color}20` : 'var(--surface2)',
                           color: GHS_HAZARDS[w.hazardClass]?.color || '#64748b',
                         }}>
                           {GHS_HAZARDS[w.hazardClass]?.icon || <><EmojiIcon glyph="⚠️" /></>} {w.hazardClass}
@@ -3020,18 +3020,18 @@ export default function InventoryPage() {
                           borderRadius: 20,
                           fontSize: 11,
                           fontWeight: 700,
-                          background: w.status === 'disposed' ? '#dcfce7' : w.status === 'scheduled' ? '#dbeafe' : '#fef3c7',
+                          background: w.status === 'disposed' ? 'var(--ok-bg)' : w.status === 'scheduled' ? 'var(--info-bg)' : 'var(--warn-bg)',
                           color: w.status === 'disposed' ? '#166534' : w.status === 'scheduled' ? '#1e40af' : '#92400e',
                         }}>{w.status.toUpperCase()}</span>
                       </td>
                       <td style={{ padding: '14px 20px', textAlign: 'center' }}>
                         {w.status === 'pending' && (
-                          <button style={{ padding: '6px 12px', borderRadius: 6, background: '#6366f1', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                          <button style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', background: 'var(--accent-fill)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                             Schedule Pickup
                           </button>
                         )}
                         {w.status === 'scheduled' && (
-                          <button style={{ padding: '6px 12px', borderRadius: 6, background: '#22c55e', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                          <button style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', background: '#22c55e', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                             Mark Disposed
                           </button>
                         )}
@@ -3070,7 +3070,7 @@ export default function InventoryPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: 24 }}>
               {/* Label Options */}
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <h3 style={{ margin: '0 0 20px', fontSize: 16, fontWeight: 700 }}>Label Template</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {[
@@ -3087,9 +3087,9 @@ export default function InventoryPage() {
                         alignItems: 'center',
                         gap: 12,
                         padding: '14px 16px',
-                        borderRadius: 10,
-                        border: labelTemplate === t.id ? '2px solid #7c3aed' : '2px solid #e2e8f0',
-                        background: labelTemplate === t.id ? '#f5f3ff' : '#fff',
+                        borderRadius: 'var(--r-lg)',
+                        border: labelTemplate === t.id ? '2px solid #7c3aed' : '2px solid var(--border)',
+                        background: labelTemplate === t.id ? 'var(--purple-bg)' : 'var(--surface)',
                         cursor: 'pointer',
                         textAlign: 'left',
                       }}
@@ -3097,7 +3097,7 @@ export default function InventoryPage() {
                       <span style={{ fontSize: 24 }}><EmojiIcon glyph={t.icon} /></span>
                       <div>
                         <div style={{ fontWeight: 600, fontSize: 14 }}>{t.name}</div>
-                        <div style={{ fontSize: 11, color: '#64748b' }}>{t.desc}</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t.desc}</div>
                       </div>
                     </button>
                   ))}
@@ -3107,19 +3107,19 @@ export default function InventoryPage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <button
                     onClick={() => setLabelItems(stats.lowStock)}
-                    style={{ padding: '12px', borderRadius: 8, background: '#fef3c7', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
+                    style={{ padding: '12px', borderRadius: 'var(--r-md)', background: 'var(--warn-bg)', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
                   >
                     <EmojiIcon glyph="🔴" /> Print Low Stock Labels ({stats.lowStock.length})
                   </button>
                   <button
                     onClick={() => setLabelItems(stats.expiringIn30)}
-                    style={{ padding: '12px', borderRadius: 8, background: '#fee2e2', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
+                    style={{ padding: '12px', borderRadius: 'var(--r-md)', background: 'var(--bad-bg)', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
                   >
                     <EmojiIcon glyph="⏰" /> Print Expiring Labels ({stats.expiringIn30.length})
                   </button>
                   <button
                     onClick={() => setLabelItems(stats.hazardous)}
-                    style={{ padding: '12px', borderRadius: 8, background: '#fef3c7', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
+                    style={{ padding: '12px', borderRadius: 'var(--r-md)', background: 'var(--warn-bg)', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
                   >
                     <EmojiIcon glyph="☣️" /> Print Hazard Labels ({stats.hazardous.length})
                   </button>
@@ -3127,7 +3127,7 @@ export default function InventoryPage() {
               </div>
 
               {/* Label Preview & Selection */}
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                   <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>
                     Selected Items ({labelItems.length})
@@ -3136,7 +3136,7 @@ export default function InventoryPage() {
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button
                         onClick={() => setLabelItems([])}
-                        style={{ padding: '8px 16px', borderRadius: 8, background: '#f1f5f9', border: 'none', cursor: 'pointer', fontSize: 13 }}
+                        style={{ padding: '8px 16px', borderRadius: 'var(--r-md)', background: 'var(--surface2)', border: 'none', cursor: 'pointer', fontSize: 13 }}
                       >
                         Clear All
                       </button>
@@ -3145,7 +3145,7 @@ export default function InventoryPage() {
                           setPrintPreviewOpen(true);
                           toast.success('Opening print preview...');
                         }}
-                        style={{ padding: '8px 20px', borderRadius: 8, background: '#7c3aed', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: 13 }}
+                        style={{ padding: '8px 20px', borderRadius: 'var(--r-md)', background: '#7c3aed', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: 13 }}
                       >
                         <EmojiIcon glyph="🖨️" /> Print Labels
                       </button>
@@ -3154,7 +3154,7 @@ export default function InventoryPage() {
                 </div>
 
                 {labelItems.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '60px 20px', color: '#64748b' }}>
+                  <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--text-muted)' }}>
                     <span style={{ fontSize: 64 }}><EmojiIcon glyph="🏷️" /></span>
                     <div style={{ fontSize: 16, fontWeight: 600, marginTop: 16 }}>No items selected</div>
                     <div style={{ fontSize: 13, marginTop: 4 }}>Use quick print buttons or select items from inventory</div>
@@ -3165,19 +3165,19 @@ export default function InventoryPage() {
                       <div
                         key={item.id}
                         style={{
-                          border: '2px dashed #e2e8f0',
-                          borderRadius: 10,
+                          border: '2px dashed var(--border)',
+                          borderRadius: 'var(--r-lg)',
                           padding: '16px',
-                          background: '#fafafa',
+                          background: 'var(--surface2)',
                         }}
                       >
                         {/* Label Preview */}
-                        <div style={{ background: '#fff', border: '1px solid #000', borderRadius: 4, padding: '8px', marginBottom: 8, fontFamily: 'monospace' }}>
+                        <div style={{ background: 'var(--surface)', border: '1px solid #000', borderRadius: 'var(--r-xs)', padding: '8px', marginBottom: 8, fontFamily: 'monospace' }}>
                           <div style={{ fontWeight: 700, fontSize: 11, marginBottom: 4 }}>{item.name}</div>
-                          <div style={{ fontSize: 9, color: '#666' }}>Cat#: {item.catalog_number || 'N/A'}</div>
-                          <div style={{ fontSize: 9, color: '#666' }}>Lot#: {item.lot_number || 'N/A'}</div>
+                          <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>Cat#: {item.catalog_number || 'N/A'}</div>
+                          <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>Lot#: {item.lot_number || 'N/A'}</div>
                           {item.hazard_class && item.hazard_class !== 'None' && (
-                            <div style={{ fontSize: 10, marginTop: 4, color: '#dc2626', fontWeight: 700 }}>
+                            <div style={{ fontSize: 10, marginTop: 4, color: 'var(--bad-text)', fontWeight: 700 }}>
                               {GHS_HAZARDS[item.hazard_class]?.icon} {item.hazard_class}
                             </div>
                           )}
@@ -3186,7 +3186,7 @@ export default function InventoryPage() {
                         </div>
                         <button
                           onClick={() => setLabelItems(labelItems.filter(i => i.id !== item.id))}
-                          style={{ width: '100%', padding: '6px', borderRadius: 6, background: '#fee2e2', border: 'none', cursor: 'pointer', fontSize: 11, color: '#dc2626' }}
+                          style={{ width: '100%', padding: '6px', borderRadius: 'var(--r-sm)', background: 'var(--bad-bg)', border: 'none', cursor: 'pointer', fontSize: 11, color: 'var(--bad-text)' }}
                         >
                           Remove
                         </button>
@@ -3224,7 +3224,7 @@ export default function InventoryPage() {
                   onClick={() => setSdsModalOpen(true)}
                   style={{
                     padding: '14px 28px',
-                    borderRadius: 12,
+                    borderRadius: 'var(--r-xl)',
                     background: 'rgba(255,255,255,0.2)',
                     border: '2px solid rgba(255,255,255,0.3)',
                     color: '#fff',
@@ -3247,11 +3247,11 @@ export default function InventoryPage() {
                 { label: 'Expiring Soon', value: sdsDocuments.filter(s => new Date(s.expiryDate) < new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)).length, icon: '⚠️', color: '#f59e0b' },
                 { label: 'Hazard Classes', value: new Set(sdsDocuments.map(s => s.hazardClass)).size, icon: '☣️', color: '#dc2626' },
               ].map((stat) => (
-                <div key={stat.label} style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+                <div key={stat.label} style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <div style={{ fontSize: 32, fontWeight: 800, color: stat.color }}>{stat.value}</div>
-                      <div style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>{stat.label}</div>
+                      <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{stat.label}</div>
                     </div>
                     <span style={{ fontSize: 28 }}><EmojiIcon glyph={stat.icon} /></span>
                   </div>
@@ -3269,13 +3269,13 @@ export default function InventoryPage() {
                 style={{
                   flex: 1,
                   padding: '14px 18px',
-                  borderRadius: 12,
-                  border: '2px solid #e2e8f0',
+                  borderRadius: 'var(--r-xl)',
+                  border: '2px solid var(--border)',
                   fontSize: 14,
-                  background: '#fff',
+                  background: 'var(--surface)',
                 }}
               />
-              <select style={{ padding: '14px 18px', borderRadius: 12, border: '2px solid #e2e8f0', background: '#fff', fontSize: 14 }}>
+              <select style={{ padding: '14px 18px', borderRadius: 'var(--r-xl)', border: '2px solid var(--border)', background: 'var(--surface)', fontSize: 14 }}>
                 <option value="">All Hazard Classes</option>
                 <option value="Flammable">Flammable</option>
                 <option value="Corrosive">Corrosive</option>
@@ -3285,17 +3285,17 @@ export default function InventoryPage() {
             </div>
 
             {/* SDS Table */}
-            <div style={{ background: '#fff', borderRadius: 16, overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
-                  <tr style={{ background: '#f8fafc' }}>
-                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: '#64748b', textTransform: 'uppercase' }}>Chemical Name</th>
-                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: '#64748b', textTransform: 'uppercase' }}>CAS Number</th>
-                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: '#64748b', textTransform: 'uppercase' }}>Manufacturer</th>
-                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: '#64748b', textTransform: 'uppercase' }}>Hazard Class</th>
-                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: '#64748b', textTransform: 'uppercase' }}>Linked Items</th>
-                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: '#64748b', textTransform: 'uppercase' }}>Uploaded</th>
-                    <th style={{ padding: '16px 20px', textAlign: 'right', fontWeight: 700, fontSize: 12, color: '#64748b', textTransform: 'uppercase' }}>Actions</th>
+                  <tr style={{ background: 'var(--surface2)' }}>
+                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Chemical Name</th>
+                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase' }}>CAS Number</th>
+                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Manufacturer</th>
+                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Hazard Class</th>
+                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Linked Items</th>
+                    <th style={{ padding: '16px 20px', textAlign: 'left', fontWeight: 700, fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Uploaded</th>
+                    <th style={{ padding: '16px 20px', textAlign: 'right', fontWeight: 700, fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -3306,21 +3306,21 @@ export default function InventoryPage() {
                       s.manufacturer.toLowerCase().includes(sdsSearch.toLowerCase())
                     )
                     .map((sds) => (
-                      <tr key={sds.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <tr key={sds.id} style={{ borderBottom: '1px solid var(--border)' }}>
                         <td style={{ padding: '16px 20px' }}>
                           <div style={{ fontWeight: 600, fontSize: 14 }}>{sds.chemicalName}</div>
                         </td>
-                        <td style={{ padding: '16px 20px', fontFamily: 'monospace', color: '#64748b' }}>{sds.casNumber}</td>
+                        <td style={{ padding: '16px 20px', fontFamily: 'monospace', color: 'var(--text-muted)' }}>{sds.casNumber}</td>
                         <td style={{ padding: '16px 20px' }}>{sds.manufacturer}</td>
                         <td style={{ padding: '16px 20px' }}>
                           <span style={{
                             padding: '6px 12px',
-                            borderRadius: 8,
+                            borderRadius: 'var(--r-md)',
                             fontSize: 12,
                             fontWeight: 600,
-                            background: sds.hazardClass === 'Flammable' ? '#fef2f2' :
-                                        sds.hazardClass === 'Corrosive' ? '#fff7ed' :
-                                        sds.hazardClass === 'Toxic' ? '#faf5ff' : '#f0fdf4',
+                            background: sds.hazardClass === 'Flammable' ? 'var(--bad-bg)' :
+                                        sds.hazardClass === 'Corrosive' ? 'var(--warn-bg)' :
+                                        sds.hazardClass === 'Toxic' ? 'var(--purple-bg)' : 'var(--ok-bg)',
                             color: sds.hazardClass === 'Flammable' ? '#dc2626' :
                                    sds.hazardClass === 'Corrosive' ? '#ea580c' :
                                    sds.hazardClass === 'Toxic' ? '#7c3aed' : '#16a34a',
@@ -3336,22 +3336,22 @@ export default function InventoryPage() {
                             borderRadius: 20,
                             fontSize: 12,
                             fontWeight: 600,
-                            background: '#e0f2fe',
+                            background: 'var(--info-bg)',
                             color: '#0369a1',
                           }}>
                             {sds.linkedItems.length} items
                           </span>
                         </td>
-                        <td style={{ padding: '16px 20px', color: '#64748b', fontSize: 13 }}>{sds.uploadDate}</td>
+                        <td style={{ padding: '16px 20px', color: 'var(--text-muted)', fontSize: 13 }}>{sds.uploadDate}</td>
                         <td style={{ padding: '16px 20px', textAlign: 'right' }}>
                           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                            <button style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 500 }}>
+                            <button style={{ padding: '8px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', cursor: 'pointer', fontSize: 12, fontWeight: 500 }}>
                               <EmojiIcon glyph="👁️" /> View
                             </button>
-                            <button style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 500 }}>
+                            <button style={{ padding: '8px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', cursor: 'pointer', fontSize: 12, fontWeight: 500 }}>
                               <EmojiIcon glyph="⬇️" /> Download
                             </button>
-                            <button style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 500 }}>
+                            <button style={{ padding: '8px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', cursor: 'pointer', fontSize: 12, fontWeight: 500 }}>
                               <EmojiIcon glyph="🔗" /> Link
                             </button>
                           </div>
@@ -3389,7 +3389,7 @@ export default function InventoryPage() {
                   onClick={() => setCoaModalOpen(true)}
                   style={{
                     padding: '14px 28px',
-                    borderRadius: 12,
+                    borderRadius: 'var(--r-xl)',
                     background: 'rgba(255,255,255,0.2)',
                     border: '2px solid rgba(255,255,255,0.3)',
                     color: '#fff',
@@ -3412,11 +3412,11 @@ export default function InventoryPage() {
                 { label: 'Expiring Soon', value: coaDocuments.filter(c => c.status === 'expiring').length, icon: '⚠️', color: '#f59e0b' },
                 { label: 'Expired', value: coaDocuments.filter(c => c.status === 'expired').length, icon: '❌', color: '#dc2626' },
               ].map((stat) => (
-                <div key={stat.label} style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+                <div key={stat.label} style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <div style={{ fontSize: 32, fontWeight: 800, color: stat.color }}>{stat.value}</div>
-                      <div style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>{stat.label}</div>
+                      <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{stat.label}</div>
                     </div>
                     <span style={{ fontSize: 28 }}><EmojiIcon glyph={stat.icon} /></span>
                   </div>
@@ -3430,8 +3430,8 @@ export default function InventoryPage() {
                 <div
                   key={coa.id}
                   style={{
-                    background: '#fff',
-                    borderRadius: 16,
+                    background: 'var(--surface)',
+                    borderRadius: 'var(--r-2xl)',
                     padding: '24px',
                     boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
                     border: coa.status === 'expired' ? '2px solid #fecaca' :
@@ -3442,11 +3442,11 @@ export default function InventoryPage() {
                     <div>
                       <span style={{
                         padding: '4px 10px',
-                        borderRadius: 6,
+                        borderRadius: 'var(--r-sm)',
                         fontSize: 11,
                         fontWeight: 700,
-                        background: coa.status === 'valid' ? '#dcfce7' :
-                                    coa.status === 'expiring' ? '#fef3c7' : '#fef2f2',
+                        background: coa.status === 'valid' ? 'var(--ok-bg)' :
+                                    coa.status === 'expiring' ? 'var(--warn-bg)' : 'var(--bad-bg)',
                         color: coa.status === 'valid' ? '#166534' :
                                coa.status === 'expiring' ? '#92400e' : '#dc2626',
                       }}>
@@ -3454,36 +3454,36 @@ export default function InventoryPage() {
                          coa.status === 'expiring' ? <><EmojiIcon glyph="⚠️" />{" EXPIRING SOON"}</> : '✗ EXPIRED'}
                       </span>
                     </div>
-                    <span style={{ fontFamily: 'monospace', fontSize: 12, color: '#64748b', background: '#f1f5f9', padding: '4px 8px', borderRadius: 4 }}>
+                    <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--text-muted)', background: 'var(--surface2)', padding: '4px 8px', borderRadius: 'var(--r-xs)' }}>
                       {coa.lotNumber}
                     </span>
                   </div>
 
                   <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>{coa.productName}</h3>
-                  <div style={{ fontSize: 13, color: '#64748b', marginBottom: 16 }}>{coa.manufacturer}</div>
+                  <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 16 }}>{coa.manufacturer}</div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, fontSize: 13, marginBottom: 16 }}>
                     <div>
-                      <div style={{ color: '#94a3b8', fontSize: 11, fontWeight: 600, textTransform: 'uppercase' }}>Analysis Date</div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase' }}>Analysis Date</div>
                       <div style={{ fontWeight: 500, marginTop: 2 }}>{coa.analysisDate}</div>
                     </div>
                     <div>
-                      <div style={{ color: '#94a3b8', fontSize: 11, fontWeight: 600, textTransform: 'uppercase' }}>Expiry Date</div>
-                      <div style={{ fontWeight: 500, marginTop: 2, color: coa.status === 'expired' ? '#dc2626' : coa.status === 'expiring' ? '#f59e0b' : '#1e293b' }}>
+                      <div style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase' }}>Expiry Date</div>
+                      <div style={{ fontWeight: 500, marginTop: 2, color: coa.status === 'expired' ? 'var(--bad-text)' : coa.status === 'expiring' ? 'var(--warn-text)' : 'var(--text)' }}>
                         {coa.expiryDate}
                       </div>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button style={{ flex: 1, padding: '10px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                    <button style={{ flex: 1, padding: '10px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                       <EmojiIcon glyph="👁️" /> View COA
                     </button>
-                    <button style={{ flex: 1, padding: '10px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                    <button style={{ flex: 1, padding: '10px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                       <EmojiIcon glyph="⬇️" /> Download
                     </button>
                     {coa.status !== 'valid' && (
-                      <button style={{ flex: 1, padding: '10px', borderRadius: 8, border: 'none', background: '#0891b2', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                      <button style={{ flex: 1, padding: '10px', borderRadius: 'var(--r-md)', border: 'none', background: '#0891b2', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                         <EmojiIcon glyph="🔄" /> Request New
                       </button>
                     )}
@@ -3496,15 +3496,15 @@ export default function InventoryPage() {
             <div style={{
               marginTop: 24,
               background: 'linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)',
-              borderRadius: 16,
+              borderRadius: 'var(--r-2xl)',
               padding: '24px',
               border: '2px solid #fecaca',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
                 <span style={{ fontSize: 32 }}><EmojiIcon glyph="🚨" /></span>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#991b1b' }}>Lot/Batch Recall System</h3>
-                  <p style={{ margin: '4px 0 0', color: '#dc2626', fontSize: 13 }}>Track which experiments and samples used specific lots for FDA recall compliance</p>
+                  <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--bad-text)' }}>Lot/Batch Recall System</h3>
+                  <p style={{ margin: '4px 0 0', color: 'var(--bad-text)', fontSize: 13 }}>Track which experiments and samples used specific lots for FDA recall compliance</p>
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 12 }}>
@@ -3514,15 +3514,15 @@ export default function InventoryPage() {
                   style={{
                     flex: 1,
                     padding: '12px 16px',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     border: '2px solid #fecaca',
                     fontSize: 14,
-                    background: '#fff',
+                    background: 'var(--surface)',
                   }}
                 />
                 <button style={{
                   padding: '12px 24px',
-                  borderRadius: 8,
+                  borderRadius: 'var(--r-md)',
                   border: 'none',
                   background: '#dc2626',
                   color: '#fff',
@@ -3561,13 +3561,13 @@ export default function InventoryPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
               {/* Protocol Material Calculator */}
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span><EmojiIcon glyph="📋" /></span> Protocol Material Calculator
                 </h3>
 
                 <div style={{ marginBottom: 16 }}>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#64748b', marginBottom: 6, textTransform: 'uppercase' }}>Select Protocol</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6, textTransform: 'uppercase' }}>Select Protocol</label>
                   <select
                     value={selectedProtocol}
                     onChange={(e) => {
@@ -3585,7 +3585,7 @@ export default function InventoryPage() {
                         })));
                       }
                     }}
-                    style={{ width: '100%', padding: '12px 16px', borderRadius: 10, border: '2px solid #e2e8f0', fontSize: 14 }}
+                    style={{ width: '100%', padding: '12px 16px', borderRadius: 'var(--r-lg)', border: '2px solid var(--border)', fontSize: 14 }}
                   >
                     <option value="">-- Select a protocol --</option>
                     {protocols.map(p => (
@@ -3595,7 +3595,7 @@ export default function InventoryPage() {
                 </div>
 
                 <div style={{ marginBottom: 20 }}>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#64748b', marginBottom: 6, textTransform: 'uppercase' }}>Number of Runs</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6, textTransform: 'uppercase' }}>Number of Runs</label>
                   <input
                     type="number"
                     min={1}
@@ -3609,37 +3609,37 @@ export default function InventoryPage() {
                         sufficient: m.currentStock >= m.quantityPerRun * runs,
                       })));
                     }}
-                    style={{ width: '100%', padding: '12px 16px', borderRadius: 10, border: '2px solid #e2e8f0', fontSize: 14 }}
+                    style={{ width: '100%', padding: '12px 16px', borderRadius: 'var(--r-lg)', border: '2px solid var(--border)', fontSize: 14 }}
                   />
                 </div>
 
                 {calculatedMaterials.length > 0 && (
                   <div>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: '#64748b', marginBottom: 12, textTransform: 'uppercase' }}>Materials Needed</div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12, textTransform: 'uppercase' }}>Materials Needed</div>
                     {calculatedMaterials.map((mat, idx) => (
                       <div key={idx} style={{
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         padding: '12px 16px',
-                        background: mat.sufficient ? '#f0fdf4' : '#fef2f2',
-                        borderRadius: 10,
+                        background: mat.sufficient ? 'var(--ok-bg)' : 'var(--bad-bg)',
+                        borderRadius: 'var(--r-lg)',
                         marginBottom: 8,
                         border: `1px solid ${mat.sufficient ? '#bbf7d0' : '#fecaca'}`,
                       }}>
                         <div>
                           <div style={{ fontWeight: 600, fontSize: 14 }}>{mat.itemName}</div>
-                          <div style={{ fontSize: 12, color: '#64748b' }}>
+                          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                             Stock: {mat.currentStock} {mat.unit} | Need: {mat.needed} {mat.unit}
                           </div>
                         </div>
                         <span style={{
                           padding: '4px 10px',
-                          borderRadius: 6,
+                          borderRadius: 'var(--r-sm)',
                           fontSize: 11,
                           fontWeight: 700,
-                          background: mat.sufficient ? '#dcfce7' : '#fee2e2',
-                          color: mat.sufficient ? '#166534' : '#dc2626',
+                          background: mat.sufficient ? 'var(--ok-bg)' : 'var(--bad-bg)',
+                          color: mat.sufficient ? 'var(--ok-text)' : 'var(--bad-text)',
                         }}>
                           {mat.sufficient ? '✓ OK' : <><EmojiIcon glyph="⚠️" />{" LOW"}</>}
                         </span>
@@ -3656,7 +3656,7 @@ export default function InventoryPage() {
                         width: '100%',
                         marginTop: 12,
                         padding: '12px',
-                        borderRadius: 10,
+                        borderRadius: 'var(--r-lg)',
                         border: 'none',
                         background: '#7c3aed',
                         color: '#fff',
@@ -3671,19 +3671,19 @@ export default function InventoryPage() {
               </div>
 
               {/* Experiment Cost Calculator */}
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span><EmojiIcon glyph="💰" /></span> Experiment Cost Calculator
                 </h3>
 
                 <div style={{ marginBottom: 16 }}>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#64748b', marginBottom: 6, textTransform: 'uppercase' }}>Experiment Name</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6, textTransform: 'uppercase' }}>Experiment Name</label>
                   <input
                     type="text"
                     placeholder="e.g., Western Blot Analysis"
                     value={experimentName}
                     onChange={(e) => setExperimentName(e.target.value)}
-                    style={{ width: '100%', padding: '12px 16px', borderRadius: 10, border: '2px solid #e2e8f0', fontSize: 14 }}
+                    style={{ width: '100%', padding: '12px 16px', borderRadius: 'var(--r-lg)', border: '2px solid var(--border)', fontSize: 14 }}
                   />
                 </div>
 
@@ -3706,9 +3706,9 @@ export default function InventoryPage() {
                   style={{
                     width: '100%',
                     padding: '12px',
-                    borderRadius: 10,
-                    border: '2px solid #e2e8f0',
-                    background: '#f8fafc',
+                    borderRadius: 'var(--r-lg)',
+                    border: '2px solid var(--border)',
+                    background: 'var(--surface2)',
                     fontWeight: 600,
                     cursor: 'pointer',
                     marginBottom: 20,
@@ -3720,16 +3720,16 @@ export default function InventoryPage() {
                 {experimentCost && (
                   <div>
                     <div style={{ marginBottom: 16 }}>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: '#64748b', marginBottom: 8, textTransform: 'uppercase' }}>Material Costs</div>
+                      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8, textTransform: 'uppercase' }}>Material Costs</div>
                       {experimentCost.materials.map((m, idx) => (
-                        <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
+                        <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
                           <span style={{ fontSize: 13 }}>{m.name} ({m.quantity} {m.unit})</span>
                           <span style={{ fontWeight: 600 }}>${m.totalCost.toFixed(2)}</span>
                         </div>
                       ))}
                     </div>
 
-                    <div style={{ padding: '12px 16px', background: '#f8fafc', borderRadius: 10, marginBottom: 12 }}>
+                    <div style={{ padding: '12px 16px', background: 'var(--surface2)', borderRadius: 'var(--r-lg)', marginBottom: 12 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                         <span>Labor ({experimentCost.laborHours}h @ ${experimentCost.laborRate}/h)</span>
                         <span style={{ fontWeight: 600 }}>${experimentCost.laborHours * experimentCost.laborRate}</span>
@@ -3743,7 +3743,7 @@ export default function InventoryPage() {
                     <div style={{
                       padding: '16px',
                       background: 'linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%)',
-                      borderRadius: 12,
+                      borderRadius: 'var(--r-xl)',
                       color: '#fff',
                       display: 'flex',
                       justifyContent: 'space-between',
@@ -3758,11 +3758,11 @@ export default function InventoryPage() {
             </div>
 
             {/* AI Substitution Finder */}
-            <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginTop: 24 }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginTop: 24 }}>
               <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span><EmojiIcon glyph="🤖" /></span> AI Substitution Finder
               </h3>
-              <p style={{ color: '#64748b', fontSize: 13, marginBottom: 16 }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 16 }}>
                 Find alternative products when items are unavailable or too expensive. AI analyzes specifications and suggests compatible substitutes.
               </p>
               <div style={{ display: 'flex', gap: 12 }}>
@@ -3771,7 +3771,7 @@ export default function InventoryPage() {
                   placeholder="Enter product name to find alternatives..."
                   value={substitutionItem}
                   onChange={(e) => setSubstitutionItem(e.target.value)}
-                  style={{ flex: 1, padding: '14px 18px', borderRadius: 10, border: '2px solid #e2e8f0', fontSize: 14 }}
+                  style={{ flex: 1, padding: '14px 18px', borderRadius: 'var(--r-lg)', border: '2px solid var(--border)', fontSize: 14 }}
                 />
                 <button
                   onClick={() => {
@@ -3791,7 +3791,7 @@ export default function InventoryPage() {
                   disabled={!substitutionItem || substitutionLoading}
                   style={{
                     padding: '14px 28px',
-                    borderRadius: 10,
+                    borderRadius: 'var(--r-lg)',
                     border: 'none',
                     background: '#7c3aed',
                     color: '#fff',
@@ -3806,44 +3806,44 @@ export default function InventoryPage() {
 
               {substitutions && (
                 <div style={{ marginTop: 20 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: '#64748b', marginBottom: 12 }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>
                     Alternatives for "{substitutions.originalItem}"
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
                     {substitutions.alternatives.map((alt, idx) => (
                       <div key={idx} style={{
                         padding: '16px',
-                        background: '#f8fafc',
-                        borderRadius: 12,
+                        background: 'var(--surface2)',
+                        borderRadius: 'var(--r-xl)',
                         border: alt.inStock ? '2px solid #bbf7d0' : '2px solid #fecaca',
                       }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                           <span style={{
                             padding: '2px 8px',
-                            borderRadius: 4,
+                            borderRadius: 'var(--r-xs)',
                             fontSize: 10,
                             fontWeight: 700,
-                            background: alt.similarity >= 90 ? '#dcfce7' : '#fef3c7',
-                            color: alt.similarity >= 90 ? '#166534' : '#92400e',
+                            background: alt.similarity >= 90 ? 'var(--ok-bg)' : 'var(--warn-bg)',
+                            color: alt.similarity >= 90 ? 'var(--ok-text)' : 'var(--warn-text)',
                           }}>
                             {alt.similarity}% match
                           </span>
                           <span style={{
                             fontSize: 12,
                             fontWeight: 700,
-                            color: alt.priceDiff.startsWith('-') ? '#16a34a' : '#dc2626',
+                            color: alt.priceDiff.startsWith('-') ? 'var(--ok-text)' : 'var(--bad-text)',
                           }}>
                             {alt.priceDiff}
                           </span>
                         </div>
                         <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>{alt.name}</div>
-                        <div style={{ fontSize: 12, color: '#64748b', marginBottom: 12 }}>{alt.manufacturer}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>{alt.manufacturer}</div>
                         <button style={{
                           width: '100%',
                           padding: '8px',
-                          borderRadius: 8,
+                          borderRadius: 'var(--r-md)',
                           border: 'none',
-                          background: alt.inStock ? '#7c3aed' : '#e2e8f0',
+                          background: alt.inStock ? '#7c3aed' : 'var(--surface3)',
                           color: alt.inStock ? '#fff' : '#94a3b8',
                           fontWeight: 600,
                           fontSize: 12,
@@ -3885,7 +3885,7 @@ export default function InventoryPage() {
                   onClick={() => setShareModalOpen(true)}
                   style={{
                     padding: '14px 28px',
-                    borderRadius: 12,
+                    borderRadius: 'var(--r-xl)',
                     background: 'rgba(255,255,255,0.2)',
                     border: '2px solid rgba(255,255,255,0.3)',
                     color: '#fff',
@@ -3907,11 +3907,11 @@ export default function InventoryPage() {
                 { label: 'Items Shared', value: sharedMaterials.filter(s => s.status === 'transferred').length, icon: '✅', color: '#22c55e' },
                 { label: 'Partner Labs', value: 8, icon: '🏢', color: '#6366f1' },
               ].map((stat) => (
-                <div key={stat.label} style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+                <div key={stat.label} style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <div style={{ fontSize: 32, fontWeight: 800, color: stat.color }}>{stat.value}</div>
-                      <div style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>{stat.label}</div>
+                      <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{stat.label}</div>
                     </div>
                     <span style={{ fontSize: 28 }}><EmojiIcon glyph={stat.icon} /></span>
                   </div>
@@ -3920,26 +3920,26 @@ export default function InventoryPage() {
             </div>
 
             {/* Available Materials from Other Labs */}
-            <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: 24 }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: 24 }}>
               <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700 }}><EmojiIcon glyph="📥" /> Available from Other Labs</h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
                 {sharedMaterials.filter(s => s.status === 'available' && s.fromLab !== 'Your Lab').map((item) => (
                   <div key={item.id} style={{
                     padding: '20px',
-                    background: '#f8fafc',
-                    borderRadius: 12,
-                    border: '2px solid #e2e8f0',
+                    background: 'var(--surface2)',
+                    borderRadius: 'var(--r-xl)',
+                    border: '2px solid var(--border)',
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
                       <span style={{ fontSize: 12, color: '#0d9488', fontWeight: 600 }}>From: {item.fromLab}</span>
-                      <span style={{ fontSize: 11, color: '#64748b' }}>Exp: {item.expiresOn}</span>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Exp: {item.expiresOn}</span>
                     </div>
                     <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>{item.itemName}</div>
-                    <div style={{ fontSize: 14, color: '#64748b', marginBottom: 16 }}>{item.quantity} {item.unit} available</div>
+                    <div style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 16 }}>{item.quantity} {item.unit} available</div>
                     <button style={{
                       width: '100%',
                       padding: '10px',
-                      borderRadius: 8,
+                      borderRadius: 'var(--r-md)',
                       border: 'none',
                       background: '#0d9488',
                       color: '#fff',
@@ -3956,10 +3956,10 @@ export default function InventoryPage() {
             {/* Your Requests & Shared Items */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
               {/* Incoming Requests */}
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700 }}><EmojiIcon glyph="📬" /> Incoming Requests</h3>
                 {sharedMaterials.filter(s => s.status === 'requested' && s.fromLab === 'Your Lab').length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b' }}>
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted)' }}>
                     <span style={{ fontSize: 48, display: 'block', marginBottom: 12 }}><EmojiIcon glyph="📭" /></span>
                     No pending requests
                   </div>
@@ -3967,20 +3967,20 @@ export default function InventoryPage() {
                   sharedMaterials.filter(s => s.status === 'requested').map((item) => (
                     <div key={item.id} style={{
                       padding: '16px',
-                      background: '#fef3c7',
-                      borderRadius: 10,
+                      background: 'var(--warn-bg)',
+                      borderRadius: 'var(--r-lg)',
                       marginBottom: 12,
                       border: '1px solid #fde68a',
                     }}>
                       <div style={{ fontWeight: 600, marginBottom: 4 }}>{item.itemName}</div>
-                      <div style={{ fontSize: 12, color: '#64748b', marginBottom: 8 }}>
+                      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>
                         Requested by: {item.requestedBy} • {item.requestDate}
                       </div>
                       <div style={{ display: 'flex', gap: 8 }}>
-                        <button style={{ flex: 1, padding: '8px', borderRadius: 6, border: 'none', background: '#22c55e', color: '#fff', fontWeight: 600, cursor: 'pointer' }}>
+                        <button style={{ flex: 1, padding: '8px', borderRadius: 'var(--r-sm)', border: 'none', background: '#22c55e', color: '#fff', fontWeight: 600, cursor: 'pointer' }}>
                           ✓ Approve
                         </button>
-                        <button style={{ flex: 1, padding: '8px', borderRadius: 6, border: '1px solid #e2e8f0', background: '#fff', fontWeight: 600, cursor: 'pointer' }}>
+                        <button style={{ flex: 1, padding: '8px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', fontWeight: 600, cursor: 'pointer' }}>
                           ✗ Decline
                         </button>
                       </div>
@@ -3990,13 +3990,13 @@ export default function InventoryPage() {
               </div>
 
               {/* Your Shared Items */}
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <h3 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700 }}><EmojiIcon glyph="📤" /> Your Shared Items</h3>
                 {sharedMaterials.filter(s => s.fromLab === 'Your Lab').map((item) => (
                   <div key={item.id} style={{
                     padding: '16px',
-                    background: '#f0fdf4',
-                    borderRadius: 10,
+                    background: 'var(--ok-bg)',
+                    borderRadius: 'var(--r-lg)',
                     marginBottom: 12,
                     border: '1px solid #bbf7d0',
                   }}>
@@ -4004,16 +4004,16 @@ export default function InventoryPage() {
                       <span style={{ fontWeight: 600 }}>{item.itemName}</span>
                       <span style={{
                         padding: '2px 8px',
-                        borderRadius: 4,
+                        borderRadius: 'var(--r-xs)',
                         fontSize: 10,
                         fontWeight: 700,
-                        background: item.status === 'available' ? '#dcfce7' : item.status === 'approved' ? '#dbeafe' : '#fef3c7',
+                        background: item.status === 'available' ? 'var(--ok-bg)' : item.status === 'approved' ? 'var(--info-bg)' : 'var(--warn-bg)',
                         color: item.status === 'available' ? '#166534' : item.status === 'approved' ? '#1d4ed8' : '#92400e',
                       }}>
                         {item.status.toUpperCase()}
                       </span>
                     </div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                       {item.quantity} {item.unit} • {item.toLab ? `To: ${item.toLab}` : 'Available'}
                     </div>
                   </div>
@@ -4048,7 +4048,7 @@ export default function InventoryPage() {
                   onClick={() => setRecurringModalOpen(true)}
                   style={{
                     padding: '14px 28px',
-                    borderRadius: 12,
+                    borderRadius: 'var(--r-xl)',
                     background: 'rgba(255,255,255,0.2)',
                     border: '2px solid rgba(255,255,255,0.3)',
                     color: '#fff',
@@ -4070,11 +4070,11 @@ export default function InventoryPage() {
                 { label: 'Monthly Spend', value: '$1,930', icon: '💰', color: '#6366f1' },
                 { label: 'Items on Auto-Order', value: recurringOrders.reduce((sum, r) => sum + r.items.length, 0), icon: '📦', color: '#0891b2' },
               ].map((stat) => (
-                <div key={stat.label} style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+                <div key={stat.label} style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <div style={{ fontSize: 32, fontWeight: 800, color: stat.color }}>{stat.value}</div>
-                      <div style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>{stat.label}</div>
+                      <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{stat.label}</div>
                     </div>
                     <span style={{ fontSize: 28 }}><EmojiIcon glyph={stat.icon} /></span>
                   </div>
@@ -4086,11 +4086,11 @@ export default function InventoryPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: 20 }}>
               {recurringOrders.map((order) => (
                 <div key={order.id} style={{
-                  background: '#fff',
-                  borderRadius: 16,
+                  background: 'var(--surface)',
+                  borderRadius: 'var(--r-2xl)',
                   padding: '24px',
                   boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-                  border: order.active ? '2px solid #bbf7d0' : '2px solid #e2e8f0',
+                  border: order.active ? '2px solid #bbf7d0' : '2px solid var(--border)',
                   opacity: order.active ? 1 : 0.7,
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
@@ -4099,21 +4099,21 @@ export default function InventoryPage() {
                       <div style={{ display: 'flex', gap: 8 }}>
                         <span style={{
                           padding: '4px 10px',
-                          borderRadius: 6,
+                          borderRadius: 'var(--r-sm)',
                           fontSize: 11,
                           fontWeight: 700,
-                          background: order.active ? '#dcfce7' : '#f1f5f9',
-                          color: order.active ? '#166534' : '#64748b',
+                          background: order.active ? 'var(--ok-bg)' : 'var(--surface2)',
+                          color: order.active ? 'var(--ok-text)' : 'var(--text-muted)',
                         }}>
                           {order.active ? '● Active' : '○ Paused'}
                         </span>
                         <span style={{
                           padding: '4px 10px',
-                          borderRadius: 6,
+                          borderRadius: 'var(--r-sm)',
                           fontSize: 11,
                           fontWeight: 600,
-                          background: '#dbeafe',
-                          color: '#1d4ed8',
+                          background: 'var(--info-bg)',
+                          color: 'var(--info-text)',
                           textTransform: 'capitalize',
                         }}>
                           {order.frequency}
@@ -4135,41 +4135,41 @@ export default function InventoryPage() {
                   </div>
 
                   <div style={{ marginBottom: 16 }}>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: '#64748b', marginBottom: 8, textTransform: 'uppercase' }}>Items</div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8, textTransform: 'uppercase' }}>Items</div>
                     {order.items.map((item, idx) => (
-                      <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
+                      <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
                         <span style={{ fontSize: 13 }}>{item.itemName}</span>
-                        <span style={{ fontSize: 13, color: '#64748b' }}>{item.quantity} {item.unit}</span>
+                        <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{item.quantity} {item.unit}</span>
                       </div>
                     ))}
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, fontSize: 13 }}>
                     <div>
-                      <div style={{ color: '#64748b', fontSize: 11 }}>Supplier</div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: 11 }}>Supplier</div>
                       <div style={{ fontWeight: 600 }}>{order.supplier}</div>
                     </div>
                     <div>
-                      <div style={{ color: '#64748b', fontSize: 11 }}>Est. Cost</div>
-                      <div style={{ fontWeight: 700, color: '#6366f1' }}>${order.estimatedCost}</div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: 11 }}>Est. Cost</div>
+                      <div style={{ fontWeight: 700, color: 'var(--accent)' }}>${order.estimatedCost}</div>
                     </div>
                   </div>
 
                   <div style={{
                     padding: '12px 16px',
-                    background: order.active ? '#fef3c7' : '#f8fafc',
-                    borderRadius: 10,
+                    background: order.active ? 'var(--warn-bg)' : 'var(--surface2)',
+                    borderRadius: 'var(--r-lg)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                   }}>
                     <div>
-                      <span style={{ fontSize: 12, color: '#64748b' }}>Next Order: </span>
-                      <span style={{ fontWeight: 700, color: order.active ? '#92400e' : '#64748b' }}>{order.nextOrder}</span>
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Next Order: </span>
+                      <span style={{ fontWeight: 700, color: order.active ? 'var(--warn-text)' : 'var(--text-muted)' }}>{order.nextOrder}</span>
                     </div>
                     <button style={{
                       padding: '8px 16px',
-                      borderRadius: 8,
+                      borderRadius: 'var(--r-md)',
                       border: 'none',
                       background: '#ea580c',
                       color: '#fff',
@@ -4218,8 +4218,8 @@ export default function InventoryPage() {
                 <div
                   key={c.standard}
                   style={{
-                    background: '#fff',
-                    borderRadius: 16,
+                    background: 'var(--surface)',
+                    borderRadius: 'var(--r-2xl)',
                     padding: '24px',
                     boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
                     border: c.status === 'compliant' ? '2px solid #22c55e' : '2px solid #f59e0b',
@@ -4235,24 +4235,24 @@ export default function InventoryPage() {
                         borderRadius: 20,
                         fontSize: 11,
                         fontWeight: 700,
-                        background: c.status === 'compliant' ? '#dcfce7' : '#fef3c7',
-                        color: c.status === 'compliant' ? '#166534' : '#92400e',
+                        background: c.status === 'compliant' ? 'var(--ok-bg)' : 'var(--warn-bg)',
+                        color: c.status === 'compliant' ? 'var(--ok-text)' : 'var(--warn-text)',
                       }}>
                         {c.status === 'compliant' ? '✓ COMPLIANT' : <><EmojiIcon glyph="⚠️" />{" REVIEW NEEDED"}</>}
                       </span>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: 36, fontWeight: 800, color: c.score >= 95 ? '#22c55e' : c.score >= 85 ? '#f59e0b' : '#dc2626' }}>{c.score}%</div>
-                      <div style={{ fontSize: 11, color: '#64748b' }}>Score</div>
+                      <div style={{ fontSize: 36, fontWeight: 800, color: c.score >= 95 ? 'var(--ok-text)' : c.score >= 85 ? 'var(--warn-text)' : 'var(--bad-text)' }}>{c.score}%</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Score</div>
                     </div>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, fontSize: 12 }}>
                     <div>
-                      <div style={{ color: '#64748b' }}>Last Audit</div>
+                      <div style={{ color: 'var(--text-muted)' }}>Last Audit</div>
                       <div style={{ fontWeight: 600 }}>{c.lastAudit}</div>
                     </div>
                     <div>
-                      <div style={{ color: '#64748b' }}>Next Audit</div>
+                      <div style={{ color: 'var(--text-muted)' }}>Next Audit</div>
                       <div style={{ fontWeight: 600 }}>{c.nextAudit}</div>
                     </div>
                   </div>
@@ -4262,7 +4262,7 @@ export default function InventoryPage() {
 
             {/* Compliance Checklist */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <h3 style={{ margin: '0 0 20px', fontSize: 16, fontWeight: 700 }}><EmojiIcon glyph="📝" /> Compliance Checklist</h3>
                 {[
                   { item: 'All inventory items have lot numbers', status: true },
@@ -4274,11 +4274,11 @@ export default function InventoryPage() {
                   { item: 'Waste disposal records complete', status: false },
                   { item: 'Equipment calibration up to date', status: true },
                 ].map((c, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px solid #f1f5f9' }}>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
                     <span style={{ fontSize: 18 }}>{c.status ? <><EmojiIcon glyph="✅" /></> : <><EmojiIcon glyph="⚠️" /></>}</span>
-                    <span style={{ flex: 1, fontSize: 14, color: c.status ? '#1e293b' : '#f59e0b' }}>{c.item}</span>
+                    <span style={{ flex: 1, fontSize: 14, color: c.status ? 'var(--text)' : 'var(--warn-text)' }}>{c.item}</span>
                     {!c.status && (
-                      <button style={{ padding: '4px 12px', borderRadius: 6, background: '#fef3c7', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600, color: '#92400e' }}>
+                      <button style={{ padding: '4px 12px', borderRadius: 'var(--r-sm)', background: 'var(--warn-bg)', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600, color: 'var(--warn-text)' }}>
                         Fix Now
                       </button>
                     )}
@@ -4286,7 +4286,7 @@ export default function InventoryPage() {
                 ))}
               </div>
 
-              <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
                 <h3 style={{ margin: '0 0 20px', fontSize: 16, fontWeight: 700 }}><EmojiIcon glyph="📄" /> Required Documents</h3>
                 {[
                   { doc: 'Chemical Inventory List', status: 'current', updated: '2024-04-01' },
@@ -4296,18 +4296,18 @@ export default function InventoryPage() {
                   { doc: 'Waste Manifests', status: 'overdue', updated: '2024-02-01' },
                   { doc: 'Standard Operating Procedures', status: 'current', updated: '2024-03-10' },
                 ].map((d, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px solid #f1f5f9' }}>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
                     <span style={{ fontSize: 18 }}><EmojiIcon glyph="📄" /></span>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontSize: 14, fontWeight: 500 }}>{d.doc}</div>
-                      <div style={{ fontSize: 11, color: '#64748b' }}>Updated: {d.updated}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Updated: {d.updated}</div>
                     </div>
                     <span style={{
                       padding: '4px 10px',
-                      borderRadius: 6,
+                      borderRadius: 'var(--r-sm)',
                       fontSize: 10,
                       fontWeight: 700,
-                      background: d.status === 'current' ? '#dcfce7' : d.status === 'incomplete' ? '#fef3c7' : '#fee2e2',
+                      background: d.status === 'current' ? 'var(--ok-bg)' : d.status === 'incomplete' ? 'var(--warn-bg)' : 'var(--bad-bg)',
                       color: d.status === 'current' ? '#166534' : d.status === 'incomplete' ? '#92400e' : '#dc2626',
                     }}>{d.status.toUpperCase()}</span>
                   </div>
@@ -4316,22 +4316,22 @@ export default function InventoryPage() {
             </div>
 
             {/* 21 CFR Part 11 Enhanced Audit Trail */}
-            <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginTop: 24 }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginTop: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ background: '#6366f1', color: '#fff', padding: '6px 10px', borderRadius: 8, fontSize: 14 }}>21 CFR Part 11</span>
+                    <span style={{ background: 'var(--accent-fill)', color: '#fff', padding: '6px 10px', borderRadius: 'var(--r-md)', fontSize: 14 }}>21 CFR Part 11</span>
                     Electronic Audit Trail
                   </h3>
-                  <p style={{ margin: '6px 0 0', fontSize: 13, color: '#64748b' }}>
+                  <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
                     Complete electronic records with digital signatures and change tracking
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: 10 }}>
-                  <button style={{ padding: '10px 16px', borderRadius: 10, background: '#f1f5f9', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <button style={{ padding: '10px 16px', borderRadius: 'var(--r-lg)', background: 'var(--surface2)', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <EmojiIcon glyph="📥" /> Export Audit Log
                   </button>
-                  <button style={{ padding: '10px 16px', borderRadius: 10, background: '#6366f1', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <button style={{ padding: '10px 16px', borderRadius: 'var(--r-lg)', background: 'var(--accent-fill)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <EmojiIcon glyph="🔍" /> Advanced Search
                   </button>
                 </div>
@@ -4345,10 +4345,10 @@ export default function InventoryPage() {
                   { label: 'Today\'s Changes', value: auditEntries.filter(e => e.timestamp.startsWith('2024-04-10')).length, icon: '📅', color: '#f59e0b' },
                   { label: 'Users Active', value: new Set(auditEntries.map(e => e.user)).size, icon: '👥', color: '#3b82f6' },
                 ].map((stat, i) => (
-                  <div key={i} style={{ background: '#f8fafc', borderRadius: 12, padding: '16px', textAlign: 'center' }}>
+                  <div key={i} style={{ background: 'var(--surface2)', borderRadius: 'var(--r-xl)', padding: '16px', textAlign: 'center' }}>
                     <div style={{ fontSize: 28 }}><EmojiIcon glyph={stat.icon} /></div>
                     <div style={{ fontSize: 24, fontWeight: 800, color: stat.color, marginTop: 4 }}>{stat.value}</div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>{stat.label}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{stat.label}</div>
                   </div>
                 ))}
               </div>
@@ -4357,26 +4357,26 @@ export default function InventoryPage() {
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                   <thead>
-                    <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: '#475569' }}>Timestamp</th>
-                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: '#475569' }}>User</th>
-                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: '#475569' }}>Action</th>
-                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: '#475569' }}>Entity</th>
-                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: '#475569' }}>Changes</th>
-                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: '#475569' }}>Signature</th>
-                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: '#475569' }}>IP Address</th>
+                    <tr style={{ background: 'var(--surface2)', borderBottom: '2px solid var(--border)' }}>
+                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)' }}>Timestamp</th>
+                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)' }}>User</th>
+                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)' }}>Action</th>
+                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)' }}>Entity</th>
+                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)' }}>Changes</th>
+                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)' }}>Signature</th>
+                      <th style={{ padding: '14px 16px', textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)' }}>IP Address</th>
                     </tr>
                   </thead>
                   <tbody>
                     {auditEntries.map((entry) => (
-                      <tr key={entry.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <tr key={entry.id} style={{ borderBottom: '1px solid var(--border)' }}>
                         <td style={{ padding: '14px 16px' }}>
                           <div style={{ fontWeight: 600 }}>{entry.timestamp.split(' ')[1]}</div>
-                          <div style={{ fontSize: 11, color: '#64748b' }}>{entry.timestamp.split(' ')[0]}</div>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{entry.timestamp.split(' ')[0]}</div>
                         </td>
                         <td style={{ padding: '14px 16px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#6366f1', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 12 }}>
+                            <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--accent-fill)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 12 }}>
                               {entry.user.split(' ').map(n => n[0]).join('').slice(0, 2)}
                             </div>
                             <span style={{ fontWeight: 500 }}>{entry.user}</span>
@@ -4386,10 +4386,10 @@ export default function InventoryPage() {
                           <span style={{
                             display: 'inline-block',
                             padding: '4px 10px',
-                            borderRadius: 6,
+                            borderRadius: 'var(--r-sm)',
                             fontSize: 11,
                             fontWeight: 700,
-                            background: entry.action === 'CREATE' ? '#dcfce7' : entry.action === 'UPDATE' ? '#dbeafe' : entry.action === 'DELETE' ? '#fee2e2' : '#fef3c7',
+                            background: entry.action === 'CREATE' ? 'var(--ok-bg)' : entry.action === 'UPDATE' ? 'var(--info-bg)' : entry.action === 'DELETE' ? 'var(--bad-bg)' : 'var(--warn-bg)',
                             color: entry.action === 'CREATE' ? '#166534' : entry.action === 'UPDATE' ? '#1e40af' : entry.action === 'DELETE' ? '#dc2626' : '#92400e',
                           }}>
                             {entry.action}
@@ -4397,21 +4397,21 @@ export default function InventoryPage() {
                         </td>
                         <td style={{ padding: '14px 16px' }}>
                           <div style={{ fontWeight: 500 }}>{entry.entity}</div>
-                          <div style={{ fontSize: 11, color: '#64748b' }}>{entry.entityId}</div>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{entry.entityId}</div>
                         </td>
                         <td style={{ padding: '14px 16px', maxWidth: 200 }}>
                           {entry.oldValue && (
-                            <div style={{ fontSize: 11, color: '#dc2626', marginBottom: 2 }}>
+                            <div style={{ fontSize: 11, color: 'var(--bad-text)', marginBottom: 2 }}>
                               <span style={{ textDecoration: 'line-through' }}>{entry.oldValue}</span>
                             </div>
                           )}
                           {entry.newValue && (
-                            <div style={{ fontSize: 11, color: '#166534' }}>
+                            <div style={{ fontSize: 11, color: 'var(--ok-text)' }}>
                               {entry.newValue}
                             </div>
                           )}
                           {entry.reason && (
-                            <div style={{ fontSize: 10, color: '#64748b', marginTop: 4, fontStyle: 'italic' }}>
+                            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4, fontStyle: 'italic' }}>
                               Reason: {entry.reason}
                             </div>
                           )}
@@ -4419,17 +4419,17 @@ export default function InventoryPage() {
                         <td style={{ padding: '14px 16px' }}>
                           {entry.signature ? (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <span style={{ color: '#22c55e', fontSize: 16 }}>✓</span>
+                              <span style={{ color: 'var(--ok-text)', fontSize: 16 }}>✓</span>
                               <div>
-                                <div style={{ fontSize: 11, fontWeight: 600, color: '#22c55e' }}>Signed</div>
-                                <div style={{ fontSize: 10, color: '#64748b' }}>{entry.signature}</div>
+                                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ok-text)' }}>Signed</div>
+                                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{entry.signature}</div>
                               </div>
                             </div>
                           ) : (
-                            <span style={{ color: '#94a3b8', fontSize: 11 }}>Not required</span>
+                            <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>Not required</span>
                           )}
                         </td>
-                        <td style={{ padding: '14px 16px', fontSize: 12, color: '#64748b', fontFamily: 'monospace' }}>
+                        <td style={{ padding: '14px 16px', fontSize: 12, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                           {entry.ipAddress}
                         </td>
                       </tr>
@@ -4439,11 +4439,11 @@ export default function InventoryPage() {
               </div>
 
               {/* Electronic Signature Notice */}
-              <div style={{ marginTop: 20, padding: '16px', background: '#f0fdf4', borderRadius: 12, border: '1px solid #bbf7d0', display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+              <div style={{ marginTop: 20, padding: '16px', background: 'var(--ok-bg)', borderRadius: 'var(--r-xl)', border: '1px solid #bbf7d0', display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                 <span style={{ fontSize: 24 }}><EmojiIcon glyph="🔐" /></span>
                 <div>
-                  <div style={{ fontWeight: 700, color: '#166534', fontSize: 14 }}>21 CFR Part 11 Compliant Electronic Signatures</div>
-                  <p style={{ margin: '6px 0 0', fontSize: 12, color: '#15803d', lineHeight: 1.5 }}>
+                  <div style={{ fontWeight: 700, color: 'var(--ok-text)', fontSize: 14 }}>21 CFR Part 11 Compliant Electronic Signatures</div>
+                  <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--ok-text)', lineHeight: 1.5 }}>
                     All electronic records are maintained with unique user IDs, secure passwords, and time-stamped audit trails.
                     Electronic signatures are linked to their respective electronic records and include the signer's printed name,
                     date/time of signing, and meaning of signature (e.g., review, approval, responsibility).
@@ -4490,7 +4490,7 @@ export default function InventoryPage() {
                   alignItems: 'center',
                   gap: 12,
                   padding: '12px 20px',
-                  background: '#fff',
+                  background: 'var(--surface)',
                   border: `2px solid ${item.color}`,
                   borderRadius: 50,
                   cursor: 'pointer',
@@ -4512,10 +4512,10 @@ export default function InventoryPage() {
             width: 60,
             height: 60,
             borderRadius: '50%',
-            background: mobileActionsOpen ? '#ef4444' : 'var(--accent)',
+            background: mobileActionsOpen ? '#ef4444' : 'var(--accent-fill)',
             border: 'none',
             cursor: 'pointer',
-            boxShadow: '0 6px 24px rgba(99,102,241,0.4)',
+            boxShadow: '0 6px 24px color-mix(in srgb, var(--accent) 40%, transparent)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -4561,7 +4561,7 @@ export default function InventoryPage() {
               {customCategory ? (
                 <div style={{ display: 'flex', gap: 8 }}>
                   <input className="form-input" {...register('category', { required: true })} placeholder="Enter custom category..." style={{ flex: 1 }} />
-                  <button type="button" onClick={() => setCustomCategory(false)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc', cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📋" /> Back to list</button>
+                  <button type="button" onClick={() => setCustomCategory(false)} style={{ padding: '8px 12px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📋" /> Back to list</button>
                 </div>
               ) : (
                 <select
@@ -4628,7 +4628,7 @@ export default function InventoryPage() {
               {customUnit ? (
                 <div style={{ display: 'flex', gap: 8 }}>
                   <input className="form-input" {...register('unit')} placeholder="Enter custom unit..." style={{ flex: 1 }} />
-                  <button type="button" onClick={() => setCustomUnit(false)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc', cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📋" /> Back</button>
+                  <button type="button" onClick={() => setCustomUnit(false)} style={{ padding: '8px 12px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📋" /> Back</button>
                 </div>
               ) : (
                 <select
@@ -4683,7 +4683,7 @@ export default function InventoryPage() {
               {customTemp ? (
                 <div style={{ display: 'flex', gap: 8 }}>
                   <input className="form-input" {...register('storage_temp')} placeholder="e.g., -30°C, 37°C" style={{ flex: 1 }} />
-                  <button type="button" onClick={() => setCustomTemp(false)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc', cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📋" /> Back</button>
+                  <button type="button" onClick={() => setCustomTemp(false)} style={{ padding: '8px 12px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📋" /> Back</button>
                 </div>
               ) : (
                 <select
@@ -4711,7 +4711,7 @@ export default function InventoryPage() {
               {customHazard ? (
                 <div style={{ display: 'flex', gap: 8 }}>
                   <input className="form-input" {...register('hazard_class')} placeholder="Enter hazard class..." style={{ flex: 1 }} />
-                  <button type="button" onClick={() => setCustomHazard(false)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc', cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📋" /> Back</button>
+                  <button type="button" onClick={() => setCustomHazard(false)} style={{ padding: '8px 12px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📋" /> Back</button>
                 </div>
               ) : (
                 <select
@@ -4739,7 +4739,7 @@ export default function InventoryPage() {
               {customLocation ? (
                 <div style={{ display: 'flex', gap: 8 }}>
                   <input className="form-input" {...register('storage_location')} placeholder="e.g., Room 201, Cabinet B3" style={{ flex: 1 }} />
-                  <button type="button" onClick={() => setCustomLocation(false)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc', cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📋" /> Back</button>
+                  <button type="button" onClick={() => setCustomLocation(false)} style={{ padding: '8px 12px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📋" /> Back</button>
                 </div>
               ) : (
                 <select
@@ -4806,7 +4806,7 @@ export default function InventoryPage() {
           <div style={{ padding: '20px' }}>
             <div style={{ textAlign: 'center', marginBottom: 20 }}>
               <div style={{ fontSize: 18, fontWeight: 700 }}>{usageItem.name}</div>
-              <div style={{ fontSize: 14, color: '#64748b' }}>Current stock: <strong>{usageItem.quantity} {usageItem.unit}</strong></div>
+              <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>Current stock: <strong>{usageItem.quantity} {usageItem.unit}</strong></div>
             </div>
             <div className="form-group" style={{ marginBottom: 16 }}>
               <label className="form-label">Amount Used</label>
@@ -4846,8 +4846,8 @@ export default function InventoryPage() {
       {/* Quick Reorder Modal */}
       <Modal isOpen={quickReorderOpen} onClose={() => setQuickReorderOpen(false)} title="Quick Reorder" size="lg">
         <div style={{ padding: '20px' }}>
-          <div style={{ background: '#fef3c7', borderRadius: 10, padding: '12px 16px', marginBottom: 20 }}>
-            <div style={{ fontWeight: 700, color: '#92400e' }}><EmojiIcon glyph="⚠️" /> {orderItems.length} items need reordering</div>
+          <div style={{ background: 'var(--warn-bg)', borderRadius: 'var(--r-lg)', padding: '12px 16px', marginBottom: 20 }}>
+            <div style={{ fontWeight: 700, color: 'var(--warn-text)' }}><EmojiIcon glyph="⚠️" /> {orderItems.length} items need reordering</div>
           </div>
 
           <div className="form-group" style={{ marginBottom: 20 }}>
@@ -4869,13 +4869,13 @@ export default function InventoryPage() {
 
           <div style={{ maxHeight: 300, overflowY: 'auto', marginBottom: 20 }}>
             {orderItems.map((item, idx) => (
-              <div key={idx} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '12px', background: '#f8fafc', borderRadius: 8, marginBottom: 8 }}>
+              <div key={idx} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '12px', background: 'var(--surface2)', borderRadius: 'var(--r-md)', marginBottom: 8 }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600 }}>{item.name}</div>
                 </div>
                 <input
                   type="number"
-                  style={{ width: 80, padding: 8, borderRadius: 6, border: '1px solid #e2e8f0' }}
+                  style={{ width: 80, padding: 8, borderRadius: 'var(--r-sm)', border: '1px solid var(--border)' }}
                   value={item.quantity}
                   onChange={(e) => {
                     const newItems = [...orderItems];
@@ -4885,7 +4885,7 @@ export default function InventoryPage() {
                 />
                 <button
                   onClick={() => setOrderItems(orderItems.filter((_, i) => i !== idx))}
-                  style={{ padding: '8px', borderRadius: 6, background: '#fee2e2', border: 'none', cursor: 'pointer' }}
+                  style={{ padding: '8px', borderRadius: 'var(--r-sm)', background: 'var(--bad-bg)', border: 'none', cursor: 'pointer' }}
                 >
                   ✕
                 </button>
@@ -4893,9 +4893,9 @@ export default function InventoryPage() {
             ))}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', background: '#f0fdf4', borderRadius: 10, marginBottom: 20 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', background: 'var(--ok-bg)', borderRadius: 'var(--r-lg)', marginBottom: 20 }}>
             <span style={{ fontWeight: 700 }}>Estimated Total:</span>
-            <span style={{ fontSize: 28, fontWeight: 800, color: '#22c55e' }}>
+            <span style={{ fontSize: 28, fontWeight: 800, color: 'var(--ok-text)' }}>
               ${(orderItems.reduce((sum, i) => sum + (i.quantity * (i.unit_price || 0) / 100), 0)).toFixed(2)}
             </span>
           </div>
@@ -4936,7 +4936,7 @@ export default function InventoryPage() {
             {orderItems.map((item, idx) => (
               <div key={idx} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
                 <input
-                  style={{ flex: 2, padding: 10, borderRadius: 8, border: '1px solid #e2e8f0' }}
+                  style={{ flex: 2, padding: 10, borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}
                   placeholder="Item name"
                   value={item.name}
                   onChange={(e) => {
@@ -4947,7 +4947,7 @@ export default function InventoryPage() {
                 />
                 <input
                   type="number"
-                  style={{ width: 80, padding: 10, borderRadius: 8, border: '1px solid #e2e8f0' }}
+                  style={{ width: 80, padding: 10, borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}
                   placeholder="Qty"
                   value={item.quantity}
                   onChange={(e) => {
@@ -4959,7 +4959,7 @@ export default function InventoryPage() {
                 <input
                   type="number"
                   step="0.01"
-                  style={{ width: 100, padding: 10, borderRadius: 8, border: '1px solid #e2e8f0' }}
+                  style={{ width: 100, padding: 10, borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}
                   placeholder="Price"
                   value={item.unit_price / 100}
                   onChange={(e) => {
@@ -4970,7 +4970,7 @@ export default function InventoryPage() {
                 />
                 <button
                   onClick={() => setOrderItems(orderItems.filter((_, i) => i !== idx))}
-                  style={{ padding: '10px 14px', borderRadius: 8, background: '#fee2e2', border: 'none', cursor: 'pointer' }}
+                  style={{ padding: '10px 14px', borderRadius: 'var(--r-md)', background: 'var(--bad-bg)', border: 'none', cursor: 'pointer' }}
                 >
                   ✕
                 </button>
@@ -4978,15 +4978,15 @@ export default function InventoryPage() {
             ))}
             <button
               onClick={() => setOrderItems([...orderItems, { name: '', quantity: 1, unit_price: 0 }])}
-              style={{ padding: '10px 20px', borderRadius: 8, background: '#f1f5f9', border: '2px dashed #e2e8f0', cursor: 'pointer', fontSize: 14 }}
+              style={{ padding: '10px 20px', borderRadius: 'var(--r-md)', background: 'var(--surface2)', border: '2px dashed var(--border)', cursor: 'pointer', fontSize: 14 }}
             >
               + Add Item
             </button>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: '#f8fafc', borderRadius: 12, marginBottom: 20 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: 'var(--surface2)', borderRadius: 'var(--r-xl)', marginBottom: 20 }}>
             <span style={{ fontWeight: 700, fontSize: 16 }}>Total:</span>
-            <span style={{ fontSize: 32, fontWeight: 800, color: '#6366f1' }}>
+            <span style={{ fontSize: 32, fontWeight: 800, color: 'var(--accent)' }}>
               ${(orderItems.reduce((sum, i) => sum + (i.quantity * i.unit_price / 100), 0)).toFixed(2)}
             </span>
           </div>
@@ -5013,55 +5013,55 @@ export default function InventoryPage() {
               {viewingSupplier.is_preferred && (
                 <span style={{ background: '#22c55e', color: '#fff', padding: '6px 16px', borderRadius: 20, fontSize: 13, fontWeight: 700 }}><EmojiIcon glyph="⭐" /> Preferred Vendor</span>
               )}
-              <span style={{ background: '#f1f5f9', padding: '6px 16px', borderRadius: 20, fontSize: 13 }}>{viewingSupplier.budget_tier}</span>
-              <span style={{ background: '#f1f5f9', padding: '6px 16px', borderRadius: 20, fontSize: 13 }}>{viewingSupplier.procurement_priority} Priority</span>
+              <span style={{ background: 'var(--surface2)', padding: '6px 16px', borderRadius: 20, fontSize: 13 }}>{viewingSupplier.budget_tier}</span>
+              <span style={{ background: 'var(--surface2)', padding: '6px 16px', borderRadius: 20, fontSize: 13 }}>{viewingSupplier.procurement_priority} Priority</span>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 20, marginBottom: 24 }}>
               <div>
-                <div style={{ fontSize: 12, color: '#64748b', marginBottom: 4 }}>Category</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Category</div>
                 <div style={{ fontWeight: 600 }}>{viewingSupplier.category}</div>
               </div>
               <div>
-                <div style={{ fontSize: 12, color: '#64748b', marginBottom: 4 }}>Subcategory</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Subcategory</div>
                 <div style={{ fontWeight: 600 }}>{viewingSupplier.subcategory}</div>
               </div>
               <div>
-                <div style={{ fontSize: 12, color: '#64748b', marginBottom: 4 }}>Market Segment</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Market Segment</div>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  {viewingSupplier.research_use && <span style={{ background: '#dbeafe', color: '#1e40af', padding: '4px 10px', borderRadius: 6, fontSize: 12 }}>Research</span>}
-                  {viewingSupplier.clinical_use && <span style={{ background: '#dcfce7', color: '#166534', padding: '4px 10px', borderRadius: 6, fontSize: 12 }}>Clinical</span>}
+                  {viewingSupplier.research_use && <span style={{ background: 'var(--info-bg)', color: 'var(--info-text)', padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 12 }}>Research</span>}
+                  {viewingSupplier.clinical_use && <span style={{ background: 'var(--ok-bg)', color: 'var(--ok-text)', padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 12 }}>Clinical</span>}
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 12, color: '#64748b', marginBottom: 4 }}>Rating</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Rating</div>
                 <div style={{ display: 'flex', gap: 2 }}>
                   {[1,2,3,4,5].map(i => (
-                    <span key={i} style={{ color: i <= viewingSupplier.rating ? '#fbbf24' : '#e5e7eb', fontSize: 20 }}>★</span>
+                    <span key={i} style={{ color: i <= viewingSupplier.rating ? 'var(--warn-text)' : 'var(--text)', fontSize: 20 }}>★</span>
                   ))}
                 </div>
               </div>
             </div>
 
             <div style={{ marginBottom: 20 }}>
-              <div style={{ fontSize: 12, color: '#64748b', marginBottom: 6 }}>Description</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>Description</div>
               <div style={{ fontSize: 14 }}>{viewingSupplier.description}</div>
             </div>
 
             <div style={{ marginBottom: 20 }}>
-              <div style={{ fontSize: 12, color: '#64748b', marginBottom: 8 }}>Primary Offerings</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>Primary Offerings</div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {viewingSupplier.primary_offerings.split(';').map((o, i) => (
-                  <span key={i} style={{ background: '#f1f5f9', padding: '6px 12px', borderRadius: 8, fontSize: 13 }}>{o.trim()}</span>
+                  <span key={i} style={{ background: 'var(--surface2)', padding: '6px 12px', borderRadius: 'var(--r-md)', fontSize: 13 }}>{o.trim()}</span>
                 ))}
               </div>
             </div>
 
             <div style={{ marginBottom: 24 }}>
-              <div style={{ fontSize: 12, color: '#64748b', marginBottom: 8 }}>AI Tags</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>AI Tags</div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {viewingSupplier.ai_recommendation_tags.split(';').map((t, i) => (
-                  <span key={i} style={{ background: '#dbeafe', color: '#1e40af', padding: '6px 12px', borderRadius: 8, fontSize: 13 }}>{t.trim()}</span>
+                  <span key={i} style={{ background: 'var(--info-bg)', color: 'var(--info-text)', padding: '6px 12px', borderRadius: 'var(--r-md)', fontSize: 13 }}>{t.trim()}</span>
                 ))}
               </div>
             </div>
@@ -5075,10 +5075,10 @@ export default function InventoryPage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  background: '#6366f1',
+                  background: 'var(--accent-fill)',
                   color: '#fff',
                   padding: '12px 24px',
-                  borderRadius: 10,
+                  borderRadius: 'var(--r-lg)',
                   textDecoration: 'none',
                   fontWeight: 700,
                   fontSize: 14,

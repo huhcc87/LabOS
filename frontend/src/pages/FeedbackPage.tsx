@@ -70,20 +70,20 @@ export default function FeedbackPage() {
     catch { toast.error('Delete failed'); } finally { setSaving(false); }
   }
 
-  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
+  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
   const lbl = { color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 as const, display: 'block' as const, marginBottom: 4 };
 
   const columns: Column<Feedback>[] = [
     { key: 'subject', header: 'Subject', render: (r) => <span style={{ fontWeight: 600, color: 'var(--text)' }}>{r.subject}</span> },
     { key: 'module', header: 'Module', render: (r) => (
-      <span style={{ background: 'var(--surface2)', border: '1px solid var(--border)', fontSize: 11, padding: '2px 8px', borderRadius: 4, color: 'var(--text-soft)' }}>
+      <span style={{ background: 'var(--surface2)', border: '1px solid var(--border)', fontSize: 11, padding: '2px 8px', borderRadius: 'var(--r-xs)', color: 'var(--text-soft)' }}>
         {MODULE_ICONS[r.module] || <><EmojiIcon glyph="❓" /></>} {r.module}
       </span>
     )},
     { key: 'submitter_name', header: 'By', render: (r) => <span style={{ color: 'var(--text-muted)' }}>{r.submitter_name || '—'}</span> },
     { key: 'status', header: 'Status', render: (r) => {
       const m = STATUS_META[r.status] || STATUS_META.new;
-      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4 }}><EmojiIcon glyph={m.icon} /> {r.status.replace('_', ' ')}</span>;
+      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}><EmojiIcon glyph={m.icon} /> {r.status.replace('_', ' ')}</span>;
     }},
     { key: 'created_at', header: 'Date', render: (r) => formatDate(r.created_at) },
   ];
@@ -97,16 +97,16 @@ export default function FeedbackPage() {
             <h1 style={{ color: 'var(--text)', fontSize: 22, fontWeight: 800, margin: 0 }}>Feedback</h1>
             <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '4px 0 0' }}>{total} submissions · {newCount} new</p>
           </div>
-          <button onClick={openCreate} style={{ background: 'var(--accent)', border: 'none', borderRadius: 8, color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ Submit Feedback</button>
+          <button onClick={openCreate} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ Submit Feedback</button>
         </div>
       </div>
 
       <div style={{ padding: '0 24px 24px' }}>
         {/* New feedback alert */}
         {newCount > 0 && canManage && (
-          <div style={{ background: '#e0e7ff', border: '1px solid #a5b4fc', borderRadius: 8, padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 12, alignItems: 'center' }}>
+          <div style={{ background: 'var(--accent-light)', border: '1px solid var(--accent-light)', borderRadius: 'var(--r-md)', padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 12, alignItems: 'center' }}>
             <span style={{ fontSize: 18 }}><EmojiIcon glyph="🆕" /></span>
-            <div style={{ color: '#3730a3', fontSize: 13 }}>
+            <div style={{ color: 'var(--accent)', fontSize: 13 }}>
               <strong>{newCount} new feedback item{newCount > 1 ? 's' : ''} awaiting review</strong>
             </div>
           </div>
@@ -120,7 +120,7 @@ export default function FeedbackPage() {
             return (
               <div key={s} onClick={() => setStatusFilter(active ? '' : s)} style={{
                 background: active ? m.bg : 'var(--surface)', border: `1px solid ${active ? m.color : 'var(--border)'}`,
-                borderLeft: `4px solid ${m.color}`, borderRadius: 10, padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
+                borderLeft: `4px solid ${m.color}`, borderRadius: 'var(--r-lg)', padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
               }}>
                 <div style={{ fontSize: 20, fontWeight: 900, color: m.color }}>{statusCounts[s] || 0}</div>
                 <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2, textTransform: 'capitalize' }}>{s.replace('_', ' ')}</div>
@@ -133,12 +133,12 @@ export default function FeedbackPage() {
         {activeModules.length > 0 && (
           <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
             <button onClick={() => setModuleFilter('')} style={{
-              background: !moduleFilter ? 'var(--accent)' : 'var(--surface2)', border: `1px solid ${!moduleFilter ? 'var(--accent)' : 'var(--border)'}`,
+              background: !moduleFilter ? 'var(--accent-fill)' : 'var(--surface2)', border: `1px solid ${!moduleFilter ? 'var(--accent-fill)' : 'var(--border)'}`,
               borderRadius: 20, color: !moduleFilter ? '#fff' : 'var(--text-muted)', padding: '4px 12px', cursor: 'pointer', fontSize: 12, fontWeight: !moduleFilter ? 700 : 400,
             }}>All modules</button>
             {activeModules.map(m => (
               <button key={m} onClick={() => setModuleFilter(moduleFilter === m ? '' : m)} style={{
-                background: moduleFilter === m ? 'var(--accent)' : 'var(--surface2)', border: `1px solid ${moduleFilter === m ? 'var(--accent)' : 'var(--border)'}`,
+                background: moduleFilter === m ? 'var(--accent-fill)' : 'var(--surface2)', border: `1px solid ${moduleFilter === m ? 'var(--accent-fill)' : 'var(--border)'}`,
                 borderRadius: 20, color: moduleFilter === m ? '#fff' : 'var(--text-muted)', padding: '4px 12px', cursor: 'pointer', fontSize: 12, fontWeight: moduleFilter === m ? 700 : 400,
               }}>{MODULE_ICONS[m]} {m}</button>
             ))}
@@ -148,7 +148,7 @@ export default function FeedbackPage() {
         {/* Search */}
         <div style={{ marginBottom: 16 }}>
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search feedback..."
-            style={{ width: '100%', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none', boxSizing: 'border-box' }} />
+            style={{ width: '100%', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none', boxSizing: 'border-box' }} />
         </div>
 
         <Table columns={columns} data={filtered} loading={loading} rowKey={(r) => r.id}

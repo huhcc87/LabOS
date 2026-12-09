@@ -302,8 +302,8 @@ export default function GrantComposePage() {
                       gap: 8,
                       padding: '10px 12px',
                       border: 'none',
-                      borderRadius: 6,
-                      background: isActive ? 'var(--accent)' : 'transparent',
+                      borderRadius: 'var(--r-sm)',
+                      background: isActive ? 'var(--accent-fill)' : 'transparent',
                       color: isActive ? 'white' : 'var(--text)',
                       cursor: 'pointer',
                       textAlign: 'left',
@@ -316,7 +316,7 @@ export default function GrantComposePage() {
                       <span style={{
                         fontSize: 10,
                         padding: '2px 6px',
-                        borderRadius: 10,
+                        borderRadius: 'var(--r-lg)',
                         background: isActive ? 'rgba(255,255,255,0.2)' : isComplete ? 'var(--success)' : 'var(--surface2)',
                         color: isActive ? 'white' : isComplete ? 'white' : 'var(--text-muted)',
                       }}>
@@ -342,12 +342,12 @@ export default function GrantComposePage() {
                 gap: 8,
                 padding: 8,
                 background: 'var(--surface2)',
-                borderRadius: 6,
+                borderRadius: 'var(--r-sm)',
                 marginBottom: 8,
                 fontSize: 12,
               }}>
                 {fig.type.startsWith('image/') && (
-                  <img src={fig.url} alt="" style={{ width: 32, height: 32, objectFit: 'cover', borderRadius: 4 }} />
+                  <img src={fig.url} alt="" style={{ width: 32, height: 32, objectFit: 'cover', borderRadius: 'var(--r-xs)' }} />
                 )}
                 <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {fig.name}
@@ -421,7 +421,7 @@ export default function GrantComposePage() {
             <div style={{
               height: '100%',
               width: `${progress}%`,
-              background: wordCount > target ? 'var(--warning)' : progress >= 80 ? 'var(--success)' : 'var(--accent)',
+              background: wordCount > target ? 'var(--warning)' : progress >= 80 ? 'var(--success)' : 'var(--accent-fill)',
               borderRadius: 2,
               transition: 'width 0.3s',
             }} />
@@ -437,7 +437,7 @@ export default function GrantComposePage() {
               fontSize: 14,
               lineHeight: 1.8,
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               padding: 16,
             }}
             placeholder={`Start writing your ${currentSection?.label.toLowerCase()}...\n\nClick "AI Draft" to generate initial content based on your title and disease focus.`}
@@ -460,7 +460,7 @@ export default function GrantComposePage() {
         }}>
           <div style={{
             background: 'var(--surface)',
-            borderRadius: 12,
+            borderRadius: 'var(--r-xl)',
             padding: 24,
             width: '90%',
             maxWidth: 500,
@@ -476,7 +476,7 @@ export default function GrantComposePage() {
               textAlign: 'center',
               padding: 20,
               background: complianceScore >= 80 ? 'rgba(34,197,94,0.1)' : complianceScore >= 50 ? 'rgba(234,179,8,0.1)' : 'rgba(239,68,68,0.1)',
-              borderRadius: 12,
+              borderRadius: 'var(--r-xl)',
               marginBottom: 20,
             }}>
               <div style={{
@@ -500,7 +500,7 @@ export default function GrantComposePage() {
                   gap: 10,
                   padding: 10,
                   background: item.pass ? 'rgba(34,197,94,0.05)' : 'rgba(239,68,68,0.05)',
-                  borderRadius: 6,
+                  borderRadius: 'var(--r-sm)',
                   fontSize: 14,
                 }}>
                   <span style={{ color: item.pass ? 'var(--success)' : 'var(--danger)' }}>

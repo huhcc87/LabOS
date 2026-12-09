@@ -83,17 +83,17 @@ export default function CollaboratorNetworkPage() {
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#22c55e' }}>
           <span className="metric-label">Active</span>
-          <div className="metric-value" style={{ color: '#22c55e' }}>{stats.active}</div>
+          <div className="metric-value" style={{ color: 'var(--ok-text)' }}>{stats.active}</div>
           <div className="metric-sub">Current projects</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">Pending</span>
-          <div className="metric-value" style={{ color: '#f59e0b' }}>{stats.pending}</div>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>{stats.pending}</div>
           <div className="metric-sub">Awaiting response</div>
         </div>
-        <div className="metric-card" style={{ borderLeftColor: '#6366f1' }}>
+        <div className="metric-card" style={{ borderLeftColor: 'var(--accent)' }}>
           <span className="metric-label">Institutions</span>
-          <div className="metric-value" style={{ color: '#6366f1' }}>{stats.institutions}</div>
+          <div className="metric-value" style={{ color: 'var(--accent)' }}>{stats.institutions}</div>
           <div className="metric-sub">Partner institutions</div>
         </div>
       </div>
@@ -106,14 +106,14 @@ export default function CollaboratorNetworkPage() {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
           {documents.map(doc => (
-            <div key={doc.id} style={{ padding: 16, background: 'var(--surface2)', borderRadius: 10 }}>
+            <div key={doc.id} style={{ padding: 16, background: 'var(--surface2)', borderRadius: 'var(--r-lg)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                 <span style={{ fontSize: 20 }}>
                   {doc.type === 'grant' ? <><EmojiIcon glyph="📝" /></> : doc.type === 'manuscript' ? <><EmojiIcon glyph="📰" /></> : <><EmojiIcon glyph="🧪" /></>}
                 </span>
                 <span style={{
                   padding: '3px 8px',
-                  borderRadius: 4,
+                  borderRadius: 'var(--r-xs)',
                   fontSize: 10,
                   fontWeight: 600,
                   background: doc.status === 'final' ? 'rgba(34, 197, 94, 0.15)' :
@@ -222,7 +222,7 @@ export default function CollaboratorNetworkPage() {
                 {collab.expertise.slice(0, 3).map(exp => (
                   <span key={exp} style={{
                     padding: '3px 8px',
-                    borderRadius: 4,
+                    borderRadius: 'var(--r-xs)',
                     fontSize: 10,
                     background: 'var(--surface2)',
                     color: 'var(--text-soft)',
@@ -266,15 +266,15 @@ export default function CollaboratorNetworkPage() {
             <div style={{ fontSize: 12, color: 'var(--accent)', marginBottom: 16 }}>{selectedCollab.institution}</div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 20 }}>
-              <div style={{ textAlign: 'center', padding: 12, background: 'var(--surface2)', borderRadius: 8 }}>
+              <div style={{ textAlign: 'center', padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
                 <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--accent)' }}>{selectedCollab.hIndex}</div>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>h-index</div>
               </div>
-              <div style={{ textAlign: 'center', padding: 12, background: 'var(--surface2)', borderRadius: 8 }}>
+              <div style={{ textAlign: 'center', padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
                 <div style={{ fontSize: 20, fontWeight: 700 }}>{selectedCollab.publications}</div>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Publications</div>
               </div>
-              <div style={{ textAlign: 'center', padding: 12, background: 'var(--surface2)', borderRadius: 8 }}>
+              <div style={{ textAlign: 'center', padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
                 <div style={{ fontSize: 20, fontWeight: 700 }}>{selectedCollab.grants}</div>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Grants</div>
               </div>
@@ -286,7 +286,7 @@ export default function CollaboratorNetworkPage() {
                 {selectedCollab.expertise.map(exp => (
                   <span key={exp} style={{
                     padding: '4px 10px',
-                    borderRadius: 6,
+                    borderRadius: 'var(--r-sm)',
                     fontSize: 11,
                     background: 'var(--accent-light)',
                     color: 'var(--accent)',

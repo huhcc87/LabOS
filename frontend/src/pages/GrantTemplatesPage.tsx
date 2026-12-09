@@ -152,7 +152,7 @@ export default function GrantTemplatesPage() {
               </div>
               <span style={{
                 padding: '4px 8px',
-                borderRadius: 6,
+                borderRadius: 'var(--r-sm)',
                 fontSize: 10,
                 fontWeight: 600,
                 background: 'var(--surface2)',
@@ -175,7 +175,7 @@ export default function GrantTemplatesPage() {
                 {template.sections.map(section => (
                   <span key={section} style={{
                     padding: '4px 10px',
-                    borderRadius: 6,
+                    borderRadius: 'var(--r-sm)',
                     fontSize: 11,
                     background: 'var(--surface2)',
                     color: 'var(--text-soft)',

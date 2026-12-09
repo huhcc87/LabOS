@@ -214,7 +214,7 @@ export default function CostTrackingPage() {
       <span style={{
         display: 'inline-block',
         padding: '3px 10px',
-        borderRadius: 12,
+        borderRadius: 'var(--r-xl)',
         fontSize: 12,
         fontWeight: 600,
         textTransform: 'capitalize',
@@ -226,13 +226,13 @@ export default function CostTrackingPage() {
         <div style={{ display: 'flex', gap: 4 }}>
           <button
             onClick={(e) => { e.stopPropagation(); handleApprove(r); }}
-            style={{ padding: '4px 8px', borderRadius: 4, background: 'rgba(34, 197, 94, 0.15)', color: '#22c55e', border: 'none', cursor: 'pointer', fontSize: 11 }}
+            style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', background: 'rgba(34, 197, 94, 0.15)', color: 'var(--ok-text)', border: 'none', cursor: 'pointer', fontSize: 11 }}
           >
             Approve
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); handleReject(r); }}
-            style={{ padding: '4px 8px', borderRadius: 4, background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', border: 'none', cursor: 'pointer', fontSize: 11 }}
+            style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', background: 'rgba(239, 68, 68, 0.15)', color: 'var(--bad-text)', border: 'none', cursor: 'pointer', fontSize: 11 }}
           >
             Reject
           </button>
@@ -257,7 +257,7 @@ export default function CostTrackingPage() {
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={exportToCSV} style={{
             padding: '7px 16px',
-            borderRadius: 8,
+            borderRadius: 'var(--r-md)',
             background: 'var(--surface2)',
             color: 'var(--text)',
             border: '1px solid var(--border)',
@@ -269,8 +269,8 @@ export default function CostTrackingPage() {
           </button>
           <button onClick={openCreate} style={{
             padding: '7px 16px',
-            borderRadius: 8,
-            background: 'var(--accent)',
+            borderRadius: 'var(--r-md)',
+            background: 'var(--accent-fill)',
             color: '#fff',
             border: 'none',
             cursor: 'pointer',
@@ -288,7 +288,7 @@ export default function CostTrackingPage() {
           <div style={{
             background: 'var(--surface)',
             border: '1px solid var(--border)',
-            borderRadius: 12,
+            borderRadius: 'var(--r-xl)',
             padding: '20px',
           }}>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 4 }}>Total Expenses</div>
@@ -299,7 +299,7 @@ export default function CostTrackingPage() {
             <div key={cat} style={{
               background: 'var(--surface)',
               border: '1px solid var(--border)',
-              borderRadius: 12,
+              borderRadius: 'var(--r-xl)',
               padding: '20px',
             }}>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -319,7 +319,7 @@ export default function CostTrackingPage() {
               minWidth: 200,
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,
@@ -334,7 +334,7 @@ export default function CostTrackingPage() {
             style={{
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,
@@ -349,7 +349,7 @@ export default function CostTrackingPage() {
             style={{
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,

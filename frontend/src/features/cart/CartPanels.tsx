@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { reagentCartApi } from '../../lib/api';
 import EmojiIcon from '../../components/EmojiIcon';
 
-const box: React.CSSProperties = { padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
+const box: React.CSSProperties = { padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
 const lbl: React.CSSProperties = { fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 3 };
 
 export interface RequestInput {
@@ -112,7 +112,7 @@ export function SpendPanel({ onClose }: { onClose: () => void }) {
           ) : data.budgets.map((b) => (
             <div key={b.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '5px 0', borderTop: '1px solid var(--border)', fontSize: 13 }}>
               <span>{b.name}</span>
-              <span><strong style={{ color: b.remaining < 0 ? '#dc2626' : undefined }}>{money(b.committed)}</strong> of {money(b.limit)} <span style={{ color: b.remaining < 0 ? '#dc2626' : 'var(--text-muted)' }}>· {b.remaining < 0 ? `${money(-b.remaining)} over` : `${money(b.remaining)} left`}</span></span>
+              <span><strong style={{ color: b.remaining < 0 ? 'var(--bad-text)' : undefined }}>{money(b.committed)}</strong> of {money(b.limit)} <span style={{ color: b.remaining < 0 ? 'var(--bad-text)' : 'var(--text-muted)' }}>· {b.remaining < 0 ? `${money(-b.remaining)} over` : `${money(b.remaining)} left`}</span></span>
             </div>
           ))}
         </div>
@@ -165,7 +165,7 @@ export function InvoicePanel({ onClose }: { onClose: () => void }) {
         <h2 style={{ fontSize: 16, margin: 0 }}>Invoices and match</h2>
         <button className="btn btn-sm btn-secondary" onClick={onClose}>Close</button>
       </div>
-      {err && <div role="alert" style={{ color: '#dc2626', fontSize: 13, marginBottom: 8 }}>{err}</div>}
+      {err && <div role="alert" style={{ color: 'var(--bad-text)', fontSize: 13, marginBottom: 8 }}>{err}</div>}
       {!rows ? <div style={{ color: 'var(--text-muted)' }}>Loading…</div> : rows.length === 0 ? (
         <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>No purchase orders yet. Approve requests and place an order first.</div>
       ) : (
@@ -189,7 +189,7 @@ export function InvoicePanel({ onClose }: { onClose: () => void }) {
                   <span style={{ color: 'var(--text-muted)' }}>PO {money(r.ordered)} · received {money(r.received)} · invoiced {money(r.invoiced)}</span>
                   <strong style={{ color: m.color }}>{m.text}</strong>
                 </div>
-                {r.issues.map((i) => <div key={i} style={{ color: '#dc2626', fontSize: 12, marginTop: 2 }}><EmojiIcon glyph="⚠" /> {i}</div>)}
+                {r.issues.map((i) => <div key={i} style={{ color: 'var(--bad-text)', fontSize: 12, marginTop: 2 }}><EmojiIcon glyph="⚠" /> {i}</div>)}
                 {r.invoices.map((i) => (
                   <div key={i.id} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                     <EmojiIcon glyph="🧾" /> {i.number}{i.date ? ` · ${new Date(i.date).toLocaleDateString()}` : ''} · {money(i.amount)}{i.notes ? ` · ${i.notes}` : ''}

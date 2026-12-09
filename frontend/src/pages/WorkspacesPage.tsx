@@ -58,7 +58,7 @@ export default function WorkspacesPage() {
     catch { toast.error('Delete failed'); } finally { setSaving(false); }
   }
 
-  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
+  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
   const lbl = { color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 as const, display: 'block' as const, marginBottom: 4 };
 
   const columns: Column<StudyWorkspace>[] = [
@@ -68,7 +68,7 @@ export default function WorkspacesPage() {
     { key: 'milestone', header: 'Milestone', render: (r) => r.milestone ? <span style={{ color: 'var(--text-soft)', fontSize: 12 }}>{r.milestone}</span> : <span style={{ color: 'var(--text-muted)' }}>—</span> },
     { key: 'status', header: 'Status', render: (r) => {
       const m = STATUS_META[r.status] || STATUS_META.active;
-      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4 }}><EmojiIcon glyph={m.icon} /> {r.status.replace('_', ' ')}</span>;
+      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}><EmojiIcon glyph={m.icon} /> {r.status.replace('_', ' ')}</span>;
     }},
   ];
 
@@ -84,14 +84,14 @@ export default function WorkspacesPage() {
             <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '4px 0 0' }}>{total} workspaces · {activeCount} active</p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <div style={{ display: 'flex', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+            <div style={{ display: 'flex', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', overflow: 'hidden' }}>
               {(['cards', 'table'] as const).map(m => (
-                <button key={m} onClick={() => setViewMode(m)} style={{ background: viewMode === m ? 'var(--accent)' : 'transparent', border: 'none', color: viewMode === m ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: viewMode === m ? 700 : 400 }}>
+                <button key={m} onClick={() => setViewMode(m)} style={{ background: viewMode === m ? 'var(--accent-fill)' : 'transparent', border: 'none', color: viewMode === m ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: viewMode === m ? 700 : 400 }}>
                   {m === 'cards' ? '⊞ Cards' : '☰ Table'}
                 </button>
               ))}
             </div>
-            {canEdit && <button onClick={openCreate} style={{ background: 'var(--accent)', border: 'none', borderRadius: 8, color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New Workspace</button>}
+            {canEdit && <button onClick={openCreate} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New Workspace</button>}
           </div>
         </div>
       </div>
@@ -105,7 +105,7 @@ export default function WorkspacesPage() {
             return (
               <div key={s} onClick={() => setStatusFilter(active ? '' : s)} style={{
                 background: active ? m.bg : 'var(--surface)', border: `1px solid ${active ? m.color : 'var(--border)'}`,
-                borderLeft: `4px solid ${m.color}`, borderRadius: 10, padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
+                borderLeft: `4px solid ${m.color}`, borderRadius: 'var(--r-lg)', padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
               }}>
                 <div style={{ fontSize: 20, fontWeight: 900, color: m.color }}>{counts[s] || 0}</div>
                 <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2, textTransform: 'capitalize' }}>{s.replace('_', ' ')}</div>
@@ -117,8 +117,8 @@ export default function WorkspacesPage() {
         {/* Search */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search workspaces..."
-            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
-          {statusFilter && <button onClick={() => setStatusFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear filter ✕</button>}
+            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
+          {statusFilter && <button onClick={() => setStatusFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear filter ✕</button>}
         </div>
 
         {viewMode === 'table' ? (
@@ -133,7 +133,7 @@ export default function WorkspacesPage() {
               const m = STATUS_META[ws.status] || STATUS_META.active;
               const fieldColor = FIELD_COLORS[idx % FIELD_COLORS.length];
               return (
-                <div key={ws.id} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderTop: `3px solid ${fieldColor}`, borderRadius: 10, padding: 16 }}>
+                <div key={ws.id} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderTop: `3px solid ${fieldColor}`, borderRadius: 'var(--r-lg)', padding: 16 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                     <div>
                       <div style={{ color: 'var(--text)', fontWeight: 700, fontSize: 15, marginBottom: 2 }}>{ws.name}</div>
@@ -142,7 +142,7 @@ export default function WorkspacesPage() {
                     <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 5, whiteSpace: 'nowrap' }}><EmojiIcon glyph={m.icon} /> {ws.status.replace('_', ' ')}</span>
                   </div>
                   {ws.milestone && (
-                    <div style={{ background: 'var(--surface2)', borderRadius: 6, padding: '6px 10px', marginBottom: 8, fontSize: 12, color: 'var(--text-soft)' }}>
+                    <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-sm)', padding: '6px 10px', marginBottom: 8, fontSize: 12, color: 'var(--text-soft)' }}>
                       <EmojiIcon glyph="🎯" /> <strong>Milestone:</strong> {ws.milestone}
                     </div>
                   )}
@@ -152,8 +152,8 @@ export default function WorkspacesPage() {
                   </div>
                   {canEdit && (
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <button onClick={() => openEdit(ws)} style={{ flex: 1, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '6px 0', cursor: 'pointer', fontSize: 12 }}>Edit</button>
-                      <button onClick={() => setDeleting(ws)} style={{ background: '#fee2e2', border: 'none', borderRadius: 6, color: '#dc2626', padding: '6px 10px', cursor: 'pointer', fontSize: 12 }}>Delete</button>
+                      <button onClick={() => openEdit(ws)} style={{ flex: 1, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '6px 0', cursor: 'pointer', fontSize: 12 }}>Edit</button>
+                      <button onClick={() => setDeleting(ws)} style={{ background: 'var(--bad-bg)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--bad-text)', padding: '6px 10px', cursor: 'pointer', fontSize: 12 }}>Delete</button>
                     </div>
                   )}
                 </div>

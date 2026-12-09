@@ -53,12 +53,12 @@ function AskPi({ hub, piName, onHome }: { hub: string; piName: string | null; on
         You can see everything in LabOS, but {piName ? `your PI (${piName})` : 'your PI or lab admin'} chooses what you can open. Ask for access and they will be notified.
       </p>
       {pending ? (
-        <div role="status" style={{ padding: 12, borderRadius: 8, background: 'rgba(245,158,11,0.14)', fontSize: 13, marginBottom: 16 }}>⏳ Request sent. You will be notified when it is answered.</div>
+        <div role="status" style={{ padding: 12, borderRadius: 'var(--r-md)', background: 'rgba(245,158,11,0.14)', fontSize: 13, marginBottom: 16 }}>⏳ Request sent. You will be notified when it is answered.</div>
       ) : (
         <>
           {last?.status === 'declined' && <div role="status" style={{ fontSize: 13, color: 'var(--bad-text)', marginBottom: 8 }}>Your last request was declined. You can ask again.</div>}
           <textarea aria-label="Why do you need this?" placeholder="Why do you need it? (optional)" value={note} onChange={e => setNote(e.target.value)} maxLength={300} rows={2}
-            style={{ width: '100%', boxSizing: 'border-box', padding: 8, borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', marginBottom: 12 }} />
+            style={{ width: '100%', boxSizing: 'border-box', padding: 8, borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', marginBottom: 12 }} />
           <button className="btn btn-primary" disabled={busy} onClick={send} style={{ marginBottom: 12, width: '100%' }}>{busy ? 'Sending…' : `Request access to ${hub}`}</button>
         </>
       )}

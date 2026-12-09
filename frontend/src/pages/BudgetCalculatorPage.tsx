@@ -103,21 +103,21 @@ export default function BudgetCalculatorPage() {
       <div className="metrics-grid">
         <div className="metric-card" style={{ borderLeftColor: isOverLimit ? '#ef4444' : '#22c55e' }}>
           <span className="metric-label">Direct Costs (Year 1)</span>
-          <div className="metric-value" style={{ color: isOverLimit ? '#ef4444' : '#22c55e' }}>
+          <div className="metric-value" style={{ color: isOverLimit ? 'var(--bad-text)' : 'var(--ok-text)' }}>
             ${directCosts.toLocaleString()}
           </div>
           <div className="metric-sub">
             {isOverLimit ? `Over limit by $${(directCosts - config.directCostLimit).toLocaleString()}` : 'Within limit'}
           </div>
         </div>
-        <div className="metric-card" style={{ borderLeftColor: '#6366f1' }}>
+        <div className="metric-card" style={{ borderLeftColor: 'var(--accent)' }}>
           <span className="metric-label">F&A ({config.indirectCostRate}%)</span>
-          <div className="metric-value" style={{ color: '#6366f1' }}>${Math.round(indirectCosts).toLocaleString()}</div>
+          <div className="metric-value" style={{ color: 'var(--accent)' }}>${Math.round(indirectCosts).toLocaleString()}</div>
           <div className="metric-sub">Indirect costs</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">Total Year 1</span>
-          <div className="metric-value" style={{ color: '#f59e0b' }}>${Math.round(totalCosts).toLocaleString()}</div>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>${Math.round(totalCosts).toLocaleString()}</div>
           <div className="metric-sub">All costs</div>
         </div>
         <div className="metric-card">
@@ -387,7 +387,7 @@ export default function BudgetCalculatorPage() {
             <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, marginBottom: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600 }}>
                 <span>Total Direct Costs</span>
-                <span style={{ color: isOverLimit ? '#ef4444' : 'var(--accent)' }}>${Math.round(directCosts).toLocaleString()}</span>
+                <span style={{ color: isOverLimit ? 'var(--bad-text)' : 'var(--accent)' }}>${Math.round(directCosts).toLocaleString()}</span>
               </div>
               {config.modularBudget && (
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
@@ -405,14 +405,14 @@ export default function BudgetCalculatorPage() {
               <span>${Math.round(indirectCosts).toLocaleString()}</span>
             </div>
 
-            <div style={{ background: 'var(--accent-light)', padding: 16, borderRadius: 10, marginBottom: 16 }}>
+            <div style={{ background: 'var(--accent-light)', padding: 16, borderRadius: 'var(--r-lg)', marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 18, fontWeight: 700 }}>
                 <span>Total Year 1</span>
                 <span style={{ color: 'var(--accent)' }}>${Math.round(totalCosts).toLocaleString()}</span>
               </div>
             </div>
 
-            <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 10 }}>
+            <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-lg)' }}>
               <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8 }}>Multi-Year Projection</div>
               {Array.from({ length: years }).map((_, i) => (
                 <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>

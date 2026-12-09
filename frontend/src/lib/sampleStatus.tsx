@@ -19,7 +19,7 @@ export const statusStyle = (status: string) => STYLE[status.toLowerCase()] ?? NE
 export function StatusChip({ status }: { status: string }) {
   const c = statusStyle(status);
   return (
-    <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600, background: c.bg, color: c.text, border: status.toLowerCase() === 'not collected' ? '1px dashed currentColor' : undefined, whiteSpace: 'nowrap' }}>
+    <span style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 600, background: c.bg, color: c.text, border: status.toLowerCase() === 'not collected' ? '1px dashed currentColor' : undefined, whiteSpace: 'nowrap' }}>
       <span aria-hidden="true">{STATUS_MARK[status.toLowerCase()] ?? '•'}</span> {status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
   );

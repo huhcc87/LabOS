@@ -6,7 +6,7 @@ import { getApprovalBadge, getSourceBadge, getProtocolTypeBadge, getDifficultyBa
 const badge = (b: { label: string; color: string; background: string; icon: string }, extra?: React.CSSProperties) => (
   <span style={{
     display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px',
-    borderRadius: 4, fontSize: 11, fontWeight: 600, letterSpacing: '0.03em',
+    borderRadius: 'var(--r-xs)', fontSize: 11, fontWeight: 600, letterSpacing: '0.03em',
     color: b.color, background: b.background, whiteSpace: 'nowrap', ...extra,
   }}>
     <span><EmojiIcon glyph={b.icon} /></span>{b.label}
@@ -20,13 +20,13 @@ export const DifficultyBadge = ({ difficulty }: { difficulty: Difficulty }) => b
 export const BiosafetyBadge = ({ level }: { level: BiosafetyLevel }) => badge(getBiosafetyBadge(level))
 
 export const OpenAccessBadge = () => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 600, color: '#d1fae5', background: '#065f46', whiteSpace: 'nowrap' }}>
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 'var(--r-xs)', fontSize: 11, fontWeight: 600, color: '#d1fae5', background: '#065f46', whiteSpace: 'nowrap' }}>
     <EmojiIcon glyph="🔓" /> Open Access
   </span>
 )
 
 export const AiGeneratedBadge = () => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 600, color: '#e9d5ff', background: '#4c1d95', whiteSpace: 'nowrap' }}>
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 'var(--r-xs)', fontSize: 11, fontWeight: 600, color: '#e9d5ff', background: '#4c1d95', whiteSpace: 'nowrap' }}>
     <EmojiIcon glyph="🤖" /> AI Draft
   </span>
 )

@@ -274,7 +274,7 @@ export default function CollaborationHubPage() {
   };
 
   const modalContentStyle: React.CSSProperties = {
-    background: 'var(--surface)', borderRadius: 16, padding: 24, width: 500, maxHeight: '90vh', overflow: 'auto'
+    background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: 24, width: 500, maxHeight: '90vh', overflow: 'auto'
   };
 
   const statusColors: Record<string, { bg: string; text: string }> = {
@@ -294,7 +294,7 @@ export default function CollaborationHubPage() {
       {/* Toast */}
       {toast && (
         <div style={{
-          position: 'fixed', top: 20, right: 20, padding: '12px 20px', borderRadius: 8,
+          position: 'fixed', top: 20, right: 20, padding: '12px 20px', borderRadius: 'var(--r-md)',
           background: toast.type === 'success' ? 'rgba(34,197,94,0.95)' : 'rgba(239,68,68,0.95)',
           color: 'white', fontWeight: 500, fontSize: 14, zIndex: 2000
         }}>
@@ -344,9 +344,9 @@ export default function CollaborationHubPage() {
             <span>{tab.label}</span>
             {tab.count > 0 && (
               <span style={{
-                background: activeTab === tab.key ? 'var(--accent)' : 'var(--surface2)',
+                background: activeTab === tab.key ? 'var(--accent-fill)' : 'var(--surface2)',
                 color: activeTab === tab.key ? 'white' : 'var(--text-muted)',
-                padding: '2px 8px', borderRadius: 10, fontSize: 11
+                padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11
               }}>{tab.count}</span>
             )}
           </button>
@@ -372,10 +372,10 @@ export default function CollaborationHubPage() {
               {workspaces.map(ws => (
                 <div key={ws.id} className="card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
-                    <div style={{ width: 48, height: 48, borderRadius: 12, background: ws.color, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, fontSize: 18 }}>
+                    <div style={{ width: 48, height: 48, borderRadius: 'var(--r-xl)', background: ws.color, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, fontSize: 18 }}>
                       {ws.name.charAt(0)}
                     </div>
-                    <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 500, background: statusColors[ws.status]?.bg, color: statusColors[ws.status]?.text }}>
+                    <span style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 500, background: statusColors[ws.status]?.bg, color: statusColors[ws.status]?.text }}>
                       {ws.status}
                     </span>
                   </div>
@@ -386,7 +386,7 @@ export default function CollaborationHubPage() {
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn btn-sm btn-secondary" style={{ flex: 1 }} onClick={() => setEditingWorkspace(ws)}><EmojiIcon glyph="✏️" /> Edit</button>
-                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteWorkspace(ws)}><EmojiIcon glyph="🗑️" /></button>
+                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteWorkspace(ws)}><EmojiIcon glyph="🗑️" /></button>
                   </div>
                 </div>
               ))}
@@ -414,14 +414,14 @@ export default function CollaborationHubPage() {
               {meetings.map(m => (
                 <div key={m.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                    <div style={{ width: 56, height: 56, borderRadius: 12, background: 'var(--accent)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
+                    <div style={{ width: 56, height: 56, borderRadius: 'var(--r-xl)', background: 'var(--accent-fill)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
                       <div style={{ fontSize: 12, fontWeight: 600 }}>{new Date(m.date).toLocaleDateString('en', { month: 'short' })}</div>
                       <div style={{ fontSize: 18, fontWeight: 700 }}>{new Date(m.date).getDate()}</div>
                     </div>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
                         <h4 style={{ fontSize: 15, fontWeight: 600 }}>{m.title}</h4>
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 500, background: statusColors[m.status]?.bg, color: statusColors[m.status]?.text }}>
+                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 500, background: statusColors[m.status]?.bg, color: statusColors[m.status]?.text }}>
                           {m.status}
                         </span>
                         {m.recurring && <span style={{ fontSize: 10, color: 'var(--text-muted)' }}><EmojiIcon glyph="🔄" /> Recurring</span>}
@@ -444,7 +444,7 @@ export default function CollaborationHubPage() {
                       <button className="btn btn-sm" style={{ background: '#22c55e', color: 'white', border: 'none' }} onClick={() => handleMeetingStatusChange(m, 'completed')}>✓ End</button>
                     )}
                     <button className="btn btn-sm btn-secondary" onClick={() => setEditingMeeting(m)}><EmojiIcon glyph="✏️" /> Edit</button>
-                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteMeeting(m)}><EmojiIcon glyph="🗑️" /></button>
+                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteMeeting(m)}><EmojiIcon glyph="🗑️" /></button>
                   </div>
                 </div>
               ))}
@@ -474,16 +474,16 @@ export default function CollaborationHubPage() {
                 return (
                   <div key={f.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                      <div style={{ width: 48, height: 48, borderRadius: 12, background: typeInfo?.color || '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24 }}>
+                      <div style={{ width: 48, height: 48, borderRadius: 'var(--r-xl)', background: typeInfo?.color || '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24 }}>
                         {typeInfo?.icon}
                       </div>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
                           <h4 style={{ fontSize: 15, fontWeight: 600 }}>{f.title}</h4>
-                          <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 500, background: statusColors[f.status]?.bg, color: statusColors[f.status]?.text }}>
+                          <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 500, background: statusColors[f.status]?.bg, color: statusColors[f.status]?.text }}>
                             {f.status}
                           </span>
-                          <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 500, background: f.priority === 'high' ? 'rgba(239,68,68,0.15)' : f.priority === 'medium' ? 'rgba(234,179,8,0.15)' : 'rgba(107,114,128,0.15)', color: f.priority === 'high' ? '#ef4444' : f.priority === 'medium' ? '#eab308' : '#6b7280' }}>
+                          <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 500, background: f.priority === 'high' ? 'rgba(239,68,68,0.15)' : f.priority === 'medium' ? 'rgba(234,179,8,0.15)' : 'rgba(107,114,128,0.15)', color: f.priority === 'high' ? '#ef4444' : f.priority === 'medium' ? '#eab308' : '#6b7280' }}>
                             {f.priority}
                           </span>
                         </div>
@@ -495,7 +495,7 @@ export default function CollaborationHubPage() {
                     </div>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button className="btn btn-sm btn-secondary" onClick={() => setViewingFeedback(f)}><EmojiIcon glyph="👁️" /> View</button>
-                      <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteFeedback(f)}><EmojiIcon glyph="🗑️" /></button>
+                      <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteFeedback(f)}><EmojiIcon glyph="🗑️" /></button>
                     </div>
                   </div>
                 );
@@ -518,13 +518,13 @@ export default function CollaborationHubPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {activities.map(a => (
                 <div key={a.id} className="card" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: 20, background: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 600 }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 20, background: 'var(--accent-fill)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 600 }}>
                     {a.user.charAt(0)}
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 14 }}>
                       <strong>{a.user}</strong> {a.action} <span style={{ color: 'var(--accent)' }}>{a.target}</span>
-                      <span style={{ padding: '2px 6px', marginLeft: 8, borderRadius: 4, fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{a.targetType}</span>
+                      <span style={{ padding: '2px 6px', marginLeft: 8, borderRadius: 'var(--r-xs)', fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{a.targetType}</span>
                     </div>
                     {a.details && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{a.details}</div>}
                     <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{a.timestamp}</div>
@@ -557,7 +557,7 @@ export default function CollaborationHubPage() {
                 <div style={{ display: 'flex', gap: 8 }}>
                   {WORKSPACE_COLORS.map(color => (
                     <button key={color} onClick={() => setNewWorkspace({ ...newWorkspace, color })}
-                      style={{ width: 32, height: 32, borderRadius: 8, background: color, border: newWorkspace.color === color ? '3px solid var(--text)' : 'none', cursor: 'pointer' }} />
+                      style={{ width: 32, height: 32, borderRadius: 'var(--r-md)', background: color, border: newWorkspace.color === color ? '3px solid var(--text)' : 'none', cursor: 'pointer' }} />
                   ))}
                 </div>
               </div>
@@ -598,7 +598,7 @@ export default function CollaborationHubPage() {
                 <div style={{ display: 'flex', gap: 8 }}>
                   {WORKSPACE_COLORS.map(color => (
                     <button key={color} onClick={() => setEditingWorkspace({ ...editingWorkspace, color })}
-                      style={{ width: 32, height: 32, borderRadius: 8, background: color, border: editingWorkspace.color === color ? '3px solid var(--text)' : 'none', cursor: 'pointer' }} />
+                      style={{ width: 32, height: 32, borderRadius: 'var(--r-md)', background: color, border: editingWorkspace.color === color ? '3px solid var(--text)' : 'none', cursor: 'pointer' }} />
                   ))}
                 </div>
               </div>
@@ -725,7 +725,7 @@ export default function CollaborationHubPage() {
                   {FEEDBACK_TYPES.map(type => (
                     <button key={type.id} onClick={() => setNewFeedback({ ...newFeedback, type: type.id as Feedback['type'] })}
                       style={{
-                        padding: '12px 8px', borderRadius: 8, cursor: 'pointer', textAlign: 'center',
+                        padding: '12px 8px', borderRadius: 'var(--r-md)', cursor: 'pointer', textAlign: 'center',
                         background: newFeedback.type === type.id ? type.color : 'var(--surface2)',
                         color: newFeedback.type === type.id ? 'white' : 'var(--text)',
                         border: 'none', fontSize: 12, fontWeight: 500
@@ -771,21 +771,21 @@ export default function CollaborationHubPage() {
               <div>
                 <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>{viewingFeedback.title}</h3>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 11, background: statusColors[viewingFeedback.status]?.bg, color: statusColors[viewingFeedback.status]?.text }}>{viewingFeedback.status}</span>
-                  <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 11, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{viewingFeedback.type}</span>
+                  <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11, background: statusColors[viewingFeedback.status]?.bg, color: statusColors[viewingFeedback.status]?.text }}>{viewingFeedback.status}</span>
+                  <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{viewingFeedback.type}</span>
                 </div>
               </div>
               <button onClick={() => setViewingFeedback(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 24, color: 'var(--text-muted)' }}>×</button>
             </div>
-            <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 16, marginBottom: 16 }}>
+            <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 16, marginBottom: 16 }}>
               <p style={{ fontSize: 14, lineHeight: 1.6 }}>{viewingFeedback.message}</p>
             </div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 20 }}>
               Submitted by {viewingFeedback.author} on {viewingFeedback.date}
             </div>
             {viewingFeedback.response && (
-              <div style={{ background: 'rgba(34,197,94,0.1)', borderRadius: 8, padding: 16, marginBottom: 16 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: '#22c55e', marginBottom: 4 }}>Response:</div>
+              <div style={{ background: 'rgba(34,197,94,0.1)', borderRadius: 'var(--r-md)', padding: 16, marginBottom: 16 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ok-text)', marginBottom: 4 }}>Response:</div>
                 <p style={{ fontSize: 14 }}>{viewingFeedback.response}</p>
               </div>
             )}

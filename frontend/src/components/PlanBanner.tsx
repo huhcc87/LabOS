@@ -49,7 +49,7 @@ export default function PlanBanner() {
   if (!text) return null;
   return (
     <div role={bad ? 'alert' : 'status'} style={{
-      margin: '0 0 16px', padding: '10px 14px', borderRadius: 10, fontSize: 13, fontWeight: 600, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap',
+      margin: '0 0 16px', padding: '10px 14px', borderRadius: 'var(--r-lg)', fontSize: 13, fontWeight: 600, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap',
       background: bad ? 'var(--bad-bg)' : 'var(--warn-bg)', color: bad ? 'var(--bad-text)' : 'var(--warn-text)',
     }}>
       <span>{text}</span>

@@ -427,7 +427,7 @@ export default function ResourcesHubPage() {
   };
 
   const modalContentStyle: React.CSSProperties = {
-    background: 'var(--surface)', borderRadius: 16, padding: 24, width: 500, maxHeight: '90vh', overflow: 'auto'
+    background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: 24, width: 500, maxHeight: '90vh', overflow: 'auto'
   };
 
   const loadingPlaceholder = (label: string) => (
@@ -488,9 +488,9 @@ export default function ResourcesHubPage() {
             <span>{tab.label}</span>
             {tab.count > 0 && (
               <span style={{
-                background: activeTab === tab.key ? 'var(--accent)' : 'var(--surface2)',
+                background: activeTab === tab.key ? 'var(--accent-fill)' : 'var(--surface2)',
                 color: activeTab === tab.key ? 'white' : 'var(--text-muted)',
-                padding: '2px 8px', borderRadius: 10, fontSize: 11
+                padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11
               }}>{tab.count}</span>
             )}
           </button>
@@ -600,26 +600,26 @@ export default function ResourcesHubPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <button
                             onClick={() => handleAdjustQuantity(item, -1)}
-                            style={{ width: 24, height: 24, borderRadius: 4, border: '1px solid var(--border)', background: 'var(--surface)', cursor: 'pointer', fontSize: 14 }}
+                            style={{ width: 24, height: 24, borderRadius: 'var(--r-xs)', border: '1px solid var(--border)', background: 'var(--surface)', cursor: 'pointer', fontSize: 14 }}
                           >-</button>
                           <span style={{ fontSize: 14, fontWeight: 500, minWidth: 60, textAlign: 'center' }}>{item.quantity} {item.unit}</span>
                           <button
                             onClick={() => handleAdjustQuantity(item, 1)}
-                            style={{ width: 24, height: 24, borderRadius: 4, border: '1px solid var(--border)', background: 'var(--surface)', cursor: 'pointer', fontSize: 14 }}
+                            style={{ width: 24, height: 24, borderRadius: 'var(--r-xs)', border: '1px solid var(--border)', background: 'var(--surface)', cursor: 'pointer', fontSize: 14 }}
                           >+</button>
                         </div>
                         <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>Min: {item.minStock}</div>
                       </td>
                       <td style={{ padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>{item.location || '-'}</td>
                       <td style={{ padding: 12 }}>
-                        <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 500, background: statusColors[item.status]?.bg, color: statusColors[item.status]?.text }}>
+                        <span style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 500, background: statusColors[item.status]?.bg, color: statusColors[item.status]?.text }}>
                           {item.status.toUpperCase()}
                         </span>
                       </td>
                       <td style={{ padding: 12, textAlign: 'right' }}>
                         <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                           <button className="btn btn-sm btn-secondary" onClick={() => setEditingItem(item)}><EmojiIcon glyph="✏️" /> Edit</button>
-                          <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} aria-label={`Delete ${item.name}`} title="Delete item" onClick={() => handleDeleteItem(item)}><EmojiIcon glyph="🗑️" /></button>
+                          <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} aria-label={`Delete ${item.name}`} title="Delete item" onClick={() => handleDeleteItem(item)}><EmojiIcon glyph="🗑️" /></button>
                         </div>
                       </td>
                     </tr>
@@ -651,7 +651,7 @@ export default function ResourcesHubPage() {
               {templates.map(t => (
                 <div key={t.id} className="card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                    <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 600, padding: '2px 8px', background: 'rgba(59,130,246,0.15)', borderRadius: 8 }}>{t.type}</span>
+                    <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 600, padding: '2px 8px', background: 'rgba(59,130,246,0.15)', borderRadius: 'var(--r-md)' }}>{t.type}</span>
                     <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Used {t.usageCount}x</span>
                   </div>
                   <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>{t.name}</h3>
@@ -662,7 +662,7 @@ export default function ResourcesHubPage() {
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn btn-sm btn-primary" style={{ flex: 1 }} onClick={() => handleUseTemplate(t)}><EmojiIcon glyph="📋" /> Use</button>
                     <button className="btn btn-sm btn-secondary" onClick={() => setEditingTemplate(t)}><EmojiIcon glyph="✏️" /></button>
-                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteTemplate(t)}><EmojiIcon glyph="🗑️" /></button>
+                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteTemplate(t)}><EmojiIcon glyph="🗑️" /></button>
                   </div>
                 </div>
               ))}
@@ -702,12 +702,12 @@ export default function ResourcesHubPage() {
                 value={budgetTotal}
                 onChange={e => setBudgetTotal(Number(e.target.value))}
               />
-              <div style={{ flex: 1, height: 8, background: 'var(--surface2)', borderRadius: 4, overflow: 'hidden' }}>
+              <div style={{ flex: 1, height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
                 <div style={{
                   height: '100%',
                   width: `${Math.min(100, (totalSpent / budgetTotal) * 100)}%`,
                   background: totalSpent > budgetTotal ? '#ef4444' : totalSpent > budgetTotal * 0.8 ? '#fbbf24' : '#4ade80',
-                  borderRadius: 4
+                  borderRadius: 'var(--r-xs)'
                 }} />
               </div>
               <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{((totalSpent / budgetTotal) * 100).toFixed(1)}% used</span>
@@ -724,7 +724,7 @@ export default function ResourcesHubPage() {
                     <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>${c.amount.toLocaleString()}</span>
                   </div>
                   <div style={{ height: 6, background: 'var(--surface2)', borderRadius: 3 }}>
-                    <div style={{ height: '100%', width: `${(c.amount / totalSpent) * 100}%`, background: 'var(--accent)', borderRadius: 3 }} />
+                    <div style={{ height: '100%', width: `${(c.amount / totalSpent) * 100}%`, background: 'var(--accent-fill)', borderRadius: 3 }} />
                   </div>
                 </div>
               ))}
@@ -748,13 +748,13 @@ export default function ResourcesHubPage() {
               {expenses.map(exp => (
                 <div key={exp.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                    <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
+                    <div style={{ width: 48, height: 48, borderRadius: 'var(--r-xl)', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
                       <EmojiIcon glyph="💳" />
                     </div>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
                         <h4 style={{ fontSize: 14, fontWeight: 600 }}>{exp.description}</h4>
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 500, background: statusColors[exp.status]?.bg, color: statusColors[exp.status]?.text }}>
+                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 500, background: statusColors[exp.status]?.bg, color: statusColors[exp.status]?.text }}>
                           {exp.status}
                         </span>
                       </div>
@@ -768,12 +768,12 @@ export default function ResourcesHubPage() {
                     <div style={{ display: 'flex', gap: 6 }}>
                       {exp.status === 'pending' && (
                         <>
-                          <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e', border: 'none' }} onClick={() => handleExpenseStatus(exp, 'approved')}>✓ Approve</button>
-                          <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleExpenseStatus(exp, 'rejected')}>✕ Reject</button>
+                          <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: 'var(--ok-text)', border: 'none' }} onClick={() => handleExpenseStatus(exp, 'approved')}>✓ Approve</button>
+                          <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleExpenseStatus(exp, 'rejected')}>✕ Reject</button>
                         </>
                       )}
                       <button className="btn btn-sm btn-secondary" onClick={() => setEditingExpense(exp)}><EmojiIcon glyph="✏️" /></button>
-                      <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteExpense(exp)}><EmojiIcon glyph="🗑️" /></button>
+                      <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteExpense(exp)}><EmojiIcon glyph="🗑️" /></button>
                     </div>
                   </div>
                 </div>
@@ -978,7 +978,7 @@ export default function ResourcesHubPage() {
               </div>
               <button onClick={() => setViewingTemplate(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 24, color: 'var(--text-muted)' }}>×</button>
             </div>
-            <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 16, marginBottom: 16, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.6, maxHeight: 400, overflow: 'auto' }}>
+            <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 16, marginBottom: 16, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.6, maxHeight: 400, overflow: 'auto' }}>
               {viewingTemplate.content || 'No content in this template'}
             </div>
             <div style={{ display: 'flex', gap: 12 }}>

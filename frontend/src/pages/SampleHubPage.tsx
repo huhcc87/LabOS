@@ -896,7 +896,7 @@ export default function SampleHubPage() {
   };
 
   const modalContentStyle: React.CSSProperties = {
-    background: 'var(--surface)', borderRadius: 16, padding: 24, width: 600, maxHeight: '90vh', overflow: 'auto'
+    background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: 24, width: 600, maxHeight: '90vh', overflow: 'auto'
   };
 
   return (
@@ -904,7 +904,7 @@ export default function SampleHubPage() {
       {/* Toast */}
       {toast && (
         <div style={{
-          position: 'fixed', top: 20, right: 20, padding: '12px 20px', borderRadius: 8,
+          position: 'fixed', top: 20, right: 20, padding: '12px 20px', borderRadius: 'var(--r-md)',
           background: toast.type === 'success' ? 'rgba(34,197,94,0.95)' : 'rgba(239,68,68,0.95)',
           color: 'white', fontWeight: 500, fontSize: 14, zIndex: 2000, boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
         }}>
@@ -942,11 +942,11 @@ export default function SampleHubPage() {
         return (
           <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {quarantine.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', borderLeft: '4px solid #ef4444', borderRadius: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', borderLeft: '4px solid #ef4444', borderRadius: 'var(--r-md)' }}>
                 <span><EmojiIcon glyph="🚫" /></span>
-                <span style={{ color: '#f87171', fontWeight: 600, fontSize: 13 }}>{quarantine.length} sample{quarantine.length > 1 ? 's' : ''} in quarantine</span>
+                <span style={{ color: 'var(--bad-text)', fontWeight: 600, fontSize: 13 }}>{quarantine.length} sample{quarantine.length > 1 ? 's' : ''} in quarantine</span>
                 <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{quarantine.map(s => s.sampleId).join(', ')}</span>
-                <button onClick={() => setStatusFilter('quarantine')} style={{ marginLeft: 'auto', background: '#ef4444', color: 'white', border: 'none', borderRadius: 6, padding: '4px 12px', fontSize: 12, cursor: 'pointer', fontWeight: 600 }}>Filter →</button>
+                <button onClick={() => setStatusFilter('quarantine')} style={{ marginLeft: 'auto', background: '#ef4444', color: 'white', border: 'none', borderRadius: 'var(--r-sm)', padding: '4px 12px', fontSize: 12, cursor: 'pointer', fontWeight: 600 }}>Filter →</button>
               </div>
             )}
           </div>
@@ -972,9 +972,9 @@ export default function SampleHubPage() {
             <span>{tab.label}</span>
             {tab.count !== undefined && (
               <span style={{
-                background: activeTab === tab.key ? 'var(--accent)' : 'var(--surface2)',
+                background: activeTab === tab.key ? 'var(--accent-fill)' : 'var(--surface2)',
                 color: activeTab === tab.key ? 'white' : 'var(--text-muted)',
-                padding: '2px 8px', borderRadius: 10, fontSize: 11
+                padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11
               }}>
                 {tab.count}
               </span>
@@ -1013,7 +1013,7 @@ export default function SampleHubPage() {
             {projects.some(p => p._id === projectView) && (
               <span style={{ display: 'inline-flex', gap: 6, marginLeft: 'auto' }}>
                 <button className="btn btn-sm btn-secondary" onClick={() => renameProject(projectView)}>Rename</button>
-                <button className="btn btn-sm btn-secondary" style={{ color: '#ef4444' }} onClick={() => deleteProject(projectView)}>Delete project</button>
+                <button className="btn btn-sm btn-secondary" style={{ color: 'var(--bad-text)' }} onClick={() => deleteProject(projectView)}>Delete project</button>
               </span>
             )}
           </div>
@@ -1045,7 +1045,7 @@ export default function SampleHubPage() {
                 <button
                   className="btn btn-sm"
                   onClick={() => { setTypeFilter('all'); setStatusFilter('all'); setLocationFilter('all'); setSearchQuery(''); }}
-                  style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', fontWeight: 500 }}
+                  style={{ background: 'rgba(239,68,68,0.1)', color: 'var(--bad-text)', border: '1px solid rgba(239,68,68,0.3)', fontWeight: 500 }}
                 >
                   ✕ Clear Filters
                 </button>
@@ -1094,7 +1094,7 @@ export default function SampleHubPage() {
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             background: 'linear-gradient(135deg, rgba(34,197,94,0.1), rgba(16,185,129,0.1))',
             border: '1px solid rgba(34,197,94,0.2)',
-            borderRadius: 10, padding: '12px 16px', marginBottom: 16
+            borderRadius: 'var(--r-lg)', padding: '12px 16px', marginBottom: 16
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <button className="btn btn-sm" onClick={selectAllSamples} style={{ background: '#22c55e', color: 'white', border: 'none', fontWeight: 500 }}>
@@ -1109,7 +1109,7 @@ export default function SampleHubPage() {
             </div>
             {selectedSamples.size > 0 && (
               <div style={{ display: 'flex', gap: 10 }}>
-                <button className="btn btn-sm" style={{ background: '#8b5cf6', color: 'white', border: 'none', fontWeight: 500, padding: '8px 16px', borderRadius: 8 }}
+                <button className="btn btn-sm" style={{ background: '#8b5cf6', color: 'white', border: 'none', fontWeight: 500, padding: '8px 16px', borderRadius: 'var(--r-md)' }}
                   onClick={() => {
                     printSampleLabels(samples.filter(s => selectedSamples.has(s.id)));
                   }}>
@@ -1130,7 +1130,7 @@ export default function SampleHubPage() {
                   <option value="quarantine">Set Quarantine</option>
                   <option value="disposed">Set Disposed</option>
                 </select>
-                <button className="btn btn-sm" style={{ background: '#ef4444', color: 'white', border: 'none', fontWeight: 500, padding: '8px 16px', borderRadius: 8 }}
+                <button className="btn btn-sm" style={{ background: '#ef4444', color: 'white', border: 'none', fontWeight: 500, padding: '8px 16px', borderRadius: 'var(--r-md)' }}
                   onClick={() => setBulkDeleteConfirm(true)}>
                   Delete ({selectedSamples.size})
                 </button>
@@ -1166,7 +1166,7 @@ export default function SampleHubPage() {
                     <td data-label="Sample ID" style={{ padding: 12, fontSize: 14, fontWeight: 600, color: 'var(--accent)' }}>{s.sampleId}</td>
                     <td data-label="Type" style={{ padding: 12, fontSize: 13 }}>{s.type}</td>
                     <td data-label="Status" style={{ padding: 12 }}>
-                      <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600, background: statusColors[s.status]?.bg, color: statusColors[s.status]?.text, border: s.status === 'not collected' ? '1px dashed currentColor' : undefined, whiteSpace: 'nowrap' }}>
+                      <span style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 600, background: statusColors[s.status]?.bg, color: statusColors[s.status]?.text, border: s.status === 'not collected' ? '1px dashed currentColor' : undefined, whiteSpace: 'nowrap' }}>
                         <span aria-hidden="true">{STATUS_MARK[s.status] ?? '•'}</span> {s.status.charAt(0).toUpperCase() + s.status.slice(1)}
                       </span>
                     </td>
@@ -1181,11 +1181,11 @@ export default function SampleHubPage() {
                       <button className="btn btn-sm btn-secondary" style={{ marginRight: 6, fontSize: 12 }} onClick={() => { setViewSample(s); setEditMode(true); }}>
                         <EmojiIcon glyph="✏️" /> Edit
                       </button>
-                      <button className="btn btn-sm" style={{ marginRight: 6, fontSize: 12, background: 'rgba(139,92,246,0.15)', color: '#8b5cf6', border: 'none' }}
+                      <button className="btn btn-sm" style={{ marginRight: 6, fontSize: 12, background: 'rgba(139,92,246,0.15)', color: 'var(--purple-text)', border: 'none' }}
                         onClick={() => printSampleLabels([s])}>
                         <EmojiIcon glyph="🖨️" /> Print
                       </button>
-                      <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none', fontSize: 12 }}
+                      <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none', fontSize: 12 }}
                         onClick={() => handleDeleteSample(s)}>
                         <EmojiIcon glyph="🗑️" /> Delete
                       </button>
@@ -1252,9 +1252,9 @@ export default function SampleHubPage() {
           {/* Bulk Actions Bar */}
           <div style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            background: 'linear-gradient(135deg, rgba(59,130,246,0.1), rgba(99,102,241,0.1))',
+            background: 'linear-gradient(135deg, rgba(59,130,246,0.1), color-mix(in srgb, var(--accent) 10%, transparent))',
             border: '1px solid rgba(59,130,246,0.2)',
-            borderRadius: 10, padding: '12px 16px', marginBottom: 16
+            borderRadius: 'var(--r-lg)', padding: '12px 16px', marginBottom: 16
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <button className="btn btn-sm" onClick={selectAllEvents} style={{ background: '#3b82f6', color: 'white', border: 'none', fontWeight: 500 }}>
@@ -1268,7 +1268,7 @@ export default function SampleHubPage() {
               </span>
             </div>
             {selectedEvents.size > 0 && (
-              <button className="btn btn-sm" style={{ background: '#ef4444', color: 'white', border: 'none', fontWeight: 500, padding: '8px 16px', borderRadius: 8 }}
+              <button className="btn btn-sm" style={{ background: '#ef4444', color: 'white', border: 'none', fontWeight: 500, padding: '8px 16px', borderRadius: 'var(--r-md)' }}
                 onClick={() => setBulkEventDeleteConfirm(true)}>
                 Delete ({selectedEvents.size})
               </button>
@@ -1317,7 +1317,7 @@ export default function SampleHubPage() {
                       <button className="btn btn-sm btn-secondary" style={{ marginRight: 6, fontSize: 12 }} onClick={() => { setViewEvent(e); setEditEventMode(true); }}>
                         <EmojiIcon glyph="✏️" /> Edit
                       </button>
-                      <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none', fontSize: 12 }}
+                      <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none', fontSize: 12 }}
                         onClick={() => handleDeleteEvent(e)}>
                         <EmojiIcon glyph="🗑️" /> Delete
                       </button>
@@ -1360,7 +1360,7 @@ export default function SampleHubPage() {
             </div>
 
             {/* Settings Row - Compact */}
-            <div style={{ display: 'flex', gap: 16, marginBottom: 20, padding: 16, background: 'var(--surface2)', borderRadius: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 16, marginBottom: 20, padding: 16, background: 'var(--surface2)', borderRadius: 'var(--r-lg)', flexWrap: 'wrap' }}>
               <div style={{ flex: '1 1 200px' }}>
                 <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>Barcode Type</label>
                 <select className="form-select" style={{ width: '100%' }} value={selectedBarcodeType} onChange={e => setSelectedBarcodeType(e.target.value)}>
@@ -1397,7 +1397,7 @@ export default function SampleHubPage() {
 
             {/* Label Queue - Empty State */}
             {labelQueue.length === 0 && (
-              <div style={{ textAlign: 'center', padding: '40px 20px', background: 'var(--surface2)', borderRadius: 10, marginBottom: 20 }}>
+              <div style={{ textAlign: 'center', padding: '40px 20px', background: 'var(--surface2)', borderRadius: 'var(--r-lg)', marginBottom: 20 }}>
                 <div style={{ fontSize: 48, marginBottom: 12 }}><EmojiIcon glyph="🏷️" /></div>
                 <h4 style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>No Labels in Queue</h4>
                 <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 16 }}>
@@ -1423,7 +1423,7 @@ export default function SampleHubPage() {
                     <button className="btn btn-sm" onClick={selectAllLabels} style={{ background: '#8b5cf6', color: 'white', border: 'none' }}>
                       Select All
                     </button>
-                    <button className="btn btn-sm" onClick={selectNoneLabels} style={{ background: 'transparent', color: '#8b5cf6', border: '1px solid #8b5cf6' }}>
+                    <button className="btn btn-sm" onClick={selectNoneLabels} style={{ background: 'transparent', color: 'var(--purple-text)', border: '1px solid #8b5cf6' }}>
                       None
                     </button>
                     <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
@@ -1445,7 +1445,7 @@ export default function SampleHubPage() {
                 </div>
 
                 {/* Labels Table - Simplified */}
-                <div style={{ border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', marginBottom: 20 }}>
+                <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', overflow: 'hidden', marginBottom: 20 }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>
                       <tr style={{ background: 'var(--surface2)' }}>
@@ -1492,10 +1492,10 @@ export default function SampleHubPage() {
                 </div>
 
                 {/* Print Button - Prominent */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 16, background: 'linear-gradient(135deg, rgba(139,92,246,0.1), rgba(168,85,247,0.1))', borderRadius: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 16, background: 'linear-gradient(135deg, rgba(139,92,246,0.1), rgba(168,85,247,0.1))', borderRadius: 'var(--r-lg)' }}>
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 600, color: '#8b5cf6' }}>Ready to Print</div>
-                    <div style={{ fontSize: 24, fontWeight: 700, color: '#7c3aed' }}>{getTotalLabelCount()} Labels</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--purple-text)' }}>Ready to Print</div>
+                    <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--purple-text)' }}>{getTotalLabelCount()} Labels</div>
                   </div>
                   <button className="btn btn-primary" onClick={handlePrintFromQueue}
                     disabled={!labelQueue.some(l => l.selected)}
@@ -1526,7 +1526,7 @@ export default function SampleHubPage() {
             <div
               style={{
                 border: isDragging ? '2px solid #22c55e' : '2px dashed var(--border)',
-                borderRadius: 12,
+                borderRadius: 'var(--r-xl)',
                 padding: 40,
                 marginBottom: 24,
                 background: isDragging ? 'rgba(34,197,94,0.1)' : 'var(--surface2)',
@@ -1540,7 +1540,7 @@ export default function SampleHubPage() {
               onClick={() => fileInputRef.current?.click()}
             >
               <div style={{ fontSize: 32, marginBottom: 8 }}>{isDragging ? <><EmojiIcon glyph="📥" /></> : <><EmojiIcon glyph="📁" /></>}</div>
-              <div style={{ fontSize: 14, fontWeight: 500, color: isDragging ? '#22c55e' : 'var(--text)' }}>
+              <div style={{ fontSize: 14, fontWeight: 500, color: isDragging ? 'var(--ok-text)' : 'var(--text)' }}>
                 {isDragging ? 'Drop file here' : 'Drag & drop files here'}
               </div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>or click to browse</div>
@@ -1573,13 +1573,13 @@ export default function SampleHubPage() {
             <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>Import Instructions</h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
               <div>
-                <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: '#22c55e' }}>Required Columns</h4>
+                <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: 'var(--ok-text)' }}>Required Columns</h4>
                 <ul style={{ fontSize: 13, color: 'var(--text-muted)', paddingLeft: 20, margin: 0 }}>
                   <li>Type - Sample type (Blood, Tissue, DNA, etc.)</li>
                 </ul>
               </div>
               <div>
-                <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: '#3b82f6' }}>Optional Columns</h4>
+                <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: 'var(--info-text)' }}>Optional Columns</h4>
                 <ul style={{ fontSize: 13, color: 'var(--text-muted)', paddingLeft: 20, margin: 0 }}>
                   <li>Sample ID - Auto-generated if not provided</li>
                   <li>Status - processing, stored, shipped, quarantine, disposed</li>
@@ -1628,8 +1628,8 @@ export default function SampleHubPage() {
                         <span style={{ fontSize: 13 }}>{type}</span>
                         <span style={{ fontSize: 13, fontWeight: 600 }}>{count} ({percentage.toFixed(0)}%)</span>
                       </div>
-                      <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 4, overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${percentage}%`, background: '#22c55e', borderRadius: 4, transition: 'width 0.5s ease' }} />
+                      <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${percentage}%`, background: '#22c55e', borderRadius: 'var(--r-xs)', transition: 'width 0.5s ease' }} />
                       </div>
                     </div>
                   );
@@ -1653,8 +1653,8 @@ export default function SampleHubPage() {
                         </span>
                         <span style={{ fontSize: 13, fontWeight: 600 }}>{count}</span>
                       </div>
-                      <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 4, overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${percentage}%`, background: statusColors[status]?.text, borderRadius: 4 }} />
+                      <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${percentage}%`, background: statusColors[status]?.text, borderRadius: 'var(--r-xs)' }} />
                       </div>
                     </div>
                   );
@@ -1675,8 +1675,8 @@ export default function SampleHubPage() {
                         <span style={{ fontSize: 13 }}>{loc}</span>
                         <span style={{ fontSize: 13, fontWeight: 600 }}>{count}</span>
                       </div>
-                      <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 4, overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${percentage}%`, background: '#6366f1', borderRadius: 4 }} />
+                      <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${percentage}%`, background: 'var(--accent-fill)', borderRadius: 'var(--r-xs)' }} />
                       </div>
                     </div>
                   );
@@ -1704,8 +1704,8 @@ export default function SampleHubPage() {
                         <span style={{ fontSize: 12 }}>{temp}</span>
                         <span style={{ fontSize: 12, fontWeight: 600 }}>{count}</span>
                       </div>
-                      <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 4, overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${percentage}%`, background: tempColors[temp] || '#6366f1', borderRadius: 4 }} />
+                      <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${percentage}%`, background: tempColors[temp] || 'var(--accent-fill)', borderRadius: 'var(--r-xs)' }} />
                       </div>
                     </div>
                   );
@@ -1724,7 +1724,7 @@ export default function SampleHubPage() {
                     <div key={eventType} style={{
                       padding: '8px 16px',
                       background: 'var(--surface2)',
-                      borderRadius: 8,
+                      borderRadius: 'var(--r-md)',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 8
@@ -1732,10 +1732,10 @@ export default function SampleHubPage() {
                       <span style={{ fontSize: 18 }}>{EVENT_ICONS[eventType]}</span>
                       <span style={{ fontSize: 13, fontWeight: 500 }}>{eventType}</span>
                       <span style={{
-                        background: 'var(--accent)',
+                        background: 'var(--accent-fill)',
                         color: 'white',
                         padding: '2px 8px',
-                        borderRadius: 10,
+                        borderRadius: 'var(--r-lg)',
                         fontSize: 11,
                         fontWeight: 600
                       }}>{count}</span>
@@ -1754,7 +1754,7 @@ export default function SampleHubPage() {
                     minWidth: 180,
                     padding: 16,
                     background: 'var(--surface2)',
-                    borderRadius: 12,
+                    borderRadius: 'var(--r-xl)',
                     border: '1px solid var(--border)'
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -1932,7 +1932,7 @@ export default function SampleHubPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
               <div>
                 <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>{viewSample.sampleId}</h3>
-                <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 500, background: statusColors[viewSample.status]?.bg, color: statusColors[viewSample.status]?.text }}>
+                <span style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 500, background: statusColors[viewSample.status]?.bg, color: statusColors[viewSample.status]?.text }}>
                   {viewSample.status.charAt(0).toUpperCase() + viewSample.status.slice(1)}
                 </span>
               </div>
@@ -2026,7 +2026,7 @@ export default function SampleHubPage() {
                   ))}
                 </div>
                 {viewSample.notes && (
-                  <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 12, marginBottom: 20 }}>
+                  <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 12, marginBottom: 20 }}>
                     <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Notes</div>
                     <div style={{ fontSize: 13 }}>{viewSample.notes}</div>
                   </div>
@@ -2088,7 +2088,7 @@ export default function SampleHubPage() {
                     <div style={{ fontSize: 14, fontWeight: 500 }}>{viewEvent.timestamp}</div>
                   </div>
                   {viewEvent.details && (
-                    <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 12 }}>
+                    <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 12 }}>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Details</div>
                       <div style={{ fontSize: 13 }}>{viewEvent.details}</div>
                     </div>
@@ -2196,18 +2196,18 @@ export default function SampleHubPage() {
               <button onClick={() => setShowLabelPreviewModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 24, color: 'var(--text-muted)' }}>×</button>
             </div>
 
-            <div style={{ maxHeight: 400, overflow: 'auto', marginBottom: 20, background: 'var(--surface2)', padding: 20, borderRadius: 8 }}>
+            <div style={{ maxHeight: 400, overflow: 'auto', marginBottom: 20, background: 'var(--surface2)', padding: 20, borderRadius: 'var(--r-md)' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
                 {labelsForPrint.slice(0, 12).map(s => (
                   <div key={s.id} style={{
-                    background: 'white', border: '1px solid #333', borderRadius: 4, padding: 8,
+                    background: 'white', border: '1px solid #333', borderRadius: 'var(--r-xs)', padding: 8,
                     width: LABEL_SIZES.find(ls => ls.id === selectedLabelSize)!.width * 2.5
                   }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
                       <div style={{ transform: 'scale(0.7)', transformOrigin: 'top left' }}>
                         <BarcodePreview type={selectedBarcodeType} sampleId={s.sampleId} />
                       </div>
-                      <div style={{ fontSize: 8, color: '#333' }}>
+                      <div style={{ fontSize: 8, color: 'var(--text)' }}>
                         <div style={{ fontWeight: 700, fontSize: 9 }}>{s.sampleId}</div>
                         {labelContent.showType && <div>{s.type}</div>}
                         {labelContent.showDate && <div>{s.date}</div>}
@@ -2271,11 +2271,11 @@ export default function SampleHubPage() {
             </div>
 
             {/* Label Preview */}
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20, padding: 16, background: 'var(--surface2)', borderRadius: 8 }}>
-              <div style={{ background: 'white', border: '2px solid #333', borderRadius: 4, padding: 12, minWidth: 150 }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20, padding: 16, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
+              <div style={{ background: 'white', border: '2px solid #333', borderRadius: 'var(--r-xs)', padding: 12, minWidth: 150 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                   <BarcodePreview type={selectedBarcodeType} sampleId={editingLabel.displayName} />
-                  <div style={{ fontSize: 10, color: '#333' }}>
+                  <div style={{ fontSize: 10, color: 'var(--text)' }}>
                     <div style={{ fontWeight: 700, fontSize: 11 }}>{editingLabel.displayName}</div>
                     <div>{editingLabel.displayNumber}</div>
                     {editingLabel.type && <div>{editingLabel.type}</div>}
@@ -2404,11 +2404,11 @@ export default function SampleHubPage() {
             {newLabelData.displayName && (
               <div style={{ marginTop: 20 }}>
                 <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 8 }}>Preview</label>
-                <div style={{ display: 'flex', justifyContent: 'center', padding: 16, background: 'var(--surface2)', borderRadius: 8 }}>
-                  <div style={{ background: 'white', border: '2px solid #333', borderRadius: 4, padding: 12 }}>
+                <div style={{ display: 'flex', justifyContent: 'center', padding: 16, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
+                  <div style={{ background: 'white', border: '2px solid #333', borderRadius: 'var(--r-xs)', padding: 12 }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                       <BarcodePreview type={selectedBarcodeType} sampleId={newLabelData.displayName} />
-                      <div style={{ fontSize: 10, color: '#333' }}>
+                      <div style={{ fontSize: 10, color: 'var(--text)' }}>
                         <div style={{ fontWeight: 700, fontSize: 11 }}>{newLabelData.displayName}</div>
                         {newLabelData.displayNumber && <div>{newLabelData.displayNumber}</div>}
                         {newLabelData.customText && <div style={{ fontStyle: 'italic' }}>{newLabelData.customText}</div>}

@@ -309,7 +309,7 @@ export default function App() {
             background: '#13293d',
             color: '#e8eef4',
             border: '1px solid #2a4a67',
-            borderRadius: 10,
+            borderRadius: 'var(--r-lg)',
             fontSize: 14,
             boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)',
           },

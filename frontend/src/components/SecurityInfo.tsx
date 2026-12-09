@@ -21,7 +21,7 @@ export function SecurityInfo({ onClose }: { onClose: () => void }) {
   return (
     <div role="dialog" aria-modal="true" aria-label="How your data is protected" onClick={onClose}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', color: '#15192d', borderRadius: 12, maxWidth: 520, width: '100%', maxHeight: '88vh', overflow: 'auto', padding: 24 }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--surface)', color: '#15192d', borderRadius: 'var(--r-xl)', maxWidth: 520, width: '100%', maxHeight: '88vh', overflow: 'auto', padding: 24 }}>
         <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>How your data is protected</h2>
         {POINTS.map(([t, d]) => <p key={t} style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.5 }}><strong>{t}.</strong> {d}</p>)}
         <p style={{ margin: '12px 0', fontSize: 12, color: '#5b6176' }}>LabOS is not independently certified (for example SOC 2 or HIPAA). Your institution stays responsible for how it uses the system.</p>

@@ -165,7 +165,7 @@ export default function ProtocolComments({
             {comment.stepIndex !== undefined && (
               <span style={{
                 background: 'var(--accent-light)', color: 'var(--accent)',
-                fontSize: 11, padding: '2px 8px', borderRadius: 4,
+                fontSize: 11, padding: '2px 8px', borderRadius: 'var(--r-xs)',
               }}>
                 Step {comment.stepIndex + 1}
               </span>
@@ -184,7 +184,7 @@ export default function ProtocolComments({
                 onChange={e => setEditContent(e.target.value)}
                 style={{
                   width: '100%', padding: 10, background: 'var(--bg)',
-                  border: '1px solid var(--accent)', borderRadius: 6,
+                  border: '1px solid var(--accent)', borderRadius: 'var(--r-sm)',
                   color: 'var(--text)', fontSize: 14, resize: 'none',
                   fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
                 }}
@@ -194,7 +194,7 @@ export default function ProtocolComments({
                 <button
                   onClick={() => handleEdit(comment.id)}
                   style={{
-                    background: 'var(--accent)', border: 'none', borderRadius: 4,
+                    background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-xs)',
                     color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 600,
                   }}
                 >
@@ -203,7 +203,7 @@ export default function ProtocolComments({
                 <button
                   onClick={() => { setEditingComment(null); setEditContent('') }}
                   style={{
-                    background: 'transparent', border: '1px solid var(--border)', borderRadius: 4,
+                    background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--r-xs)',
                     color: 'var(--text-muted)', padding: '6px 12px', cursor: 'pointer', fontSize: 12,
                   }}
                 >
@@ -256,7 +256,7 @@ export default function ProtocolComments({
                   <button
                     onClick={() => onDeleteComment(comment.id)}
                     style={{
-                      background: 'none', border: 'none', color: '#ef4444',
+                      background: 'none', border: 'none', color: 'var(--bad-text)',
                       cursor: 'pointer', fontSize: 12, padding: 0,
                     }}
                   >
@@ -276,7 +276,7 @@ export default function ProtocolComments({
                 placeholder="Write a reply..."
                 style={{
                   flex: 1, padding: 10, background: 'var(--bg)',
-                  border: '1px solid var(--border)', borderRadius: 6,
+                  border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                   color: 'var(--text)', fontSize: 13, resize: 'none',
                   fontFamily: 'inherit', outline: 'none',
                 }}
@@ -287,8 +287,8 @@ export default function ProtocolComments({
                   onClick={() => handleReply(comment.id)}
                   disabled={!replyContent.trim()}
                   style={{
-                    background: replyContent.trim() ? 'var(--accent)' : 'var(--surface)',
-                    border: 'none', borderRadius: 4, color: '#fff',
+                    background: replyContent.trim() ? 'var(--accent-fill)' : 'var(--surface)',
+                    border: 'none', borderRadius: 'var(--r-xs)', color: '#fff',
                     padding: '6px 12px', cursor: replyContent.trim() ? 'pointer' : 'not-allowed',
                     fontSize: 12, fontWeight: 600, opacity: replyContent.trim() ? 1 : 0.5,
                   }}
@@ -298,7 +298,7 @@ export default function ProtocolComments({
                 <button
                   onClick={() => { setReplyingTo(null); setReplyContent('') }}
                   style={{
-                    background: 'transparent', border: '1px solid var(--border)', borderRadius: 4,
+                    background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--r-xs)',
                     color: 'var(--text-muted)', padding: '6px 12px', cursor: 'pointer', fontSize: 12,
                   }}
                 >
@@ -331,7 +331,7 @@ export default function ProtocolComments({
       {/* New Comment Input */}
       <div style={{
         background: 'var(--surface)', border: '1px solid var(--border)',
-        borderRadius: 12, padding: 16,
+        borderRadius: 'var(--r-xl)', padding: 16,
       }}>
         <div style={{ display: 'flex', gap: 12 }}>
           <Avatar name={currentUser.name} avatar={currentUser.avatar} />
@@ -343,7 +343,7 @@ export default function ProtocolComments({
               placeholder="Add a comment... Use @ to mention team members"
               style={{
                 width: '100%', padding: 12, background: 'var(--bg)',
-                border: '1px solid var(--border)', borderRadius: 8,
+                border: '1px solid var(--border)', borderRadius: 'var(--r-md)',
                 color: 'var(--text)', fontSize: 14, resize: 'none',
                 fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
                 minHeight: 80,
@@ -360,7 +360,7 @@ export default function ProtocolComments({
               <div style={{
                 position: 'absolute', top: '100%', left: 0, right: 0,
                 background: 'var(--surface)', border: '1px solid var(--border)',
-                borderRadius: 8, marginTop: 4, maxHeight: 200, overflow: 'auto',
+                borderRadius: 'var(--r-md)', marginTop: 4, maxHeight: 200, overflow: 'auto',
                 boxShadow: '0 4px 12px rgba(0,0,0,0.2)', zIndex: 10,
               }}>
                 {filteredMembers.map(member => (
@@ -391,8 +391,8 @@ export default function ProtocolComments({
             onClick={handleSubmit}
             disabled={!newComment.trim()}
             style={{
-              background: newComment.trim() ? 'var(--accent)' : 'var(--surface)',
-              border: 'none', borderRadius: 6, color: '#fff',
+              background: newComment.trim() ? 'var(--accent-fill)' : 'var(--surface)',
+              border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
               padding: '8px 20px', cursor: newComment.trim() ? 'pointer' : 'not-allowed',
               fontSize: 13, fontWeight: 600, opacity: newComment.trim() ? 1 : 0.5,
             }}

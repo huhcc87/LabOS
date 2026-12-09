@@ -71,7 +71,7 @@ export default function InstrumentsPage() {
     { key: 'location', header: 'Location' },
     { key: 'status', header: 'Status', render: (r) => {
       const m = STATUS_META[r.status] || STATUS_META.available;
-      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4 }}><EmojiIcon glyph={m.icon} /> {r.status}</span>;
+      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}><EmojiIcon glyph={m.icon} /> {r.status}</span>;
     }},
     { key: 'next_maintenance_date', header: 'Next Maintenance', render: (r) => {
       if (!r.next_maintenance_date) return <span style={{ color: 'var(--text-muted)' }}>—</span>;
@@ -79,7 +79,7 @@ export default function InstrumentsPage() {
       const diff = Math.ceil((d.getTime() - Date.now()) / 86400000);
       const urgent = diff >= 0 && diff <= 7;
       const warning = diff > 7 && diff <= 14;
-      return <span style={{ color: urgent ? '#ef4444' : warning ? '#f59e0b' : 'var(--text-soft)', fontWeight: urgent || warning ? 700 : 400 }}>
+      return <span style={{ color: urgent ? 'var(--bad-text)' : warning ? 'var(--warn-text)' : 'var(--text-soft)', fontWeight: urgent || warning ? 700 : 400 }}>
         {formatDate(r.next_maintenance_date)}{diff >= 0 && diff <= 14 ? ` (${diff}d)` : ''}
       </span>;
     }},
@@ -87,7 +87,7 @@ export default function InstrumentsPage() {
     { key: 'notes', header: 'Notes', render: (r) => r.notes ? <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{r.notes.slice(0, 50)}{r.notes.length > 50 ? '…' : ''}</span> : <span style={{ color: 'var(--text-muted)' }}>—</span> },
   ];
 
-  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
+  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
   const lbl = { color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 as const, display: 'block' as const, marginBottom: 4 };
 
   return (
@@ -100,14 +100,14 @@ export default function InstrumentsPage() {
             <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '4px 0 0' }}>{total} instruments registered</p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <div style={{ display: 'flex', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+            <div style={{ display: 'flex', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', overflow: 'hidden' }}>
               {(['cards', 'table'] as const).map(m => (
-                <button key={m} onClick={() => setViewMode(m)} style={{ background: viewMode === m ? 'var(--accent)' : 'transparent', border: 'none', color: viewMode === m ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: viewMode === m ? 700 : 400 }}>
+                <button key={m} onClick={() => setViewMode(m)} style={{ background: viewMode === m ? 'var(--accent-fill)' : 'transparent', border: 'none', color: viewMode === m ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: viewMode === m ? 700 : 400 }}>
                   {m === 'cards' ? '⊞ Cards' : '☰ Table'}
                 </button>
               ))}
             </div>
-            {canEdit && <button onClick={openCreate} style={{ background: 'var(--accent)', border: 'none', borderRadius: 8, color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ Add Instrument</button>}
+            {canEdit && <button onClick={openCreate} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ Add Instrument</button>}
           </div>
         </div>
       </div>
@@ -115,9 +115,9 @@ export default function InstrumentsPage() {
       <div style={{ padding: '0 24px 24px' }}>
         {/* Maintenance alert */}
         {maintenanceSoon.length > 0 && (
-          <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8, padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 12, alignItems: 'center' }}>
+          <div style={{ background: 'var(--warn-bg)', border: '1px solid #fde68a', borderRadius: 'var(--r-md)', padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 12, alignItems: 'center' }}>
             <span style={{ fontSize: 18 }}><EmojiIcon glyph="🔧" /></span>
-            <div style={{ color: '#92400e', fontSize: 13 }}>
+            <div style={{ color: 'var(--warn-text)', fontSize: 13 }}>
               <strong>{maintenanceSoon.length} instrument{maintenanceSoon.length > 1 ? 's' : ''} due for maintenance within 14 days:</strong>{' '}
               {maintenanceSoon.map(i => i.name).join(', ')}
             </div>
@@ -132,7 +132,7 @@ export default function InstrumentsPage() {
             return (
               <div key={s} onClick={() => setStatusFilter(active ? '' : s)} style={{
                 background: active ? m.bg : 'var(--surface)', border: `1px solid ${active ? m.color : 'var(--border)'}`,
-                borderLeft: `4px solid ${m.color}`, borderRadius: 10, padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
+                borderLeft: `4px solid ${m.color}`, borderRadius: 'var(--r-lg)', padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
               }}>
                 <div style={{ fontSize: 20, fontWeight: 900, color: m.color }}>{counts[s] || 0}</div>
                 <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2, textTransform: 'capitalize' }}>{s.replace('_', ' ')}</div>
@@ -144,8 +144,8 @@ export default function InstrumentsPage() {
         {/* Search */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search instruments..."
-            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
-          {statusFilter && <button onClick={() => setStatusFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear filter ✕</button>}
+            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
+          {statusFilter && <button onClick={() => setStatusFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear filter ✕</button>}
         </div>
 
         {viewMode === 'table' ? (
@@ -162,7 +162,7 @@ export default function InstrumentsPage() {
               const daysUntil = dueDate ? Math.ceil((dueDate.getTime() - Date.now()) / 86400000) : null;
               const urgent = daysUntil !== null && daysUntil >= 0 && daysUntil <= 7;
               return (
-                <div key={inst.id} style={{ background: 'var(--surface)', border: `1px solid ${urgent ? '#fde68a' : 'var(--border)'}`, borderRadius: 10, padding: 16, transition: 'box-shadow 0.15s' }}>
+                <div key={inst.id} style={{ background: 'var(--surface)', border: `1px solid ${urgent ? '#fde68a' : 'var(--border)'}`, borderRadius: 'var(--r-lg)', padding: 16, transition: 'box-shadow 0.15s' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                     <div>
                       <div style={{ color: 'var(--text)', fontWeight: 700, fontSize: 15, marginBottom: 2 }}>{inst.name}</div>
@@ -172,15 +172,15 @@ export default function InstrumentsPage() {
                   </div>
                   <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 10 }}>
                     <span style={{ color: 'var(--text-soft)', fontSize: 12 }}><EmojiIcon glyph="📍" /> {inst.location || '—'}</span>
-                    <span style={{ color: urgent ? '#ef4444' : 'var(--text-soft)', fontSize: 12, fontWeight: urgent ? 700 : 400 }}>
+                    <span style={{ color: urgent ? 'var(--bad-text)' : 'var(--text-soft)', fontSize: 12, fontWeight: urgent ? 700 : 400 }}>
                       <EmojiIcon glyph="🔧" /> {dueDate ? `${formatDate(inst.next_maintenance_date)}${daysUntil !== null && daysUntil <= 14 ? ` (${daysUntil}d)` : ''}` : 'No date set'}
                     </span>
                   </div>
                   {inst.notes && <div style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 10 }}>{inst.notes}</div>}
                   {canEdit && (
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <button onClick={() => openEdit(inst)} style={{ flex: 1, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '6px 0', cursor: 'pointer', fontSize: 12 }}>Edit</button>
-                      <button onClick={() => setDeleting(inst)} style={{ background: '#fee2e2', border: 'none', borderRadius: 6, color: '#dc2626', padding: '6px 10px', cursor: 'pointer', fontSize: 12 }}>Delete</button>
+                      <button onClick={() => openEdit(inst)} style={{ flex: 1, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '6px 0', cursor: 'pointer', fontSize: 12 }}>Edit</button>
+                      <button onClick={() => setDeleting(inst)} style={{ background: 'var(--bad-bg)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--bad-text)', padding: '6px 10px', cursor: 'pointer', fontSize: 12 }}>Delete</button>
                     </div>
                   )}
                 </div>

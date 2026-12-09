@@ -11,7 +11,7 @@ import BookingCalendar, { fmtMin } from './BookingCalendar';
 import { downloadIcs, googleCalendarUrl } from './calendarLinks';
 import { DATE_FORMATS, allTimeZones, dayIn, detectTimeZone, fmtClock, fmtDay, fmtWhen, timeIn, tzLabel, useDatePrefs, zonedToUtc } from '../../lib/datePrefs';
 
-const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
+const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
 const lbl: React.CSSProperties = { fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 3 };
 
 export const OTHER = '__other__';
@@ -148,11 +148,11 @@ export default function InstrumentBooking() {
                     <button type="button" disabled={!i.bookable} onClick={() => { setPicked(i._id); setDone(null); }} title={i.bookable ? 'Book this instrument' : undefined}
                       style={{ flex: 1, minWidth: 160, background: 'none', border: 0, padding: 0, textAlign: 'left', color: 'var(--text)', cursor: i.bookable ? 'pointer' : 'default' }}>
                       <div style={{ fontWeight: 600, fontSize: 13 }}>{i.name}</div>
-                      <div style={{ fontSize: 11, color: inUse ? '#b45309' : 'var(--text-muted)' }}>
+                      <div style={{ fontSize: 11, color: inUse ? 'var(--warn-text)' : 'var(--text-muted)' }}>
                         {[i.location, inUse ? `In use until ${fmtClock(inUse.end_time, prefs.tz)} · ${inUse.person_name ?? inUse.user_name}` : i.bookable ? 'Free now' : '', next && `next booked ${when(next.start_time)}`].filter(Boolean).join(' · ')}
                       </div>
                     </button>
-                    <span style={{ padding: '2px 9px', borderRadius: 12, fontSize: 11, fontWeight: 700, color: st.color, background: st.bg }}>{st.text}</span>
+                    <span style={{ padding: '2px 9px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 700, color: st.color, background: st.bg }}>{st.text}</span>
                     {data.can_manage && (
                       <button className="btn btn-secondary btn-sm" onClick={() => act(() => setActive({ token: token!, id: i._id, active: !i.bookable }), i.bookable ? 'Marked not used' : 'Marked active')}>{i.bookable ? 'Mark not used' : 'Mark active'}</button>
                     )}
@@ -226,7 +226,7 @@ export default function InstrumentBooking() {
             <button className="btn btn-primary" onClick={submit} disabled={busy} style={{ width: '100%' }}>{busy ? 'Booking…' : 'Confirm booking'}</button>
 
             {done && (
-              <div role="status" style={{ marginTop: 12, padding: 12, borderRadius: 8, background: 'rgba(34,197,94,0.12)', color: 'var(--text)', fontSize: 13 }}>
+              <div role="status" style={{ marginTop: 12, padding: 12, borderRadius: 'var(--r-md)', background: 'rgba(34,197,94,0.12)', color: 'var(--text)', fontSize: 13 }}>
                 <strong>{done.pending ? `⏳ Waiting for approval: ${done.instrument}` : `✓ Booked: ${done.instrument}`}</strong><br />
                 {personName ?? data.person}{(labName ?? data.lab) ? ` · ${labName ?? data.lab}` : ''}<br />
                 From {when(done.start_time)} to {when(done.end_time)}{done.location ? ` · ${done.location}` : ''}<br />

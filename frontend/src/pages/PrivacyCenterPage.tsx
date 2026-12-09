@@ -85,9 +85,9 @@ function PasswordStrengthBar({ password }: { password: string }) {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {checks.map(c => (
             <span key={c.label} style={{
-              fontSize: 10, padding: '2px 6px', borderRadius: 4,
+              fontSize: 10, padding: '2px 6px', borderRadius: 'var(--r-xs)',
               background: c.ok ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.1)',
-              color: c.ok ? '#4ade80' : '#f87171',
+              color: c.ok ? 'var(--ok-text)' : 'var(--bad-text)',
             }}>{c.ok ? '✓' : '✗'} {c.label}</span>
           ))}
         </div>
@@ -243,13 +243,13 @@ export default function PrivacyCenterPage() {
       {/* Header */}
       <div style={{
         background: 'linear-gradient(135deg, #1e3a5f 0%, #1a2940 100%)',
-        borderRadius: 16, padding: '28px 32px', marginBottom: 24,
+        borderRadius: 'var(--r-2xl)', padding: '28px 32px', marginBottom: 24,
         border: '1px solid var(--border)',
         display: 'flex', alignItems: 'center', gap: 20,
       }}>
         <div style={{
-          width: 64, height: 64, borderRadius: 16,
-          background: 'rgba(99,102,241,0.2)',
+          width: 64, height: 64, borderRadius: 'var(--r-2xl)',
+          background: 'color-mix(in srgb, var(--accent) 20%, transparent)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 32, flexShrink: 0,
         }}><EmojiIcon glyph="🛡️" /></div>
@@ -258,8 +258,8 @@ export default function PrivacyCenterPage() {
           {policy && (
             <span style={{
               display: 'inline-block', marginTop: 8, fontSize: 11, fontWeight: 600,
-              background: 'rgba(99,102,241,0.15)', color: '#818cf8',
-              padding: '3px 10px', borderRadius: 6,
+              background: 'color-mix(in srgb, var(--accent) 15%, transparent)', color: 'var(--accent)',
+              padding: '3px 10px', borderRadius: 'var(--r-sm)',
             }}>
               Policy v{policy.version} · Effective {fmtDate(policy.effective_date)}
             </span>
@@ -292,8 +292,8 @@ export default function PrivacyCenterPage() {
       <div style={{ display: 'flex', gap: 4, marginBottom: 24, flexWrap: 'wrap' }}>
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id as any)} style={{
-            padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
-            background: tab === t.id ? 'var(--accent)' : 'var(--surface2)',
+            padding: '8px 16px', borderRadius: 'var(--r-md)', border: 'none', cursor: 'pointer',
+            background: tab === t.id ? 'var(--accent-fill)' : 'var(--surface2)',
             color: tab === t.id ? '#fff' : 'var(--text-muted)',
             fontWeight: tab === t.id ? 600 : 400, fontSize: 14,
             transition: 'all 0.15s',
@@ -305,8 +305,8 @@ export default function PrivacyCenterPage() {
       {tab === 'overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {/* Core promise */}
-          <div style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 14, padding: '20px 24px' }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: '#22c55e', marginBottom: 10 }}>Your Data. Your Servers. Always.</div>
+          <div style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 'var(--r-xl)', padding: '20px 24px' }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--ok-text)', marginBottom: 10 }}>Your Data. Your Servers. Always.</div>
             <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.7 }}>
               LabOS is installed entirely on your institution's own hardware. The vendor has <strong style={{ color: 'var(--text)' }}>zero access</strong> to any data you enter.
               No data is transmitted to vendor servers. No telemetry. No analytics. No cloud sync.
@@ -324,7 +324,7 @@ export default function PrivacyCenterPage() {
               { icon: '📋', title: 'Full Audit Trail', body: 'Every action logged: who did what, when, from where. Tamper-evident, append-only.', color: '#ec4899' },
               { icon: '👥', title: 'Role-Based Access', body: '6 roles from Trainee to Superadmin. Least-privilege principle enforced throughout.', color: '#8b5cf6' },
             ].map(c => (
-              <div key={c.title} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '16px 18px', display: 'flex', gap: 14 }}>
+              <div key={c.title} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: '16px 18px', display: 'flex', gap: 14 }}>
                 <div style={{ fontSize: 24, flexShrink: 0 }}><EmojiIcon glyph={c.icon} /></div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 14, color: c.color, marginBottom: 4 }}>{c.title}</div>
@@ -335,7 +335,7 @@ export default function PrivacyCenterPage() {
           </div>
 
           {/* Quick links */}
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '16px 20px' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: '16px 20px' }}>
             <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 12 }}>Quick Navigation</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
               {[
@@ -347,7 +347,7 @@ export default function PrivacyCenterPage() {
                 { tab: 'password', label: "Change My Password" },
               ].map(l => (
                 <button key={l.tab} onClick={() => setTab(l.tab as any)} style={{
-                  padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)',
+                  padding: '10px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)',
                   background: 'var(--surface2)', color: 'var(--text)', fontSize: 12,
                   fontWeight: 600, cursor: 'pointer', textAlign: 'left',
                 }}>{l.label}</button>
@@ -366,7 +366,7 @@ export default function PrivacyCenterPage() {
           </div>
 
           {/* Security levels */}
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', overflow: 'hidden' }}>
             <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border)', fontWeight: 700, fontSize: 14 }}>Security Layers</div>
             {[
               { level: 'L1 — Network', icon: '🌐', color: '#6366f1', controls: ['HTTPS/TLS 1.2+ enforced on all connections', 'HTTP → HTTPS redirect', 'WSS (encrypted WebSockets) for IoT sensors', 'Recommended: deploy behind VPN for remote access'] },
@@ -393,7 +393,7 @@ export default function PrivacyCenterPage() {
           </div>
 
           {/* Password policy */}
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '16px 20px' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: '16px 20px' }}>
             <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 12 }}><EmojiIcon glyph="🔑" /> Password Policy</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
               {[
@@ -408,7 +408,7 @@ export default function PrivacyCenterPage() {
                 { label: 'Session timeout', value: '2 hours idle' },
                 { label: 'Recommended rotation', value: 'Every 90 days' },
               ].map(r => (
-                <div key={r.label} style={{ padding: '8px 12px', background: 'var(--surface2)', borderRadius: 8 }}>
+                <div key={r.label} style={{ padding: '8px 12px', background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 2, textTransform: 'uppercase', letterSpacing: 0.5 }}>{r.label}</div>
                   <div style={{ fontSize: 13, fontWeight: 700 }}>{r.value}</div>
                 </div>
@@ -417,7 +417,7 @@ export default function PrivacyCenterPage() {
           </div>
 
           {/* Audit trail */}
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '16px 20px' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: '16px 20px' }}>
             <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}><EmojiIcon glyph="📋" /> Audit Trail — What Is Logged</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
               {[
@@ -427,7 +427,7 @@ export default function PrivacyCenterPage() {
                 'Data export requests', 'Erasure requests', 'File uploads / downloads',
               ].map(item => (
                 <div key={item} style={{ display: 'flex', gap: 8, fontSize: 12, color: 'var(--text-muted)', alignItems: 'center' }}>
-                  <span style={{ color: '#22c55e' }}>●</span> {item}
+                  <span style={{ color: 'var(--ok-text)' }}>●</span> {item}
                 </div>
               ))}
             </div>
@@ -437,7 +437,7 @@ export default function PrivacyCenterPage() {
           </div>
 
           {/* Vulnerability disclosure */}
-          <div style={{ background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 12, padding: '16px 20px' }}>
+          <div style={{ background: 'color-mix(in srgb, var(--accent) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--accent) 25%, transparent)', borderRadius: 'var(--r-xl)', padding: '16px 20px' }}>
             <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8 }}><EmojiIcon glyph="🐛" /> Vulnerability Disclosure</div>
             <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6 }}>
               Found a security issue? Email <strong>security@labos.app</strong> — we respond within 48 business hours.
@@ -461,9 +461,9 @@ export default function PrivacyCenterPage() {
           </div>
 
           {/* Architecture diagram */}
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '20px 24px' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: '20px 24px' }}>
             <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 16 }}><EmojiIcon glyph="🏗️" /> Data Flow Architecture</div>
-            <div style={{ background: 'var(--surface2)', borderRadius: 10, padding: '20px', fontFamily: 'ui-monospace, monospace', fontSize: 12, color: 'var(--text-muted)', lineHeight: 2 }}>
+            <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-lg)', padding: '20px', fontFamily: 'ui-monospace, monospace', fontSize: 12, color: 'var(--text-muted)', lineHeight: 2 }}>
               <div>┌──────────────────── YOUR INSTITUTION'S NETWORK ──────────────────┐</div>
               <div>│                                                                   │</div>
               <div>│  Browser ──HTTPS──<EmojiIcon glyph="▶" /> LabOS Server ──<EmojiIcon glyph="▶" /> Database (your server)      │</div>
@@ -472,12 +472,12 @@ export default function PrivacyCenterPage() {
               <div>│                                                                   │</div>
               <div>│  ✗ No data ever crosses this boundary to the vendor               │</div>
               <div>└───────────────────────────────────────────────────────────────────┘</div>
-              <div style={{ marginTop: 8, color: '#ef4444' }}>  Vendor: ZERO access to your data at any time</div>
+              <div style={{ marginTop: 8, color: 'var(--bad-text)' }}>  Vendor: ZERO access to your data at any time</div>
             </div>
           </div>
 
           {/* What is stored */}
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', overflow: 'hidden' }}>
             <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border)', fontWeight: 700, fontSize: 14 }}><EmojiIcon glyph="📦" /> What LabOS Stores (On Your Servers)</div>
             {[
               { category: 'User Accounts', icon: '👤', color: '#6366f1', items: ['Name and email address', 'bcrypt password hash (not the password)', 'Role and department', 'Login timestamps', 'Session tokens (server memory only)'] },
@@ -500,8 +500,8 @@ export default function PrivacyCenterPage() {
           </div>
 
           {/* What is NOT collected */}
-          <div style={{ background: 'rgba(239,68,68,0.05)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 12, padding: '16px 20px' }}>
-            <div style={{ fontWeight: 700, fontSize: 14, color: '#f87171', marginBottom: 12 }}><EmojiIcon glyph="🚫" /> What LabOS NEVER Collects or Transmits</div>
+          <div style={{ background: 'rgba(239,68,68,0.05)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 'var(--r-xl)', padding: '16px 20px' }}>
+            <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--bad-text)', marginBottom: 12 }}><EmojiIcon glyph="🚫" /> What LabOS NEVER Collects or Transmits</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
               {[
                 'Usage analytics or page views', 'Feature adoption statistics', 'Error or crash reports',
@@ -509,15 +509,15 @@ export default function PrivacyCenterPage() {
                 'Search queries', 'Export contents', 'Any telemetry of any kind',
               ].map(item => (
                 <div key={item} style={{ display: 'flex', gap: 8, fontSize: 12, color: 'var(--text-muted)', alignItems: 'center' }}>
-                  <span style={{ color: '#f87171', flexShrink: 0 }}>✗</span> {item}
+                  <span style={{ color: 'var(--bad-text)', flexShrink: 0 }}>✗</span> {item}
                 </div>
               ))}
             </div>
           </div>
 
           {/* No DPA required */}
-          <div style={{ background: 'rgba(34,197,94,0.06)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 12, padding: '16px 20px' }}>
-            <div style={{ fontWeight: 700, fontSize: 14, color: '#22c55e', marginBottom: 8 }}><EmojiIcon glyph="✅" /> No Data Processing Agreement Required</div>
+          <div style={{ background: 'rgba(34,197,94,0.06)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 'var(--r-xl)', padding: '16px 20px' }}>
+            <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--ok-text)', marginBottom: 8 }}><EmojiIcon glyph="✅" /> No Data Processing Agreement Required</div>
             <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.7 }}>
               Under GDPR, a Data Processing Agreement (DPA) is required when a vendor processes personal data on your behalf.
               Because LabOS is on-premise and the vendor <strong style={{ color: 'var(--text)' }}>never accesses, stores, or processes your data</strong>,
@@ -527,7 +527,7 @@ export default function PrivacyCenterPage() {
           </div>
 
           {/* Institution responsibilities */}
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '16px 20px' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: '16px 20px' }}>
             <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 12 }}><EmojiIcon glyph="🏛️" /> Your Institution's Responsibilities</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {[
@@ -540,7 +540,7 @@ export default function PrivacyCenterPage() {
                 { item: 'Regulatory compliance', detail: 'HIPAA, FERPA, GDPR compliance as Data Controller is your responsibility' },
               ].map(r => (
                 <div key={r.item} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: '#f59e0b', fontSize: 14, flexShrink: 0, marginTop: 1 }}><EmojiIcon glyph="▶" /></span>
+                  <span style={{ color: 'var(--warn-text)', fontSize: 14, flexShrink: 0, marginTop: 1 }}><EmojiIcon glyph="▶" /></span>
                   <div>
                     <span style={{ fontWeight: 600, fontSize: 13 }}>{r.item}: </span>
                     <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{r.detail}</span>
@@ -563,8 +563,8 @@ export default function PrivacyCenterPage() {
           </div>
 
           {/* Important disclaimer */}
-          <div style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 12, padding: '14px 18px' }}>
-            <div style={{ fontWeight: 700, fontSize: 13, color: '#fbbf24', marginBottom: 6 }}><EmojiIcon glyph="⚠️" /> Important Distinction</div>
+          <div style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 'var(--r-xl)', padding: '14px 18px' }}>
+            <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--warn-text)', marginBottom: 6 }}><EmojiIcon glyph="⚠️" /> Important Distinction</div>
             <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.7 }}>
               The terms "GLP-compliant software" or "HIPAA-certified" would mean the vendor has been audited and certified. <strong style={{ color: 'var(--text)' }}>LabOS does not hold these certifications.</strong>
               Instead, LabOS is <strong style={{ color: 'var(--text)' }}>designed to support</strong> these workflows — the features you need are present.
@@ -602,7 +602,7 @@ export default function PrivacyCenterPage() {
               yourJob: 'Your institution is the Data Controller. No DPA required with vendor (we never process your data). You are responsible for establishing legal basis for processing and responding to data subject requests.',
             },
           ].map(s => (
-            <div key={s.standard} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+            <div key={s.standard} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', overflow: 'hidden' }}>
               <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                 <span style={{ fontSize: 24, flexShrink: 0 }}><EmojiIcon glyph={s.icon} /></span>
                 <div>
@@ -646,7 +646,7 @@ export default function PrivacyCenterPage() {
               {consents.map(c => (
                 <div key={c.id} style={{
                   background: 'var(--surface)', border: '1px solid var(--border)',
-                  borderRadius: 12, padding: '16px 20px',
+                  borderRadius: 'var(--r-xl)', padding: '16px 20px',
                   display: 'flex', alignItems: 'flex-start', gap: 16,
                   opacity: loading ? 0.7 : 1,
                 }}>
@@ -655,12 +655,12 @@ export default function PrivacyCenterPage() {
                       <span style={{ fontWeight: 600, fontSize: 14 }}>{c.label}</span>
                       {c.required && (
                         <span style={{
-                          fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 4,
-                          background: 'rgba(99,102,241,0.15)', color: '#818cf8',
+                          fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 'var(--r-xs)',
+                          background: 'color-mix(in srgb, var(--accent) 15%, transparent)', color: 'var(--accent)',
                         }}>REQUIRED</span>
                       )}
                       <span style={{
-                        fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 4,
+                        fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 'var(--r-xs)',
                         background: `${STATUS_COLORS[c.status]}20`,
                         color: STATUS_COLORS[c.status],
                       }}>{c.status.toUpperCase()}</span>
@@ -678,10 +678,10 @@ export default function PrivacyCenterPage() {
                     disabled={c.required || loading}
                     onClick={() => toggleConsent(c)}
                     style={{
-                      padding: '8px 18px', borderRadius: 8, border: 'none', cursor: c.required ? 'not-allowed' : 'pointer',
+                      padding: '8px 18px', borderRadius: 'var(--r-md)', border: 'none', cursor: c.required ? 'not-allowed' : 'pointer',
                       background: c.status === 'granted'
                         ? 'rgba(239,68,68,0.15)' : 'rgba(34,197,94,0.15)',
-                      color: c.status === 'granted' ? '#f87171' : '#4ade80',
+                      color: c.status === 'granted' ? 'var(--bad-text)' : 'var(--ok-text)',
                       fontWeight: 700, fontSize: 12, flexShrink: 0,
                       opacity: c.required ? 0.5 : 1,
                     }}
@@ -704,7 +704,7 @@ export default function PrivacyCenterPage() {
           </p>
 
           {/* Data Export */}
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 20, marginBottom: 16 }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: 20, marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
               <div>
                 <h3 style={{ margin: '0 0 6px', fontSize: 15 }}><EmojiIcon glyph="📦" /> Right to Data Portability (Art. 20)</h3>
@@ -716,8 +716,8 @@ export default function PrivacyCenterPage() {
                 onClick={exportData}
                 disabled={exportLoading}
                 style={{
-                  padding: '10px 20px', borderRadius: 8, border: 'none', cursor: 'pointer',
-                  background: '#6366f1', color: '#fff', fontWeight: 700, fontSize: 13,
+                  padding: '10px 20px', borderRadius: 'var(--r-md)', border: 'none', cursor: 'pointer',
+                  background: 'var(--accent-fill)', color: '#fff', fontWeight: 700, fontSize: 13,
                   opacity: exportLoading ? 0.7 : 1, flexShrink: 0,
                 }}
               >
@@ -727,7 +727,7 @@ export default function PrivacyCenterPage() {
           </div>
 
           {/* Erasure Request */}
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 20, marginBottom: 16 }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: 20, marginBottom: 16 }}>
             <h3 style={{ margin: '0 0 6px', fontSize: 15 }}><EmojiIcon glyph="🗑" /> Right to Erasure (Art. 17)</h3>
             <p style={{ margin: '0 0 12px', color: 'var(--text-muted)', fontSize: 13 }}>
               Request deletion of your personal data. Note: data required for legal, regulatory, or
@@ -740,7 +740,7 @@ export default function PrivacyCenterPage() {
                 {erasureRequests.map(r => (
                   <div key={r.id} style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                    padding: '8px 12px', background: 'var(--surface2)', borderRadius: 8, marginBottom: 6,
+                    padding: '8px 12px', background: 'var(--surface2)', borderRadius: 'var(--r-md)', marginBottom: 6,
                   }}>
                     <div>
                       <span style={{ fontSize: 13, color: STATUS_COLORS[r.status] || 'var(--text)', fontWeight: 600 }}>
@@ -751,7 +751,7 @@ export default function PrivacyCenterPage() {
                       </span>
                     </div>
                     {r.rejection_reason && (
-                      <span style={{ fontSize: 11, color: '#f87171' }}>Reason: {r.rejection_reason}</span>
+                      <span style={{ fontSize: 11, color: 'var(--bad-text)' }}>Reason: {r.rejection_reason}</span>
                     )}
                   </div>
                 ))}
@@ -765,7 +765,7 @@ export default function PrivacyCenterPage() {
                   onChange={e => setErasureReason(e.target.value)}
                   placeholder="Reason for erasure request (optional)"
                   style={{
-                    flex: 1, minWidth: 200, padding: '8px 12px', borderRadius: 8,
+                    flex: 1, minWidth: 200, padding: '8px 12px', borderRadius: 'var(--r-md)',
                     border: '1px solid var(--border)', background: 'var(--surface2)',
                     color: 'var(--text)', fontSize: 13,
                   }}
@@ -774,8 +774,8 @@ export default function PrivacyCenterPage() {
                   onClick={submitErasure}
                   disabled={erasureLoading}
                   style={{
-                    padding: '8px 16px', borderRadius: 8, border: '1px solid #ef4444',
-                    background: 'rgba(239,68,68,0.1)', color: '#f87171',
+                    padding: '8px 16px', borderRadius: 'var(--r-md)', border: '1px solid #ef4444',
+                    background: 'rgba(239,68,68,0.1)', color: 'var(--bad-text)',
                     fontWeight: 700, fontSize: 12, cursor: 'pointer',
                     opacity: erasureLoading ? 0.7 : 1,
                   }}
@@ -785,8 +785,8 @@ export default function PrivacyCenterPage() {
               </div>
             ) : (
               <div style={{
-                padding: '10px 14px', borderRadius: 8, background: 'rgba(245,158,11,0.1)',
-                border: '1px solid rgba(245,158,11,0.3)', color: '#fbbf24', fontSize: 13,
+                padding: '10px 14px', borderRadius: 'var(--r-md)', background: 'rgba(245,158,11,0.1)',
+                border: '1px solid rgba(245,158,11,0.3)', color: 'var(--warn-text)', fontSize: 13,
               }}>
                 An erasure request is pending review. You will be notified when it is processed.
               </div>
@@ -803,7 +803,7 @@ export default function PrivacyCenterPage() {
           ].map(item => (
             <div key={item.title} style={{
               background: 'var(--surface)', border: '1px solid var(--border)',
-              borderRadius: 10, padding: '14px 18px', marginBottom: 10,
+              borderRadius: 'var(--r-lg)', padding: '14px 18px', marginBottom: 10,
               display: 'flex', gap: 12, alignItems: 'flex-start',
             }}>
               <span style={{ fontSize: 20, flexShrink: 0 }}><EmojiIcon glyph={item.icon} /></span>
@@ -833,7 +833,7 @@ export default function PrivacyCenterPage() {
                 value={pwCurrent}
                 onChange={e => setPwCurrent(e.target.value)}
                 style={{
-                  width: '100%', padding: '10px 12px', borderRadius: 8,
+                  width: '100%', padding: '10px 12px', borderRadius: 'var(--r-md)',
                   border: '1px solid var(--border)', background: 'var(--surface2)',
                   color: 'var(--text)', fontSize: 14, boxSizing: 'border-box',
                 }}
@@ -848,7 +848,7 @@ export default function PrivacyCenterPage() {
                 value={pwNew}
                 onChange={e => setPwNew(e.target.value)}
                 style={{
-                  width: '100%', padding: '10px 12px', borderRadius: 8,
+                  width: '100%', padding: '10px 12px', borderRadius: 'var(--r-md)',
                   border: '1px solid var(--border)', background: 'var(--surface2)',
                   color: 'var(--text)', fontSize: 14, boxSizing: 'border-box',
                 }}
@@ -864,22 +864,22 @@ export default function PrivacyCenterPage() {
                 value={pwConfirm}
                 onChange={e => setPwConfirm(e.target.value)}
                 style={{
-                  width: '100%', padding: '10px 12px', borderRadius: 8,
+                  width: '100%', padding: '10px 12px', borderRadius: 'var(--r-md)',
                   border: `1px solid ${pwConfirm && pwNew !== pwConfirm ? '#ef4444' : 'var(--border)'}`,
                   background: 'var(--surface2)', color: 'var(--text)',
                   fontSize: 14, boxSizing: 'border-box',
                 }}
               />
               {pwConfirm && pwNew !== pwConfirm && (
-                <div style={{ fontSize: 11, color: '#f87171', marginTop: 4 }}>Passwords do not match</div>
+                <div style={{ fontSize: 11, color: 'var(--bad-text)', marginTop: 4 }}>Passwords do not match</div>
               )}
             </div>
             <button
               onClick={changePassword}
               disabled={pwLoading || !pwCurrent || !pwNew || pwNew !== pwConfirm}
               style={{
-                padding: '11px', borderRadius: 8, border: 'none', cursor: 'pointer',
-                background: '#6366f1', color: '#fff', fontWeight: 700, fontSize: 14,
+                padding: '11px', borderRadius: 'var(--r-md)', border: 'none', cursor: 'pointer',
+                background: 'var(--accent-fill)', color: '#fff', fontWeight: 700, fontSize: 14,
                 opacity: (pwLoading || !pwCurrent || !pwNew || pwNew !== pwConfirm) ? 0.5 : 1,
               }}
             >
@@ -888,8 +888,8 @@ export default function PrivacyCenterPage() {
           </div>
 
           <div style={{
-            marginTop: 24, padding: 16, borderRadius: 10,
-            background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)',
+            marginTop: 24, padding: 16, borderRadius: 'var(--r-lg)',
+            background: 'color-mix(in srgb, var(--accent) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--accent) 20%, transparent)',
           }}>
             <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}><EmojiIcon glyph="🔒" /> Account Security Info</div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.8 }}>
@@ -918,15 +918,15 @@ export default function PrivacyCenterPage() {
           {policy && (
             <>
               <div style={{
-                background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)',
-                borderRadius: 10, padding: '14px 18px', marginBottom: 16,
+                background: 'color-mix(in srgb, var(--accent) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--accent) 20%, transparent)',
+                borderRadius: 'var(--r-lg)', padding: '14px 18px', marginBottom: 16,
               }}>
                 <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4 }}>Summary</div>
                 <div style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6 }}>{policy.summary}</div>
               </div>
               <div style={{
                 background: 'var(--surface)', border: '1px solid var(--border)',
-                borderRadius: 12, overflow: 'hidden',
+                borderRadius: 'var(--r-xl)', overflow: 'hidden',
               }}>
                 <div style={{
                   maxHeight: showFullPolicy ? 'none' : 320,
@@ -1000,7 +1000,7 @@ function AdminPrivacyPanel() {
         {(['erasure', 'retention'] as const).map(v => (
           <button key={v} onClick={() => setAdminView(v)} style={{
             padding: '7px 14px', borderRadius: 7, border: 'none', cursor: 'pointer',
-            background: adminView === v ? 'var(--accent)' : 'var(--surface2)',
+            background: adminView === v ? 'var(--accent-fill)' : 'var(--surface2)',
             color: adminView === v ? '#fff' : 'var(--text-muted)',
             fontWeight: adminView === v ? 700 : 500, fontSize: 13,
           }}>{v === 'erasure' ? <><EmojiIcon glyph="🗑" />{" Erasure Requests"}</> : <><EmojiIcon glyph="📊" />{" Retention Report"}</>}</button>
@@ -1015,7 +1015,7 @@ function AdminPrivacyPanel() {
             erasureRequests.map(r => (
               <div key={r.id} style={{
                 background: 'var(--surface)', border: '1px solid var(--border)',
-                borderRadius: 10, padding: '14px 18px', marginBottom: 10,
+                borderRadius: 'var(--r-lg)', padding: '14px 18px', marginBottom: 10,
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10 }}>
                   <div>
@@ -1025,26 +1025,26 @@ function AdminPrivacyPanel() {
                     </div>
                   </div>
                   <span style={{
-                    fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 6,
-                    background: `${STATUS_COLORS[r.status] || '#6366f1'}20`,
+                    fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 'var(--r-sm)',
+                    background: `${STATUS_COLORS[r.status] || 'var(--accent-fill)'}20`,
                     color: STATUS_COLORS[r.status] || '#6366f1',
                   }}>{r.status.toUpperCase()}</span>
                 </div>
                 {['pending', 'in_review'].includes(r.status) && (
                   <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
                     <button onClick={() => reviewErasure(r.id, 'completed')} style={{
-                      padding: '6px 14px', borderRadius: 6, border: 'none', cursor: 'pointer',
-                      background: 'rgba(239,68,68,0.15)', color: '#f87171', fontWeight: 700, fontSize: 12,
+                      padding: '6px 14px', borderRadius: 'var(--r-sm)', border: 'none', cursor: 'pointer',
+                      background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', fontWeight: 700, fontSize: 12,
                     }}>✓ Approve & Anonymise</button>
                     <button onClick={() => {
                       const reason = prompt('Rejection reason:');
                       if (reason !== null) reviewErasure(r.id, 'rejected', reason);
                     }} style={{
-                      padding: '6px 14px', borderRadius: 6, border: '1px solid var(--border)',
+                      padding: '6px 14px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)',
                       cursor: 'pointer', background: 'none', color: 'var(--text-muted)', fontSize: 12,
                     }}>✗ Reject</button>
                     <button onClick={() => reviewErasure(r.id, 'in_review')} style={{
-                      padding: '6px 14px', borderRadius: 6, border: '1px solid var(--border)',
+                      padding: '6px 14px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)',
                       cursor: 'pointer', background: 'none', color: 'var(--text-muted)', fontSize: 12,
                     }}>Mark In Review</button>
                   </div>
@@ -1066,14 +1066,14 @@ function AdminPrivacyPanel() {
             ].map(m => (
               <div key={m.label} style={{
                 background: 'var(--surface)', border: '1px solid var(--border)',
-                borderRadius: 10, padding: '16px', textAlign: 'center',
+                borderRadius: 'var(--r-lg)', padding: '16px', textAlign: 'center',
               }}>
                 <div style={{ fontSize: 28, fontWeight: 700, color: m.color }}>{m.value}</div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{m.label}</div>
               </div>
             ))}
           </div>
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 18 }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 18 }}>
             <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 12 }}>Retention Policy</div>
             {Object.entries(retention.retention_policy).map(([k, v]) => (
               <div key={k} style={{
@@ -1088,12 +1088,12 @@ function AdminPrivacyPanel() {
           </div>
           {Object.values(retention.action_required).some((v: any) => v > 0) && (
             <div style={{
-              marginTop: 12, padding: '12px 16px', borderRadius: 10,
+              marginTop: 12, padding: '12px 16px', borderRadius: 'var(--r-lg)',
               background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)',
             }}>
-              <div style={{ fontWeight: 600, fontSize: 13, color: '#fbbf24', marginBottom: 8 }}><EmojiIcon glyph="⚠" /> Actions Required</div>
+              <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--warn-text)', marginBottom: 8 }}><EmojiIcon glyph="⚠" /> Actions Required</div>
               {Object.entries(retention.action_required).filter(([,v]) => (v as number) > 0).map(([k, v]) => (
-                <div key={k} style={{ fontSize: 12, color: '#fbbf24', marginBottom: 3 }}>
+                <div key={k} style={{ fontSize: 12, color: 'var(--warn-text)', marginBottom: 3 }}>
                   • {(v as number)} {k.replace(/_/g, ' ')}
                 </div>
               ))}

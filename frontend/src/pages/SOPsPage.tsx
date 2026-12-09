@@ -176,7 +176,7 @@ export default function SOPsPage() {
       <span style={{
         display: 'inline-block',
         padding: '3px 10px',
-        borderRadius: 12,
+        borderRadius: 'var(--r-xl)',
         fontSize: 12,
         fontWeight: 600,
         textTransform: 'capitalize',
@@ -208,7 +208,7 @@ export default function SOPsPage() {
           <LabBanner art="lab" title="SOPs Library" subtitle="Standard Operating Procedures" style={{ flex: 1, minWidth: 0 }} />
         </div>
         <button
-          style={{ padding: '7px 16px', borderRadius: 8, background: 'var(--accent)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
+          style={{ padding: '7px 16px', borderRadius: 'var(--r-md)', background: 'var(--accent-fill)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
           onClick={openCreate}
         >
           + New SOP
@@ -221,7 +221,7 @@ export default function SOPsPage() {
             <div key={s.label} style={{
               background: 'var(--surface)',
               border: '1px solid var(--border)',
-              borderRadius: 10,
+              borderRadius: 'var(--r-lg)',
               padding: '16px 20px',
             }}>
               <div style={{ fontSize: 28, fontWeight: 700, color: s.color }}>{s.value}</div>
@@ -237,7 +237,7 @@ export default function SOPsPage() {
               minWidth: 200,
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,
@@ -252,7 +252,7 @@ export default function SOPsPage() {
             style={{
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,
@@ -270,7 +270,7 @@ export default function SOPsPage() {
             style={{
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,
@@ -364,7 +364,7 @@ export default function SOPsPage() {
             <div style={{ display: 'flex', gap: 16, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
               <div><strong>Code:</strong> {viewingSOP.code}</div>
               <div><strong>Version:</strong> v{viewingSOP.version}</div>
-              <div><strong>Status:</strong> <span style={{ ...STATUS_COLORS[viewingSOP.status], padding: '2px 8px', borderRadius: 8 }}>{viewingSOP.status}</span></div>
+              <div><strong>Status:</strong> <span style={{ ...STATUS_COLORS[viewingSOP.status], padding: '2px 8px', borderRadius: 'var(--r-md)' }}>{viewingSOP.status}</span></div>
               <div><strong>Author:</strong> {viewingSOP.author_name || '—'}</div>
               {viewingSOP.status === 'review' && (
                 <button
@@ -380,7 +380,7 @@ export default function SOPsPage() {
                 {viewingSOP.description}
               </div>
             )}
-            <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 8, whiteSpace: 'pre-wrap' }}>
+            <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-md)', whiteSpace: 'pre-wrap' }}>
               {viewingSOP.content || 'No content available.'}
             </div>
             <div style={{ marginTop: 16, fontSize: 12, color: 'var(--text-muted)' }}>

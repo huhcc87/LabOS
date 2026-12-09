@@ -18,7 +18,7 @@ const TAG_COLORS: Record<string, string> = {
 
 function StarRating({ rating }: { rating: number }) {
   return (
-    <span style={{ color: '#f59e0b', fontSize: 13, letterSpacing: 1 }}>
+    <span style={{ color: 'var(--warn-text)', fontSize: 13, letterSpacing: 1 }}>
       {'★'.repeat(Math.round(rating))}{'☆'.repeat(5 - Math.round(rating))}
     </span>
   );
@@ -33,7 +33,7 @@ function SupplierCard({ s }: { s: SupplierEntry }) {
       style={{
         background: 'var(--surface)',
         border: '1px solid var(--border)',
-        borderRadius: 12,
+        borderRadius: 'var(--r-xl)',
         padding: '16px 18px',
         cursor: 'pointer',
         transition: 'border-color 0.15s, box-shadow 0.15s',
@@ -57,9 +57,9 @@ function SupplierCard({ s }: { s: SupplierEntry }) {
           {s.tag && (
             <span style={{
               fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 20,
-              background: `${TAG_COLORS[s.tag] || '#6366f1'}20`,
+              background: `${TAG_COLORS[s.tag] || 'var(--accent-fill)'}20`,
               color: TAG_COLORS[s.tag] || '#6366f1',
-              border: `1px solid ${TAG_COLORS[s.tag] || '#6366f1'}50`,
+              border: `1px solid ${TAG_COLORS[s.tag] || 'var(--accent-fill)'}50`,
             }}>{s.tag}</span>
           )}
           {s.rating != null && <StarRating rating={s.rating} />}
@@ -69,7 +69,7 @@ function SupplierCard({ s }: { s: SupplierEntry }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginBottom: 10 }}>
         {s.specialty.slice(0, expanded ? undefined : 3).map((sp, i) => (
           <span key={sp + i} style={{
-            fontSize: 11, padding: '2px 8px', borderRadius: 12,
+            fontSize: 11, padding: '2px 8px', borderRadius: 'var(--r-xl)',
             background: 'var(--surface2)', color: 'var(--text-muted)',
             border: '1px solid var(--border)',
           }}>{sp}</span>
@@ -100,7 +100,7 @@ function SupplierCard({ s }: { s: SupplierEntry }) {
                 {extra.types.map((t) => (
                   <a key={t.type} href={t.url} target="_blank" rel="noopener noreferrer"
                     title={t.direct ? 'Official product page' : 'Vendor catalog: search by product type'}
-                    style={{ fontSize: 12, padding: '3px 9px', borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', textDecoration: 'none' }}>
+                    style={{ fontSize: 12, padding: '3px 9px', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', textDecoration: 'none' }}>
                     {t.type}{t.offering === 'Limited' ? ' (limited)' : ''}{t.direct ? ' ↗' : ''}
                   </a>
                 ))}
@@ -197,9 +197,9 @@ export default function SupplierDirectoryPage({ embedded = false }: { embedded?:
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               style={{
-                width: '100%', textAlign: 'left', background: selectedCategory === cat ? 'var(--accent)' : 'none',
+                width: '100%', textAlign: 'left', background: selectedCategory === cat ? 'var(--accent-fill)' : 'none',
                 border: 'none', color: selectedCategory === cat ? '#fff' : 'var(--text)',
-                padding: '8px 10px', borderRadius: 8, cursor: 'pointer', fontSize: 13,
+                padding: '8px 10px', borderRadius: 'var(--r-md)', cursor: 'pointer', fontSize: 13,
                 fontWeight: selectedCategory === cat ? 700 : 400,
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 marginBottom: 2, transition: 'background 0.15s',
@@ -208,7 +208,7 @@ export default function SupplierDirectoryPage({ embedded = false }: { embedded?:
               <span>{cat}</span>
               <span style={{
                 fontSize: 11, background: selectedCategory === cat ? 'rgba(255,255,255,0.25)' : 'var(--surface2)',
-                borderRadius: 10, padding: '1px 7px', color: selectedCategory === cat ? '#fff' : 'var(--text-muted)',
+                borderRadius: 'var(--r-lg)', padding: '1px 7px', color: selectedCategory === cat ? '#fff' : 'var(--text-muted)',
               }}>
                 {categoryCounts[cat] || 0}
               </span>

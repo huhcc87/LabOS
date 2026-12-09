@@ -42,7 +42,7 @@ const ROLE_OPTIONS = [
 ];
 
 const INP: React.CSSProperties = {
-  padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)',
+  padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)',
   background: 'var(--surface)', color: 'var(--text)', fontSize: 13,
 };
 
@@ -153,7 +153,7 @@ export default function LabMembersPage() {
         </div>
         {canManage && selectedLabId && (
           <button onClick={() => setShowInviteModal(true)}
-            style={{ padding: '10px 18px', borderRadius: 8, fontSize: 14, fontWeight: 700, border: 'none', background: 'var(--accent)', color: '#fff', cursor: 'pointer' }}>
+            style={{ padding: '10px 18px', borderRadius: 'var(--r-md)', fontSize: 14, fontWeight: 700, border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer' }}>
             + Invite member
           </button>
         )}
@@ -180,11 +180,11 @@ export default function LabMembersPage() {
                     </div>
                   </div>
                   <button onClick={() => handleApprove(p.id)}
-                    style={{ padding: '6px 14px', borderRadius: 6, fontSize: 12, border: 'none', background: '#22c55e', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>
+                    style={{ padding: '6px 14px', borderRadius: 'var(--r-sm)', fontSize: 12, border: 'none', background: '#22c55e', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>
                     ✓ Approve
                   </button>
                   <button onClick={() => handleRevoke(p.id)}
-                    style={{ padding: '6px 14px', borderRadius: 6, fontSize: 12, border: '1px solid #ef4444', background: 'transparent', color: '#ef4444', cursor: 'pointer' }}>
+                    style={{ padding: '6px 14px', borderRadius: 'var(--r-sm)', fontSize: 12, border: '1px solid #ef4444', background: 'transparent', color: 'var(--bad-text)', cursor: 'pointer' }}>
                     Reject
                   </button>
                 </div>
@@ -196,7 +196,7 @@ export default function LabMembersPage() {
 
       {/* My invitations banner */}
       {myMemberships.filter(m => m.status === 'invited').length > 0 && (
-        <div className="card" style={{ marginBottom: 20, padding: 16, background: 'rgba(99,102,241,0.08)', borderColor: 'rgba(99,102,241,0.35)' }}>
+        <div className="card" style={{ marginBottom: 20, padding: 16, background: 'color-mix(in srgb, var(--accent) 8%, transparent)', borderColor: 'color-mix(in srgb, var(--accent) 35%, transparent)' }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <span style={{ fontSize: 22 }}><EmojiIcon glyph="📨" /></span>
             <div style={{ flex: 1 }}>
@@ -207,7 +207,7 @@ export default function LabMembersPage() {
                     <strong>{inv.lab_name}</strong> · invited as <em>{inv.lab_role}</em>
                   </div>
                   <button onClick={() => handleAcceptInvite(inv.id)}
-                    style={{ padding: '6px 14px', borderRadius: 6, fontSize: 12, border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>
+                    style={{ padding: '6px 14px', borderRadius: 'var(--r-sm)', fontSize: 12, border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>
                     Accept
                   </button>
                 </div>
@@ -228,11 +228,11 @@ export default function LabMembersPage() {
         {selectedLab && (
           <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--text-muted)' }}>
             {canManage ? (
-              <span style={{ padding: '4px 12px', borderRadius: 12, background: 'rgba(34,197,94,0.15)', color: '#22c55e', fontWeight: 700 }}>
+              <span style={{ padding: '4px 12px', borderRadius: 'var(--r-xl)', background: 'rgba(34,197,94,0.15)', color: 'var(--ok-text)', fontWeight: 700 }}>
                 {isPI ? <><EmojiIcon glyph="🔑" />{" You are the PI of this lab"}</> : <><EmojiIcon glyph="🛡" />{" You manage this lab (admin)"}</>}
               </span>
             ) : (
-              <span style={{ padding: '4px 12px', borderRadius: 12, background: 'var(--surface2)', color: 'var(--text-muted)' }}>
+              <span style={{ padding: '4px 12px', borderRadius: 'var(--r-xl)', background: 'var(--surface2)', color: 'var(--text-muted)' }}>
                 View-only — request access via the lab's PI
               </span>
             )}
@@ -284,7 +284,7 @@ export default function LabMembersPage() {
                       )}
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                      <span style={{ padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 700, background: sm.bg, color: sm.color }}>
+                      <span style={{ padding: '3px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 700, background: sm.bg, color: sm.color }}>
                         {sm.label}
                       </span>
                     </td>
@@ -296,13 +296,13 @@ export default function LabMembersPage() {
                         <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                           {m.status === 'pending' && (
                             <button onClick={() => handleApprove(m.id)}
-                              style={{ padding: '5px 12px', borderRadius: 6, fontSize: 11, border: 'none', background: '#22c55e', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>
+                              style={{ padding: '5px 12px', borderRadius: 'var(--r-sm)', fontSize: 11, border: 'none', background: '#22c55e', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>
                               ✓ Approve
                             </button>
                           )}
                           {(m.status === 'approved' || m.status === 'pending' || m.status === 'invited') && (
                             <button onClick={() => handleRevoke(m.id)}
-                              style={{ padding: '5px 12px', borderRadius: 6, fontSize: 11, border: '1px solid #ef4444', background: 'transparent', color: '#ef4444', cursor: 'pointer' }}>
+                              style={{ padding: '5px 12px', borderRadius: 'var(--r-sm)', fontSize: 11, border: '1px solid #ef4444', background: 'transparent', color: 'var(--bad-text)', cursor: 'pointer' }}>
                               Revoke
                             </button>
                           )}
@@ -318,7 +318,7 @@ export default function LabMembersPage() {
       )}
 
       {/* Info card */}
-      <div style={{ marginTop: 20, padding: 14, background: 'rgba(99,102,241,0.05)', borderRadius: 10, fontSize: 12, lineHeight: 1.6, color: 'var(--text-muted)' }}>
+      <div style={{ marginTop: 20, padding: 14, background: 'color-mix(in srgb, var(--accent) 5%, transparent)', borderRadius: 'var(--r-lg)', fontSize: 12, lineHeight: 1.6, color: 'var(--text-muted)' }}>
         <strong><EmojiIcon glyph="🔐" /> How lab access works:</strong><br/>
         <strong>PI</strong> (you, if listed as <code>pi_user_id</code> on the lab) can invite, approve, and revoke members.<br/>
         <strong>Admin / Superadmin</strong> can manage any lab regardless of PI status.<br/>
@@ -351,11 +351,11 @@ export default function LabMembersPage() {
               onChange={e => setInviteForm(s => ({ ...s, notes: e.target.value }))} placeholder="e.g. Joining for Aim 2 sequencing work" />
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
               <button onClick={() => setShowInviteModal(false)}
-                style={{ padding: '8px 16px', borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer' }}>
+                style={{ padding: '8px 16px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer' }}>
                 Cancel
               </button>
               <button onClick={handleInvite} disabled={!inviteForm.email}
-                style={{ padding: '8px 18px', borderRadius: 6, border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>
+                style={{ padding: '8px 18px', borderRadius: 'var(--r-sm)', border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>
                 Send invite
               </button>
             </div>

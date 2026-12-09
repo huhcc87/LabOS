@@ -34,7 +34,7 @@ function TwoFactorGuide({ open = false }: { open?: boolean }) {
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 8 }}>
         {APPS.map((a) => (
-          <div key={a.name} style={{ padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface2)' }}>
+          <div key={a.name} style={{ padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'var(--surface2)' }}>
             <div style={{ fontWeight: 600 }}>{a.name} <span style={{ fontWeight: 400, color: 'var(--text-muted)', fontSize: 12 }}>· {a.from}</span></div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               {a.links.map(([label, href]) => (
@@ -115,26 +115,26 @@ export function TwoFactorSetup() {
   }
 
   const cardStyle: React.CSSProperties = {
-    padding: 24, borderRadius: 12,
+    padding: 24, borderRadius: 'var(--r-xl)',
     border: '1px solid var(--border)',
     background: 'var(--surface)',
   };
 
   const btnPrimary: React.CSSProperties = {
-    padding: '10px 20px', borderRadius: 8, border: 'none',
-    background: 'var(--accent)', color: '#fff', cursor: 'pointer',
+    padding: '10px 20px', borderRadius: 'var(--r-md)', border: 'none',
+    background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer',
     fontWeight: 600, fontSize: 14, opacity: loading ? 0.7 : 1,
   };
 
   const btnSecondary: React.CSSProperties = {
-    padding: '10px 20px', borderRadius: 8,
+    padding: '10px 20px', borderRadius: 'var(--r-md)',
     border: '1px solid var(--border)', background: 'transparent',
     color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 500, fontSize: 13,
   };
 
   const inputStyle: React.CSSProperties = {
     width: '100%', maxWidth: 300, padding: '10px 12px',
-    border: '1px solid var(--border)', borderRadius: 8,
+    border: '1px solid var(--border)', borderRadius: 'var(--r-md)',
     background: 'var(--surface2)', color: 'var(--text)', fontSize: 14,
   };
 
@@ -156,14 +156,14 @@ export function TwoFactorSetup() {
           display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px',
           borderRadius: 20, fontSize: 12, fontWeight: 600, marginBottom: 16,
           background: isEnabled ? 'rgba(34,197,94,0.15)' : 'rgba(245,158,11,0.15)',
-          color: isEnabled ? '#22c55e' : '#f59e0b',
+          color: isEnabled ? 'var(--ok-text)' : 'var(--warn-text)',
           border: `1px solid ${isEnabled ? 'rgba(34,197,94,0.3)' : 'rgba(245,158,11,0.3)'}`,
         }}>
           {isEnabled ? 'Enabled' : 'Not enabled'}
         </div>
         <div>
           {isEnabled ? (
-            <button style={{ ...btnSecondary, color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)' }} onClick={() => setStep('disable')}>
+            <button style={{ ...btnSecondary, color: 'var(--bad-text)', borderColor: 'rgba(239,68,68,0.3)' }} onClick={() => setStep('disable')}>
               Disable 2FA
             </button>
           ) : (
@@ -192,7 +192,7 @@ export function TwoFactorSetup() {
 
         <div style={{
           display: 'flex', flexDirection: 'column', alignItems: 'center',
-          padding: 20, background: '#fff', borderRadius: 12, marginBottom: 20,
+          padding: 20, background: 'var(--surface)', borderRadius: 'var(--r-xl)', marginBottom: 20,
           width: 'fit-content',
         }}>
           {qrDataUrl && <img src={qrDataUrl} alt="TOTP QR Code" style={{ width: 200, height: 200 }} />}
@@ -203,7 +203,7 @@ export function TwoFactorSetup() {
             Or enter this secret key manually:
           </p>
           <code style={{
-            display: 'inline-block', padding: '8px 14px', borderRadius: 8,
+            display: 'inline-block', padding: '8px 14px', borderRadius: 'var(--r-md)',
             background: 'var(--surface2)', fontSize: 13, fontFamily: 'monospace',
             letterSpacing: 2, wordBreak: 'break-all', userSelect: 'all',
           }}>

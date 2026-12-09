@@ -66,7 +66,7 @@ export function AIChatPanel({ onClose, onOpenManager }: { onClose: () => void; o
     <div style={{
       position: 'fixed', bottom: 90, right: 28, zIndex: 1500,
       width: 380, background: 'var(--surface)', border: '1px solid var(--border)',
-      borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.4)',
+      borderRadius: 'var(--r-2xl)', boxShadow: '0 20px 60px rgba(0,0,0,0.4)',
       display: 'flex', flexDirection: 'column', overflow: 'hidden',
       maxHeight: 580,
     }}>
@@ -76,13 +76,13 @@ export function AIChatPanel({ onClose, onOpenManager }: { onClose: () => void; o
         background: 'linear-gradient(135deg, #1a2a4a 0%, #1e3a5f 100%)',
         display: 'flex', alignItems: 'center', gap: 10,
       }}>
-        <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(99,102,241,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}><EmojiIcon glyph="🤖" /></div>
+        <div style={{ width: 36, height: 36, borderRadius: 'var(--r-lg)', background: 'color-mix(in srgb, var(--accent) 30%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}><EmojiIcon glyph="🤖" /></div>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 700, fontSize: 14, color: '#fff' }}>LabOS AI Assistant</div>
-          <div style={{ fontSize: 11, color: '#8fa3b8' }}>Real-time lab data access</div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Real-time lab data access</div>
         </div>
-        {onOpenManager && <button onClick={onOpenManager} title="Open the AI Lab Manager page" style={{ background: 'none', border: '1px solid #3b4a5e', borderRadius: 6, color: '#8fa3b8', fontSize: 12, cursor: 'pointer', padding: '4px 8px', marginRight: 8 }}>AI Lab Manager →</button>}
-        <button onClick={onClose} aria-label="Close" style={{ background: 'none', border: 'none', color: '#8fa3b8', fontSize: 20, cursor: 'pointer' }}>×</button>
+        {onOpenManager && <button onClick={onOpenManager} title="Open the AI Lab Manager page" style={{ background: 'none', border: '1px solid #3b4a5e', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer', padding: '4px 8px', marginRight: 8 }}>AI Lab Manager →</button>}
+        <button onClick={onClose} aria-label="Close" style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 20, cursor: 'pointer' }}>×</button>
       </div>
 
       {/* Messages */}
@@ -91,7 +91,7 @@ export function AIChatPanel({ onClose, onOpenManager }: { onClose: () => void; o
           <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: msg.role === 'user' ? 'flex-end' : 'flex-start', gap: 6 }}>
             <div style={{
               maxWidth: '88%', padding: '10px 14px', borderRadius: msg.role === 'user' ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
-              background: msg.role === 'user' ? 'var(--accent)' : 'var(--surface2)',
+              background: msg.role === 'user' ? 'var(--accent-fill)' : 'var(--surface2)',
               color: msg.role === 'user' ? '#fff' : 'var(--text)',
               fontSize: 13, lineHeight: 1.6,
             }}>
@@ -143,12 +143,12 @@ export function AIChatPanel({ onClose, onOpenManager }: { onClose: () => void; o
           placeholder="Ask about your lab..."
           style={{
             flex: 1, background: 'var(--surface2)', border: '1px solid var(--border)',
-            borderRadius: 10, padding: '9px 14px', fontSize: 13, color: 'var(--text)', outline: 'none',
+            borderRadius: 'var(--r-lg)', padding: '9px 14px', fontSize: 13, color: 'var(--text)', outline: 'none',
           }}
         />
         <button onClick={() => send()} disabled={!input.trim() || loading}
           style={{
-            width: 38, height: 38, borderRadius: 10, background: 'var(--accent)',
+            width: 38, height: 38, borderRadius: 'var(--r-lg)', background: 'var(--accent-fill)',
             border: 'none', color: '#fff', fontSize: 16, cursor: !input.trim() || loading ? 'not-allowed' : 'pointer',
             opacity: !input.trim() || loading ? 0.5 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>

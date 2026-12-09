@@ -217,45 +217,45 @@ export default function LabMeetingsPage() {
   // Loading state
   if (store.loading) {
     return (
-      <div style={{ padding: 0, minHeight: '100vh', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ padding: 0, minHeight: '100vh', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}><EmojiIcon glyph="📅" /></div>
-          <div style={{ color: '#64748b', fontSize: 15 }}>Loading meetings...</div>
+          <div style={{ color: 'var(--text-muted)', fontSize: 15 }}>Loading meetings...</div>
         </div>
       </div>
     )
   }
 
   return (
-    <div style={{ padding: 0, minHeight: '100vh', background: '#f8fafc' }}>
+    <div style={{ padding: 0, minHeight: '100vh', background: 'var(--surface2)' }}>
       {/* Header */}
-      <div style={{ background: '#fff', borderBottom: '1px solid #e2e8f0', padding: '20px 24px', marginBottom: 24 }}>
+      <div style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)', padding: '20px 24px', marginBottom: 24 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
           <div>
-            <h1 style={{ color: '#1e293b', fontSize: 22, fontWeight: 800, margin: 0 }}>Lab Meetings</h1>
-            <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>
+            <h1 style={{ color: 'var(--text)', fontSize: 22, fontWeight: 800, margin: 0 }}>Lab Meetings</h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '4px 0 0' }}>
               {store.upcoming.length} upcoming · {store.past.length} past · Role: <strong>{currentUserRole}</strong>
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             {/* Quick stat pills */}
             {openActions > 0 && (
-              <span onClick={() => store.setActiveTab('actions')} style={{ background: '#fef9c3', color: '#92400e', fontSize: 12, padding: '5px 10px', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}>
+              <span onClick={() => store.setActiveTab('actions')} style={{ background: 'var(--warn-bg)', color: 'var(--warn-text)', fontSize: 12, padding: '5px 10px', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontWeight: 600 }}>
                 ✓ {openActions} open action{openActions > 1 ? 's' : ''}
               </span>
             )}
             {overdueActions > 0 && (
-              <span style={{ background: '#fee2e2', color: '#dc2626', fontSize: 12, padding: '5px 10px', borderRadius: 6, fontWeight: 700 }}>
+              <span style={{ background: 'var(--bad-bg)', color: 'var(--bad-text)', fontSize: 12, padding: '5px 10px', borderRadius: 'var(--r-sm)', fontWeight: 700 }}>
                 <EmojiIcon glyph="⚠" /> {overdueActions} overdue
               </span>
             )}
             {isPiOrAdmin && pendingAgenda > 0 && (
-              <span style={{ background: '#eff6ff', color: '#1d4ed8', fontSize: 12, padding: '5px 10px', borderRadius: 6, fontWeight: 600 }}>
+              <span style={{ background: 'var(--info-bg)', color: 'var(--info-text)', fontSize: 12, padding: '5px 10px', borderRadius: 'var(--r-sm)', fontWeight: 600 }}>
                 <EmojiIcon glyph="📋" /> {pendingAgenda} agenda pending
               </span>
             )}
             {isPiOrAdmin && pendingReports > 0 && (
-              <span style={{ background: '#f5f3ff', color: '#7c3aed', fontSize: 12, padding: '5px 10px', borderRadius: 6, fontWeight: 600 }}>
+              <span style={{ background: 'var(--purple-bg)', color: 'var(--purple-text)', fontSize: 12, padding: '5px 10px', borderRadius: 'var(--r-sm)', fontWeight: 600 }}>
                 <EmojiIcon glyph="📊" /> {pendingReports} report{pendingReports > 1 ? 's' : ''} to review
               </span>
             )}
@@ -265,7 +265,7 @@ export default function LabMeetingsPage() {
               disabled={joiningCall}
               style={{
                 background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
-                border: 'none', borderRadius: 8, color: '#fff', padding: '9px 18px',
+                border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '9px 18px',
                 cursor: joiningCall ? 'wait' : 'pointer', fontSize: 13, fontWeight: 700,
                 display: 'flex', alignItems: 'center', gap: 6,
                 boxShadow: '0 2px 8px rgba(34,197,94,0.3)',
@@ -274,7 +274,7 @@ export default function LabMeetingsPage() {
               <EmojiIcon glyph="🎥" /> {joiningCall ? 'Starting...' : 'Start Video Call'}
             </button>
             {isPiOrAdmin && (
-              <button onClick={() => setShowCreate(true)} style={{ background: '#6366f1', border: 'none', borderRadius: 8, color: '#fff', padding: '9px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
+              <button onClick={() => setShowCreate(true)} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '9px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
                 + Schedule Meeting
               </button>
             )}
@@ -295,7 +295,7 @@ export default function LabMeetingsPage() {
         )}
 
         {/* Tab bar */}
-        <div style={{ display: 'flex', gap: 2, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 4, marginBottom: 20, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 2, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 4, marginBottom: 20, flexWrap: 'wrap' }}>
           {([
             { key: 'upcoming', label: 'Upcoming', icon: '📅', count: store.upcoming.length },
             { key: 'past', label: 'Past', icon: '📂', count: store.past.length },
@@ -307,13 +307,13 @@ export default function LabMeetingsPage() {
             { key: 'analytics', label: 'Analytics', icon: '📈', show: isManagerOrAbove },
           ] as any[]).filter(t => t.show !== false).map((t: any) => (
             <button key={t.key} onClick={() => store.setActiveTab(t.key)} style={{
-              flex: 1, minWidth: 80, background: tab === t.key ? 'var(--accent)' : 'transparent', border: 'none', borderRadius: 8,
+              flex: 1, minWidth: 80, background: tab === t.key ? 'var(--accent-fill)' : 'transparent', border: 'none', borderRadius: 'var(--r-md)',
               color: tab === t.key ? '#fff' : 'var(--text-muted)', padding: '9px 12px', cursor: 'pointer', fontSize: 12,
               fontWeight: tab === t.key ? 700 : 400, transition: 'all 0.15s', position: 'relative',
             }}>
               <EmojiIcon glyph={t.icon} /> {t.label}
               {t.count !== undefined && t.count > 0 && (
-                <span style={{ marginLeft: 5, background: tab === t.key ? 'rgba(255,255,255,0.3)' : (t.alert ? '#ef4444' : '#e2e8f0'), color: tab === t.key ? '#fff' : (t.alert ? '#fff' : '#64748b'), fontSize: 11, padding: '1px 6px', borderRadius: 10, fontWeight: 700 }}>
+                <span style={{ marginLeft: 5, background: tab === t.key ? 'rgba(255,255,255,0.3)' : (t.alert ? '#ef4444' : '#e2e8f0'), color: tab === t.key ? '#fff' : (t.alert ? '#fff' : '#64748b'), fontSize: 11, padding: '1px 6px', borderRadius: 'var(--r-lg)', fontWeight: 700 }}>
                   {t.count}
                 </span>
               )}
@@ -327,9 +327,9 @@ export default function LabMeetingsPage() {
             {/* Filters */}
             <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
               <input value={search} onChange={e => { setSearch(e.target.value); store.setFilters({ ...store.filters, search: e.target.value }) }}
-                placeholder="Search meetings..." style={{ flex: 1, minWidth: 200, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, color: '#1e293b', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
+                placeholder="Search meetings..." style={{ flex: 1, minWidth: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
               <select value={typeFilter} onChange={e => { setTypeFilter(e.target.value as any); store.setFilters({ ...store.filters, type: e.target.value as any }) }}
-                style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, color: '#475569', padding: '8px 12px', fontSize: 13 }}>
+                style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '8px 12px', fontSize: 13 }}>
                 <option value="">All types</option>
                 {MEETING_TYPES.map(t => <option key={t} value={t}>{getMeetingTypeLabel(t)}</option>)}
               </select>
@@ -343,7 +343,7 @@ export default function LabMeetingsPage() {
                 const active = typeFilter === t
                 return (
                   <button key={t} onClick={() => { setTypeFilter(active ? '' : t); store.setFilters({ ...store.filters, type: active ? '' : t }) }} style={{
-                    background: active ? getMeetingTypeColor(t) : '#fff', border: `1px solid ${getMeetingTypeColor(t)}44`,
+                    background: active ? getMeetingTypeColor(t) : 'var(--surface)', border: `1px solid ${getMeetingTypeColor(t)}44`,
                     borderRadius: 20, color: active ? '#fff' : getMeetingTypeColor(t), padding: '4px 12px', cursor: 'pointer', fontSize: 12,
                   }}>
                     <EmojiIcon glyph={getMeetingTypeIcon(t)} /> {getMeetingTypeLabel(t)} ({count})
@@ -353,10 +353,10 @@ export default function LabMeetingsPage() {
             </div>
 
             {store.filteredUpcoming.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '60px 20px', color: '#94a3b8', background: '#fff', borderRadius: 10, border: '1px solid #e2e8f0' }}>
+              <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--text-muted)', background: 'var(--surface)', borderRadius: 'var(--r-lg)', border: '1px solid var(--border)' }}>
                 <div style={{ fontSize: 40, marginBottom: 10 }}><EmojiIcon glyph="📅" /></div>
-                <div style={{ fontSize: 15, color: '#64748b' }}>No upcoming meetings</div>
-                {isPiOrAdmin && <button onClick={() => setShowCreate(true)} style={{ marginTop: 12, background: '#6366f1', border: 'none', borderRadius: 8, color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13 }}>Schedule First Meeting</button>}
+                <div style={{ fontSize: 15, color: 'var(--text-muted)' }}>No upcoming meetings</div>
+                {isPiOrAdmin && <button onClick={() => setShowCreate(true)} style={{ marginTop: 12, background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13 }}>Schedule First Meeting</button>}
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -381,10 +381,10 @@ export default function LabMeetingsPage() {
           <div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
               <input value={search} onChange={e => { setSearch(e.target.value); store.setFilters({ ...store.filters, search: e.target.value }) }}
-                placeholder="Search past meetings..." style={{ flex: 1, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, color: '#1e293b', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
+                placeholder="Search past meetings..." style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
             </div>
             {store.filteredPast.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '60px 20px', color: '#94a3b8', background: '#fff', borderRadius: 10 }}>No past meetings found</div>
+              <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--text-muted)', background: 'var(--surface)', borderRadius: 'var(--r-lg)' }}>No past meetings found</div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {store.filteredPast.map(m => (
@@ -428,7 +428,7 @@ export default function LabMeetingsPage() {
                 }}
               />
             ) : (
-              <div style={{ textAlign: 'center', padding: '60px 20px', color: '#94a3b8' }}>No upcoming meetings to submit reports for</div>
+              <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--text-muted)' }}>No upcoming meetings to submit reports for</div>
             )}
           </div>
         )}
@@ -442,8 +442,8 @@ export default function LabMeetingsPage() {
         {tab === 'templates' && (
           <div>
             <div style={{ marginBottom: 24 }}>
-              <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700, color: '#1e293b' }}>Meeting Templates</h2>
-              <p style={{ margin: 0, color: '#64748b', fontSize: 13 }}>Choose a template to quickly schedule common meeting types</p>
+              <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700, color: 'var(--text)' }}>Meeting Templates</h2>
+              <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13 }}>Choose a template to quickly schedule common meeting types</p>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
@@ -451,11 +451,11 @@ export default function LabMeetingsPage() {
                 <div
                   key={template.id}
                   style={{
-                    background: '#fff',
-                    borderRadius: 16,
+                    background: 'var(--surface)',
+                    borderRadius: 'var(--r-2xl)',
                     padding: '24px',
                     boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-                    border: '2px solid #e2e8f0',
+                    border: '2px solid var(--border)',
                     cursor: 'pointer',
                     transition: 'all 0.2s',
                   }}
@@ -470,7 +470,7 @@ export default function LabMeetingsPage() {
                     <span style={{
                       width: 48,
                       height: 48,
-                      borderRadius: 12,
+                      borderRadius: 'var(--r-xl)',
                       background: getMeetingTypeColor(template.type) + '20',
                       display: 'flex',
                       alignItems: 'center',
@@ -480,25 +480,25 @@ export default function LabMeetingsPage() {
                       <EmojiIcon glyph={template.icon} />
                     </span>
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: 16, color: '#1e293b' }}>{template.name}</div>
-                      <div style={{ fontSize: 12, color: '#64748b' }}>{template.duration} minutes</div>
+                      <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--text)' }}>{template.name}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{template.duration} minutes</div>
                     </div>
                   </div>
 
-                  <p style={{ margin: '0 0 16px', fontSize: 13, color: '#64748b' }}>{template.description}</p>
+                  <p style={{ margin: '0 0 16px', fontSize: 13, color: 'var(--text-muted)' }}>{template.description}</p>
 
                   <div style={{ marginBottom: 16 }}>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: '#64748b', marginBottom: 8 }}>Default Agenda:</div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>Default Agenda:</div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                       {template.defaultAgenda.slice(0, 4).map((item, i) => (
                         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
                           <span style={{ width: 6, height: 6, borderRadius: '50%', background: getMeetingTypeColor(template.type) }} />
-                          <span style={{ color: '#475569' }}>{item.title}</span>
-                          <span style={{ color: '#94a3b8', marginLeft: 'auto' }}>{item.duration}min</span>
+                          <span style={{ color: 'var(--text-muted)' }}>{item.title}</span>
+                          <span style={{ color: 'var(--text-muted)', marginLeft: 'auto' }}>{item.duration}min</span>
                         </div>
                       ))}
                       {template.defaultAgenda.length > 4 && (
-                        <div style={{ fontSize: 11, color: '#94a3b8' }}>+{template.defaultAgenda.length - 4} more items</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>+{template.defaultAgenda.length - 4} more items</div>
                       )}
                     </div>
                   </div>
@@ -507,7 +507,7 @@ export default function LabMeetingsPage() {
                     style={{
                       width: '100%',
                       padding: '10px',
-                      borderRadius: 8,
+                      borderRadius: 'var(--r-md)',
                       background: getMeetingTypeColor(template.type),
                       color: '#fff',
                       border: 'none',
@@ -590,19 +590,19 @@ export default function LabMeetingsPage() {
           <div onClick={() => setConfirmDelete(null)} style={{ position: 'fixed', inset: 0, background: '#00000066', zIndex: 300 }} />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)',
-            background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 24,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: 24,
             width: 'min(400px, 90vw)', zIndex: 301, boxShadow: '0 24px 64px rgba(0,0,0,0.15)',
           }}>
             <div style={{ fontSize: 32, textAlign: 'center', marginBottom: 12 }}><EmojiIcon glyph="🗑️" /></div>
-            <h3 style={{ color: '#1e293b', fontSize: 16, fontWeight: 700, margin: '0 0 8px', textAlign: 'center' }}>Delete Meeting?</h3>
-            <p style={{ color: '#64748b', fontSize: 13, textAlign: 'center', margin: '0 0 20px' }}>
+            <h3 style={{ color: 'var(--text)', fontSize: 16, fontWeight: 700, margin: '0 0 8px', textAlign: 'center' }}>Delete Meeting?</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: 13, textAlign: 'center', margin: '0 0 20px' }}>
               Are you sure you want to delete "<strong>{confirmDelete.title}</strong>"? This action cannot be undone.
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
-              <button onClick={() => setConfirmDelete(null)} style={{ background: '#f1f5f9', border: 'none', borderRadius: 8, color: '#64748b', padding: '9px 18px', cursor: 'pointer', fontSize: 13 }}>
+              <button onClick={() => setConfirmDelete(null)} style={{ background: 'var(--surface2)', border: 'none', borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '9px 18px', cursor: 'pointer', fontSize: 13 }}>
                 Cancel
               </button>
-              <button onClick={confirmDeleteMeeting} style={{ background: '#dc2626', border: 'none', borderRadius: 8, color: '#fff', padding: '9px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
+              <button onClick={confirmDeleteMeeting} style={{ background: '#dc2626', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '9px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
                 Delete Meeting
               </button>
             </div>

@@ -108,7 +108,7 @@ export default function SuccessAnalyticsPage() {
   );
   const avgSuccessRate = filteredRates.length > 0 ? filteredRates.reduce((sum, r) => sum + r.rate, 0) / filteredRates.length : 0;
 
-  const INP: React.CSSProperties = { padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
+  const INP: React.CSSProperties = { padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
 
   return (
     <div className="page">
@@ -143,17 +143,17 @@ export default function SuccessAnalyticsPage() {
             </div>
             <div className="metric-card" style={{ borderLeftColor: '#22c55e' }}>
               <span className="metric-label">Avg Success Rate</span>
-              <div className="metric-value" style={{ color: '#22c55e' }}>{avgSuccessRate.toFixed(1)}%</div>
+              <div className="metric-value" style={{ color: 'var(--ok-text)' }}>{avgSuccessRate.toFixed(1)}%</div>
               <div className="metric-sub">R01 + R21 combined</div>
             </div>
-            <div className="metric-card" style={{ borderLeftColor: '#6366f1' }}>
+            <div className="metric-card" style={{ borderLeftColor: 'var(--accent)' }}>
               <span className="metric-label">Total Applications</span>
-              <div className="metric-value" style={{ color: '#6366f1' }}>63,456</div>
+              <div className="metric-value" style={{ color: 'var(--accent)' }}>63,456</div>
               <div className="metric-sub">FY2024 (est.)</div>
             </div>
             <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
               <span className="metric-label">Awards Made</span>
-              <div className="metric-value" style={{ color: '#f59e0b' }}>12,987</div>
+              <div className="metric-value" style={{ color: 'var(--warn-text)' }}>12,987</div>
               <div className="metric-sub">FY2024 (est.)</div>
             </div>
           </div>
@@ -201,7 +201,7 @@ export default function SuccessAnalyticsPage() {
                         <td>
                           <span style={{
                             padding: '3px 8px',
-                            borderRadius: 4,
+                            borderRadius: 'var(--r-xs)',
                             fontSize: 11,
                             background: 'var(--accent-light)',
                             color: 'var(--accent)',
@@ -211,15 +211,15 @@ export default function SuccessAnalyticsPage() {
                         <td>{rate.funded.toLocaleString()}</td>
                         <td>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <div style={{ width: 60, height: 8, background: 'var(--surface2)', borderRadius: 4 }}>
+                            <div style={{ width: 60, height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)' }}>
                               <div style={{
                                 width: `${(rate.rate / 25) * 100}%`,
                                 height: '100%',
                                 background: rate.rate > 20 ? '#22c55e' : rate.rate > 15 ? '#f59e0b' : '#ef4444',
-                                borderRadius: 4,
+                                borderRadius: 'var(--r-xs)',
                               }} />
                             </div>
-                            <span style={{ fontWeight: 700, color: rate.rate > 20 ? '#22c55e' : rate.rate > 15 ? '#f59e0b' : '#ef4444' }}>
+                            <span style={{ fontWeight: 700, color: rate.rate > 20 ? 'var(--ok-text)' : rate.rate > 15 ? 'var(--warn-text)' : 'var(--bad-text)' }}>
                               {rate.rate.toFixed(1)}%
                             </span>
                           </div>
@@ -243,12 +243,12 @@ export default function SuccessAnalyticsPage() {
                         <span>Budget: ${trend.totalBudget}B</span>
                         <span>Rate: {((trend.awards / trend.applications) * 100).toFixed(1)}%</span>
                       </div>
-                      <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 4 }}>
+                      <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)' }}>
                         <div style={{
                           width: `${(trend.totalBudget / 50) * 100}%`,
                           height: '100%',
                           background: 'linear-gradient(90deg, var(--accent), #818cf8)',
-                          borderRadius: 4,
+                          borderRadius: 'var(--r-xs)',
                         }} />
                       </div>
                     </div>
@@ -256,7 +256,7 @@ export default function SuccessAnalyticsPage() {
                 ))}
               </div>
 
-              <div style={{ marginTop: 24, padding: 16, background: 'var(--surface2)', borderRadius: 10 }}>
+              <div style={{ marginTop: 24, padding: 16, background: 'var(--surface2)', borderRadius: 'var(--r-lg)' }}>
                 <h4 style={{ fontSize: 13, fontWeight: 600, marginBottom: 12 }}>Key Insights</h4>
                 <ul style={{ margin: 0, paddingLeft: 16, fontSize: 12, color: 'var(--text-soft)', lineHeight: 1.8 }}>
                   <li>NIH budget increased 16% over 5 years</li>
@@ -273,7 +273,7 @@ export default function SuccessAnalyticsPage() {
           {/* Personal Stats */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>My Grant Submissions</h3>
-            <button onClick={() => setShowAddModal(true)} style={{ padding: '8px 18px', border: 'none', borderRadius: 8, background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>+ Add Submission</button>
+            <button onClick={() => setShowAddModal(true)} style={{ padding: '8px 18px', border: 'none', borderRadius: 'var(--r-md)', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>+ Add Submission</button>
           </div>
           <div className="metrics-grid" style={{ marginBottom: 24 }}>
             <div className="metric-card">
@@ -283,24 +283,24 @@ export default function SuccessAnalyticsPage() {
             </div>
             <div className="metric-card" style={{ borderLeftColor: '#22c55e' }}>
               <span className="metric-label">Funded</span>
-              <div className="metric-value" style={{ color: '#22c55e' }}>{personalStats.totalFunded}</div>
+              <div className="metric-value" style={{ color: 'var(--ok-text)' }}>{personalStats.totalFunded}</div>
               <div className="metric-sub">Successful grants</div>
             </div>
-            <div className="metric-card" style={{ borderLeftColor: '#6366f1' }}>
+            <div className="metric-card" style={{ borderLeftColor: 'var(--accent)' }}>
               <span className="metric-label">Success Rate</span>
-              <div className="metric-value" style={{ color: '#6366f1' }}>{personalStats.successRate}%</div>
+              <div className="metric-value" style={{ color: 'var(--accent)' }}>{personalStats.successRate}%</div>
               <div className="metric-sub">Personal success rate</div>
             </div>
             <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
               <span className="metric-label">Total Funding</span>
-              <div className="metric-value" style={{ color: '#f59e0b' }}>${(personalStats.totalFunding / 1000000).toFixed(2)}M</div>
+              <div className="metric-value" style={{ color: 'var(--warn-text)' }}>${(personalStats.totalFunding / 1000000).toFixed(2)}M</div>
               <div className="metric-sub">Career total</div>
             </div>
           </div>
 
           {showAddModal && (
             <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ background: 'var(--surface)', borderRadius: 12, padding: 28, width: 500, maxWidth: '95vw' }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', padding: 28, width: 500, maxWidth: '95vw' }}>
                 <h3 style={{ margin: '0 0 20px', fontSize: 18 }}>Add Grant Submission</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {[['Grant Title*', 'title', 'text'], ['Grant Number', 'grant_number', 'text'], ['Agency', 'agency', 'text'], ['Institute', 'institute', 'text'], ['Grant Type', 'grant_type', 'text'], ['Submitted Date', 'submitted_at', 'date'], ['Score (1-90)', 'score', 'number'], ['Percentile', 'percentile', 'number'], ['Award Amount ($)', 'total_amount', 'number'], ['Notes', 'notes', 'text']].map(([label, key, type]) => (
@@ -317,8 +317,8 @@ export default function SuccessAnalyticsPage() {
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, marginTop: 20 }}>
-                  <button onClick={handleAddSubmission} style={{ flex: 1, padding: '10px', border: 'none', borderRadius: 8, background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>Save</button>
-                  <button onClick={() => setShowAddModal(false)} style={{ flex: 1, padding: '10px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text)', cursor: 'pointer' }}>Cancel</button>
+                  <button onClick={handleAddSubmission} style={{ flex: 1, padding: '10px', border: 'none', borderRadius: 'var(--r-md)', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>Save</button>
+                  <button onClick={() => setShowAddModal(false)} style={{ flex: 1, padding: '10px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text)', cursor: 'pointer' }}>Cancel</button>
                 </div>
               </div>
             </div>
@@ -349,12 +349,12 @@ export default function SuccessAnalyticsPage() {
                     {mySubmissions.map(sub => (
                       <tr key={sub.id}>
                         <td style={{ fontWeight: 500 }}>{sub.title}</td>
-                        <td><span style={{ padding: '3px 8px', borderRadius: 4, fontSize: 11, background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>{sub.grant_type}</span></td>
+                        <td><span style={{ padding: '3px 8px', borderRadius: 'var(--r-xs)', fontSize: 11, background: 'color-mix(in srgb, var(--accent) 15%, transparent)', color: 'var(--accent)' }}>{sub.grant_type}</span></td>
                         <td>{sub.agency}</td>
                         <td>{sub.submitted_at || '—'}</td>
                         <td style={{ fontWeight: 600 }}>{sub.score ?? '—'}</td>
-                        <td><span style={{ padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 600, background: sub.status === 'funded' ? 'rgba(34,197,94,0.15)' : sub.status === 'rejected' ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.15)', color: sub.status === 'funded' ? '#22c55e' : sub.status === 'rejected' ? '#ef4444' : '#fbbf24' }}>{sub.status}</span></td>
-                        <td><button onClick={() => handleDelete(sub.id)} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#f87171', fontSize: 14 }}><EmojiIcon glyph="🗑️" /></button></td>
+                        <td><span style={{ padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 11, fontWeight: 600, background: sub.status === 'funded' ? 'rgba(34,197,94,0.15)' : sub.status === 'rejected' ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.15)', color: sub.status === 'funded' ? '#22c55e' : sub.status === 'rejected' ? '#ef4444' : '#fbbf24' }}>{sub.status}</span></td>
+                        <td><button onClick={() => handleDelete(sub.id)} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--bad-text)', fontSize: 14 }}><EmojiIcon glyph="🗑️" /></button></td>
                       </tr>
                     ))}
                   </tbody>
@@ -385,7 +385,7 @@ export default function SuccessAnalyticsPage() {
               </div>
 
               <div className="card" style={{ marginBottom: 16, background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.05))' }}>
-                <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: '#22c55e' }}><EmojiIcon glyph="✨" /> Your Strengths</h3>
+                <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: 'var(--ok-text)' }}><EmojiIcon glyph="✨" /> Your Strengths</h3>
                 <ul style={{ margin: 0, paddingLeft: 16, fontSize: 12, color: 'var(--text-soft)', lineHeight: 1.8 }}>
                   <li>Above-average success rate (42% vs 20%)</li>
                   <li>Strong scores at NCI and NIAID</li>
@@ -394,7 +394,7 @@ export default function SuccessAnalyticsPage() {
               </div>
 
               <div className="card" style={{ background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05))' }}>
-                <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: '#f59e0b' }}><EmojiIcon glyph="💡" /> Recommendations</h3>
+                <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: 'var(--warn-text)' }}><EmojiIcon glyph="💡" /> Recommendations</h3>
                 <ul style={{ margin: 0, paddingLeft: 16, fontSize: 12, color: 'var(--text-soft)', lineHeight: 1.8 }}>
                   <li>Consider NHGRI for genomics grants</li>
                   <li>Approach scores improved on revision</li>

@@ -175,7 +175,7 @@ export default function CallRoom({ roomId, meetingId, title, userName, agenda, j
   if (!call.admitted) {
     return (
       <div role="dialog" aria-modal="true" aria-label="Waiting room" style={{ position: 'fixed', inset: 0, zIndex: 100000, background: '#0b1220', color: '#fff', display: 'grid', placeItems: 'center', textAlign: 'center', padding: 16 }}>
-        <div><h2 style={{ margin: '0 0 8px' }}>{title}</h2><p style={{ color: '#94a3b8' }}>{guest ? 'Asking to join. ' : 'This call is locked. '}Waiting for {call.hostName || 'the host'} to let you in…</p>
+        <div><h2 style={{ margin: '0 0 8px' }}>{title}</h2><p style={{ color: 'var(--text-muted)' }}>{guest ? 'Asking to join. ' : 'This call is locked. '}Waiting for {call.hostName || 'the host'} to let you in…</p>
           <button style={btn()} onClick={() => { void call.leave().then(onLeave) }}>Leave</button></div>
       </div>
     )
@@ -186,8 +186,8 @@ export default function CallRoom({ roomId, meetingId, title, userName, agenda, j
       <header style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', borderBottom: '1px solid #1e293b', flexWrap: 'wrap' }}>
         <strong style={{ fontSize: 16, flex: 1, minWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}{call.locked ? ' 🔒' : ''}</strong>
         {q && <span title={q[1]} style={{ fontSize: 12, color: q[0] }}>● {q[1]}</span>}
-        {recorder.recording && <span style={{ color: '#f87171', fontSize: 13 }}>● Recording on this computer</span>}
-        <span style={{ fontSize: 13, color: '#94a3b8' }}>{clock(elapsed)} · {call.people.length + 1} in call</span>
+        {recorder.recording && <span style={{ color: 'var(--bad-text)', fontSize: 13 }}>● Recording on this computer</span>}
+        <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{clock(elapsed)} · {call.people.length + 1} in call</span>
         {!guest && <button style={{ ...smallBtn, padding: '6px 12px', fontSize: 13 }} onClick={copyLink}>Copy invite link</button>}
         {!guest && <button style={{ ...smallBtn, padding: '6px 12px', fontSize: 13 }} title="For people without a LabOS account. You let them in." onClick={() => { void copyGuestLink() }}>Copy guest link</button>}
         <button style={{ ...smallBtn, padding: '6px 12px', fontSize: 13 }} onClick={() => setPanelOpen((o) => !o)}>{panelOpen ? 'Hide panel' : 'Panel'}</button>
@@ -205,8 +205,8 @@ export default function CallRoom({ roomId, meetingId, title, userName, agenda, j
       <div style={{ flex: 1, display: 'flex', minHeight: 0, position: 'relative' }}>
         <main style={{ flex: 1, padding: 12, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10, position: 'relative' }}>
           {boardOpen && <BoardOverlay roomId={roomId} onClose={() => setBoardOpen(false)} />}
-          {!call.mediaReady && <p style={{ color: '#94a3b8' }}>Starting your camera and microphone…</p>}
-          {call.mediaReady && call.tiles.length <= 1 && <p style={{ color: '#94a3b8', margin: 0 }}>You are the only one here. Send the invite link to bring people in.</p>}
+          {!call.mediaReady && <p style={{ color: 'var(--text-muted)' }}>Starting your camera and microphone…</p>}
+          {call.mediaReady && call.tiles.length <= 1 && <p style={{ color: 'var(--text-muted)', margin: 0 }}>You are the only one here. Send the invite link to bring people in.</p>}
           {spot && <div style={{ flex: 1, minHeight: 0 }}><VideoTile tile={spot} big pinned hand={handOf(spot.peerId)} onPin={() => setPinned(null)} /></div>}
           <div style={{ display: 'grid', gap: 10, overflow: 'auto', alignContent: 'start', flex: spot ? undefined : 1,
             gridTemplateColumns: spot ? 'repeat(auto-fill, minmax(160px, 1fr))' : `repeat(${narrow ? Math.min(cols, 2) : cols}, minmax(0, 1fr))`, maxHeight: spot ? 150 : undefined }}>
@@ -214,7 +214,7 @@ export default function CallRoom({ roomId, meetingId, title, userName, agenda, j
           </div>
           {floating.map((f) => (
             <div key={f.id} aria-hidden style={{ position: 'absolute', bottom: 10, left: `${f.x}%`, fontSize: 36, animation: 'huddle-float 3.4s ease-out forwards', pointerEvents: 'none', textAlign: 'center' }}>
-              {f.emoji}<div style={{ fontSize: 11, background: 'rgba(0,0,0,.6)', borderRadius: 4, padding: '0 4px' }}>{f.name}</div>
+              {f.emoji}<div style={{ fontSize: 11, background: 'rgba(0,0,0,.6)', borderRadius: 'var(--r-xs)', padding: '0 4px' }}>{f.name}</div>
             </div>
           ))}
           <style>{'@keyframes huddle-float { from { transform: translateY(0); opacity: 1 } to { transform: translateY(-260px); opacity: 0 } }'}</style>
@@ -252,11 +252,11 @@ export default function CallRoom({ roomId, meetingId, title, userName, agenda, j
                           {captionsOn ? '● Transcribing what I say (tap to stop)' : 'Transcribe what I say'}
                         </button>
                       </>
-                    : <p style={{ color: '#fbbf24' }}>Live transcript needs Chrome or Edge.</p>}
+                    : <p style={{ color: 'var(--warn-text)' }}>Live transcript needs Chrome or Edge.</p>}
                   <p style={{ margin: '0 0 8px', ...muted }}>Each person turns this on for their own voice. Your browser may send your voice to its speech service to make the text. The AI summary is built from this and the notes.</p>
-                  {captions.error && <p style={{ color: '#f87171' }}>{captions.error}</p>}
-                  {lines.length === 0 ? <p style={{ color: '#64748b' }}>Nothing said yet.</p> : lines.map((l, i) => (
-                    <p key={i} style={{ margin: '0 0 8px' }}><strong>{l.name}</strong> <span style={{ color: '#64748b', fontSize: 11 }}>{new Date(l.at).toLocaleTimeString()}</span><br />{l.text}</p>
+                  {captions.error && <p style={{ color: 'var(--bad-text)' }}>{captions.error}</p>}
+                  {lines.length === 0 ? <p style={{ color: 'var(--text-muted)' }}>Nothing said yet.</p> : lines.map((l, i) => (
+                    <p key={i} style={{ margin: '0 0 8px' }}><strong>{l.name}</strong> <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>{new Date(l.at).toLocaleTimeString()}</span><br />{l.text}</p>
                   ))}
                 </>
               )}
@@ -296,9 +296,9 @@ export default function CallRoom({ roomId, meetingId, title, userName, agenda, j
               )}
             </div>
             <div style={{ padding: 12, borderTop: '1px solid #1e293b', display: 'grid', gap: 8 }}>
-              <button style={{ ...btn(), borderRadius: 8 }} onClick={() => save(`${safeName(title)}-notes.md`, notesFile(summary?.text ?? null))}>Download notes + summary + transcript</button>
-              <button style={{ ...btn(), borderRadius: 8 }} disabled={!recorder.file} onClick={() => downloadRecording(recorder.file)}>{recorder.file ? 'Download recording' : 'Recording: stop it to download'}</button>
-              <label style={{ fontSize: 12, color: '#cbd5e1', display: 'flex', gap: 6, alignItems: 'center' }}>
+              <button style={{ ...btn(), borderRadius: 'var(--r-md)' }} onClick={() => save(`${safeName(title)}-notes.md`, notesFile(summary?.text ?? null))}>Download notes + summary + transcript</button>
+              <button style={{ ...btn(), borderRadius: 'var(--r-md)' }} disabled={!recorder.file} onClick={() => downloadRecording(recorder.file)}>{recorder.file ? 'Download recording' : 'Recording: stop it to download'}</button>
+              <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', gap: 6, alignItems: 'center' }}>
                 <input type="checkbox" checked={autoDownload} onChange={(e) => setAutoDownload(e.target.checked)} /> Auto-download my files when I leave
               </label>
             </div>
@@ -325,7 +325,7 @@ export default function CallRoom({ roomId, meetingId, title, userName, agenda, j
         <span style={{ position: 'relative' }}>
           <button style={btn()} onClick={() => setShowDevices((s) => !s)} aria-label="Camera and microphone settings">⚙</button>
           {showDevices && (
-            <div style={{ position: 'absolute', bottom: 50, left: 0, background: '#1e293b', borderRadius: 10, padding: 10, width: 'min(340px, 92vw)', display: 'grid', gap: 6, zIndex: 6, textAlign: 'left' }}>
+            <div style={{ position: 'absolute', bottom: 50, left: 0, background: '#1e293b', borderRadius: 'var(--r-lg)', padding: 10, width: 'min(340px, 92vw)', display: 'grid', gap: 6, zIndex: 6, textAlign: 'left' }}>
               <label style={muted}>Camera<select style={field} defaultValue="" onChange={(e) => { if (e.target.value) void call.switchDevice('video', e.target.value) }}><option value="">Change camera…</option>{devices.filter((d) => d.kind === 'videoinput').map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Camera ${i + 1}`}</option>)}</select></label>
               <label style={muted}>Microphone<select style={field} defaultValue="" onChange={(e) => { if (e.target.value) void call.switchDevice('audio', e.target.value) }}><option value="">Change microphone…</option>{devices.filter((d) => d.kind === 'audioinput').map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Microphone ${i + 1}`}</option>)}</select></label>
               <div style={muted}>Background</div>

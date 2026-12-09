@@ -87,7 +87,7 @@ export function AddSensorDialog({ token, initialPreset, onClose }: { token: stri
                 </select>
               </div>
             </div>
-            <fieldset style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12 }}>
+            <fieldset style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 12 }}>
               <legend style={{ fontSize: 13, fontWeight: 600, padding: '0 6px' }}>Alert limits ({p.unit || 'units'}) — leave blank for none</legend>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
                 {([['min', 'Warn below'], ['max', 'Warn above'], ['cmin', 'Critical below'], ['cmax', 'Critical above']] as const).map(([k, l]) => (

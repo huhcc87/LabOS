@@ -121,7 +121,7 @@ export default function CapaPage() {
     <span style={{
       background: STATUS_META[s].color + '22', color: STATUS_META[s].color,
       border: `1px solid ${STATUS_META[s].color}44`,
-      borderRadius: 4, padding: '2px 8px', fontSize: 11, fontWeight: 600,
+      borderRadius: 'var(--r-xs)', padding: '2px 8px', fontSize: 11, fontWeight: 600,
     }}>{STATUS_META[s].label}</span>
   );
 
@@ -129,7 +129,7 @@ export default function CapaPage() {
     <span style={{
       background: SEVERITY_META[s].color + '22', color: SEVERITY_META[s].color,
       border: `1px solid ${SEVERITY_META[s].color}44`,
-      borderRadius: 4, padding: '2px 8px', fontSize: 11, fontWeight: 600,
+      borderRadius: 'var(--r-xs)', padding: '2px 8px', fontSize: 11, fontWeight: 600,
     }}>{SEVERITY_META[s].label}</span>
   );
 
@@ -173,18 +173,18 @@ export default function CapaPage() {
       {/* Filters */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
-          style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
+          style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
           <option value="">All statuses</option>
           {STATUSES.map(s => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
         </select>
         <select value={filterSeverity} onChange={e => setFilterSeverity(e.target.value)}
-          style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
+          style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
           <option value="">All severities</option>
           {SEVERITIES.map(s => <option key={s} value={s}>{SEVERITY_META[s].label}</option>)}
         </select>
         {(filterStatus || filterSeverity) && (
           <button onClick={() => { setFilterStatus(''); setFilterSeverity(''); }}
-            style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+            style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
             Clear filters
           </button>
         )}
@@ -216,22 +216,22 @@ export default function CapaPage() {
                     style={{
                       borderBottom: '1px solid var(--border)',
                       cursor: 'pointer',
-                      background: selected?.id === c.id ? 'var(--bg-hover, rgba(99,102,241,.08))' : undefined,
+                      background: selected?.id === c.id ? 'var(--bg-hover, color-mix(in srgb, var(--accent) 8%, transparent))' : undefined,
                     }}>
                     <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>#{c.id}</td>
                     <td style={{ padding: '10px 12px', maxWidth: 240 }}>
                       <div style={{ fontWeight: 500 }}>{c.title}</div>
-                      {isOverdue(c) && <span style={{ fontSize: 10, color: '#ef4444', fontWeight: 600 }}>OVERDUE</span>}
+                      {isOverdue(c) && <span style={{ fontSize: 10, color: 'var(--bad-text)', fontWeight: 600 }}>OVERDUE</span>}
                     </td>
                     <td style={{ padding: '10px 12px', color: 'var(--text-muted)', textTransform: 'capitalize' }}>{c.source || '—'}</td>
                     <td style={{ padding: '10px 12px' }}><SevBadge s={c.severity} /></td>
                     <td style={{ padding: '10px 12px' }}><StatusBadge s={c.status} /></td>
-                    <td style={{ padding: '10px 12px', color: isOverdue(c) ? '#ef4444' : 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '10px 12px', color: isOverdue(c) ? 'var(--bad-text)' : 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                       {c.due_date || '—'}
                     </td>
                     <td style={{ padding: '10px 12px' }}>
                       <button onClick={e => { e.stopPropagation(); deleteCapa(c.id); }}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', fontSize: 16 }} title="Delete"><EmojiIcon glyph="🗑" /></button>
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--bad-text)', fontSize: 16 }} title="Delete"><EmojiIcon glyph="🗑" /></button>
                     </td>
                   </tr>
                 ))}
@@ -256,19 +256,19 @@ export default function CapaPage() {
               <StatusBadge s={selected.status} />
               <SevBadge s={selected.severity} />
               {isOverdue(selected) && (
-                <span style={{ background: '#ef444422', color: '#ef4444', border: '1px solid #ef444444', borderRadius: 4, padding: '2px 8px', fontSize: 11, fontWeight: 600 }}>OVERDUE</span>
+                <span style={{ background: '#ef444422', color: '#ef4444', border: '1px solid #ef444444', borderRadius: 'var(--r-xs)', padding: '2px 8px', fontSize: 11, fontWeight: 600 }}>OVERDUE</span>
               )}
             </div>
 
             {/* Quick status update */}
-            <div style={{ marginBottom: 16, padding: 12, background: 'var(--bg-surface, rgba(0,0,0,.05))', borderRadius: 8 }}>
+            <div style={{ marginBottom: 16, padding: 12, background: 'var(--bg-surface, rgba(0,0,0,.05))', borderRadius: 'var(--r-md)' }}>
               <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, color: 'var(--text-muted)' }}>Update Status</div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {STATUSES.map(s => (
                   <button key={s}
                     onClick={() => updateCapa(selected.id, { status: s })}
                     style={{
-                      padding: '4px 10px', borderRadius: 4, fontSize: 11, cursor: 'pointer', fontWeight: 600,
+                      padding: '4px 10px', borderRadius: 'var(--r-xs)', fontSize: 11, cursor: 'pointer', fontWeight: 600,
                       background: selected.status === s ? STATUS_META[s].color : 'none',
                       color: selected.status === s ? '#fff' : STATUS_META[s].color,
                       border: `1px solid ${STATUS_META[s].color}`,
@@ -315,7 +315,7 @@ export default function CapaPage() {
                 key={selected.id}
                 defaultValue={selected.verification_notes}
                 rows={3}
-                style={{ width: '100%', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)', padding: 8, fontSize: 12, resize: 'vertical', boxSizing: 'border-box' }}
+                style={{ width: '100%', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)', padding: 8, fontSize: 12, resize: 'vertical', boxSizing: 'border-box' }}
                 onBlur={e => {
                   if (e.target.value !== selected.verification_notes) {
                     updateCapa(selected.id, { verification_notes: e.target.value });
@@ -334,7 +334,7 @@ export default function CapaPage() {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }} onClick={() => setShowForm(false)}>
           <div style={{
-            background: 'var(--bg-card)', borderRadius: 12, padding: 28,
+            background: 'var(--bg-card)', borderRadius: 'var(--r-xl)', padding: 28,
             width: 600, maxHeight: '90vh', overflow: 'auto', boxShadow: '0 24px 80px rgba(0,0,0,.4)',
           }} onClick={e => e.stopPropagation()}>
             <h3 style={{ margin: '0 0 20px', fontSize: 18 }}>New CAPA Record</h3>
@@ -343,7 +343,7 @@ export default function CapaPage() {
               <div style={{ gridColumn: '1 / -1' }}>
                 <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Title *</label>
                 <input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
+                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
               </div>
 
               {[
@@ -356,13 +356,13 @@ export default function CapaPage() {
                   <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>{label}</label>
                   {type === 'select' ? (
                     <select value={(form as any)[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
-                      style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
                       <option value="">— select —</option>
                       {options!.map(o => <option key={o} value={o}>{o.charAt(0).toUpperCase() + o.slice(1).replace(/-/g, ' ')}</option>)}
                     </select>
                   ) : (
                     <input type={type} value={(form as any)[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
-                      style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
+                      style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
                   )}
                 </div>
               ))}
@@ -377,18 +377,18 @@ export default function CapaPage() {
                   <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>{label}</label>
                   <textarea value={(form as any)[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
                     rows={3}
-                    style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', resize: 'vertical' }} />
+                    style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', resize: 'vertical' }} />
                 </div>
               ))}
             </div>
 
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 20 }}>
               <button onClick={() => setShowForm(false)}
-                style={{ padding: '8px 20px', borderRadius: 6, border: '1px solid var(--border)', background: 'none', color: 'var(--text)', cursor: 'pointer' }}>
+                style={{ padding: '8px 20px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'none', color: 'var(--text)', cursor: 'pointer' }}>
                 Cancel
               </button>
               <button onClick={submit} disabled={saving || !form.title}
-                style={{ padding: '8px 20px', borderRadius: 6, border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600, opacity: saving || !form.title ? 0.6 : 1 }}>
+                style={{ padding: '8px 20px', borderRadius: 'var(--r-sm)', border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontWeight: 600, opacity: saving || !form.title ? 0.6 : 1 }}>
                 {saving ? 'Saving…' : 'Create CAPA'}
               </button>
             </div>

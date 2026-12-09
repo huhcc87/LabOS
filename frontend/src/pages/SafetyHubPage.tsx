@@ -229,7 +229,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
   };
 
   const modalContentStyle: React.CSSProperties = {
-    background: 'var(--surface)', borderRadius: 16, padding: 24, width: 500, maxHeight: '90vh', overflow: 'auto'
+    background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: 24, width: 500, maxHeight: '90vh', overflow: 'auto'
   };
 
   return (
@@ -237,7 +237,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
       {/* Toast */}
       {toast && (
         <div style={{
-          position: 'fixed', top: 20, right: 20, padding: '12px 20px', borderRadius: 8,
+          position: 'fixed', top: 20, right: 20, padding: '12px 20px', borderRadius: 'var(--r-md)',
           background: toast.type === 'success' ? 'rgba(34,197,94,0.95)' : 'rgba(239,68,68,0.95)',
           color: 'white', fontWeight: 500, fontSize: 14, zIndex: 2000
         }}>
@@ -287,9 +287,9 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
             <span>{tab.label}</span>
             {tab.count > 0 && (
               <span style={{
-                background: activeTab === tab.key ? 'var(--accent)' : 'rgba(239,68,68,0.15)',
+                background: activeTab === tab.key ? 'var(--accent-fill)' : 'rgba(239,68,68,0.15)',
                 color: activeTab === tab.key ? 'white' : '#f87171',
-                padding: '2px 8px', borderRadius: 10, fontSize: 11
+                padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11
               }}>{tab.count}</span>
             )}
           </button>
@@ -353,7 +353,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
                 <div key={inc.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                     <div style={{
-                      width: 48, height: 48, borderRadius: 12,
+                      width: 48, height: 48, borderRadius: 'var(--r-xl)',
                       background: severityColors[inc.severity]?.bg,
                       display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20
                     }}>
@@ -362,10 +362,10 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
                         <h4 style={{ fontSize: 14, fontWeight: 600 }}>{inc.title}</h4>
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 500, background: statusColors[inc.status]?.bg, color: statusColors[inc.status]?.text }}>
+                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 500, background: statusColors[inc.status]?.bg, color: statusColors[inc.status]?.text }}>
                           {inc.status}
                         </span>
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 500, background: severityColors[inc.severity]?.bg, color: severityColors[inc.severity]?.text }}>
+                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 500, background: severityColors[inc.severity]?.bg, color: severityColors[inc.severity]?.text }}>
                           {inc.severity}
                         </span>
                       </div>
@@ -377,7 +377,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn btn-sm btn-secondary" onClick={() => setViewingIncident(inc)}><EmojiIcon glyph="👁️" /> View</button>
                     <button className="btn btn-sm btn-secondary" onClick={() => setEditingIncident(inc)}><EmojiIcon glyph="✏️" /> Edit</button>
-                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteIncident(inc)}><EmojiIcon glyph="🗑️" /></button>
+                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteIncident(inc)}><EmojiIcon glyph="🗑️" /></button>
                   </div>
                 </div>
               ))}
@@ -412,7 +412,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
                         <span style={{ fontSize: 11, color: 'var(--accent)' }}>{c.standard}</span>
                       </div>
                     </div>
-                    <span style={{ padding: '4px 10px', borderRadius: 12, fontSize: 10, fontWeight: 500, background: statusColors[c.status]?.bg, color: statusColors[c.status]?.text }}>
+                    <span style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 10, fontWeight: 500, background: statusColors[c.status]?.bg, color: statusColors[c.status]?.text }}>
                       {c.status.replace('-', ' ')}
                     </span>
                   </div>
@@ -422,12 +422,12 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
                     {c.auditor && <div>Auditor: {c.auditor}</div>}
                   </div>
                   <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
-                    <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e', border: 'none', flex: 1 }} onClick={() => handleComplianceStatus(c, 'compliant')}>✓ Compliant</button>
-                    <button className="btn btn-sm" style={{ background: 'rgba(59,130,246,0.15)', color: '#60a5fa', border: 'none', flex: 1 }} onClick={() => handleComplianceStatus(c, 'in-review')}><EmojiIcon glyph="🔍" /> Review</button>
+                    <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: 'var(--ok-text)', border: 'none', flex: 1 }} onClick={() => handleComplianceStatus(c, 'compliant')}>✓ Compliant</button>
+                    <button className="btn btn-sm" style={{ background: 'rgba(59,130,246,0.15)', color: 'var(--info-text)', border: 'none', flex: 1 }} onClick={() => handleComplianceStatus(c, 'in-review')}><EmojiIcon glyph="🔍" /> Review</button>
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn btn-sm btn-secondary" style={{ flex: 1 }} onClick={() => setEditingCompliance(c)}><EmojiIcon glyph="✏️" /> Edit</button>
-                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteCompliance(c)}><EmojiIcon glyph="🗑️" /></button>
+                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteCompliance(c)}><EmojiIcon glyph="🗑️" /></button>
                   </div>
                 </div>
               ))}
@@ -470,16 +470,16 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
               {trainings.map(t => (
                 <div key={t.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                    <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
+                    <div style={{ width: 48, height: 48, borderRadius: 'var(--r-xl)', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
                       <EmojiIcon glyph="🎓" />
                     </div>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
                         <h4 style={{ fontSize: 14, fontWeight: 600 }}>{t.name}</h4>
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 500, background: statusColors[t.status]?.bg, color: statusColors[t.status]?.text }}>
+                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 500, background: statusColors[t.status]?.bg, color: statusColors[t.status]?.text }}>
                           {t.status.replace('_', ' ')}
                         </span>
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>
+                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>
                           {t.category}
                         </span>
                       </div>
@@ -493,15 +493,15 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
                     {t.status !== 'completed' && (
                       <>
                         {t.status === 'required' && (
-                          <button className="btn btn-sm" style={{ background: 'rgba(59,130,246,0.15)', color: '#60a5fa', border: 'none' }} onClick={() => handleTrainingStatus(t, 'in_progress')}><EmojiIcon glyph="▶️" /> Start</button>
+                          <button className="btn btn-sm" style={{ background: 'rgba(59,130,246,0.15)', color: 'var(--info-text)', border: 'none' }} onClick={() => handleTrainingStatus(t, 'in_progress')}><EmojiIcon glyph="▶️" /> Start</button>
                         )}
                         {t.status === 'in_progress' && (
-                          <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e', border: 'none' }} onClick={() => handleTrainingStatus(t, 'completed')}>✓ Complete</button>
+                          <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: 'var(--ok-text)', border: 'none' }} onClick={() => handleTrainingStatus(t, 'completed')}>✓ Complete</button>
                         )}
                       </>
                     )}
                     <button className="btn btn-sm btn-secondary" onClick={() => setEditingTraining(t)}><EmojiIcon glyph="✏️" /> Edit</button>
-                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: 'none' }} onClick={() => handleDeleteTraining(t)}><EmojiIcon glyph="🗑️" /></button>
+                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteTraining(t)}><EmojiIcon glyph="🗑️" /></button>
                   </div>
                 </div>
               ))}
@@ -593,13 +593,13 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
               <div>
                 <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>{viewingIncident.title}</h3>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 11, background: statusColors[viewingIncident.status]?.bg, color: statusColors[viewingIncident.status]?.text }}>{viewingIncident.status}</span>
-                  <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 11, background: severityColors[viewingIncident.severity]?.bg, color: severityColors[viewingIncident.severity]?.text }}>{viewingIncident.severity}</span>
+                  <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11, background: statusColors[viewingIncident.status]?.bg, color: statusColors[viewingIncident.status]?.text }}>{viewingIncident.status}</span>
+                  <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11, background: severityColors[viewingIncident.severity]?.bg, color: severityColors[viewingIncident.severity]?.text }}>{viewingIncident.severity}</span>
                 </div>
               </div>
               <button onClick={() => setViewingIncident(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 24, color: 'var(--text-muted)' }}>×</button>
             </div>
-            <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 16, marginBottom: 16 }}>
+            <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 16, marginBottom: 16 }}>
               <p style={{ fontSize: 14, lineHeight: 1.6 }}>{viewingIncident.description || 'No description provided'}</p>
             </div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 16 }}>
@@ -609,8 +609,8 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
               <div>Date: {viewingIncident.date}</div>
             </div>
             {viewingIncident.resolution && (
-              <div style={{ background: 'rgba(34,197,94,0.1)', borderRadius: 8, padding: 16, marginBottom: 16 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: '#22c55e', marginBottom: 4 }}>Resolution:</div>
+              <div style={{ background: 'rgba(34,197,94,0.1)', borderRadius: 'var(--r-md)', padding: 16, marginBottom: 16 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ok-text)', marginBottom: 4 }}>Resolution:</div>
                 <p style={{ fontSize: 14 }}>{viewingIncident.resolution}</p>
               </div>
             )}

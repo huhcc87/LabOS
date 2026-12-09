@@ -37,9 +37,9 @@ export default function AttendanceSheet({ meeting, isPiOrAdmin, isManagerOrAbove
           { label: 'Absent', count: absent, color: '#dc2626' },
           { label: 'Rate', count: `${rate}%`, color: '#6366f1' },
         ].map(s => (
-          <div key={s.label} style={{ flex: 1, minWidth: 70, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 12px', textAlign: 'center' }}>
+          <div key={s.label} style={{ flex: 1, minWidth: 70, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: '10px 12px', textAlign: 'center' }}>
             <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.count}</div>
-            <div style={{ fontSize: 11, color: '#94a3b8' }}>{s.label}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.label}</div>
           </div>
         ))}
       </div>
@@ -47,20 +47,20 @@ export default function AttendanceSheet({ meeting, isPiOrAdmin, isManagerOrAbove
       {/* Attendee rows */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {meeting.attendees.map(attendee => (
-          <div key={attendee.userId} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#e0e7ff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, color: '#6366f1', flexShrink: 0 }}>
+          <div key={attendee.userId} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, color: 'var(--accent)', flexShrink: 0 }}>
               {initials(attendee.name)}
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ color: '#1e293b', fontSize: 13, fontWeight: 600 }}>{attendee.name}</div>
-              <div style={{ color: '#94a3b8', fontSize: 11 }}>{attendee.role}</div>
+              <div style={{ color: 'var(--text)', fontSize: 13, fontWeight: 600 }}>{attendee.name}</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: 11 }}>{attendee.role}</div>
             </div>
             {canEdit ? (
               <div style={{ display: 'flex', gap: 4 }}>
                 {STATUSES.map(s => (
                   <button key={s} onClick={() => onMark(attendee.userId, s)} style={{
-                    background: attendee.status === s ? STATUS_COLORS[s] : '#f1f5f9',
-                    border: 'none', borderRadius: 6, color: attendee.status === s ? '#fff' : '#64748b',
+                    background: attendee.status === s ? STATUS_COLORS[s] : 'var(--surface2)',
+                    border: 'none', borderRadius: 'var(--r-sm)', color: attendee.status === s ? '#fff' : '#64748b',
                     padding: '5px 10px', cursor: 'pointer', fontSize: 12, fontWeight: attendee.status === s ? 700 : 400,
                     transition: 'all 0.15s',
                   }}>
@@ -73,21 +73,21 @@ export default function AttendanceSheet({ meeting, isPiOrAdmin, isManagerOrAbove
             )}
             {canEdit && onRemove && (
               <button onClick={() => onRemove(attendee.userId)} aria-label={`Remove ${attendee.name}`}
-                style={{ background: 'transparent', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: 14 }}>✕</button>
+                style={{ background: 'transparent', border: 'none', color: 'var(--bad-text)', cursor: 'pointer', fontSize: 14 }}>✕</button>
             )}
           </div>
         ))}
       </div>
-      {meeting.attendees.length === 0 && <div style={{ color: '#94a3b8', fontSize: 13, textAlign: 'center', padding: 16 }}>No attendees listed yet.</div>}
+      {meeting.attendees.length === 0 && <div style={{ color: 'var(--text-muted)', fontSize: 13, textAlign: 'center', padding: 16 }}>No attendees listed yet.</div>}
       {canEdit && onAdd && (
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           <input value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add() } }}
             placeholder="Add an attendee by name" aria-label="New attendee name"
-            style={{ flex: 1, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 6, padding: '7px 10px', fontSize: 13 }} />
-          <button onClick={add} style={{ background: '#6366f1', border: 'none', borderRadius: 6, color: '#fff', padding: '0 16px', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Add</button>
+            style={{ flex: 1, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', padding: '7px 10px', fontSize: 13 }} />
+          <button onClick={add} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)', color: '#fff', padding: '0 16px', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Add</button>
         </div>
       )}
-      {!canEdit && <div style={{ color: '#94a3b8', fontSize: 12, textAlign: 'center', marginTop: 12 }}>Only PI or managers can edit attendance</div>}
+      {!canEdit && <div style={{ color: 'var(--text-muted)', fontSize: 12, textAlign: 'center', marginTop: 12 }}>Only PI or managers can edit attendance</div>}
     </div>
   )
 }

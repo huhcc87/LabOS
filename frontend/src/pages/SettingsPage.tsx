@@ -160,8 +160,8 @@ export default function SettingsPage() {
         </div>
         <button onClick={handleSave} disabled={saving} style={{
           padding: '7px 16px',
-          borderRadius: 8,
-          background: 'var(--accent)',
+          borderRadius: 'var(--r-md)',
+          background: 'var(--accent-fill)',
           color: '#fff',
           border: 'none',
           cursor: 'pointer',
@@ -191,9 +191,9 @@ export default function SettingsPage() {
                 alignItems: 'center',
                 gap: 10,
                 padding: '10px 12px',
-                borderRadius: 8,
+                borderRadius: 'var(--r-md)',
                 border: 'none',
-                background: activeSection === section.id ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
+                background: activeSection === section.id ? 'color-mix(in srgb, var(--accent) 15%, transparent)' : 'transparent',
                 color: activeSection === section.id ? 'var(--accent)' : 'var(--text-soft)',
                 cursor: 'pointer',
                 fontSize: 14,
@@ -225,7 +225,7 @@ export default function SettingsPage() {
                     maxWidth: 400,
                     padding: '10px 12px',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     background: 'var(--surface2)',
                     color: 'var(--text)',
                     fontSize: 14,
@@ -243,7 +243,7 @@ export default function SettingsPage() {
                     maxWidth: 400,
                     padding: '10px 12px',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     background: 'var(--surface2)',
                     color: 'var(--text)',
                     fontSize: 14,
@@ -269,7 +269,7 @@ export default function SettingsPage() {
                     maxWidth: 400,
                     padding: '10px 12px',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     background: 'var(--surface2)',
                     color: 'var(--text)',
                     fontSize: 14,
@@ -316,7 +316,7 @@ export default function SettingsPage() {
                       position: 'absolute',
                       cursor: 'pointer',
                       top: 0, left: 0, right: 0, bottom: 0,
-                      background: getBool(key) ? 'var(--accent)' : 'var(--surface2)',
+                      background: getBool(key) ? 'var(--accent-fill)' : 'var(--surface2)',
                       borderRadius: 24,
                       transition: '0.2s',
                     }}>
@@ -339,7 +339,7 @@ export default function SettingsPage() {
           {activeSection === 'smtp' && (() => {
             const inputStyle: React.CSSProperties = {
               width: '100%', maxWidth: 400, padding: '10px 12px',
-              border: '1px solid var(--border)', borderRadius: 8,
+              border: '1px solid var(--border)', borderRadius: 'var(--r-md)',
               background: 'var(--surface2)', color: 'var(--text)', fontSize: 14,
             };
             const handleTestSmtp = async () => {
@@ -383,7 +383,7 @@ export default function SettingsPage() {
                   </div>
                   <label style={{ position: 'relative', display: 'inline-block', width: 44, height: 24 }}>
                     <input type="checkbox" checked={getBool('smtp_enabled')} onChange={e => setBool('smtp_enabled', e.target.checked)} style={{ opacity: 0, width: 0, height: 0 }} />
-                    <span style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, background: getBool('smtp_enabled') ? 'var(--accent)' : 'var(--surface2)', borderRadius: 24, transition: '0.2s' }}>
+                    <span style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, background: getBool('smtp_enabled') ? 'var(--accent-fill)' : 'var(--surface2)', borderRadius: 24, transition: '0.2s' }}>
                       <span style={{ position: 'absolute', height: 18, width: 18, left: getBool('smtp_enabled') ? 23 : 3, bottom: 3, background: '#fff', borderRadius: '50%', transition: '0.2s' }} />
                     </span>
                   </label>
@@ -408,8 +408,8 @@ export default function SettingsPage() {
                     <div style={{ display: 'flex', gap: 8 }}>
                       {[{ v: 'none', l: 'None' }, { v: 'starttls', l: 'STARTTLS' }, { v: 'tls', l: 'SSL/TLS' }].map(opt => (
                         <button key={opt.v} onClick={() => updateSetting('smtp_encryption', opt.v)} style={{
-                          padding: '8px 16px', borderRadius: 8, border: `1px solid ${settings.smtp_encryption === opt.v ? 'var(--accent)' : 'var(--border)'}`,
-                          background: settings.smtp_encryption === opt.v ? 'rgba(99,102,241,0.15)' : 'transparent',
+                          padding: '8px 16px', borderRadius: 'var(--r-md)', border: `1px solid ${settings.smtp_encryption === opt.v ? 'var(--accent)' : 'var(--border)'}`,
+                          background: settings.smtp_encryption === opt.v ? 'color-mix(in srgb, var(--accent) 15%, transparent)' : 'transparent',
                           color: settings.smtp_encryption === opt.v ? 'var(--accent)' : 'var(--text-muted)',
                           cursor: 'pointer', fontSize: 13, fontWeight: 500,
                         }}>{opt.l}</button>
@@ -448,21 +448,21 @@ export default function SettingsPage() {
                   </div>
 
                   {/* Test */}
-                  <div style={{ padding: 20, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface)', maxWidth: 400 }}>
+                  <div style={{ padding: 20, borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', background: 'var(--surface)', maxWidth: 400 }}>
                     <h4 style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 600 }}>Test Connection</h4>
                     <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--text-muted)' }}>
                       Save settings and send a test email to verify the configuration.
                     </p>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <button onClick={handleTestSmtp} disabled={smtpTesting} style={{
-                        padding: '9px 18px', borderRadius: 8, border: 'none',
-                        background: smtpTesting ? 'var(--border)' : 'var(--accent)',
+                        padding: '9px 18px', borderRadius: 'var(--r-md)', border: 'none',
+                        background: smtpTesting ? 'var(--border)' : 'var(--accent-fill)',
                         color: '#fff', cursor: smtpTesting ? 'not-allowed' : 'pointer', fontWeight: 600, fontSize: 13,
                       }}>
                         {smtpTesting ? 'Testing...' : <><EmojiIcon glyph="⚡" />{" Test & Save"}</>}
                       </button>
-                      {smtpTestResult === 'ok' && <span style={{ color: '#4ade80', fontSize: 13 }}>✓ Settings saved successfully</span>}
-                      {smtpTestResult === 'fail' && <span style={{ color: '#f87171', fontSize: 13 }}>✗ Failed — check your credentials</span>}
+                      {smtpTestResult === 'ok' && <span style={{ color: 'var(--ok-text)', fontSize: 13 }}>✓ Settings saved successfully</span>}
+                      {smtpTestResult === 'fail' && <span style={{ color: 'var(--bad-text)', fontSize: 13 }}>✗ Failed — check your credentials</span>}
                     </div>
                   </div>
 
@@ -479,7 +479,7 @@ export default function SettingsPage() {
                       ].map(p => (
                         <button key={p.label} onClick={() => { updateSetting('smtp_host', p.host); updateSetting('smtp_port', p.port); updateSetting('smtp_encryption', p.enc); }} style={{
                           padding: '5px 12px', borderRadius: 20, border: '1px solid var(--border)',
-                          background: settings.smtp_host === p.host ? 'rgba(99,102,241,0.15)' : 'transparent',
+                          background: settings.smtp_host === p.host ? 'color-mix(in srgb, var(--accent) 15%, transparent)' : 'transparent',
                           color: 'var(--text-muted)', cursor: 'pointer', fontSize: 12,
                         }}>
                           {p.label}
@@ -509,9 +509,9 @@ export default function SettingsPage() {
                       onClick={() => updateSetting('theme', t.value)}
                       style={{
                         padding: '16px 24px',
-                        borderRadius: 10,
+                        borderRadius: 'var(--r-lg)',
                         border: `2px solid ${settings.theme === t.value ? 'var(--accent)' : 'var(--border)'}`,
-                        background: settings.theme === t.value ? 'rgba(99, 102, 241, 0.1)' : 'var(--surface)',
+                        background: settings.theme === t.value ? 'color-mix(in srgb, var(--accent) 10%, transparent)' : 'var(--surface)',
                         cursor: 'pointer',
                         display: 'flex',
                         flexDirection: 'column',
@@ -533,7 +533,7 @@ export default function SettingsPage() {
                 </div>
                 <label style={{ position: 'relative', display: 'inline-block', width: 44, height: 24 }}>
                   <input type="checkbox" checked={getBool('compact_mode')} onChange={(e) => setBool('compact_mode', e.target.checked)} style={{ opacity: 0, width: 0, height: 0 }} />
-                  <span style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, background: getBool('compact_mode') ? 'var(--accent)' : 'var(--surface2)', borderRadius: 24, transition: '0.2s' }}>
+                  <span style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, background: getBool('compact_mode') ? 'var(--accent-fill)' : 'var(--surface2)', borderRadius: 24, transition: '0.2s' }}>
                     <span style={{ position: 'absolute', height: 18, width: 18, left: getBool('compact_mode') ? 23 : 3, bottom: 3, background: '#fff', borderRadius: '50%', transition: '0.2s' }} />
                   </span>
                 </label>
@@ -559,7 +559,7 @@ export default function SettingsPage() {
                     width: 120,
                     padding: '10px 12px',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     background: 'var(--surface2)',
                     color: 'var(--text)',
                     fontSize: 14,
@@ -574,7 +574,7 @@ export default function SettingsPage() {
                 </div>
                 <label style={{ position: 'relative', display: 'inline-block', width: 44, height: 24 }}>
                   <input type="checkbox" checked={getBool('require_mfa')} onChange={(e) => setBool('require_mfa', e.target.checked)} style={{ opacity: 0, width: 0, height: 0 }} />
-                  <span style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, background: getBool('require_mfa') ? 'var(--accent)' : 'var(--surface2)', borderRadius: 24, transition: '0.2s' }}>
+                  <span style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, background: getBool('require_mfa') ? 'var(--accent-fill)' : 'var(--surface2)', borderRadius: 24, transition: '0.2s' }}>
                     <span style={{ position: 'absolute', height: 18, width: 18, left: getBool('require_mfa') ? 23 : 3, bottom: 3, background: '#fff', borderRadius: '50%', transition: '0.2s' }} />
                   </span>
                 </label>
@@ -591,7 +591,7 @@ export default function SettingsPage() {
                     maxWidth: 400,
                     padding: '10px 12px',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     background: 'var(--surface2)',
                     color: 'var(--text)',
                     fontSize: 14,
@@ -614,7 +614,7 @@ export default function SettingsPage() {
                 </div>
                 <label style={{ position: 'relative', display: 'inline-block', width: 44, height: 24 }}>
                   <input type="checkbox" checked={getBool('auto_backup')} onChange={(e) => setBool('auto_backup', e.target.checked)} style={{ opacity: 0, width: 0, height: 0 }} />
-                  <span style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, background: getBool('auto_backup') ? 'var(--accent)' : 'var(--surface2)', borderRadius: 24, transition: '0.2s' }}>
+                  <span style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, background: getBool('auto_backup') ? 'var(--accent-fill)' : 'var(--surface2)', borderRadius: 24, transition: '0.2s' }}>
                     <span style={{ position: 'absolute', height: 18, width: 18, left: getBool('auto_backup') ? 23 : 3, bottom: 3, background: '#fff', borderRadius: '50%', transition: '0.2s' }} />
                   </span>
                 </label>
@@ -629,7 +629,7 @@ export default function SettingsPage() {
                     width: 200,
                     padding: '10px 12px',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     background: 'var(--surface2)',
                     color: 'var(--text)',
                     fontSize: 14,
@@ -651,7 +651,7 @@ export default function SettingsPage() {
                     width: 120,
                     padding: '10px 12px',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     background: 'var(--surface2)',
                     color: 'var(--text)',
                     fontSize: 14,
@@ -659,15 +659,15 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <div style={{ marginTop: 32, padding: 20, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12 }}>
+              <div style={{ marginTop: 32, padding: 20, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)' }}>
                 <h3 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 600 }}>Export All Data</h3>
                 <p style={{ margin: '0 0 16px', fontSize: 13, color: 'var(--text-muted)' }}>
                   Download a complete export of all your lab data including samples, protocols, inventory, and more.
                 </p>
                 <button onClick={handleExportData} style={{
                   padding: '10px 20px',
-                  borderRadius: 8,
-                  background: 'var(--accent)',
+                  borderRadius: 'var(--r-md)',
+                  background: 'var(--accent-fill)',
                   color: '#fff',
                   border: 'none',
                   cursor: 'pointer',
@@ -694,7 +694,7 @@ export default function SettingsPage() {
                     maxWidth: 400,
                     padding: '10px 12px',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     background: 'var(--surface2)',
                     color: 'var(--text)',
                     fontSize: 14,

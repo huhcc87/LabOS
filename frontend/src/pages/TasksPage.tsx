@@ -233,7 +233,7 @@ export default function TasksPage() {
 
   // ── Styles ───────────────────────────────────────────────────────────────
 
-  const inp: React.CSSProperties = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' };
+  const inp: React.CSSProperties = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' };
   const lbl: React.CSSProperties = { color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 };
 
   // ── Table columns ────────────────────────────────────────────────────────
@@ -269,34 +269,34 @@ export default function TasksPage() {
     {
       key: 'status', header: 'Status', render: (r) => {
         const m = STATUS_META[r.status] || STATUS_META.pending;
-        return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 4 }}><EmojiIcon glyph={m.icon} /> {m.label}</span>;
+        return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 'var(--r-xs)' }}><EmojiIcon glyph={m.icon} /> {m.label}</span>;
       },
     },
     // Feature 1: priority column
     {
       key: 'priority' as any, header: 'Priority', render: (r) => {
         const pm = PRIORITY_META[parsePriority(r.priority)];
-        return <span style={{ background: pm.bg, color: pm.color, fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 4 }}>{pm.label}</span>;
+        return <span style={{ background: pm.bg, color: pm.color, fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 'var(--r-xs)' }}>{pm.label}</span>;
       },
     },
     {
       key: 'due_date', header: 'Due', render: (r) => {
         const diff = Math.ceil((new Date(r.due_date).getTime() - Date.now()) / 86400000);
         const late = diff < 0 && r.status !== 'completed';
-        return <span style={{ color: late ? '#ef4444' : diff <= 3 && r.status !== 'completed' ? '#f59e0b' : 'var(--text-soft)', fontWeight: late ? 700 : 400 }}>{formatDate(r.due_date)}</span>;
+        return <span style={{ color: late ? 'var(--bad-text)' : diff <= 3 && r.status !== 'completed' ? 'var(--warn-text)' : 'var(--text-soft)', fontWeight: late ? 700 : 400 }}>{formatDate(r.due_date)}</span>;
       },
     },
     {
       key: 'assignee_name', header: 'Assigned To', render: (r) =>
         r.assignee_name
-          ? <span style={{ background: 'var(--surface2)', padding: '2px 8px', borderRadius: 4, fontSize: 12 }}>{r.assignee_name}</span>
+          ? <span style={{ background: 'var(--surface2)', padding: '2px 8px', borderRadius: 'var(--r-xs)', fontSize: 12 }}>{r.assignee_name}</span>
           : <span style={{ color: 'var(--text-muted)' }}>—</span>,
     },
     {
       key: 'done' as any, header: '', render: (r) =>
         r.status !== 'completed'
-          ? <button onClick={(e) => { e.stopPropagation(); quickDone(r); }} style={{ background: '#dcfce7', border: 'none', borderRadius: 5, color: '#16a34a', padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>✓ Done</button>
-          : <span style={{ color: '#16a34a', fontSize: 11, fontWeight: 600 }}>✓</span>,
+          ? <button onClick={(e) => { e.stopPropagation(); quickDone(r); }} style={{ background: 'var(--ok-bg)', border: 'none', borderRadius: 5, color: 'var(--ok-text)', padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>✓ Done</button>
+          : <span style={{ color: 'var(--ok-text)', fontSize: 11, fontWeight: 600 }}>✓</span>,
     },
   ];
 
@@ -317,21 +317,21 @@ export default function TasksPage() {
             {/* Feature 7: My Tasks toggle */}
             <button
               onClick={() => setMyTasksOnly(p => !p)}
-              style={{ background: myTasksOnly ? 'var(--accent)' : 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, color: myTasksOnly ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: myTasksOnly ? 700 : 400 }}
+              style={{ background: myTasksOnly ? 'var(--accent-fill)' : 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: myTasksOnly ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: myTasksOnly ? 700 : 400 }}
             >
               <EmojiIcon glyph="👤" /> My Tasks {myTasksOnly && `(${myTasks.length})`}
             </button>
             {/* View toggle */}
-            <div style={{ display: 'flex', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+            <div style={{ display: 'flex', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', overflow: 'hidden' }}>
               {(['table', 'kanban'] as const).map(m => (
                 <button key={m} onClick={() => setViewMode(m)}
-                  style={{ background: viewMode === m ? 'var(--accent)' : 'transparent', border: 'none', color: viewMode === m ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12 }}>
+                  style={{ background: viewMode === m ? 'var(--accent-fill)' : 'transparent', border: 'none', color: viewMode === m ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12 }}>
                   {m === 'table' ? '☰ Table' : '⊞ Board'}
                 </button>
               ))}
             </div>
             {canCreate && (
-              <button onClick={openCreate} style={{ background: 'var(--accent)', border: 'none', borderRadius: 8, color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
+              <button onClick={openCreate} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
                 + New Task
               </button>
             )}
@@ -342,7 +342,7 @@ export default function TasksPage() {
       <div style={{ padding: '0 24px 24px' }}>
         {/* Overdue alert */}
         {overdue.length > 0 && (
-          <div style={{ background: '#fee2e2', border: '1px solid #fecaca', borderRadius: 8, padding: '10px 16px', marginBottom: 16, color: '#991b1b', fontSize: 13, display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div style={{ background: 'var(--bad-bg)', border: '1px solid #fecaca', borderRadius: 'var(--r-md)', padding: '10px 16px', marginBottom: 16, color: 'var(--bad-text)', fontSize: 13, display: 'flex', gap: 8, alignItems: 'center' }}>
             <span><EmojiIcon glyph="⚠" /></span><strong>{overdue.length} overdue:</strong> {overdue.slice(0, 3).map(t => t.title).join(', ')}{overdue.length > 3 ? ` +${overdue.length - 3} more` : ''}
           </div>
         )}
@@ -354,7 +354,7 @@ export default function TasksPage() {
             const active = statusFilter === s;
             return (
               <div key={s} onClick={() => setStatusFilter(active ? '' : s)}
-                style={{ background: active ? m.bg : 'var(--surface)', border: `1px solid ${active ? m.color + '66' : 'var(--border)'}`, borderLeft: `4px solid ${m.color}`, borderRadius: 10, padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s' }}>
+                style={{ background: active ? m.bg : 'var(--surface)', border: `1px solid ${active ? m.color + '66' : 'var(--border)'}`, borderLeft: `4px solid ${m.color}`, borderRadius: 'var(--r-lg)', padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s' }}>
                 <div style={{ fontSize: 22, fontWeight: 900, color: m.color }}>{counts[s] || 0}</div>
                 <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>{m.label}</div>
               </div>
@@ -382,20 +382,20 @@ export default function TasksPage() {
         <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search tasks..."
-            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
-          {statusFilter && <button onClick={() => setStatusFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear ✕</button>}
+            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
+          {statusFilter && <button onClick={() => setStatusFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear ✕</button>}
         </div>
 
         {/* Feature 6: Bulk actions bar */}
         {selected.size > 0 && (
-          <div style={{ background: 'var(--accent)', borderRadius: 8, padding: '10px 16px', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ background: 'var(--accent-fill)', borderRadius: 'var(--r-md)', padding: '10px 16px', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={{ color: '#fff', fontSize: 13, fontWeight: 600 }}>{selected.size} selected</span>
             <button onClick={bulkMarkDone} disabled={bulkSaving}
-              style={{ background: '#dcfce7', border: 'none', borderRadius: 6, color: '#16a34a', padding: '5px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
+              style={{ background: 'var(--ok-bg)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--ok-text)', padding: '5px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
               ✓ Mark Done
             </button>
             <button onClick={bulkDelete} disabled={bulkSaving}
-              style={{ background: '#fee2e2', border: 'none', borderRadius: 6, color: '#dc2626', padding: '5px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
+              style={{ background: 'var(--bad-bg)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--bad-text)', padding: '5px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
               <EmojiIcon glyph="🗑" /> Delete
             </button>
             <button onClick={() => setSelected(new Set())}
@@ -419,9 +419,9 @@ export default function TasksPage() {
               const m = STATUS_META[s];
               const lane = filtered.filter(t => t.status === s);
               return (
-                <div key={s} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 10, padding: 12 }}>
+                <div key={s} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                    <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 4 }}><EmojiIcon glyph={m.icon} /> {m.label}</span>
+                    <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 'var(--r-xs)' }}><EmojiIcon glyph={m.icon} /> {m.label}</span>
                     <span style={{ color: 'var(--text-muted)', fontSize: 12, marginLeft: 'auto' }}>{lane.length}</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -431,7 +431,7 @@ export default function TasksPage() {
                       let st: Subtask[] = []; try { st = JSON.parse(t.subtasks || '[]'); } catch {}
                       const stDone = st.filter(s => s.done).length;
                       return (
-                        <div key={t.id} style={{ background: 'var(--surface)', border: `1px solid var(--border)`, borderLeft: `3px solid ${pm.color}`, borderRadius: 8, padding: '10px 12px' }}>
+                        <div key={t.id} style={{ background: 'var(--surface)', border: `1px solid var(--border)`, borderLeft: `3px solid ${pm.color}`, borderRadius: 'var(--r-md)', padding: '10px 12px' }}>
                           {/* Title + priority */}
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6, marginBottom: 4 }}>
                             <div style={{ color: 'var(--text)', fontWeight: 600, fontSize: 13 }}>{t.title}</div>
@@ -443,8 +443,8 @@ export default function TasksPage() {
                           {/* Feature 3: due date progress bar */}
                           {bar && (
                             <div style={{ marginTop: 6 }}>
-                              <div style={{ background: 'var(--border)', borderRadius: 4, height: 4, overflow: 'hidden' }}>
-                                <div style={{ width: `${bar.pct}%`, height: '100%', background: bar.color, borderRadius: 4, transition: 'width 0.3s' }} />
+                              <div style={{ background: 'var(--border)', borderRadius: 'var(--r-xs)', height: 4, overflow: 'hidden' }}>
+                                <div style={{ width: `${bar.pct}%`, height: '100%', background: bar.color, borderRadius: 'var(--r-xs)', transition: 'width 0.3s' }} />
                               </div>
                               <div style={{ fontSize: 10, color: bar.color, marginTop: 2, fontWeight: 600 }}>
                                 {bar.daysLeft < 0 ? `${Math.abs(bar.daysLeft)}d overdue` : bar.daysLeft === 0 ? 'Due today' : `${bar.daysLeft}d left`}
@@ -462,10 +462,10 @@ export default function TasksPage() {
                           {/* Actions */}
                           <div style={{ display: 'flex', gap: 4, marginTop: 8 }}>
                             {t.status !== 'completed' && (
-                              <button onClick={() => quickDone(t)} style={{ background: '#dcfce7', border: 'none', borderRadius: 4, color: '#16a34a', padding: '3px 8px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>✓</button>
+                              <button onClick={() => quickDone(t)} style={{ background: 'var(--ok-bg)', border: 'none', borderRadius: 'var(--r-xs)', color: 'var(--ok-text)', padding: '3px 8px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>✓</button>
                             )}
                             {canEdit && (
-                              <button onClick={() => openEdit(t)} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 4, color: 'var(--text-muted)', padding: '3px 8px', cursor: 'pointer', fontSize: 11 }}>Edit</button>
+                              <button onClick={() => openEdit(t)} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-xs)', color: 'var(--text-muted)', padding: '3px 8px', cursor: 'pointer', fontSize: 11 }}>Edit</button>
                             )}
                           </div>
                         </div>
@@ -517,7 +517,7 @@ export default function TasksPage() {
                 const pm = PRIORITY_META[p];
                 const active = watch('priority') === p;
                 return (
-                  <label key={p} style={{ flex: 1, textAlign: 'center', padding: '8px', borderRadius: 8, border: `2px solid ${active ? pm.color : 'var(--border)'}`, background: active ? pm.bg : 'transparent', cursor: 'pointer', fontSize: 12, fontWeight: 600, color: active ? pm.color : 'var(--text-muted)' }}>
+                  <label key={p} style={{ flex: 1, textAlign: 'center', padding: '8px', borderRadius: 'var(--r-md)', border: `2px solid ${active ? pm.color : 'var(--border)'}`, background: active ? pm.bg : 'transparent', cursor: 'pointer', fontSize: 12, fontWeight: 600, color: active ? pm.color : 'var(--text-muted)' }}>
                     <input type="radio" value={p} {...register('priority')} style={{ display: 'none' }} />
                     <EmojiIcon glyph={pm.icon} /> {pm.label}
                   </label>
@@ -550,13 +550,13 @@ export default function TasksPage() {
           {/* Feature 4: Subtasks checklist */}
           <div className="form-group">
             <label style={lbl}>Subtasks / Checklist</label>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 10, background: 'var(--surface2)' }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 10, background: 'var(--surface2)' }}>
               {subtasks.length === 0 && <div style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 8 }}>No subtasks yet</div>}
               {subtasks.map(st => (
                 <div key={st.id} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                   <input type="checkbox" checked={st.done} onChange={() => toggleSubtask(st.id)} />
                   <span style={{ flex: 1, fontSize: 13, color: 'var(--text)', textDecoration: st.done ? 'line-through' : 'none', opacity: st.done ? 0.6 : 1 }}>{st.text}</span>
-                  <button type="button" onClick={() => removeSubtask(st.id)} style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: 14, lineHeight: 1 }}>✕</button>
+                  <button type="button" onClick={() => removeSubtask(st.id)} style={{ background: 'none', border: 'none', color: 'var(--bad-text)', cursor: 'pointer', fontSize: 14, lineHeight: 1 }}>✕</button>
                 </div>
               ))}
               <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
@@ -569,7 +569,7 @@ export default function TasksPage() {
                   style={{ ...inp, flex: 1, padding: '6px 8px', fontSize: 12 }}
                 />
                 <button type="button" onClick={addSubtask}
-                  style={{ background: 'var(--accent)', border: 'none', borderRadius: 6, color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 12 }}>
+                  style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)', color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 12 }}>
                   + Add
                 </button>
               </div>
@@ -584,10 +584,10 @@ export default function TasksPage() {
           {/* Feature 5: Comments / Activity log */}
           <div className="form-group">
             <label style={lbl}>Comments & Activity</label>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface2)', maxHeight: 200, overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'var(--surface2)', maxHeight: 200, overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
               {comments.length === 0 && <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>No comments yet</div>}
               {comments.map(c => (
-                <div key={c.id} style={{ background: 'var(--surface)', borderRadius: 6, padding: '8px 10px', borderLeft: '3px solid var(--accent)' }}>
+                <div key={c.id} style={{ background: 'var(--surface)', borderRadius: 'var(--r-sm)', padding: '8px 10px', borderLeft: '3px solid var(--accent)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 2 }}>
                     <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{c.author}</span>
                     <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{new Date(c.created_at).toLocaleString()}</span>
@@ -606,7 +606,7 @@ export default function TasksPage() {
                 style={{ ...inp, flex: 1, padding: '6px 8px', fontSize: 12 }}
               />
               <button type="button" onClick={addComment}
-                style={{ background: 'var(--accent)', border: 'none', borderRadius: 6, color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 12 }}>
+                style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)', color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 12 }}>
                 Post
               </button>
             </div>

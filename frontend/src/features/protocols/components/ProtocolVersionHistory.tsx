@@ -90,7 +90,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
           <button
             onClick={() => setShowDiff(true)}
             style={{
-              background: 'var(--accent)', border: 'none', borderRadius: 6,
+              background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)',
               color: '#fff', padding: '8px 16px', cursor: 'pointer',
               fontSize: 13, fontWeight: 600,
             }}
@@ -104,7 +104,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
       {(selectedVersions[0] || selectedVersions[1]) && !(selectedVersions[0] && selectedVersions[1]) && (
         <div style={{
           background: 'var(--accent-light)', border: '1px solid var(--accent)',
-          borderRadius: 8, padding: '10px 14px', color: 'var(--accent)', fontSize: 13,
+          borderRadius: 'var(--r-md)', padding: '10px 14px', color: 'var(--accent)', fontSize: 13,
         }}>
           Select another version to compare
         </div>
@@ -130,7 +130,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
               <span style={{
                 background: '#10b981', color: '#fff', fontSize: 11,
-                padding: '2px 8px', borderRadius: 4, fontWeight: 600,
+                padding: '2px 8px', borderRadius: 'var(--r-xs)', fontWeight: 600,
               }}>
                 CURRENT
               </span>
@@ -142,13 +142,13 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
               Last updated: {formatDate(protocol.updatedAt)} by {protocol.owner}
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ background: 'var(--surface)', color: 'var(--text-soft)', fontSize: 11, padding: '4px 8px', borderRadius: 4 }}>
+              <span style={{ background: 'var(--surface)', color: 'var(--text-soft)', fontSize: 11, padding: '4px 8px', borderRadius: 'var(--r-xs)' }}>
                 {protocol.steps.length} steps
               </span>
-              <span style={{ background: 'var(--surface)', color: 'var(--text-soft)', fontSize: 11, padding: '4px 8px', borderRadius: 4 }}>
+              <span style={{ background: 'var(--surface)', color: 'var(--text-soft)', fontSize: 11, padding: '4px 8px', borderRadius: 'var(--r-xs)' }}>
                 {protocol.reagents.length} reagents
               </span>
-              <span style={{ background: 'var(--surface)', color: 'var(--text-soft)', fontSize: 11, padding: '4px 8px', borderRadius: 4 }}>
+              <span style={{ background: 'var(--surface)', color: 'var(--text-soft)', fontSize: 11, padding: '4px 8px', borderRadius: 'var(--r-xs)' }}>
                 {protocol.equipment.length} equipment
               </span>
             </div>
@@ -177,8 +177,8 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
                   onClick={() => toggleVersionSelection(version.id)}
                   style={{
                     width: 20, height: 20, borderRadius: '50%', cursor: 'pointer',
-                    background: isSelected ? 'var(--accent)' : 'var(--surface)',
-                    border: `2px solid ${isSelected ? 'var(--accent)' : 'var(--border)'}`,
+                    background: isSelected ? 'var(--accent-fill)' : 'var(--surface)',
+                    border: `2px solid ${isSelected ? 'var(--accent-fill)' : 'var(--border)'}`,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     color: isSelected ? '#fff' : 'transparent', fontSize: 10,
                   }}
@@ -200,7 +200,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
                       title="Create fork from this version"
                       style={{
                         background: 'var(--surface)', border: '1px solid var(--border)',
-                        borderRadius: 4, color: 'var(--accent)', padding: '4px 8px',
+                        borderRadius: 'var(--r-xs)', color: 'var(--accent)', padding: '4px 8px',
                         cursor: 'pointer', fontSize: 11,
                       }}
                     >
@@ -211,7 +211,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
                       title="Restore this version"
                       style={{
                         background: 'var(--surface)', border: '1px solid var(--border)',
-                        borderRadius: 4, color: '#f59e0b', padding: '4px 8px',
+                        borderRadius: 'var(--r-xs)', color: 'var(--warn-text)', padding: '4px 8px',
                         cursor: 'pointer', fontSize: 11,
                       }}
                     >
@@ -232,7 +232,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
                     {changes.map((change, i) => (
                       <span key={i} style={{
                         background: '#3b82f622', color: '#60a5fa', fontSize: 11,
-                        padding: '2px 8px', borderRadius: 4,
+                        padding: '2px 8px', borderRadius: 'var(--r-xs)',
                       }}>
                         {change}
                       </span>
@@ -266,7 +266,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-2xl)',
             width: 'min(900px, 90vw)', maxHeight: '80vh', overflow: 'auto', zIndex: 301,
           }}>
             <div style={{
@@ -281,7 +281,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
                 onClick={() => setShowDiff(false)}
                 style={{
                   background: 'var(--surface-hover)', border: '1px solid var(--border)',
-                  borderRadius: 6, color: 'var(--text-muted)', padding: '6px 10px',
+                  borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '6px 10px',
                   cursor: 'pointer', fontSize: 16,
                 }}
               >
@@ -291,16 +291,16 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
             <div style={{ padding: 20 }}>
               {/* Version Headers */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
-                <div style={{ background: '#ef444422', border: '1px solid #ef4444', borderRadius: 8, padding: 12 }}>
-                  <div style={{ color: '#ef4444', fontWeight: 600, fontSize: 13 }}>
+                <div style={{ background: '#ef444422', border: '1px solid #ef4444', borderRadius: 'var(--r-md)', padding: 12 }}>
+                  <div style={{ color: 'var(--bad-text)', fontWeight: 600, fontSize: 13 }}>
                     Version {selectedVersion1.version} (Older)
                   </div>
                   <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 4 }}>
                     {formatDate(selectedVersion1.changedAt)}
                   </div>
                 </div>
-                <div style={{ background: '#10b98122', border: '1px solid #10b981', borderRadius: 8, padding: 12 }}>
-                  <div style={{ color: '#10b981', fontWeight: 600, fontSize: 13 }}>
+                <div style={{ background: '#10b98122', border: '1px solid #10b981', borderRadius: 'var(--r-md)', padding: 12 }}>
+                  <div style={{ color: 'var(--ok-text)', fontWeight: 600, fontSize: 13 }}>
                     Version {selectedVersion2.version} (Newer)
                   </div>
                   <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 4 }}>
@@ -354,7 +354,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-2xl)',
             padding: 24, width: 400, zIndex: 301,
           }}>
             <h3 style={{ color: 'var(--text)', margin: '0 0 16px', fontSize: 18 }}>
@@ -371,7 +371,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
               placeholder="New protocol title..."
               style={{
                 width: '100%', padding: '10px 12px', background: 'var(--bg)',
-                border: '1px solid var(--border)', borderRadius: 6,
+                border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                 color: 'var(--text)', fontSize: 14, outline: 'none',
                 marginBottom: 16, boxSizing: 'border-box',
               }}
@@ -381,7 +381,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
                 onClick={() => setForkModal(null)}
                 style={{
                   background: 'transparent', border: '1px solid var(--border)',
-                  borderRadius: 6, color: 'var(--text-muted)', padding: '10px 16px',
+                  borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '10px 16px',
                   cursor: 'pointer', fontSize: 14,
                 }}
               >
@@ -391,8 +391,8 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
                 onClick={handleFork}
                 disabled={!forkTitle.trim()}
                 style={{
-                  background: forkTitle.trim() ? 'var(--accent)' : 'var(--surface)',
-                  border: 'none', borderRadius: 6, color: '#fff',
+                  background: forkTitle.trim() ? 'var(--accent-fill)' : 'var(--surface)',
+                  border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
                   padding: '10px 20px', cursor: forkTitle.trim() ? 'pointer' : 'not-allowed',
                   fontSize: 14, fontWeight: 600, opacity: forkTitle.trim() ? 1 : 0.5,
                 }}
@@ -413,10 +413,10 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-2xl)',
             padding: 24, width: 400, zIndex: 301,
           }}>
-            <h3 style={{ color: '#f59e0b', margin: '0 0 12px', fontSize: 18 }}>
+            <h3 style={{ color: 'var(--warn-text)', margin: '0 0 12px', fontSize: 18 }}>
               Restore Version {confirmRestore.version}?
             </h3>
             <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '0 0 20px', lineHeight: 1.6 }}>
@@ -428,7 +428,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
                 onClick={() => setConfirmRestore(null)}
                 style={{
                   background: 'transparent', border: '1px solid var(--border)',
-                  borderRadius: 6, color: 'var(--text-muted)', padding: '10px 16px',
+                  borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '10px 16px',
                   cursor: 'pointer', fontSize: 14,
                 }}
               >
@@ -437,7 +437,7 @@ export default function ProtocolVersionHistory({ protocol, versions, onRestoreVe
               <button
                 onClick={handleRestore}
                 style={{
-                  background: '#f59e0b', border: 'none', borderRadius: 6,
+                  background: '#f59e0b', border: 'none', borderRadius: 'var(--r-sm)',
                   color: '#fff', padding: '10px 20px', cursor: 'pointer',
                   fontSize: 14, fontWeight: 600,
                 }}
@@ -464,7 +464,7 @@ function DiffSection({ title, old, new: newVal }: { title: string; old: string; 
         {title}
         <span style={{
           marginLeft: 8, background: '#3b82f6', color: '#fff',
-          fontSize: 10, padding: '2px 6px', borderRadius: 4,
+          fontSize: 10, padding: '2px 6px', borderRadius: 'var(--r-xs)',
         }}>
           CHANGED
         </span>
@@ -472,14 +472,14 @@ function DiffSection({ title, old, new: newVal }: { title: string; old: string; 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <div style={{
           background: '#ef444411', border: '1px solid #ef444433',
-          borderRadius: 8, padding: 12, fontSize: 13, color: 'var(--text-soft)',
+          borderRadius: 'var(--r-md)', padding: 12, fontSize: 13, color: 'var(--text-soft)',
           whiteSpace: 'pre-wrap', maxHeight: 200, overflow: 'auto',
         }}>
           {old || '(empty)'}
         </div>
         <div style={{
           background: '#10b98111', border: '1px solid #10b98133',
-          borderRadius: 8, padding: 12, fontSize: 13, color: 'var(--text-soft)',
+          borderRadius: 'var(--r-md)', padding: 12, fontSize: 13, color: 'var(--text-soft)',
           whiteSpace: 'pre-wrap', maxHeight: 200, overflow: 'auto',
         }}>
           {newVal || '(empty)'}

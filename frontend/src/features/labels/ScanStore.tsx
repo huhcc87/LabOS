@@ -43,7 +43,7 @@ export default function ScanStore({ initialCode }: { initialCode?: string }) {
   return (
     <div style={{ maxWidth: 760 }}>
       {done && (
-        <div role="status" style={{ padding: 14, borderRadius: 8, background: 'var(--ok-bg)', color: 'var(--ok-text)', marginBottom: 16, fontWeight: 700 }}>
+        <div role="status" style={{ padding: 14, borderRadius: 'var(--r-md)', background: 'var(--ok-bg)', color: 'var(--ok-text)', marginBottom: 16, fontWeight: 700 }}>
           Stored: {done}
           <button className="btn btn-sm btn-secondary" style={{ marginLeft: 12 }} onClick={reset}>Scan next</button>
         </div>
@@ -125,7 +125,7 @@ function SampleSummary({ sample, onCollect }: { sample: { sample_id: string; sta
   const due = sample.freeze_by && sample.status !== 'stored' && !['shipped', 'disposed', 'consumed', 'not collected'].includes(sample.status)
     ? new Date(sample.freeze_by) : null;
   return (
-    <div style={{ margin: '12px 0', padding: 12, borderRadius: 8, background: 'var(--surface2)', fontSize: 14, display: 'grid', gap: 6 }}>
+    <div style={{ margin: '12px 0', padding: 12, borderRadius: 'var(--r-md)', background: 'var(--surface2)', fontSize: 14, display: 'grid', gap: 6 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <StatusChip status={sample.status} />
         <span style={{ color: 'var(--text-muted)' }}>Sample {sample.sample_id}</span>
@@ -235,7 +235,7 @@ function Camera({ onCode }: { onCode: (text: string) => boolean }) {
 
   return (
     <div>
-      {on && <video ref={video} muted playsInline style={{ width: '100%', maxWidth: 420, borderRadius: 8, background: '#000', display: 'block', marginBottom: 10 }} aria-label="Camera preview" />}
+      {on && <video ref={video} muted playsInline style={{ width: '100%', maxWidth: 420, borderRadius: 'var(--r-md)', background: '#000', display: 'block', marginBottom: 10 }} aria-label="Camera preview" />}
       {on ? <button className="btn btn-secondary" onClick={halt}>Stop camera</button>
         : <button className="btn btn-primary" onClick={start}>Scan with camera</button>}
       {error && <p role="alert" style={{ color: 'var(--bad-text)', fontSize: 13, margin: '8px 0 0' }}>{error}</p>}

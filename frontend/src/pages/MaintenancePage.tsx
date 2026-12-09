@@ -192,7 +192,7 @@ export default function MaintenancePage() {
       <span style={{
         display: 'inline-block',
         padding: '3px 10px',
-        borderRadius: 12,
+        borderRadius: 'var(--r-xl)',
         fontSize: 12,
         fontWeight: 600,
         textTransform: 'capitalize',
@@ -203,7 +203,7 @@ export default function MaintenancePage() {
       <span style={{
         display: 'inline-block',
         padding: '3px 10px',
-        borderRadius: 12,
+        borderRadius: 'var(--r-xl)',
         fontSize: 12,
         fontWeight: 600,
         textTransform: 'capitalize',
@@ -245,12 +245,12 @@ export default function MaintenancePage() {
           <LabBanner art="lab" title="Maintenance Log" subtitle="Equipment maintenance history & scheduling" style={{ flex: 1, minWidth: 0 }} />
         </div>
         <div style={{ display: 'flex', gap: 12 }}>
-          <div style={{ background: 'var(--surface2)', padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border)' }}>
+          <div style={{ background: 'var(--surface2)', padding: '8px 16px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
             <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>Total Cost: </span>
             <span style={{ fontWeight: 700, color: 'var(--accent)' }}>${stats.totalCost.toLocaleString()}</span>
           </div>
           <button
-            style={{ padding: '7px 16px', borderRadius: 8, background: 'var(--accent)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
+            style={{ padding: '7px 16px', borderRadius: 'var(--r-md)', background: 'var(--accent-fill)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
             onClick={openCreate}
           >
             + New Record
@@ -261,15 +261,15 @@ export default function MaintenancePage() {
       <div style={{ padding: '20px 24px', flex: 1, overflowY: 'auto' }}>
         {stats.overdue > 0 && (
           <div style={{
-            background: '#fee2e2',
+            background: 'var(--bad-bg)',
             border: '1px solid #fca5a5',
-            borderRadius: 8,
+            borderRadius: 'var(--r-md)',
             padding: '10px 16px',
             marginBottom: 16,
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            color: '#991b1b',
+            color: 'var(--bad-text)',
             fontSize: 14,
           }}>
             <span style={{ fontSize: 16 }}>!</span>
@@ -282,7 +282,7 @@ export default function MaintenancePage() {
             <div key={s.label} style={{
               background: 'var(--surface)',
               border: '1px solid var(--border)',
-              borderRadius: 10,
+              borderRadius: 'var(--r-lg)',
               padding: '16px 20px',
             }}>
               <div style={{ fontSize: 28, fontWeight: 700, color: s.color }}>{s.value}</div>
@@ -298,7 +298,7 @@ export default function MaintenancePage() {
               minWidth: 200,
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,
@@ -313,7 +313,7 @@ export default function MaintenancePage() {
             style={{
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,
@@ -331,7 +331,7 @@ export default function MaintenancePage() {
             style={{
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,

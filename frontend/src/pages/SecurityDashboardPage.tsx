@@ -35,7 +35,7 @@ export function SecurityLevelBadge({ level }: { level: string }) {
       background: meta.color + '22',
       color: meta.color,
       border: `1px solid ${meta.color}55`,
-      borderRadius: 6,
+      borderRadius: 'var(--r-sm)',
       padding: '2px 8px',
       fontSize: 12,
       fontWeight: 600,
@@ -53,7 +53,7 @@ export function ClassificationBadge({ level }: { level: string }) {
       background: meta.color + '22',
       color: meta.color,
       border: `1px solid ${meta.color}55`,
-      borderRadius: 6,
+      borderRadius: 'var(--r-sm)',
       padding: '2px 8px',
       fontSize: 11,
       fontWeight: 600,
@@ -104,7 +104,7 @@ function MFASetup({ onDone }: { onDone: () => void }) {
     return (
       <div style={styles.card}>
         <h3 style={{ margin: '0 0 8px', fontSize: 16 }}>Two-Factor Authentication (TOTP)</h3>
-        <p style={{ color: '#64748b', fontSize: 14, margin: '0 0 16px' }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: 14, margin: '0 0 16px' }}>
           Add an extra layer of security. Use Google Authenticator, Authy, or any TOTP app.
         </p>
         <button style={styles.btnPrimary} onClick={startSetup}>Enable MFA</button>
@@ -119,13 +119,13 @@ function MFASetup({ onDone }: { onDone: () => void }) {
         <img
           src={`${qrUrl}?t=${Date.now()}`}
           alt="TOTP QR"
-          style={{ width: 200, height: 200, border: '1px solid #e2e8f0', borderRadius: 8, display: 'block', marginBottom: 12 }}
+          style={{ width: 200, height: 200, border: '1px solid var(--border)', borderRadius: 'var(--r-md)', display: 'block', marginBottom: 12 }}
           onError={(e) => (e.currentTarget.style.display = 'none')}
         />
-        <p style={{ fontSize: 13, color: '#64748b', margin: '0 0 8px' }}>
+        <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '0 0 8px' }}>
           Or enter this key manually:
         </p>
-        <code style={{ background: '#f1f5f9', padding: '4px 8px', borderRadius: 4, fontSize: 13, letterSpacing: 2 }}>
+        <code style={{ background: 'var(--surface2)', padding: '4px 8px', borderRadius: 'var(--r-xs)', fontSize: 13, letterSpacing: 2 }}>
           {secret}
         </code>
         <div style={{ marginTop: 16 }}>
@@ -148,13 +148,13 @@ function MFASetup({ onDone }: { onDone: () => void }) {
   if (step === 'backup') {
     return (
       <div style={styles.card}>
-        <h3 style={{ margin: '0 0 8px', fontSize: 16, color: '#10b981' }}>MFA Enabled!</h3>
-        <p style={{ fontSize: 14, color: '#64748b', margin: '0 0 12px' }}>
+        <h3 style={{ margin: '0 0 8px', fontSize: 16, color: 'var(--ok-text)' }}>MFA Enabled!</h3>
+        <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: '0 0 12px' }}>
           Save these backup codes in a secure place. Each can only be used once.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 16 }}>
           {backupCodes.map((c, i) => (
-            <code key={i} style={{ background: '#f1f5f9', padding: '6px 10px', borderRadius: 4, fontSize: 13, letterSpacing: 2 }}>
+            <code key={i} style={{ background: 'var(--surface2)', padding: '6px 10px', borderRadius: 'var(--r-xs)', fontSize: 13, letterSpacing: 2 }}>
               {c}
             </code>
           ))}
@@ -193,7 +193,7 @@ function DisableMFA({ onDone }: { onDone: () => void }) {
   return (
     <div style={styles.card}>
       <h3 style={{ margin: '0 0 8px', fontSize: 16 }}>Disable MFA</h3>
-      <p style={{ color: '#64748b', fontSize: 14, margin: '0 0 12px' }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 14, margin: '0 0 12px' }}>
         Confirm your password to disable two-factor authentication.
       </p>
       <input
@@ -245,7 +245,7 @@ function SessionsPanel() {
     } catch {/* ignore */}
   };
 
-  if (loading) return <div style={styles.card}><p style={{ color: '#94a3b8' }}>Loading sessions…</p></div>;
+  if (loading) return <div style={styles.card}><p style={{ color: 'var(--text-muted)' }}>Loading sessions…</p></div>;
 
   return (
     <div style={styles.card}>
@@ -256,17 +256,17 @@ function SessionsPanel() {
         )}
       </div>
       {sessions.length === 0 ? (
-        <p style={{ color: '#94a3b8', fontSize: 14 }}>No active sessions found.</p>
+        <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>No active sessions found.</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {sessions.map((s, i) => (
-            <div key={s.id} style={{ ...styles.row, background: i === 0 ? '#f0fdf4' : '#f8fafc' }}>
+            <div key={s.id} style={{ ...styles.row, background: i === 0 ? 'var(--ok-bg)' : 'var(--surface2)' }}>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{s.device_hint || 'Unknown Device'}</div>
-                <div style={{ fontSize: 12, color: '#64748b' }}>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                   {s.ip_address} · Last active {new Date(s.last_active_at).toLocaleString()}
                 </div>
-                {i === 0 && <span style={{ fontSize: 11, color: '#10b981', fontWeight: 600 }}>Current session</span>}
+                {i === 0 && <span style={{ fontSize: 11, color: 'var(--ok-text)', fontWeight: 600 }}>Current session</span>}
               </div>
               {i !== 0 && (
                 <button style={styles.btnSmallDanger} onClick={() => revoke(s.id)}>Revoke</button>
@@ -306,12 +306,12 @@ function SecurityEventsPanel({ isAdmin }: { isAdmin: boolean }) {
   if (!isAdmin) {
     return (
       <div style={styles.card}>
-        <p style={{ color: '#94a3b8', fontSize: 14 }}>Security event log requires manager access or above.</p>
+        <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Security event log requires manager access or above.</p>
       </div>
     );
   }
 
-  if (loading) return <div style={styles.card}><p style={{ color: '#94a3b8' }}>Loading events…</p></div>;
+  if (loading) return <div style={styles.card}><p style={{ color: 'var(--text-muted)' }}>Loading events…</p></div>;
 
   return (
     <div>
@@ -324,7 +324,7 @@ function SecurityEventsPanel({ isAdmin }: { isAdmin: boolean }) {
           ].map(stat => (
             <div key={stat.label} style={{ ...styles.card, textAlign: 'center', padding: 16 }}>
               <div style={{ fontSize: 28, fontWeight: 700, color: stat.color }}>{stat.value}</div>
-              <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>{stat.label}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{stat.label}</div>
             </div>
           ))}
         </div>
@@ -332,10 +332,10 @@ function SecurityEventsPanel({ isAdmin }: { isAdmin: boolean }) {
 
       {summary?.alerts?.map((alert: any, i: number) => (
         <div key={i} style={{
-          background: alert.level === 'critical' ? '#fef2f2' : '#fffbeb',
+          background: alert.level === 'critical' ? 'var(--bad-bg)' : 'var(--warn-bg)',
           border: `1px solid ${alert.level === 'critical' ? '#fca5a5' : '#fcd34d'}`,
-          borderRadius: 8, padding: '10px 14px', marginBottom: 10, fontSize: 14,
-          color: alert.level === 'critical' ? '#b91c1c' : '#92400e',
+          borderRadius: 'var(--r-md)', padding: '10px 14px', marginBottom: 10, fontSize: 14,
+          color: alert.level === 'critical' ? 'var(--bad-text)' : 'var(--warn-text)',
         }}>
           {alert.level === 'critical' ? <><EmojiIcon glyph="🔴" /></> : <><EmojiIcon glyph="⚠️" /></>} {alert.message}
         </div>
@@ -346,18 +346,18 @@ function SecurityEventsPanel({ isAdmin }: { isAdmin: boolean }) {
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
             <thead>
-              <tr style={{ borderBottom: '2px solid #e2e8f0' }}>
+              <tr style={{ borderBottom: '2px solid var(--border)' }}>
                 {['Time', 'Event', 'Severity', 'User', 'IP'].map(h => (
-                  <th key={h} style={{ padding: '6px 10px', textAlign: 'left', color: '#64748b', fontWeight: 600 }}>{h}</th>
+                  <th key={h} style={{ padding: '6px 10px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600 }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {events.length === 0 ? (
-                <tr><td colSpan={5} style={{ padding: 16, color: '#94a3b8', textAlign: 'center' }}>No events recorded yet.</td></tr>
+                <tr><td colSpan={5} style={{ padding: 16, color: 'var(--text-muted)', textAlign: 'center' }}>No events recorded yet.</td></tr>
               ) : events.slice(0, 50).map(e => (
-                <tr key={e.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '8px 10px', color: '#64748b', whiteSpace: 'nowrap' }}>
+                <tr key={e.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                  <td style={{ padding: '8px 10px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                     {new Date(e.timestamp).toLocaleString()}
                   </td>
                   <td style={{ padding: '8px 10px', fontWeight: 500 }}>
@@ -365,15 +365,15 @@ function SecurityEventsPanel({ isAdmin }: { isAdmin: boolean }) {
                   </td>
                   <td style={{ padding: '8px 10px' }}>
                     <span style={{
-                      color: SEVERITY_COLORS[e.severity] ?? '#6b7280',
+                      color: SEVERITY_COLORS[e.severity] ?? 'var(--text-muted)',
                       fontWeight: 600,
                       fontSize: 12,
                     }}>
                       {e.severity.toUpperCase()}
                     </span>
                   </td>
-                  <td style={{ padding: '8px 10px', color: '#374151' }}>{e.user_email || '—'}</td>
-                  <td style={{ padding: '8px 10px', color: '#64748b', fontFamily: 'monospace' }}>{e.ip_address || '—'}</td>
+                  <td style={{ padding: '8px 10px', color: 'var(--text-muted)' }}>{e.user_email || '—'}</td>
+                  <td style={{ padding: '8px 10px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>{e.ip_address || '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -415,7 +415,7 @@ function ClearancePanel() {
     }
   };
 
-  if (loading) return <div style={styles.card}><p style={{ color: '#94a3b8' }}>Loading users…</p></div>;
+  if (loading) return <div style={styles.card}><p style={{ color: 'var(--text-muted)' }}>Loading users…</p></div>;
 
   return (
     <div style={styles.card}>
@@ -423,23 +423,23 @@ function ClearancePanel() {
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead>
-            <tr style={{ borderBottom: '2px solid #e2e8f0' }}>
+            <tr style={{ borderBottom: '2px solid var(--border)' }}>
               {['Name', 'Role', 'Clearance', 'MFA', 'Change Level'].map(h => (
-                <th key={h} style={{ padding: '6px 10px', textAlign: 'left', color: '#64748b', fontWeight: 600 }}>{h}</th>
+                <th key={h} style={{ padding: '6px 10px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600 }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {users.map(u => (
-              <tr key={u.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+              <tr key={u.id} style={{ borderBottom: '1px solid var(--border)' }}>
                 <td style={{ padding: '8px 10px' }}>
                   <div style={{ fontWeight: 600 }}>{u.full_name}</div>
-                  <div style={{ fontSize: 12, color: '#64748b' }}>{u.email}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{u.email}</div>
                 </td>
-                <td style={{ padding: '8px 10px', color: '#374151', textTransform: 'capitalize' }}>{u.role}</td>
+                <td style={{ padding: '8px 10px', color: 'var(--text-muted)', textTransform: 'capitalize' }}>{u.role}</td>
                 <td style={{ padding: '8px 10px' }}><SecurityLevelBadge level={u.security_clearance} /></td>
                 <td style={{ padding: '8px 10px' }}>
-                  <span style={{ color: u.mfa_enabled ? '#10b981' : '#94a3b8', fontWeight: 600, fontSize: 13 }}>
+                  <span style={{ color: u.mfa_enabled ? 'var(--ok-text)' : 'var(--text-muted)', fontWeight: 600, fontSize: 13 }}>
                     {u.mfa_enabled ? 'Enabled' : 'Off'}
                   </span>
                 </td>
@@ -501,7 +501,7 @@ export default function SecurityDashboardPage() {
       <LabBanner art="safety" title="Security Dashboard" subtitle="Manage MFA, active sessions, security clearance levels, and monitor security events." style={{ flex: 1, minWidth: 0 }} />
 
       {/* Tab Bar */}
-      <div style={{ display: 'flex', gap: 4, borderBottom: '2px solid #e2e8f0', marginBottom: 24 }}>
+      <div style={{ display: 'flex', gap: 4, borderBottom: '2px solid var(--border)', marginBottom: 24 }}>
         {tabs.map(t => (
           <button
             key={t.key}
@@ -529,26 +529,26 @@ export default function SecurityDashboardPage() {
         <div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 24 }}>
             <div style={styles.card}>
-              <div style={{ fontSize: 12, color: '#64748b', marginBottom: 4 }}>Security Clearance</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Security Clearance</div>
               {myClearance ? <SecurityLevelBadge level={myClearance.security_clearance} /> : '—'}
             </div>
             <div style={styles.card}>
-              <div style={{ fontSize: 12, color: '#64748b', marginBottom: 4 }}>Two-Factor Auth</div>
-              <span style={{ fontWeight: 700, color: mfaEnabled ? '#10b981' : '#ef4444' }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Two-Factor Auth</div>
+              <span style={{ fontWeight: 700, color: mfaEnabled ? 'var(--ok-text)' : 'var(--bad-text)' }}>
                 {mfaEnabled ? 'Enabled' : 'Not Enabled'}
               </span>
             </div>
             <div style={styles.card}>
-              <div style={{ fontSize: 12, color: '#64748b', marginBottom: 4 }}>Role</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Role</div>
               <span style={{ fontWeight: 700, textTransform: 'capitalize' }}>{role || '—'}</span>
             </div>
           </div>
 
-          <div style={{ ...styles.card, background: mfaEnabled ? '#f0fdf4' : '#fffbeb', borderColor: mfaEnabled ? '#86efac' : '#fcd34d' }}>
-            <h3 style={{ margin: '0 0 8px', color: mfaEnabled ? '#15803d' : '#92400e', fontSize: 15 }}>
+          <div style={{ ...styles.card, background: mfaEnabled ? 'var(--ok-bg)' : 'var(--warn-bg)', borderColor: mfaEnabled ? '#86efac' : '#fcd34d' }}>
+            <h3 style={{ margin: '0 0 8px', color: mfaEnabled ? 'var(--ok-text)' : 'var(--warn-text)', fontSize: 15 }}>
               {mfaEnabled ? <><EmojiIcon glyph="✅" />{" Account is protected with MFA"}</> : <><EmojiIcon glyph="⚠️" />{" MFA is not enabled"}</>}
             </h3>
-            <p style={{ margin: '0 0 12px', fontSize: 14, color: '#64748b' }}>
+            <p style={{ margin: '0 0 12px', fontSize: 14, color: 'var(--text-muted)' }}>
               {mfaEnabled
                 ? 'Your account requires a TOTP code at login. You can manage your MFA settings in the MFA tab.'
                 : 'Protect your account with an authenticator app. Required for Level 3+ clearance.'}
@@ -564,7 +564,7 @@ export default function SecurityDashboardPage() {
               {Object.entries(CLASSIFICATION_LABELS).map(([key, meta]) => (
                 <div key={key} style={{ ...styles.card, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
                   <ClassificationBadge level={key} />
-                  <span style={{ fontSize: 13, color: '#374151' }}>
+                  <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                     {key === 'public' && 'Freely sharable'}
                     {key === 'internal' && 'Lab staff only'}
                     {key === 'confidential' && 'Named personnel only'}
@@ -606,7 +606,7 @@ const styles = {
   card: {
     background: '#fff',
     border: '1px solid #e2e8f0',
-    borderRadius: 12,
+    borderRadius: 'var(--r-xl)',
     padding: 20,
     marginBottom: 0,
   } as React.CSSProperties,
@@ -614,7 +614,7 @@ const styles = {
     width: '100%',
     padding: '10px 12px',
     border: '1px solid #d1d5db',
-    borderRadius: 8,
+    borderRadius: 'var(--r-md)',
     fontSize: 14,
     boxSizing: 'border-box',
     marginBottom: 8,
@@ -624,7 +624,7 @@ const styles = {
     background: '#3b82f6',
     color: '#fff',
     border: 'none',
-    borderRadius: 8,
+    borderRadius: 'var(--r-md)',
     padding: '10px 20px',
     fontWeight: 600,
     fontSize: 14,
@@ -634,7 +634,7 @@ const styles = {
     background: '#fee2e2',
     color: '#b91c1c',
     border: '1px solid #fca5a5',
-    borderRadius: 8,
+    borderRadius: 'var(--r-md)',
     padding: '8px 16px',
     fontWeight: 600,
     fontSize: 13,
@@ -644,7 +644,7 @@ const styles = {
     background: '#fee2e2',
     color: '#b91c1c',
     border: '1px solid #fca5a5',
-    borderRadius: 6,
+    borderRadius: 'var(--r-sm)',
     padding: '4px 10px',
     fontWeight: 600,
     fontSize: 12,
@@ -655,7 +655,7 @@ const styles = {
     alignItems: 'center',
     gap: 12,
     padding: '12px 14px',
-    borderRadius: 8,
+    borderRadius: 'var(--r-md)',
     border: '1px solid #e2e8f0',
   } as React.CSSProperties,
   error: {

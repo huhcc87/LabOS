@@ -75,7 +75,7 @@ function AddRequestPanel({ autoLimit, onSubmit, onClose, start }: { autoLimit: n
     );
   }
 
-  const field: React.CSSProperties = { padding: '9px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, width: '100%', boxSizing: 'border-box' };
+  const field: React.CSSProperties = { padding: '9px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, width: '100%', boxSizing: 'border-box' };
   return (
     <div className="card" style={{ padding: 20, marginBottom: 16 }} role="region" aria-label="Add request">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
@@ -316,13 +316,13 @@ export default function RequestsPage() {
           </div>
         )}
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter by item, vendor, catalog or person"
-          aria-label="Filter requests" style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', minWidth: 280 }} />
+          aria-label="Filter requests" style={{ padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', minWidth: 280 }} />
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
           <input type="checkbox" checked={flaggedOnly} onChange={(e) => setFlaggedOnly(e.target.checked)} />
           Flagged only{flags.size ? ` (${flags.size})` : ''}
         </label>
         <select value={vendorFilter} onChange={(e) => setVendorFilter(e.target.value)} aria-label="Filter by vendor"
-          style={{ padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }}>
+          style={{ padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }}>
           <option value="all">All vendors</option>
           {vendors.map((v) => <option key={v} value={v}>{v}</option>)}
         </select>
@@ -363,11 +363,11 @@ export default function RequestsPage() {
                 <td style={td}>
                   {r.grant && <div style={{ fontSize: 12 }}>Grant: {r.grant}</div>}
                   {r.project && <div style={{ fontSize: 12 }}>Project: {r.project}</div>}
-                  {r.urgency === 'urgent' && <div style={{ fontSize: 12, color: '#dc2626', fontWeight: 600 }}>Urgent</div>}
+                  {r.urgency === 'urgent' && <div style={{ fontSize: 12, color: 'var(--bad-text)', fontWeight: 600 }}>Urgent</div>}
                   {r.po_number && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{r.po_number}</div>}
-                  {!!r.over_budget?.length && <div style={{ fontSize: 12, color: '#dc2626' }}>Over budget: {r.over_budget.join(', ')}</div>}
+                  {!!r.over_budget?.length && <div style={{ fontSize: 12, color: 'var(--bad-text)' }}>Over budget: {r.over_budget.join(', ')}</div>}
                   {flags.get(r.id)?.map((f) => (
-                    <div key={f.kind} style={{ fontSize: 12, color: '#b45309', display: 'flex', gap: 4, alignItems: 'baseline' }}><EmojiIcon glyph="⚠️" /> {f.text}</div>
+                    <div key={f.kind} style={{ fontSize: 12, color: 'var(--warn-text)', display: 'flex', gap: 4, alignItems: 'baseline' }}><EmojiIcon glyph="⚠️" /> {f.text}</div>
                   ))}
                   {r.decision_note && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{r.decision_note}</div>}
                 </td>

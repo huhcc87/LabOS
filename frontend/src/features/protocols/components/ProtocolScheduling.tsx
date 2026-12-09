@@ -276,14 +276,14 @@ export default function ProtocolScheduling({
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <div style={{
-            display: 'flex', background: 'var(--surface)', borderRadius: 6,
+            display: 'flex', background: 'var(--surface)', borderRadius: 'var(--r-sm)',
             border: '1px solid var(--border)', overflow: 'hidden',
           }}>
             <button
               onClick={() => setView('calendar')}
               style={{
                 padding: '6px 12px', border: 'none', cursor: 'pointer',
-                background: view === 'calendar' ? 'var(--accent)' : 'transparent',
+                background: view === 'calendar' ? 'var(--accent-fill)' : 'transparent',
                 color: view === 'calendar' ? '#fff' : 'var(--text-muted)',
                 fontSize: 12, fontWeight: 500,
               }}
@@ -294,7 +294,7 @@ export default function ProtocolScheduling({
               onClick={() => setView('list')}
               style={{
                 padding: '6px 12px', border: 'none', cursor: 'pointer',
-                background: view === 'list' ? 'var(--accent)' : 'transparent',
+                background: view === 'list' ? 'var(--accent-fill)' : 'transparent',
                 color: view === 'list' ? '#fff' : 'var(--text-muted)',
                 fontSize: 12, fontWeight: 500,
               }}
@@ -305,7 +305,7 @@ export default function ProtocolScheduling({
           <button
             onClick={() => setShowScheduleModal(true)}
             style={{
-              background: 'var(--accent)', border: 'none', borderRadius: 6,
+              background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)',
               color: '#fff', padding: '8px 16px', cursor: 'pointer',
               fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6,
             }}
@@ -319,7 +319,7 @@ export default function ProtocolScheduling({
       {view === 'calendar' && (
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, overflow: 'hidden',
+          borderRadius: 'var(--r-xl)', overflow: 'hidden',
         }}>
           {/* Calendar Header */}
           <div style={{
@@ -371,7 +371,7 @@ export default function ProtocolScheduling({
                         key={run.id}
                         onClick={() => setRescheduleRunId(run.id)}
                         style={{
-                          padding: '4px 6px', borderRadius: 4, cursor: 'pointer',
+                          padding: '4px 6px', borderRadius: 'var(--r-xs)', cursor: 'pointer',
                           background: statusColors[run.status].bg,
                           borderLeft: `3px solid ${priorityColors[run.priority]}`,
                         }}
@@ -410,7 +410,7 @@ export default function ProtocolScheduling({
           {scheduledRuns.length === 0 ? (
             <div style={{
               textAlign: 'center', padding: 60, color: 'var(--text-muted)',
-              background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)',
+              background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)',
             }}>
               <div style={{ fontSize: 36, marginBottom: 12 }}><EmojiIcon glyph="📅" /></div>
               <div style={{ fontSize: 14 }}>No scheduled runs</div>
@@ -426,7 +426,7 @@ export default function ProtocolScheduling({
                   key={run.id}
                   style={{
                     background: 'var(--surface)', border: '1px solid var(--border)',
-                    borderRadius: 12, padding: 16,
+                    borderRadius: 'var(--r-xl)', padding: 16,
                     borderLeft: `4px solid ${priorityColors[run.priority]}`,
                   }}
                 >
@@ -437,7 +437,7 @@ export default function ProtocolScheduling({
                           {run.protocolName}
                         </h4>
                         <span style={{
-                          padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 600,
+                          padding: '2px 8px', borderRadius: 'var(--r-xs)', fontSize: 11, fontWeight: 600,
                           background: statusColors[run.status].bg,
                           color: statusColors[run.status].text,
                           textTransform: 'capitalize',
@@ -446,8 +446,8 @@ export default function ProtocolScheduling({
                         </span>
                         {run.recurring && (
                           <span style={{
-                            padding: '2px 8px', borderRadius: 4, fontSize: 11,
-                            background: 'rgba(139, 92, 246, 0.15)', color: '#8b5cf6',
+                            padding: '2px 8px', borderRadius: 'var(--r-xs)', fontSize: 11,
+                            background: 'rgba(139, 92, 246, 0.15)', color: 'var(--purple-text)',
                           }}>
                             Recurring
                           </span>
@@ -494,9 +494,9 @@ export default function ProtocolScheduling({
                         <span
                           key={eq.id}
                           style={{
-                            padding: '4px 10px', borderRadius: 4, fontSize: 11,
+                            padding: '4px 10px', borderRadius: 'var(--r-xs)', fontSize: 11,
                             background: eq.available ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                            color: eq.available ? '#22c55e' : '#ef4444',
+                            color: eq.available ? 'var(--ok-text)' : 'var(--bad-text)',
                           }}
                         >
                           {eq.name}
@@ -508,7 +508,7 @@ export default function ProtocolScheduling({
                   {run.notes && (
                     <div style={{
                       marginTop: 12, padding: 10, background: 'var(--bg)',
-                      borderRadius: 6, color: 'var(--text-soft)', fontSize: 13,
+                      borderRadius: 'var(--r-sm)', color: 'var(--text-soft)', fontSize: 13,
                     }}>
                       {run.notes}
                     </div>
@@ -519,7 +519,7 @@ export default function ProtocolScheduling({
                       <button
                         onClick={() => onUpdateStatus(run.id, 'in_progress')}
                         style={{
-                          background: 'var(--accent)', border: 'none', borderRadius: 4,
+                          background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-xs)',
                           color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 600,
                         }}
                       >
@@ -532,7 +532,7 @@ export default function ProtocolScheduling({
                           setNewRescheduleTime(run.scheduledTime)
                         }}
                         style={{
-                          background: 'transparent', border: '1px solid var(--border)', borderRadius: 4,
+                          background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--r-xs)',
                           color: 'var(--text)', padding: '6px 12px', cursor: 'pointer', fontSize: 12,
                         }}
                       >
@@ -541,8 +541,8 @@ export default function ProtocolScheduling({
                       <button
                         onClick={() => setCancellingRunId(run.id)}
                         style={{
-                          background: 'transparent', border: '1px solid #ef4444', borderRadius: 4,
-                          color: '#ef4444', padding: '6px 12px', cursor: 'pointer', fontSize: 12,
+                          background: 'transparent', border: '1px solid #ef4444', borderRadius: 'var(--r-xs)',
+                          color: 'var(--bad-text)', padding: '6px 12px', cursor: 'pointer', fontSize: 12,
                         }}
                       >
                         Cancel
@@ -555,7 +555,7 @@ export default function ProtocolScheduling({
                       <button
                         onClick={() => onUpdateStatus(run.id, 'completed')}
                         style={{
-                          background: '#22c55e', border: 'none', borderRadius: 4,
+                          background: '#22c55e', border: 'none', borderRadius: 'var(--r-xs)',
                           color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 600,
                         }}
                       >
@@ -572,7 +572,7 @@ export default function ProtocolScheduling({
       {/* Equipment Availability */}
       <div style={{
         background: 'var(--surface)', border: '1px solid var(--border)',
-        borderRadius: 12, padding: 16,
+        borderRadius: 'var(--r-xl)', padding: 16,
       }}>
         <h4 style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600, margin: '0 0 12px' }}>
           Equipment Availability Today
@@ -586,7 +586,7 @@ export default function ProtocolScheduling({
               <div
                 key={eq.id}
                 style={{
-                  padding: 12, background: 'var(--bg)', borderRadius: 8,
+                  padding: 12, background: 'var(--bg)', borderRadius: 'var(--r-md)',
                   border: `1px solid ${isAvailable ? 'var(--border)' : 'rgba(239, 68, 68, 0.3)'}`,
                 }}
               >
@@ -626,7 +626,7 @@ export default function ProtocolScheduling({
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', borderRadius: 12, padding: 24,
+            background: 'var(--surface)', borderRadius: 'var(--r-xl)', padding: 24,
             width: '90%', maxWidth: 500, maxHeight: '90vh', overflow: 'auto', zIndex: 201,
           }}>
             <h3 style={{ color: 'var(--text)', fontSize: 18, fontWeight: 600, margin: '0 0 20px' }}>
@@ -635,7 +635,7 @@ export default function ProtocolScheduling({
 
             {protocolName && (
               <div style={{
-                padding: 12, background: 'var(--bg)', borderRadius: 8, marginBottom: 16,
+                padding: 12, background: 'var(--bg)', borderRadius: 'var(--r-md)', marginBottom: 16,
               }}>
                 <div style={{ color: 'var(--text-muted)', fontSize: 11, marginBottom: 4 }}>Protocol</div>
                 <div style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600 }}>{protocolName}</div>
@@ -659,7 +659,7 @@ export default function ProtocolScheduling({
                     min={getNextDays(1)[0]}
                     style={{
                       width: '100%', padding: 10, background: 'var(--bg)',
-                      border: '1px solid var(--border)', borderRadius: 6,
+                      border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                       color: 'var(--text)', fontSize: 14, boxSizing: 'border-box',
                     }}
                   />
@@ -674,7 +674,7 @@ export default function ProtocolScheduling({
                     onChange={e => setSelectedTime(e.target.value)}
                     style={{
                       width: '100%', padding: 10, background: 'var(--bg)',
-                      border: '1px solid var(--border)', borderRadius: 6,
+                      border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                       color: 'var(--text)', fontSize: 14, boxSizing: 'border-box',
                     }}
                   />
@@ -691,7 +691,7 @@ export default function ProtocolScheduling({
                   onChange={e => setSelectedAssignee(e.target.value)}
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 14,
                   }}
                 >
@@ -715,7 +715,7 @@ export default function ProtocolScheduling({
                       key={p}
                       onClick={() => setPriority(p)}
                       style={{
-                        flex: 1, padding: '8px 12px', border: 'none', borderRadius: 6, cursor: 'pointer',
+                        flex: 1, padding: '8px 12px', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer',
                         background: priority === p ? priorityColors[p] : 'var(--bg)',
                         color: priority === p ? '#fff' : 'var(--text-muted)',
                         fontSize: 12, fontWeight: 600, textTransform: 'capitalize',
@@ -748,8 +748,8 @@ export default function ProtocolScheduling({
                           }
                         }}
                         style={{
-                          padding: '6px 12px', borderRadius: 6, cursor: 'pointer',
-                          background: isSelected ? 'var(--accent)' : 'var(--bg)',
+                          padding: '6px 12px', borderRadius: 'var(--r-sm)', cursor: 'pointer',
+                          background: isSelected ? 'var(--accent-fill)' : 'var(--bg)',
                           border: `1px solid ${isAvailable ? 'var(--border)' : '#ef4444'}`,
                           color: isSelected ? '#fff' : isAvailable ? 'var(--text)' : '#ef4444',
                           fontSize: 12, opacity: isAvailable ? 1 : 0.6,
@@ -785,7 +785,7 @@ export default function ProtocolScheduling({
                       onChange={e => setRecurringInterval(parseInt(e.target.value) || 1)}
                       style={{
                         width: 60, padding: 6, background: 'var(--bg)',
-                        border: '1px solid var(--border)', borderRadius: 4,
+                        border: '1px solid var(--border)', borderRadius: 'var(--r-xs)',
                         color: 'var(--text)', fontSize: 13, textAlign: 'center',
                       }}
                     />
@@ -794,7 +794,7 @@ export default function ProtocolScheduling({
                       onChange={e => setRecurringFrequency(e.target.value as 'daily' | 'weekly' | 'monthly')}
                       style={{
                         padding: 6, background: 'var(--bg)',
-                        border: '1px solid var(--border)', borderRadius: 4,
+                        border: '1px solid var(--border)', borderRadius: 'var(--r-xs)',
                         color: 'var(--text)', fontSize: 13,
                       }}
                     >
@@ -810,7 +810,7 @@ export default function ProtocolScheduling({
                       min={selectedDate}
                       style={{
                         padding: 6, background: 'var(--bg)',
-                        border: '1px solid var(--border)', borderRadius: 4,
+                        border: '1px solid var(--border)', borderRadius: 'var(--r-xs)',
                         color: 'var(--text)', fontSize: 13,
                       }}
                     />
@@ -830,7 +830,7 @@ export default function ProtocolScheduling({
                   rows={3}
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 14, resize: 'none',
                     fontFamily: 'inherit', boxSizing: 'border-box',
                   }}
@@ -841,13 +841,13 @@ export default function ProtocolScheduling({
               {conflicts.length > 0 && (
                 <div style={{
                   padding: 12, background: 'rgba(239, 68, 68, 0.1)',
-                  border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 8,
+                  border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 'var(--r-md)',
                 }}>
-                  <div style={{ color: '#ef4444', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
+                  <div style={{ color: 'var(--bad-text)', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
                     Scheduling Conflicts
                   </div>
                   {conflicts.map((conflict, i) => (
-                    <div key={i} style={{ color: '#ef4444', fontSize: 12, marginTop: 4 }}>
+                    <div key={i} style={{ color: 'var(--bad-text)', fontSize: 12, marginTop: 4 }}>
                       • {conflict}
                     </div>
                   ))}
@@ -859,7 +859,7 @@ export default function ProtocolScheduling({
               <button
                 onClick={() => { setShowScheduleModal(false); resetForm() }}
                 style={{
-                  background: 'transparent', border: '1px solid var(--border)', borderRadius: 6,
+                  background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                   color: 'var(--text)', padding: '10px 20px', cursor: 'pointer', fontSize: 13,
                 }}
               >
@@ -869,7 +869,7 @@ export default function ProtocolScheduling({
                 onClick={handleSchedule}
                 disabled={!selectedAssignee}
                 style={{
-                  background: selectedAssignee ? 'var(--accent)' : 'var(--surface)', border: 'none', borderRadius: 6,
+                  background: selectedAssignee ? 'var(--accent-fill)' : 'var(--surface)', border: 'none', borderRadius: 'var(--r-sm)',
                   color: '#fff', padding: '10px 20px', cursor: selectedAssignee ? 'pointer' : 'not-allowed',
                   fontSize: 13, fontWeight: 600, opacity: selectedAssignee ? 1 : 0.5,
                 }}
@@ -890,7 +890,7 @@ export default function ProtocolScheduling({
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', borderRadius: 12, padding: 24,
+            background: 'var(--surface)', borderRadius: 'var(--r-xl)', padding: 24,
             width: '90%', maxWidth: 400, zIndex: 201,
           }}>
             <h3 style={{ color: 'var(--text)', fontSize: 18, fontWeight: 600, margin: '0 0 16px' }}>
@@ -906,7 +906,7 @@ export default function ProtocolScheduling({
               rows={3}
               style={{
                 width: '100%', padding: 10, background: 'var(--bg)',
-                border: '1px solid var(--border)', borderRadius: 6,
+                border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                 color: 'var(--text)', fontSize: 14, resize: 'none',
                 fontFamily: 'inherit', boxSizing: 'border-box',
               }}
@@ -915,7 +915,7 @@ export default function ProtocolScheduling({
               <button
                 onClick={() => { setCancellingRunId(null); setCancelReason('') }}
                 style={{
-                  background: 'transparent', border: '1px solid var(--border)', borderRadius: 6,
+                  background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                   color: 'var(--text)', padding: '8px 16px', cursor: 'pointer', fontSize: 13,
                 }}
               >
@@ -925,7 +925,7 @@ export default function ProtocolScheduling({
                 onClick={handleCancel}
                 disabled={!cancelReason.trim()}
                 style={{
-                  background: cancelReason.trim() ? '#ef4444' : 'var(--surface)', border: 'none', borderRadius: 6,
+                  background: cancelReason.trim() ? '#ef4444' : 'var(--surface)', border: 'none', borderRadius: 'var(--r-sm)',
                   color: '#fff', padding: '8px 16px', cursor: cancelReason.trim() ? 'pointer' : 'not-allowed',
                   fontSize: 13, fontWeight: 600, opacity: cancelReason.trim() ? 1 : 0.5,
                 }}
@@ -946,7 +946,7 @@ export default function ProtocolScheduling({
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', borderRadius: 12, padding: 24,
+            background: 'var(--surface)', borderRadius: 'var(--r-xl)', padding: 24,
             width: '90%', maxWidth: 400, zIndex: 201,
           }}>
             <h3 style={{ color: 'var(--text)', fontSize: 18, fontWeight: 600, margin: '0 0 16px' }}>
@@ -964,7 +964,7 @@ export default function ProtocolScheduling({
                   min={getNextDays(1)[0]}
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 14, boxSizing: 'border-box',
                   }}
                 />
@@ -979,7 +979,7 @@ export default function ProtocolScheduling({
                   onChange={e => setNewRescheduleTime(e.target.value)}
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 14, boxSizing: 'border-box',
                   }}
                 />
@@ -989,7 +989,7 @@ export default function ProtocolScheduling({
               <button
                 onClick={() => { setRescheduleRunId(null); setNewRescheduleDate(''); setNewRescheduleTime('') }}
                 style={{
-                  background: 'transparent', border: '1px solid var(--border)', borderRadius: 6,
+                  background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                   color: 'var(--text)', padding: '8px 16px', cursor: 'pointer', fontSize: 13,
                 }}
               >
@@ -999,8 +999,8 @@ export default function ProtocolScheduling({
                 onClick={handleReschedule}
                 disabled={!newRescheduleDate || !newRescheduleTime}
                 style={{
-                  background: (newRescheduleDate && newRescheduleTime) ? 'var(--accent)' : 'var(--surface)',
-                  border: 'none', borderRadius: 6, color: '#fff', padding: '8px 16px',
+                  background: (newRescheduleDate && newRescheduleTime) ? 'var(--accent-fill)' : 'var(--surface)',
+                  border: 'none', borderRadius: 'var(--r-sm)', color: '#fff', padding: '8px 16px',
                   cursor: (newRescheduleDate && newRescheduleTime) ? 'pointer' : 'not-allowed',
                   fontSize: 13, fontWeight: 600, opacity: (newRescheduleDate && newRescheduleTime) ? 1 : 0.5,
                 }}

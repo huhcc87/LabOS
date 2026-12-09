@@ -1,0 +1,113 @@
+/*
+ * Apple-style visual layer. Loaded after styles.css, so it wins on equal specificity.
+ * Soft surfaces on hairlines, rounder concentric corners, iOS-style segmented controls,
+ * quiet tables, a 4px focus ring. Colors come from the theme tokens, so light and dark both follow.
+ * Delete the import in main.tsx to switch it off.
+ */
+:root {
+  /* Corner scale. Inline styles use these through var(--r-*). */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-2xl: 18px;
+
+  --hairline: color-mix(in srgb, var(--text) 11%, transparent);
+  --hairline-field: color-mix(in srgb, var(--text) 20%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--text) 50%, transparent);
+  --focus-ring: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
+  --raised: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+}
+
+/* ── Surfaces: soft cards on hairlines, no hard outlines ── */
+.card, .chart-card, .metric-card, .table-wrapper, .lab-banner {
+  border-radius: var(--r-xl);
+  border-color: var(--hairline);
+}
+.card, .chart-card, .metric-card { padding: 22px; }
+.card:hover { box-shadow: var(--shadow-md); }
+
+/* Banner: a quiet tint of the accent instead of a hard left stripe. */
+.lab-banner {
+  border-left-width: 1px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--surface)) 0%, var(--surface) 72%);
+  padding: 24px 30px;
+}
+.lab-banner-text h1 { font-size: 28px; line-height: 1.12; letter-spacing: -0.022em; }
+.lab-banner-text p { font-size: 15px; line-height: 1.45; }
+
+/* ── Sidebar: lighter edge, tinted selection without the ring ── */
+.sidebar { border-right-color: var(--hairline); box-shadow: none; }
+.nav-item, .nav-category-header { border-radius: var(--r-md); }
+.nav-item { padding-block: 8px; }
+.nav-item.active { box-shadow: none; }
+
+/* ── Header: hairline, not a rule ── */
+.global-header { border-bottom-color: var(--hairline); }
+
+/* ── Segmented controls: raised thumb on a quiet track ── */
+.hdr-group { border: 0; background: color-mix(in srgb, var(--text) 8%, transparent); border-radius: var(--r-md); }
+.hdr-seg { border-radius: var(--r-sm); }
+.hdr-seg.on { background: var(--surface); color: var(--text); box-shadow: var(--raised); }
+.hdr-label { text-transform: none; letter-spacing: 0; font-size: 12px; }
+/* Dark: the thumb must be lighter than the track to read as raised. */
+:root:not([data-theme="light"]) .hdr-seg.on { background: var(--surface3); }
+@media (prefers-color-scheme: light) { [data-theme="system"] .hdr-seg.on { background: var(--surface); } }
+
+/* ── Buttons ── */
+.btn { border-radius: var(--r-md); padding: 9px 16px; }
+.btn-primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.16); }
+.btn-primary:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 6px rgba(0, 0, 0, 0.2); }
+.hdr-icon-btn, .hdr-logout, .global-search-trigger, .icon-btn, .btn-icon, .page-btn { border-radius: var(--r-md); }
+
+/* ── Fields: 10px corners, quiet hairline, soft 4px focus ring ── */
+.form-input, .form-select, .form-textarea, .search-input {
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border-color: var(--hairline-field);
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus, .search-input:focus {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.form-label { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; }
+
+/* ── Tables: secondary-text headers, hairline rows, no zebra ── */
+.data-table th {
+  background: transparent;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 12px 16px;
+  border-bottom-color: var(--hairline);
+}
+.data-table td { padding: 12px 16px; border-bottom-color: var(--hairline); }
+.data-table tbody tr:nth-child(even) td { background: transparent; }
+
+/* ── Badges are capsules ── */
+.badge { border-radius: 999px; padding: 3px 10px; letter-spacing: 0; }
+
+/* ── Overlays ── */
+.modal, .modal-panel { border-radius: var(--r-2xl); }
+.modal { border-color: var(--hairline); }
+.global-search-modal, .notifications-dropdown, .export-menu > div { border-radius: var(--r-xl); border-color: var(--hairline); }
+
+/* ── Focus: one soft ring for everything that takes the keyboard ── */
+:where(button, a, summary, [tabindex]):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* ── Thin, quiet scrollbars ── */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 28%, transparent) transparent; }
+
+/* ── Increase contrast: stronger edges, solid surfaces. Mid-gray, not black. ── */
+@media (prefers-contrast: more) {
+  :root { --hairline: var(--hairline-strong); --hairline-field: var(--hairline-strong); }
+  .global-header { background: var(--header-bg); }
+  .global-search-modal, .notifications-dropdown, .export-menu > div { background: var(--surface); }
+  .hdr-seg.on { outline: 1px solid var(--hairline-strong); }
+}

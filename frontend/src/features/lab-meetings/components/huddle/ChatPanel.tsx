@@ -17,9 +17,9 @@ export default function ChatPanel({ roomId, name }: { roomId: string; name: stri
         {messages.length === 0 && <p style={muted}>No messages yet. Links and quick questions go here.</p>}
         {messages.map((m) => (
           <p key={m.id} style={{ margin: '0 0 8px', overflowWrap: 'anywhere' }}>
-            <strong>{m.name}</strong> <span style={{ color: '#64748b', fontSize: 11 }}>{new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span><br />
+            <strong>{m.name}</strong> <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>{new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span><br />
             {m.text.split(/(https?:\/\/\S+)/g).map((part, i) => /^https?:\/\//.test(part)
-              ? <a key={i} href={part} target="_blank" rel="noopener noreferrer" style={{ color: '#60a5fa' }}>{part}</a>
+              ? <a key={i} href={part} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--info-text)' }}>{part}</a>
               : part)}
           </p>
         ))}

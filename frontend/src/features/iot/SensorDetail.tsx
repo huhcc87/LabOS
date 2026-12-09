@@ -38,7 +38,7 @@ export function SensorDetail({ sensor, token, canManage, canDelete, onClose }: {
             <div style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>{[sensor.location, sensor.sensor_type].filter(Boolean).join(' · ')}</div>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <span style={{ background: st.bg, color: st.fg, padding: '4px 10px', borderRadius: 12, fontSize: 12, fontWeight: 600 }}>{STATE_LABEL[state]}</span>
+            <span style={{ background: st.bg, color: st.fg, padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 12, fontWeight: 600 }}>{STATE_LABEL[state]}</span>
             <button className="btn btn-sm btn-secondary" onClick={onClose}>Close</button>
           </div>
         </div>
@@ -67,7 +67,7 @@ export function SensorDetail({ sensor, token, canManage, canDelete, onClose }: {
                   <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} stroke="var(--text-muted)" fontSize={11}
                     tickFormatter={(x: number) => new Date(x).toLocaleString([], hours <= 24 ? { hour: '2-digit', minute: '2-digit' } : { month: 'short', day: 'numeric' })} />
                   <YAxis stroke="var(--text-muted)" fontSize={11} domain={['auto', 'auto']} />
-                  <Tooltip labelFormatter={(x) => new Date(Number(x)).toLocaleString()} formatter={(v) => [`${v} ${sensor.unit ?? ''}`, 'Reading']} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8 }} />
+                  <Tooltip labelFormatter={(x) => new Date(Number(x)).toLocaleString()} formatter={(v) => [`${v} ${sensor.unit ?? ''}`, 'Reading']} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)' }} />
                   {sensor.max_threshold !== undefined && <ReferenceLine y={sensor.max_threshold} stroke="#f59e0b" strokeDasharray="4 4" />}
                   {sensor.min_threshold !== undefined && <ReferenceLine y={sensor.min_threshold} stroke="#f59e0b" strokeDasharray="4 4" />}
                   {sensor.critical_max !== undefined && <ReferenceLine y={sensor.critical_max} stroke="#ef4444" strokeDasharray="4 4" />}
@@ -78,7 +78,7 @@ export function SensorDetail({ sensor, token, canManage, canDelete, onClose }: {
             )}
 
             {canManage && (
-              <fieldset style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12, marginTop: 16 }}>
+              <fieldset style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 12, marginTop: 16 }}>
                 <legend style={{ fontSize: 13, fontWeight: 600, padding: '0 6px' }}>Alert limits ({sensor.unit || 'units'})</legend>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10 }}>
                   {([['min', 'Warn below'], ['max', 'Warn above'], ['cmin', 'Critical below'], ['cmax', 'Critical above']] as const).map(([k, l]) => (

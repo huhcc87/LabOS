@@ -23,7 +23,7 @@ export default function SwarmConsensusView({ consensus }: Props) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Overall Score Card */}
       <div style={{
-        background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12,
+        background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)',
         padding: 24, textAlign: 'center',
       }}>
         <div style={{ fontSize: 48, fontWeight: 800, color: scoreColor(consensus.overallScore), marginBottom: 4 }}>
@@ -56,7 +56,7 @@ export default function SwarmConsensusView({ consensus }: Props) {
           { label: 'Agent Agreement', value: consensus.agentAgreement, icon: '🤝' },
         ].map(dim => (
           <div key={dim.label} style={{
-            padding: '16px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10,
+            padding: '16px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
               <span style={{ fontSize: 16 }}><EmojiIcon glyph={dim.icon} /></span>
@@ -80,7 +80,7 @@ export default function SwarmConsensusView({ consensus }: Props) {
 
       {/* Top Recommendations */}
       {consensus.topRecommendations.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 20 }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: 20 }}>
           <h4 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>
             <EmojiIcon glyph="💡" /> Top Recommendations (Consensus)
           </h4>
@@ -88,11 +88,11 @@ export default function SwarmConsensusView({ consensus }: Props) {
             {consensus.topRecommendations.map((rec, i) => (
               <div key={i} style={{
                 display: 'flex', gap: 10, padding: '10px 14px', background: 'var(--surface2)',
-                borderRadius: 8, alignItems: 'flex-start',
+                borderRadius: 'var(--r-md)', alignItems: 'flex-start',
               }}>
                 <span style={{
                   width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  background: 'var(--accent)', color: '#fff', borderRadius: '50%',
+                  background: 'var(--accent-fill)', color: '#fff', borderRadius: '50%',
                   fontSize: 11, fontWeight: 700, flexShrink: 0,
                 }}>{i + 1}</span>
                 <span style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.5 }}>{rec}</span>
@@ -104,20 +104,20 @@ export default function SwarmConsensusView({ consensus }: Props) {
 
       {/* Conflicts */}
       {consensus.conflicts.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid #f59e0b40', borderRadius: 12, padding: 20 }}>
-          <h4 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: '#f59e0b' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid #f59e0b40', borderRadius: 'var(--r-xl)', padding: 20 }}>
+          <h4 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: 'var(--warn-text)' }}>
             <EmojiIcon glyph="⚠️" /> Agent Conflicts & Resolutions
           </h4>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {consensus.conflicts.map((conflict, i) => (
-              <div key={i} style={{ padding: '12px 14px', background: '#f59e0b08', borderRadius: 8, border: '1px solid #f59e0b20' }}>
+              <div key={i} style={{ padding: '12px 14px', background: '#f59e0b08', borderRadius: 'var(--r-md)', border: '1px solid #f59e0b20' }}>
                 <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>
                   Agents: {conflict.agents.join(', ')}
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>
                   <strong>Issue:</strong> {conflict.issue}
                 </div>
-                <div style={{ fontSize: 12, color: '#10b981' }}>
+                <div style={{ fontSize: 12, color: 'var(--ok-text)' }}>
                   <strong>Resolution:</strong> {conflict.resolution}
                 </div>
               </div>

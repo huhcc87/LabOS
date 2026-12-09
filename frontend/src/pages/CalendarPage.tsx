@@ -362,7 +362,7 @@ export default function CalendarPage() {
     style: {
       backgroundColor: event.color,
       border: 'none',
-      borderRadius: 4,
+      borderRadius: 'var(--r-xs)',
       color: '#fff',
       fontSize: 12,
       padding: '1px 6px',
@@ -373,7 +373,7 @@ export default function CalendarPage() {
   const inp: React.CSSProperties = {
     background: 'var(--surface2)',
     border: '1px solid var(--border)',
-    borderRadius: 6,
+    borderRadius: 'var(--r-sm)',
     color: 'var(--text)',
     padding: '8px 10px',
     fontSize: 13,
@@ -406,12 +406,12 @@ export default function CalendarPage() {
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={handleExportIcs} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', padding: '8px 14px', cursor: 'pointer', fontSize: 13 }}>
+            <button onClick={handleExportIcs} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '8px 14px', cursor: 'pointer', fontSize: 13 }}>
               <EmojiIcon glyph="⬇" /> Export ICS
             </button>
             <button
               onClick={() => { setEditing(null); resetForm(); setModalOpen(true); }}
-              style={{ background: 'var(--accent)', border: 'none', borderRadius: 8, color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}
+              style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}
             >
               + New Event
             </button>
@@ -428,7 +428,7 @@ export default function CalendarPage() {
             { label: 'Today', value: todayEvents.length, color: 'var(--accent)' },
             { label: 'This Week', value: weekEvents.length, color: '#8b5cf6' },
           ].map(s => (
-            <div key={s.label} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderLeft: `4px solid ${s.color}`, borderRadius: 10, padding: '12px 14px' }}>
+            <div key={s.label} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderLeft: `4px solid ${s.color}`, borderRadius: 'var(--r-lg)', padding: '12px 14px' }}>
               <div style={{ fontSize: 20, fontWeight: 900, color: s.color }}>{s.value}</div>
               <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2 }}>{s.label}</div>
             </div>
@@ -436,7 +436,7 @@ export default function CalendarPage() {
         </div>
 
         {/* Feature 6: Filter bar */}
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '10px 14px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '10px 14px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span style={{ color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, marginRight: 4 }}>SHOW:</span>
           {[...EVENT_TYPE_OPTIONS, 'booking'].map(type => (
             <button
@@ -468,7 +468,7 @@ export default function CalendarPage() {
           {loading ? (
             <div style={{ color: 'var(--text-muted)', padding: 40, textAlign: 'center' }}>Loading calendar…</div>
           ) : (
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 16 }}>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16 }}>
               <Calendar
                 localizer={localizer}
                 events={events}
@@ -489,7 +489,7 @@ export default function CalendarPage() {
 
           {/* Feature 3: Upcoming events sidebar */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '14px 16px' }}>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '14px 16px' }}>
               <div style={{ fontWeight: 700, color: 'var(--text)', fontSize: 13, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span><EmojiIcon glyph="🗓" /></span> Upcoming Events
               </div>
@@ -521,7 +521,7 @@ export default function CalendarPage() {
             </div>
 
             {/* Legend */}
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '14px 16px' }}>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '14px 16px' }}>
               <div style={{ fontWeight: 700, color: 'var(--text)', fontSize: 12, marginBottom: 10 }}>LEGEND</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {Object.entries(EVENT_TYPE_COLORS).map(([type, color]) => (
@@ -595,7 +595,7 @@ export default function CalendarPage() {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
               {DURATION_PRESETS.map(p => (
                 <button key={p.label} type="button" onClick={() => applyDuration(p.minutes)}
-                  style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, padding: '5px 10px', fontSize: 12, cursor: 'pointer', color: 'var(--text-muted)' }}>
+                  style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', padding: '5px 10px', fontSize: 12, cursor: 'pointer', color: 'var(--text-muted)' }}>
                   {p.label}
                 </button>
               ))}
@@ -610,7 +610,7 @@ export default function CalendarPage() {
 
           {/* Feature 5: Quick Reschedule (edit only) */}
           {editing && (
-            <div className="form-group" style={{ background: 'var(--surface2)', borderRadius: 8, padding: '10px 12px', border: '1px solid var(--border)' }}>
+            <div className="form-group" style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: '10px 12px', border: '1px solid var(--border)' }}>
               <label style={{ ...lbl, marginBottom: 8 }}><EmojiIcon glyph="⚡" /> Quick Reschedule</label>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {[
@@ -629,7 +629,7 @@ export default function CalendarPage() {
                       e.setDate(e.getDate() + opt.days);
                       handleQuickReschedule(s.toISOString().slice(0, 16), e.toISOString().slice(0, 16));
                     }}
-                    style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '5px 10px', fontSize: 12, cursor: 'pointer', color: 'var(--text-muted)' }}
+                    style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', padding: '5px 10px', fontSize: 12, cursor: 'pointer', color: 'var(--text-muted)' }}
                   >
                     {opt.label}
                   </button>
@@ -657,7 +657,7 @@ export default function CalendarPage() {
               )}
             </div>
             {recurrenceRule !== 'none' && (
-              <div style={{ fontSize: 11, color: '#f59e0b', marginTop: 6 }}>
+              <div style={{ fontSize: 11, color: 'var(--warn-text)', marginTop: 6 }}>
                 <EmojiIcon glyph="⚠" /> Recurring events will be created from start date to end date
               </div>
             )}
@@ -667,7 +667,7 @@ export default function CalendarPage() {
           {labUsers.length > 0 && (
             <div className="form-group">
               <label style={lbl}>Attendees</label>
-              <div style={{ maxHeight: 130, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 8px', background: 'var(--surface2)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ maxHeight: 130, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', padding: '6px 8px', background: 'var(--surface2)', display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {labUsers.map(u => (
                   <label key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
                     <input type="checkbox" checked={selectedAttendees.includes(u.id)} onChange={() => toggleAttendee(u.id)} />

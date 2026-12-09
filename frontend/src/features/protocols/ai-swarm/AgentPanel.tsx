@@ -23,7 +23,7 @@ export default function AgentPanel({ output }: Props) {
   }
 
   return (
-    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', overflow: 'hidden' }}>
       {/* Header */}
       <div style={{
         padding: '16px 20px', borderBottom: '1px solid var(--border)',
@@ -42,7 +42,7 @@ export default function AgentPanel({ output }: Props) {
           {output.warnings.length > 0 && (
             <>
               <span>·</span>
-              <span style={{ color: '#f59e0b' }}><EmojiIcon glyph="⚠️" /> {output.warnings.length} warning{output.warnings.length > 1 ? 's' : ''}</span>
+              <span style={{ color: 'var(--warn-text)' }}><EmojiIcon glyph="⚠️" /> {output.warnings.length} warning{output.warnings.length > 1 ? 's' : ''}</span>
             </>
           )}
         </div>
@@ -77,10 +77,10 @@ export default function AgentPanel({ output }: Props) {
       {/* Warnings */}
       {output.warnings.length > 0 && (
         <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--border)', background: '#fef3c710' }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#f59e0b', marginBottom: 6 }}><EmojiIcon glyph="⚠️" /> Warnings</div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--warn-text)', marginBottom: 6 }}><EmojiIcon glyph="⚠️" /> Warnings</div>
           {output.warnings.map((w, i) => (
             <div key={i} style={{ fontSize: 12, color: 'var(--text)', padding: '4px 0', display: 'flex', gap: 6 }}>
-              <span style={{ color: '#f59e0b' }}>•</span>
+              <span style={{ color: 'var(--warn-text)' }}>•</span>
               <span>{w}</span>
             </div>
           ))}

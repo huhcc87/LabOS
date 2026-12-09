@@ -133,8 +133,8 @@ export default function ExternalLibrary() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div style={{ flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 700, background: ep.sourceColor + '22', color: ep.sourceColor }}>{ep.source}</span>
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{ep.category}</span>
+                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 700, background: ep.sourceColor + '22', color: ep.sourceColor }}>{ep.source}</span>
+                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{ep.category}</span>
                       </div>
                       <h3 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)', margin: 0 }}>{ep.title}</h3>
                     </div>
@@ -154,7 +154,7 @@ export default function ExternalLibrary() {
                       <EmojiIcon glyph="👁" /> View Steps
                     </button>
                     <a href={ep.sourceUrl} target="_blank" rel="noopener noreferrer"
-                      style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '6px 12px', borderRadius: 8, background: 'var(--surface2)', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, textDecoration: 'none', border: '1px solid var(--border)' }}>
+                      style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '6px 12px', borderRadius: 'var(--r-md)', background: 'var(--surface2)', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, textDecoration: 'none', border: '1px solid var(--border)' }}>
                       <EmojiIcon glyph="🔗" /> Source
                     </a>
                     <button
@@ -181,10 +181,10 @@ export default function ExternalLibrary() {
       {/* Feature 2: Step-by-step external protocol viewer */}
       {viewLibProtocol && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: 'var(--surface)', borderRadius: 16, width: '100%', maxWidth: 580, maxHeight: '85vh', overflow: 'auto', padding: 28, border: '1px solid var(--border)' }}>
+          <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', width: '100%', maxWidth: 580, maxHeight: '85vh', overflow: 'auto', padding: 28, border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
               <div>
-                <span style={{ padding: '3px 10px', borderRadius: 10, fontSize: 11, fontWeight: 700, background: viewLibProtocol.sourceColor + '22', color: viewLibProtocol.sourceColor, marginBottom: 8, display: 'inline-block' }}>{viewLibProtocol.source}</span>
+                <span style={{ padding: '3px 10px', borderRadius: 'var(--r-lg)', fontSize: 11, fontWeight: 700, background: viewLibProtocol.sourceColor + '22', color: viewLibProtocol.sourceColor, marginBottom: 8, display: 'inline-block' }}>{viewLibProtocol.source}</span>
                 <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', margin: '4px 0' }}>{viewLibProtocol.title}</h2>
                 <div style={{ display: 'flex', gap: 12, fontSize: 12, color: 'var(--text-muted)' }}>
                   <span><EmojiIcon glyph="📂" /> {viewLibProtocol.category}</span>
@@ -198,7 +198,7 @@ export default function ExternalLibrary() {
             <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginBottom: 12 }}>Step-by-Step Procedure</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {viewLibProtocol.steps.map((step, i) => (
-                <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '10px 14px', background: 'var(--surface2)', borderRadius: 8, border: '1px solid var(--border)' }}>
+                <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '10px 14px', background: 'var(--surface2)', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
                   <span style={{ minWidth: 26, height: 26, borderRadius: '50%', background: viewLibProtocol.sourceColor, color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, flexShrink: 0 }}>{i + 1}</span>
                   <span style={{ color: 'var(--text)', fontSize: 13, lineHeight: 1.5 }}>{step}</span>
                 </div>
@@ -206,7 +206,7 @@ export default function ExternalLibrary() {
             </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 24 }}>
               <a href={viewLibProtocol.sourceUrl} target="_blank" rel="noopener noreferrer"
-                style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px 16px', borderRadius: 10, background: 'var(--surface2)', color: 'var(--text-muted)', fontSize: 13, fontWeight: 600, textDecoration: 'none', border: '1px solid var(--border)' }}>
+                style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px 16px', borderRadius: 'var(--r-lg)', background: 'var(--surface2)', color: 'var(--text-muted)', fontSize: 13, fontWeight: 600, textDecoration: 'none', border: '1px solid var(--border)' }}>
                 <EmojiIcon glyph="🔗" /> Open Full Source
               </a>
               <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => importLibProtocol(viewLibProtocol)}>

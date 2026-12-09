@@ -142,7 +142,7 @@ const FAIR_META: Record<FAIRTag, { label: string; color: string }> = {
 const MOCK_ENTRIES: ExperimentEntry[] = [];
 
 // ─── Input styles ────────────────────────────────────────────────────────────
-const INP: React.CSSProperties = { padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
+const INP: React.CSSProperties = { padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
 const TA: React.CSSProperties = { ...INP, resize: 'vertical', minHeight: 80, fontFamily: 'inherit', lineHeight: 1.6 };
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -259,7 +259,7 @@ export default function ELNPage() {
             <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>New Experiment Entry</h2>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0' }}>Select a template and fill in your experimental data</p>
           </div>
-          <button onClick={() => setView('list')} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}>← Back</button>
+          <button onClick={() => setView('list')} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}>← Back</button>
         </div>
 
         {/* Template picker */}
@@ -269,7 +269,7 @@ export default function ELNPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12 }}>
               {TEMPLATES.map(t => (
                 <div key={t.key} onClick={() => setNewTemplate(t.key)}
-                  style={{ padding: 16, border: '1px solid var(--border)', borderRadius: 12, cursor: 'pointer', textAlign: 'center', transition: 'all 0.15s' }}
+                  style={{ padding: 16, border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', cursor: 'pointer', textAlign: 'center', transition: 'all 0.15s' }}
                   onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--primary)'; e.currentTarget.style.background = 'rgba(99,102,241,0.05)'; }}
                   onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = ''; }}>
                   <div style={{ fontSize: 28, marginBottom: 8 }}><EmojiIcon glyph={t.icon} /></div>
@@ -287,7 +287,7 @@ export default function ELNPage() {
               <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 16 }}>
                 <span style={{ fontSize: 24 }}><EmojiIcon glyph={tpl.icon} /></span>
                 <div style={{ fontWeight: 600, fontSize: 15 }}>{tpl.label}</div>
-                <button onClick={() => { setNewTemplate(''); setNewData({}); }} style={{ marginLeft: 'auto', padding: '4px 10px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>Change</button>
+                <button onClick={() => { setNewTemplate(''); setNewData({}); }} style={{ marginLeft: 'auto', padding: '4px 10px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>Change</button>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
@@ -305,7 +305,7 @@ export default function ELNPage() {
             <div className="card" style={{ marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>Experimental Data</h3>
-                <button onClick={handleAIDraft} disabled={aiLoading} style={{ padding: '6px 14px', borderRadius: 8, border: 'none', background: 'var(--accent)', color: '#fff', cursor: aiLoading ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600 }}>
+                <button onClick={handleAIDraft} disabled={aiLoading} style={{ padding: '6px 14px', borderRadius: 'var(--r-md)', border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: aiLoading ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600 }}>
                   {aiLoading ? <><EmojiIcon glyph="⏳" />{" Drafting..."}</> : <><EmojiIcon glyph="✨" />{" AI Draft"}</>}
                 </button>
               </div>
@@ -328,15 +328,15 @@ export default function ELNPage() {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                     <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Notes & Observations</label>
-                    <div style={{ display: 'inline-flex', gap: 4, padding: 3, background: 'var(--surface2)', borderRadius: 8 }}>
+                    <div style={{ display: 'inline-flex', gap: 4, padding: 3, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
                       <button type="button" onClick={() => setComposeView('text')}
-                        style={{ padding: '4px 10px', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 600,
+                        style={{ padding: '4px 10px', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontSize: 12, fontWeight: 600,
                           background: composeView === 'text' ? 'var(--primary)' : 'transparent',
                           color: composeView === 'text' ? '#fff' : 'var(--text)' }}>
                         <EmojiIcon glyph="📝" /> Text
                       </button>
                       <button type="button" onClick={() => setComposeView('handwrite')}
-                        style={{ padding: '4px 10px', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 600,
+                        style={{ padding: '4px 10px', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontSize: 12, fontWeight: 600,
                           background: composeView === 'handwrite' ? 'var(--primary)' : 'transparent',
                           color: composeView === 'handwrite' ? '#fff' : 'var(--text)' }}>
                         <EmojiIcon glyph="✍️" /> Handwrite
@@ -344,7 +344,7 @@ export default function ELNPage() {
                     </div>
                   </div>
                   {composeView === 'text' ? (
-                    <Suspense fallback={<div style={{minHeight:200,border:'1px solid #e2e8f0',borderRadius:8,padding:16,color:'#94a3b8'}}>Loading editor…</div>}>
+                    <Suspense fallback={<div style={{minHeight:200,border:'1px solid var(--border)',borderRadius:'var(--r-md)',padding:16,color:'var(--text-muted)'}}>Loading editor…</div>}>
                       <RichELNEditor
                         initialContent={newNotes}
                         onChange={html => setNewNotes(html)}
@@ -360,7 +360,7 @@ export default function ELNPage() {
                   {(['findable', 'accessible', 'interoperable', 'reusable'] as FAIRTag[]).map(tag => (
                     <label key={tag} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, cursor: 'pointer' }}>
                       <input type="checkbox" checked={newFair.includes(tag)} onChange={e => setNewFair(prev => e.target.checked ? [...prev, tag] : prev.filter(t => t !== tag))} />
-                      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 22, height: 22, borderRadius: 6, background: FAIR_META[tag].color, color: '#fff', fontSize: 11, fontWeight: 700 }}>{FAIR_META[tag].label}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 22, height: 22, borderRadius: 'var(--r-sm)', background: FAIR_META[tag].color, color: '#fff', fontSize: 11, fontWeight: 700 }}>{FAIR_META[tag].label}</span>
                       <span style={{ fontSize: 13, textTransform: 'capitalize' }}>{tag}</span>
                     </label>
                   ))}
@@ -370,9 +370,9 @@ export default function ELNPage() {
 
             {/* Actions */}
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-              <button onClick={() => setView('list')} style={{ padding: '8px 18px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }}>Cancel</button>
-              <button onClick={() => handleSave('draft')} style={{ padding: '8px 18px', border: '1px solid var(--primary)', borderRadius: 8, background: 'none', color: 'var(--primary)', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>Save Draft</button>
-              <button onClick={() => handleSave('in_review')} style={{ padding: '8px 22px', border: 'none', borderRadius: 8, background: 'var(--primary)', color: '#fff', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>Submit for Review</button>
+              <button onClick={() => setView('list')} style={{ padding: '8px 18px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }}>Cancel</button>
+              <button onClick={() => handleSave('draft')} style={{ padding: '8px 18px', border: '1px solid var(--primary)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--primary)', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>Save Draft</button>
+              <button onClick={() => handleSave('in_review')} style={{ padding: '8px 22px', border: 'none', borderRadius: 'var(--r-md)', background: 'var(--primary)', color: '#fff', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>Submit for Review</button>
             </div>
           </>
         )}
@@ -397,14 +397,14 @@ export default function ELNPage() {
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button onClick={() => { setShowSwarm(!showSwarm); if (!showSwarm) swarm.loadSuggestions(selected.template); }}
-              style={{ padding: '6px 14px', border: 'none', borderRadius: 8, background: showSwarm ? 'var(--accent)' : 'rgba(99,102,241,0.1)', color: showSwarm ? '#fff' : '#6366f1', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+              style={{ padding: '6px 14px', border: 'none', borderRadius: 'var(--r-md)', background: showSwarm ? 'var(--accent-fill)' : 'color-mix(in srgb, var(--accent) 10%, transparent)', color: showSwarm ? '#fff' : '#6366f1', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
               <EmojiIcon glyph="🧠" /> AI Swarm
             </button>
-            <button onClick={() => exportEntry(selected)} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}><EmojiIcon glyph="⬇" /> Export</button>
+            <button onClick={() => exportEntry(selected)} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}><EmojiIcon glyph="⬇" /> Export</button>
             {selected.status === 'in_review' && (
-              <button onClick={() => handleSign(selected)} style={{ padding: '6px 14px', border: 'none', borderRadius: 8, background: '#22c55e', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}><EmojiIcon glyph="✍" /> Sign Entry</button>
+              <button onClick={() => handleSign(selected)} style={{ padding: '6px 14px', border: 'none', borderRadius: 'var(--r-md)', background: '#22c55e', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}><EmojiIcon glyph="✍" /> Sign Entry</button>
             )}
-            <button onClick={() => { setView('list'); setShowSwarm(false); }} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}>← Back</button>
+            <button onClick={() => { setView('list'); setShowSwarm(false); }} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}>← Back</button>
           </div>
         </div>
 
@@ -424,15 +424,15 @@ export default function ELNPage() {
                 <div className="card">
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                     <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Notes</h3>
-                    <div style={{ display: 'inline-flex', gap: 4, padding: 3, background: 'var(--surface2)', borderRadius: 8 }}>
+                    <div style={{ display: 'inline-flex', gap: 4, padding: 3, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
                       <button type="button" onClick={() => setDetailView('text')}
-                        style={{ padding: '4px 10px', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 600,
+                        style={{ padding: '4px 10px', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontSize: 12, fontWeight: 600,
                           background: detailView === 'text' ? 'var(--primary)' : 'transparent',
                           color: detailView === 'text' ? '#fff' : 'var(--text)' }}>
                         <EmojiIcon glyph="📝" /> Text
                       </button>
                       <button type="button" onClick={() => setDetailView('handwrite')}
-                        style={{ padding: '4px 10px', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 600,
+                        style={{ padding: '4px 10px', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontSize: 12, fontWeight: 600,
                           background: detailView === 'handwrite' ? 'var(--primary)' : 'transparent',
                           color: detailView === 'handwrite' ? '#fff' : 'var(--text)' }}>
                         <EmojiIcon glyph="✍️" /> Handwrite{selected.handwriting && selected.handwriting.pages?.some(p => p.strokes.length > 0) && <span style={{ marginLeft: 4, fontSize: 9 }}>●</span>}
@@ -440,7 +440,7 @@ export default function ELNPage() {
                     </div>
                   </div>
                   {detailView === 'text' ? (
-                    <Suspense fallback={<div style={{minHeight:200,border:'1px solid #e2e8f0',borderRadius:8,padding:16,color:'#94a3b8'}}>Loading editor…</div>}>
+                    <Suspense fallback={<div style={{minHeight:200,border:'1px solid var(--border)',borderRadius:'var(--r-md)',padding:16,color:'var(--text-muted)'}}>Loading editor…</div>}>
                       <RichELNEditor
                         initialContent={selected.notes ?? ''}
                         onChange={html => {
@@ -491,7 +491,7 @@ export default function ELNPage() {
                   <div className="card" style={{ marginBottom: 12 }}>
                     <h3 style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Tags</h3>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                      {selected.tags.map(t => <span key={t} style={{ padding: '3px 10px', borderRadius: 20, fontSize: 12, background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>{t}</span>)}
+                      {selected.tags.map(t => <span key={t} style={{ padding: '3px 10px', borderRadius: 20, fontSize: 12, background: 'color-mix(in srgb, var(--accent) 15%, transparent)', color: 'var(--accent)' }}>{t}</span>)}
                     </div>
                   </div>
                   <div className="card" style={{ marginBottom: 12 }}>
@@ -501,7 +501,7 @@ export default function ELNPage() {
                         const active = selected.fairTags.includes(tag);
                         return (
                           <div key={tag} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, opacity: active ? 1 : 0.3 }}>
-                            <div style={{ width: 32, height: 32, borderRadius: 8, background: active ? FAIR_META[tag].color : 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 13 }}>{FAIR_META[tag].label}</div>
+                            <div style={{ width: 32, height: 32, borderRadius: 'var(--r-md)', background: active ? FAIR_META[tag].color : 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 13 }}>{FAIR_META[tag].label}</div>
                             <span style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'capitalize' }}>{tag}</span>
                           </div>
                         );
@@ -510,7 +510,7 @@ export default function ELNPage() {
                   </div>
                   {selected.signedBy && (
                     <div className="card" style={{ borderColor: 'rgba(34,197,94,0.3)', background: 'rgba(34,197,94,0.05)' }}>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: '#4ade80', marginBottom: 4 }}><EmojiIcon glyph="✍" /> Digitally Signed</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ok-text)', marginBottom: 4 }}><EmojiIcon glyph="✍" /> Digitally Signed</div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>By {selected.signedBy}</div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{selected.signedAt ? new Date(selected.signedAt).toLocaleString() : ''}</div>
                     </div>
@@ -545,7 +545,7 @@ export default function ELNPage() {
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={() => { swarm.setSwarmTab('generator'); setShowSwarm(true); setView('detail'); setSelected(entries[0] || { id: 0, title: 'New Experiment', template: 'custom', date: new Date().toISOString().slice(0, 10), author: authorName, status: 'draft' as EntryStatus, tags: [], fairTags: [] as FAIRTag[], data: {}, notes: '', figures: [], version: 1 }); }}
-            style={{ padding: '8px 16px', border: 'none', borderRadius: 8, background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
+            style={{ padding: '8px 16px', border: 'none', borderRadius: 'var(--r-md)', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
             <EmojiIcon glyph="✨" /> Generate Experiment
           </button>
           <button onClick={() => setView('compose')} className="btn btn-primary">+ New Entry</button>
@@ -595,14 +595,14 @@ export default function ELNPage() {
                   <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.title}</div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{tplDef?.label} · {entry.author} · {entry.date} · v{entry.version}</div>
                   <div style={{ display: 'flex', gap: 5, marginTop: 6, flexWrap: 'wrap' }}>
-                    {entry.tags.slice(0, 4).map(t => <span key={t} style={{ padding: '2px 8px', borderRadius: 20, fontSize: 11, background: 'rgba(99,102,241,0.12)', color: '#818cf8' }}>{t}</span>)}
-                    {entry.fairTags.map(ft => <span key={ft} style={{ width: 18, height: 18, borderRadius: 4, background: FAIR_META[ft].color, color: '#fff', fontSize: 10, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{FAIR_META[ft].label}</span>)}
+                    {entry.tags.slice(0, 4).map(t => <span key={t} style={{ padding: '2px 8px', borderRadius: 20, fontSize: 11, background: 'color-mix(in srgb, var(--accent) 12%, transparent)', color: 'var(--accent)' }}>{t}</span>)}
+                    {entry.fairTags.map(ft => <span key={ft} style={{ width: 18, height: 18, borderRadius: 'var(--r-xs)', background: FAIR_META[ft].color, color: '#fff', fontSize: 10, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{FAIR_META[ft].label}</span>)}
                   </div>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                 <span style={{ padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600, background: sm.bg, color: sm.color }}>{sm.label}</span>
-                {entry.signedBy && <span title="Digitally signed" style={{ color: '#4ade80', fontSize: 16 }}><EmojiIcon glyph="✍" /></span>}
+                {entry.signedBy && <span title="Digitally signed" style={{ color: 'var(--ok-text)', fontSize: 16 }}><EmojiIcon glyph="✍" /></span>}
               </div>
             </div>
           );

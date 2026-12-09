@@ -6,7 +6,7 @@ import type { Id } from '../../../convex/_generated/dataModel';
 import { useAuth } from '../../context/AuthContext';
 import { errText } from '../../lib/errors';
 
-const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
+const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
 const PERMS = { view: 'Can view', view_download: 'Can view and download' } as const;
 
 /** Owner side: share one SOP with a collaborator on LabOS, set permission + how to cite, see and revoke shares. */
@@ -95,7 +95,7 @@ export function SharedWithUs() {
             {s.url && <a className="btn btn-secondary btn-sm" href={s.url} target="_blank" rel="noreferrer">Open / download</a>}
           </div>
           {s.note && <div style={{ fontSize: 12, fontStyle: 'italic', color: 'var(--text-muted)', marginTop: 4 }}>“{s.note}”</div>}
-          <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 6, background: 'rgba(99,102,241,0.08)', fontSize: 12 }}>
+          <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 'var(--r-sm)', background: 'color-mix(in srgb, var(--accent) 8%, transparent)', fontSize: 12 }}>
             <strong>Cite as:</strong> {s.citation}
             <button className="btn btn-sm btn-secondary" style={{ marginLeft: 8 }} onClick={() => { navigator.clipboard?.writeText(s.citation); toast.success('Citation copied'); }}>Copy</button>
             <div style={{ color: 'var(--text-muted)', marginTop: 4 }}>Use and cite as above in any protocol, paper or report that relies on it. Don’t pass it on outside your lab without the owner’s permission.</div>

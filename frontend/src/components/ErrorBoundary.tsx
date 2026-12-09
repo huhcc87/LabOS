@@ -53,7 +53,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
         }}>
           <div style={{
             maxWidth: 520, width: '100%', background: 'var(--surface, #fff)',
-            border: '1px solid var(--border, #e2e8f0)', borderRadius: 12, padding: 32,
+            border: '1px solid var(--border, #e2e8f0)', borderRadius: 'var(--r-xl)', padding: 32,
             boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
           }}>
             <div style={{ fontSize: 40, marginBottom: 12 }}><EmojiIcon glyph="⚠️" /></div>
@@ -64,7 +64,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             {import.meta.env.DEV ? (
               <pre style={{
                 fontSize: 11, background: 'var(--surface2, #f1f5f9)', padding: 12,
-                borderRadius: 6, overflow: 'auto', maxHeight: 160, marginBottom: 16,
+                borderRadius: 'var(--r-sm)', overflow: 'auto', maxHeight: 160, marginBottom: 16,
                 color: '#dc2626',
               }}>
                 {this.state.error.message}
@@ -80,7 +80,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
                 onClick={this.reset}
                 style={{
                   padding: '10px 18px', background: 'var(--accent, #6366f1)', color: '#fff',
-                  border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+                  border: 'none', borderRadius: 'var(--r-md)', cursor: 'pointer', fontSize: 13, fontWeight: 600,
                 }}
               >
                 Try again
@@ -89,7 +89,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
                 onClick={() => window.location.reload()}
                 style={{
                   padding: '10px 18px', background: 'var(--surface2, #f1f5f9)', color: 'var(--text, #0f172a)',
-                  border: '1px solid var(--border, #e2e8f0)', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+                  border: '1px solid var(--border, #e2e8f0)', borderRadius: 'var(--r-md)', cursor: 'pointer', fontSize: 13, fontWeight: 600,
                 }}
               >
                 Reload page

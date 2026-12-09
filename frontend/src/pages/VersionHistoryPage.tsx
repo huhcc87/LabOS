@@ -32,7 +32,7 @@ interface SectionVersion {
 }
 
 const INP: React.CSSProperties = {
-  width: '100%', padding: '8px 12px', borderRadius: 6,
+  width: '100%', padding: '8px 12px', borderRadius: 'var(--r-sm)',
   border: '1px solid var(--border)', background: 'var(--surface)',
   color: 'var(--text)', fontSize: 13,
 };
@@ -215,19 +215,19 @@ export default function VersionHistoryPage() {
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#22c55e' }}>
           <span className="metric-label">Latest Version</span>
-          <div className="metric-value" style={{ color: '#22c55e' }}>{grantVersions[0]?.versionNumber || '-'}</div>
+          <div className="metric-value" style={{ color: 'var(--ok-text)' }}>{grantVersions[0]?.versionNumber || '-'}</div>
           <div className="metric-sub">{grantVersions[0]?.versionLabel || ''}</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">Last Modified</span>
-          <div className="metric-value" style={{ color: '#f59e0b', fontSize: 18 }}>
+          <div className="metric-value" style={{ color: 'var(--warn-text)', fontSize: 18 }}>
             {grantVersions[0] ? new Date(grantVersions[0].createdAt).toLocaleDateString() : '-'}
           </div>
           <div className="metric-sub">Most recent change</div>
         </div>
-        <div className="metric-card" style={{ borderLeftColor: '#6366f1' }}>
+        <div className="metric-card" style={{ borderLeftColor: 'var(--accent)' }}>
           <span className="metric-label">Total Grants</span>
-          <div className="metric-value" style={{ color: '#6366f1' }}>{grants.length}</div>
+          <div className="metric-value" style={{ color: 'var(--accent)' }}>{grants.length}</div>
           <div className="metric-sub">With version history</div>
         </div>
       </div>
@@ -293,12 +293,12 @@ export default function VersionHistoryPage() {
           </div>
 
           <div style={{ display: 'flex', gap: 16, marginBottom: 20 }}>
-            <div style={{ padding: '8px 16px', background: 'rgba(34, 197, 94, 0.1)', borderRadius: 8 }}>
-              <span style={{ color: '#22c55e', fontWeight: 600 }}>+{diffAdditions}</span>
+            <div style={{ padding: '8px 16px', background: 'rgba(34, 197, 94, 0.1)', borderRadius: 'var(--r-md)' }}>
+              <span style={{ color: 'var(--ok-text)', fontWeight: 600 }}>+{diffAdditions}</span>
               <span style={{ color: 'var(--text-muted)', fontSize: 12, marginLeft: 6 }}>additions</span>
             </div>
-            <div style={{ padding: '8px 16px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: 8 }}>
-              <span style={{ color: '#ef4444', fontWeight: 600 }}>-{diffDeletions}</span>
+            <div style={{ padding: '8px 16px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: 'var(--r-md)' }}>
+              <span style={{ color: 'var(--bad-text)', fontWeight: 600 }}>-{diffDeletions}</span>
               <span style={{ color: 'var(--text-muted)', fontSize: 12, marginLeft: 6 }}>deletions</span>
             </div>
           </div>
@@ -325,7 +325,7 @@ export default function VersionHistoryPage() {
             </div>
             <div>
               <div style={{
-                padding: '8px 12px', background: 'var(--accent)',
+                padding: '8px 12px', background: 'var(--accent-fill)',
                 borderRadius: '8px 8px 0 0', fontWeight: 600, fontSize: 12, color: 'white',
               }}>
                 v{compareVersions.v2.versionNumber} - {compareVersions.v2.versionLabel}
@@ -378,8 +378,8 @@ export default function VersionHistoryPage() {
                     <div style={{
                       position: 'absolute', left: -30, top: 20,
                       width: 16, height: 16, borderRadius: '50%',
-                      background: index === 0 ? 'var(--accent)' : 'var(--surface2)',
-                      border: `2px solid ${index === 0 ? 'var(--accent)' : 'var(--border)'}`,
+                      background: index === 0 ? 'var(--accent-fill)' : 'var(--surface2)',
+                      border: `2px solid ${index === 0 ? 'var(--accent-fill)' : 'var(--border)'}`,
                     }} />
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
@@ -387,7 +387,7 @@ export default function VersionHistoryPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--accent)' }}>v{version.versionNumber}</span>
                           <span style={{
-                            padding: '3px 8px', borderRadius: 4, fontSize: 10, fontWeight: 600,
+                            padding: '3px 8px', borderRadius: 'var(--r-xs)', fontSize: 10, fontWeight: 600,
                             background: index === 0 ? 'var(--accent-light)' : 'var(--surface2)',
                             color: index === 0 ? 'var(--accent)' : 'var(--text-muted)',
                           }}>
@@ -402,7 +402,7 @@ export default function VersionHistoryPage() {
                         <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{version.size}</span>
                         <button
                           onClick={(e) => { e.stopPropagation(); handleDelete(version.id); }}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', fontSize: 14, padding: '2px 4px' }}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--bad-text)', fontSize: 14, padding: '2px 4px' }}
                         >×</button>
                       </div>
                     </div>
@@ -416,7 +416,7 @@ export default function VersionHistoryPage() {
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {version.changes.map((change, i) => (
                         <span key={i} style={{
-                          padding: '3px 8px', borderRadius: 4, fontSize: 10,
+                          padding: '3px 8px', borderRadius: 'var(--r-xs)', fontSize: 10,
                           background: `${getChangeTypeColor(change.type)}15`,
                           color: getChangeTypeColor(change.type),
                           display: 'flex', alignItems: 'center', gap: 4,
@@ -474,12 +474,12 @@ export default function VersionHistoryPage() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {selectedVersion.changes.map((change, i) => (
                       <div key={i} style={{
-                        padding: 10, background: 'var(--surface2)', borderRadius: 6,
+                        padding: 10, background: 'var(--surface2)', borderRadius: 'var(--r-sm)',
                         borderLeft: `3px solid ${getChangeTypeColor(change.type)}`,
                       }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                           <span style={{
-                            padding: '2px 6px', borderRadius: 4, fontSize: 9, fontWeight: 600,
+                            padding: '2px 6px', borderRadius: 'var(--r-xs)', fontSize: 9, fontWeight: 600,
                             background: `${getChangeTypeColor(change.type)}20`,
                             color: getChangeTypeColor(change.type), textTransform: 'uppercase',
                           }}>
@@ -503,12 +503,12 @@ export default function VersionHistoryPage() {
                         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                         padding: '8px 10px',
                         background: section.changeType === 'modified' ? 'rgba(245, 158, 11, 0.1)' : 'var(--surface2)',
-                        borderRadius: 6,
+                        borderRadius: 'var(--r-sm)',
                       }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <span style={{ fontSize: 12 }}>{section.name}</span>
                           {section.changeType === 'modified' && (
-                            <span style={{ fontSize: 9, color: '#f59e0b' }}>MODIFIED</span>
+                            <span style={{ fontSize: 9, color: 'var(--warn-text)' }}>MODIFIED</span>
                           )}
                         </div>
                         <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{section.wordCount} words</span>

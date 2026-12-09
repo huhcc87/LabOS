@@ -23,8 +23,8 @@ export default function ChronoBioTab() {
 
   return (
     <div>
-      <div style={{ padding: '10px 14px', marginBottom: 12, borderRadius: 8, fontSize: 13, lineHeight: 1.5,
-        background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.25)', color: 'var(--text-muted)' }}>
+      <div style={{ padding: '10px 14px', marginBottom: 12, borderRadius: 'var(--r-md)', fontSize: 13, lineHeight: 1.5,
+        background: 'color-mix(in srgb, var(--accent) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--accent) 25%, transparent)', color: 'var(--text-muted)' }}>
         <strong style={{ color: 'var(--text)' }}>ChronoBio evidence explorer (experimental).</strong>{' '}
         A snapshot built offline from public abstracts on KRAS inhibitors with a small local model. It is not live and does not use your lab data.
         Hypotheses are drafts for a researcher to judge, not findings: a critic marked “advisory” is the model’s own opinion only.
@@ -40,7 +40,7 @@ export default function ChronoBioTab() {
           title="ChronoBio evidence explorer"
           srcDoc={state.html}
           sandbox="allow-scripts allow-downloads"
-          style={{ width: '100%', height: 'calc(100vh - 260px)', minHeight: 560, border: '1px solid var(--border)', borderRadius: 8, background: '#fff' }}
+          style={{ width: '100%', height: 'calc(100vh - 260px)', minHeight: 560, border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'var(--surface)' }}
         />
       )}
     </div>

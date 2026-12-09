@@ -26,7 +26,7 @@ export default function ProtocolSearch({ value, onChange, resultCount }: Props) 
         placeholder="Search title, tags, DOI, PMID, authors, keywords..."
         style={{
           width: '100%', padding: '12px 40px 12px 42px', background: 'var(--surface)',
-          border: `1px solid ${focused ? 'var(--accent)' : 'var(--border)'}`, borderRadius: 8,
+          border: `1px solid ${focused ? 'var(--accent)' : 'var(--border)'}`, borderRadius: 'var(--r-md)',
           color: 'var(--text)', fontSize: 15, outline: 'none', boxSizing: 'border-box',
           transition: 'all 0.2s ease', boxShadow: focused ? '0 0 0 3px var(--accent-light)' : 'none',
         }}

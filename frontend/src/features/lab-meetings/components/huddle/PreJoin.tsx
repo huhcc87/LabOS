@@ -85,9 +85,9 @@ export default function PreJoin({ title, userName, onJoin, onCancel }: { title: 
     <div role="dialog" aria-modal="true" aria-label="Join the call" style={{ position: 'fixed', inset: 0, zIndex: 100000, background: '#0b1220', color: '#fff', display: 'grid', placeItems: 'center', padding: 16, overflow: 'auto' }}>
       <div style={{ width: '100%', maxWidth: 760, display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
         <div>
-          <div style={{ position: 'relative', background: '#0f172a', borderRadius: 12, overflow: 'hidden', aspectRatio: '16 / 9' }}>
+          <div style={{ position: 'relative', background: '#0f172a', borderRadius: 'var(--r-xl)', overflow: 'hidden', aspectRatio: '16 / 9' }}>
             <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)', display: cam ? 'block' : 'none' }} />
-            {!cam && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 48, color: '#64748b' }}>{userName.trim().charAt(0).toUpperCase() || '?'}</div>}
+            {!cam && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 48, color: 'var(--text-muted)' }}>{userName.trim().charAt(0).toUpperCase() || '?'}</div>}
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 10, justifyContent: 'center' }}>
             <button style={btn(mic)} onClick={() => setMic((m) => !m)}>{mic ? 'Mic on' : 'Mic off'}</button>
@@ -96,28 +96,28 @@ export default function PreJoin({ title, userName, onJoin, onCancel }: { title: 
         </div>
         <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
           <h2 style={{ margin: 0, fontSize: 20 }}>{title}</h2>
-          <p style={{ margin: 0, color: '#94a3b8', fontSize: 13 }}>Joining as <strong>{userName || 'Guest'}</strong>. Check how you look and sound first.</p>
-          {error && <p style={{ margin: 0, background: '#78350f', padding: '6px 10px', borderRadius: 8, fontSize: 13 }}>{error}</p>}
-          <label style={{ fontSize: 12, color: '#94a3b8' }}>Camera
+          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13 }}>Joining as <strong>{userName || 'Guest'}</strong>. Check how you look and sound first.</p>
+          {error && <p style={{ margin: 0, background: '#78350f', padding: '6px 10px', borderRadius: 'var(--r-md)', fontSize: 13 }}>{error}</p>}
+          <label style={{ fontSize: 12, color: 'var(--text-muted)' }}>Camera
             <select style={field} value={videoId} onChange={(e) => setVideoId(e.target.value)}>
               <option value="">Default camera</option>
               {cams.map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Camera ${i + 1}`}</option>)}
             </select>
           </label>
-          <label style={{ fontSize: 12, color: '#94a3b8' }}>Microphone
+          <label style={{ fontSize: 12, color: 'var(--text-muted)' }}>Microphone
             <select style={field} value={audioId} onChange={(e) => setAudioId(e.target.value)}>
               <option value="">Default microphone</option>
               {mics.map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Microphone ${i + 1}`}</option>)}
             </select>
           </label>
-          <div aria-label="Microphone level" style={{ height: 8, background: '#1e293b', borderRadius: 4, overflow: 'hidden' }}>
+          <div aria-label="Microphone level" style={{ height: 8, background: '#1e293b', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
             <div style={{ width: `${Math.round(level * 100)}%`, height: '100%', background: '#22c55e', transition: 'width .1s' }} />
           </div>
-          <span style={{ fontSize: 12, color: '#64748b' }}>Say something: the bar should move.</span>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Say something: the bar should move.</span>
           <div>
             <div style={{ ...muted, marginBottom: 4 }}>BACKGROUND</div>
             <BackgroundPicker value={bg} busy={bgBusy} onChange={(m) => { setBgError(''); setBg(m); saveBg(m) }} />
-            {bgError && <p role="alert" style={{ margin: '6px 0 0', background: '#78350f', padding: '6px 10px', borderRadius: 8, fontSize: 13 }}>{bgError}</p>}
+            {bgError && <p role="alert" style={{ margin: '6px 0 0', background: '#78350f', padding: '6px 10px', borderRadius: 'var(--r-md)', fontSize: 13 }}>{bgError}</p>}
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
             <button style={{ ...btn(), background: '#2563eb', flex: 1 }} onClick={join}>Join now</button>

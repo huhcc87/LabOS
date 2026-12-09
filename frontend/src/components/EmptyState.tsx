@@ -15,7 +15,7 @@ export function EmptyState({ icon = '📭', title, description, action }: EmptyS
       padding: '60px 24px',
       color: 'var(--text-muted, #64748b)',
       background: 'var(--surface, #fff)',
-      borderRadius: 12,
+      borderRadius: 'var(--r-xl)',
       border: '1px dashed var(--border, #e2e8f0)',
     }}>
       <div style={{ fontSize: 48, marginBottom: 16 }}>{icon}</div>

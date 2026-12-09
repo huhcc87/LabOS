@@ -101,29 +101,29 @@ export function ElectronicSignatureDialog({ entityType, entityId, entityTitle, c
     <div style={overlay}>
       <div style={dialog}>
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20, borderBottom: '2px solid #e2e8f0', paddingBottom: 16 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20, borderBottom: '2px solid var(--border)', paddingBottom: 16 }}>
+          <div style={{ width: 44, height: 44, borderRadius: 'var(--r-xl)', background: 'var(--info-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}>
             <EmojiIcon glyph="✍️" />
           </div>
           <div>
             <div style={{ fontWeight: 700, fontSize: 17 }}>Electronic Signature</div>
-            <div style={{ fontSize: 12, color: '#64748b' }}>21 CFR Part 11 · HIPAA · GLP Compliant</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>21 CFR Part 11 · HIPAA · GLP Compliant</div>
           </div>
-          <button onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#94a3b8' }}>×</button>
+          <button onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: 'var(--text-muted)' }}>×</button>
         </div>
 
         {/* Document being signed */}
-        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
-          <div style={{ fontSize: 11, color: '#64748b', marginBottom: 2, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Document</div>
+        <div style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: '10px 14px', marginBottom: 16 }}>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Document</div>
           <div style={{ fontWeight: 600, fontSize: 14 }}>{entityTitle || `${entityType} #${entityId}`}</div>
-          <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 2 }}>Type: {entityType}</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>Type: {entityType}</div>
         </div>
 
         {/* Signer identity */}
-        <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
-          <div style={{ fontSize: 11, color: '#64748b', marginBottom: 2, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Signing as</div>
+        <div style={{ background: 'var(--ok-bg)', border: '1px solid #86efac', borderRadius: 'var(--r-md)', padding: '10px 14px', marginBottom: 16 }}>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Signing as</div>
           <div style={{ fontWeight: 600, fontSize: 14 }}>{user.full_name || 'Unknown'}</div>
-          <div style={{ fontSize: 12, color: '#64748b' }}>{user.email}</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{user.email}</div>
         </div>
 
         {/* Reason */}
@@ -132,15 +132,15 @@ export function ElectronicSignatureDialog({ entityType, entityId, entityTitle, c
           {REASONS.map(r => (
             <label key={r.value} style={{
               display: 'flex', alignItems: 'flex-start', gap: 10, padding: '8px 12px',
-              border: `2px solid ${reason === r.value ? '#3b82f6' : '#e2e8f0'}`,
-              borderRadius: 8, cursor: 'pointer',
-              background: reason === r.value ? '#eff6ff' : '#fff',
+              border: `2px solid ${reason === r.value ? '#3b82f6' : 'var(--border)'}`,
+              borderRadius: 'var(--r-md)', cursor: 'pointer',
+              background: reason === r.value ? 'var(--info-bg)' : 'var(--surface)',
               transition: 'all 0.15s',
             }}>
               <input type="radio" name="reason" value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} style={{ marginTop: 2 }} />
               <div>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{r.label}</div>
-                <div style={{ fontSize: 12, color: '#64748b' }}>{r.description}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{r.description}</div>
               </div>
             </label>
           ))}
@@ -172,17 +172,17 @@ export function ElectronicSignatureDialog({ entityType, entityId, entityTitle, c
           <button
             type="button"
             onClick={() => setShowPw(v => !v)}
-            style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: 16 }}
+            style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 16 }}
           >
             {showPw ? <><EmojiIcon glyph="🙈" /></> : <><EmojiIcon glyph="👁" /></>}
           </button>
         </div>
-        <p style={{ fontSize: 11, color: '#94a3b8', margin: '0 0 14px' }}>
+        <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '0 0 14px' }}>
           Required per 21 CFR Part 11.200 — your identity is verified before signing.
         </p>
 
         {error && (
-          <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 8, padding: '10px 14px', marginBottom: 14, color: '#b91c1c', fontSize: 14 }}>
+          <div style={{ background: 'var(--bad-bg)', border: '1px solid #fca5a5', borderRadius: 'var(--r-md)', padding: '10px 14px', marginBottom: 14, color: 'var(--bad-text)', fontSize: 14 }}>
             {error}
           </div>
         )}
@@ -243,14 +243,14 @@ export function SignaturePanel({ entityType, entityId, entityTitle, content = ''
             background: (REASON_COLORS[s.reason] ?? '#6b7280') + '22',
             color: REASON_COLORS[s.reason] ?? '#6b7280',
             border: `1px solid ${(REASON_COLORS[s.reason] ?? '#6b7280')}55`,
-            borderRadius: 6, padding: '2px 8px', fontSize: 12, fontWeight: 600,
+            borderRadius: 'var(--r-sm)', padding: '2px 8px', fontSize: 12, fontWeight: 600,
           }}>
             <EmojiIcon glyph="✍️" /> {s.signer_name.split(' ')[0]} · {s.reason}
           </span>
         ))}
         <button
           onClick={() => setShowDialog(true)}
-          style={{ background: '#eff6ff', color: '#3b82f6', border: '1px solid #bfdbfe', borderRadius: 6, padding: '3px 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+          style={{ background: 'var(--info-bg)', color: 'var(--info-text)', border: '1px solid #bfdbfe', borderRadius: 'var(--r-sm)', padding: '3px 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
         >
           + Sign
         </button>
@@ -266,31 +266,31 @@ export function SignaturePanel({ entityType, entityId, entityTitle, content = ''
   }
 
   return (
-    <div style={{ border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
-      <div style={{ background: '#f8fafc', padding: '12px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', overflow: 'hidden' }}>
+      <div style={{ background: 'var(--surface2)', padding: '12px 16px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontWeight: 700, fontSize: 14 }}><EmojiIcon glyph="✍️" /> Electronic Signatures</div>
         <button
           onClick={() => setShowDialog(true)}
-          style={{ background: '#3b82f6', color: '#fff', border: 'none', borderRadius: 8, padding: '6px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+          style={{ background: '#3b82f6', color: '#fff', border: 'none', borderRadius: 'var(--r-md)', padding: '6px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
         >
           Sign Document
         </button>
       </div>
       <div style={{ padding: 16 }}>
         {loading ? (
-          <p style={{ color: '#94a3b8', fontSize: 14 }}>Loading signatures…</p>
+          <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Loading signatures…</p>
         ) : signatures.length === 0 ? (
-          <p style={{ color: '#94a3b8', fontSize: 14 }}>No signatures yet. Click "Sign Document" to apply the first signature.</p>
+          <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>No signatures yet. Click "Sign Document" to apply the first signature.</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {signatures.map(s => (
               <div key={s.id} style={{
                 display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px',
-                background: s.is_valid ? '#f0fdf4' : '#fef2f2',
-                border: `1px solid ${s.is_valid ? '#86efac' : '#fca5a5'}`, borderRadius: 8,
+                background: s.is_valid ? 'var(--ok-bg)' : 'var(--bad-bg)',
+                border: `1px solid ${s.is_valid ? '#86efac' : '#fca5a5'}`, borderRadius: 'var(--r-md)',
               }}>
                 <div style={{
-                  width: 36, height: 36, borderRadius: 8,
+                  width: 36, height: 36, borderRadius: 'var(--r-md)',
                   background: (REASON_COLORS[s.reason] ?? '#6b7280') + '22',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18,
                 }}>
@@ -298,21 +298,21 @@ export function SignaturePanel({ entityType, entityId, entityTitle, content = ''
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{s.signer_name}</div>
-                  <div style={{ fontSize: 12, color: '#64748b' }}>{s.signer_email}</div>
-                  {s.meaning && <div style={{ fontSize: 12, color: '#374151', marginTop: 2 }}>"{s.meaning}"</div>}
-                  {s.invalidated_reason && <div style={{ fontSize: 12, color: '#ef4444', marginTop: 2 }}>Invalidated: {s.invalidated_reason}</div>}
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{s.signer_email}</div>
+                  {s.meaning && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>"{s.meaning}"</div>}
+                  {s.invalidated_reason && <div style={{ fontSize: 12, color: 'var(--bad-text)', marginTop: 2 }}>Invalidated: {s.invalidated_reason}</div>}
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <span style={{
                     background: (REASON_COLORS[s.reason] ?? '#6b7280') + '22',
                     color: REASON_COLORS[s.reason] ?? '#6b7280',
                     border: `1px solid ${(REASON_COLORS[s.reason] ?? '#6b7280')}55`,
-                    borderRadius: 6, padding: '2px 8px', fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4,
+                    borderRadius: 'var(--r-sm)', padding: '2px 8px', fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4,
                   }}>
                     {s.reason}
                   </span>
-                  <div style={{ fontSize: 11, color: '#94a3b8' }}>{new Date(s.signed_at).toLocaleString()}</div>
-                  <div style={{ fontSize: 10, color: '#cbd5e1', fontFamily: 'monospace', marginTop: 2 }}>{s.content_hash.slice(0, 12)}…</div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{new Date(s.signed_at).toLocaleString()}</div>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace', marginTop: 2 }}>{s.content_hash.slice(0, 12)}…</div>
                 </div>
               </div>
             ))}
@@ -338,26 +338,26 @@ const overlay: React.CSSProperties = {
 };
 
 const dialog: React.CSSProperties = {
-  background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 520,
+  background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: 24, width: '100%', maxWidth: 520,
   maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
 };
 
 const labelStyle: React.CSSProperties = {
-  display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6,
+  display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6,
 };
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', padding: '10px 12px', border: '1px solid #d1d5db', borderRadius: 8,
+  width: '100%', padding: '10px 12px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)',
   fontSize: 14, boxSizing: 'border-box', marginBottom: 14, outline: 'none',
   fontFamily: 'inherit',
 };
 
 const cancelBtn: React.CSSProperties = {
-  background: '#f1f5f9', color: '#374151', border: '1px solid #e2e8f0',
-  borderRadius: 8, padding: '10px 20px', fontWeight: 600, fontSize: 14, cursor: 'pointer',
+  background: 'var(--surface2)', color: 'var(--text-muted)', border: '1px solid var(--border)',
+  borderRadius: 'var(--r-md)', padding: '10px 20px', fontWeight: 600, fontSize: 14, cursor: 'pointer',
 };
 
 const signBtn: React.CSSProperties = {
   background: '#1d4ed8', color: '#fff', border: 'none',
-  borderRadius: 8, padding: '10px 20px', fontWeight: 600, fontSize: 14, cursor: 'pointer',
+  borderRadius: 'var(--r-md)', padding: '10px 20px', fontWeight: 600, fontSize: 14, cursor: 'pointer',
 };

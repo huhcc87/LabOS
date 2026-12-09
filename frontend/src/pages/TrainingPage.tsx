@@ -20,7 +20,7 @@ function statusBadge(status: string) {
     <span style={{
       display: 'inline-block',
       padding: '2px 10px',
-      borderRadius: 12,
+      borderRadius: 'var(--r-xl)',
       fontSize: 12,
       fontWeight: 600,
       background: color + '1a',
@@ -143,14 +143,14 @@ export default function TrainingPage() {
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button
-            style={{ padding: '7px 14px', borderRadius: 8, border: '1px solid var(--border)', background: viewMode === 'card' ? 'var(--accent)' : 'var(--surface2)', color: viewMode === 'card' ? '#fff' : 'var(--text)', cursor: 'pointer', fontSize: 13 }}
+            style={{ padding: '7px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: viewMode === 'card' ? 'var(--accent-fill)' : 'var(--surface2)', color: viewMode === 'card' ? '#fff' : 'var(--text)', cursor: 'pointer', fontSize: 13 }}
             onClick={() => setViewMode(v => v === 'table' ? 'card' : 'table')}
           >
             {viewMode === 'table' ? 'Card View' : 'Table View'}
           </button>
           {canEdit && (
             <button
-              style={{ padding: '7px 16px', borderRadius: 8, background: 'var(--accent)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
+              style={{ padding: '7px 16px', borderRadius: 'var(--r-md)', background: 'var(--accent-fill)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
               onClick={openCreate}
             >
               + New Record
@@ -163,15 +163,15 @@ export default function TrainingPage() {
         {/* Alert Banner */}
         {stats.expiringSoon > 0 && (
           <div style={{
-            background: '#fef9c3',
+            background: 'var(--warn-bg)',
             border: '1px solid #fde047',
-            borderRadius: 8,
+            borderRadius: 'var(--r-md)',
             padding: '10px 16px',
             marginBottom: 16,
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            color: '#854d0e',
+            color: 'var(--warn-text)',
             fontSize: 14,
           }}>
             <span style={{ fontSize: 16 }}><EmojiIcon glyph="⚠️" /></span>
@@ -188,7 +188,7 @@ export default function TrainingPage() {
               style={{
                 background: 'var(--surface)',
                 border: `1px solid ${statusFilter === s.filter && s.filter !== 'all' ? s.color : 'var(--border)'}`,
-                borderRadius: 10,
+                borderRadius: 'var(--r-lg)',
                 padding: '16px 20px',
                 cursor: 'pointer',
                 transition: 'box-shadow 0.15s',
@@ -209,7 +209,7 @@ export default function TrainingPage() {
               minWidth: 200,
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,
@@ -227,7 +227,7 @@ export default function TrainingPage() {
                   padding: '6px 14px',
                   borderRadius: 20,
                   border: '1px solid var(--border)',
-                  background: statusFilter === f ? 'var(--accent)' : 'var(--surface)',
+                  background: statusFilter === f ? 'var(--accent-fill)' : 'var(--surface)',
                   color: statusFilter === f ? '#fff' : 'var(--text-muted)',
                   cursor: 'pointer',
                   fontSize: 13,
@@ -263,7 +263,7 @@ export default function TrainingPage() {
                 <div key={r.id} style={{
                   background: 'var(--surface)',
                   border: `1px solid ${expSoon ? 'var(--warning)' : 'var(--border)'}`,
-                  borderRadius: 10,
+                  borderRadius: 'var(--r-lg)',
                   padding: '16px',
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
@@ -279,8 +279,8 @@ export default function TrainingPage() {
                   </div>
                   {canEdit && (
                     <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                      <button onClick={() => openEdit(r)} style={{ flex: 1, padding: '6px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontSize: 12 }}>Edit</button>
-                      <button onClick={() => setDeleting(r)} style={{ flex: 1, padding: '6px', borderRadius: 6, border: '1px solid var(--danger)', background: 'transparent', color: 'var(--danger)', cursor: 'pointer', fontSize: 12 }}>Delete</button>
+                      <button onClick={() => openEdit(r)} style={{ flex: 1, padding: '6px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontSize: 12 }}>Edit</button>
+                      <button onClick={() => setDeleting(r)} style={{ flex: 1, padding: '6px', borderRadius: 'var(--r-sm)', border: '1px solid var(--danger)', background: 'transparent', color: 'var(--danger)', cursor: 'pointer', fontSize: 12 }}>Delete</button>
                     </div>
                   )}
                 </div>

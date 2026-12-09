@@ -50,7 +50,7 @@ export default function ShopPage() {
 
       <form onSubmit={go} role="search" style={{ display: 'flex', gap: 8, maxWidth: 720, margin: '0 auto 8px' }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" placeholder="Product name, manufacturer, or CAS #"
-          style={{ flex: 1, padding: '12px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 15 }} />
+          style={{ flex: 1, padding: '12px 16px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 15 }} />
         <button className="btn btn-primary" type="submit" disabled={!q.trim()}>Search</button>
       </form>
       <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', margin: '0 0 28px' }}>
@@ -64,7 +64,7 @@ export default function ShopPage() {
         {tiles.map((t) => (
           <button key={t.name} onClick={() => browse(t.name)} className="card"
             style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', textAlign: 'left', cursor: 'pointer', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }}>
-            <span style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--surface2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)', fontSize: 20, flex: 'none' }}>
+            <span style={{ width: 40, height: 40, borderRadius: 'var(--r-md)', background: 'var(--surface2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)', fontSize: 20, flex: 'none' }}>
               <EmojiIcon glyph={GLYPH[t.name] ?? '📦'} />
             </span>
             <span>

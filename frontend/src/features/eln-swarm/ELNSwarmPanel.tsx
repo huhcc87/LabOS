@@ -26,7 +26,7 @@ export default function ELNSwarmPanel({ swarm, entry }: Props) {
   ]
 
   return (
-    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', overflow: 'hidden' }}>
       {/* Header */}
       <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -35,8 +35,8 @@ export default function ELNSwarmPanel({ swarm, entry }: Props) {
         </div>
         {!swarm.review && !swarm.isReviewing && (
           <button onClick={() => swarm.runReview(entry)} style={{
-            padding: '6px 14px', background: 'var(--accent)',
-            border: 'none', borderRadius: 8, color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 600,
+            padding: '6px 14px', background: 'var(--accent-fill)',
+            border: 'none', borderRadius: 'var(--r-md)', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 600,
           }}>
             <EmojiIcon glyph="🚀" /> Run AI Review
           </button>
@@ -82,7 +82,7 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
         <div style={{ fontSize: 28, marginBottom: 10 }}><EmojiIcon glyph="🧬" /></div>
         <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 8 }}>AI Swarm Review in Progress</div>
         <div style={{ width: '100%', height: 6, background: 'var(--surface2)', borderRadius: 3, overflow: 'hidden', marginBottom: 8 }}>
-          <div style={{ width: `${swarm.progress}%`, height: '100%', background: 'var(--accent)', borderRadius: 3, transition: 'width 0.3s' }} />
+          <div style={{ width: `${swarm.progress}%`, height: '100%', background: 'var(--accent-fill)', borderRadius: 3, transition: 'width 0.3s' }} />
         </div>
         <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{swarm.progress}% — {swarm.currentAgent || 'Initializing...'}</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginTop: 12 }}>
@@ -90,14 +90,14 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
             const done = swarm.review?.agents.some(o => o.agentId === a.id)
             const active = swarm.currentAgent === a.name
             return (
-              <div key={a.id} style={{ padding: '6px 4px', borderRadius: 6, border: `1px solid ${active ? a.color : done ? '#10b981' : 'var(--border)'}`, opacity: done || active ? 1 : 0.4, textAlign: 'center' }}>
+              <div key={a.id} style={{ padding: '6px 4px', borderRadius: 'var(--r-sm)', border: `1px solid ${active ? a.color : done ? '#10b981' : 'var(--border)'}`, opacity: done || active ? 1 : 0.4, textAlign: 'center' }}>
                 <div style={{ fontSize: 14 }}><EmojiIcon glyph={a.icon} /></div>
                 <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 2 }}>{done ? '✓' : active ? <><EmojiIcon glyph="⚡" /></> : '...'}</div>
               </div>
             )
           })}
         </div>
-        <button onClick={swarm.cancelReview} style={{ marginTop: 12, padding: '6px 16px', border: '1px solid var(--border)', borderRadius: 6, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11 }}>Cancel</button>
+        <button onClick={swarm.cancelReview} style={{ marginTop: 12, padding: '6px 16px', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11 }}>Cancel</button>
       </div>
     )
   }
@@ -109,8 +109,8 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
         <div style={{ fontSize: 32, marginBottom: 8 }}><EmojiIcon glyph="🧬" /></div>
         <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 16 }}>8 specialized AI agents will analyze your experiment for scientific rigor, compliance, safety, statistics, literature support, reproducibility, optimization, and historical context.</div>
         <button onClick={() => swarm.runReview(entry)} style={{
-          padding: '10px 24px', background: 'var(--accent)',
-          border: 'none', borderRadius: 8, color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600,
+          padding: '10px 24px', background: 'var(--accent-fill)',
+          border: 'none', borderRadius: 'var(--r-md)', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600,
         }}>
           <EmojiIcon glyph="🚀" /> Launch 8-Agent Review
         </button>
@@ -133,8 +133,8 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
           { label: 'Safety', value: c.safetyScore, color: '#ef4444' },
           { label: 'Reproducibility', value: c.reproducibilityScore, color: '#06b6d4' },
         ].map(s => (
-          <div key={s.label} style={{ flex: '1 1 60px', textAlign: 'center', padding: '8px 4px', background: 'var(--surface2)', borderRadius: 8, minWidth: 60 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: s.value >= 80 ? '#10b981' : s.value >= 60 ? '#f59e0b' : '#ef4444' }}>{s.value}</div>
+          <div key={s.label} style={{ flex: '1 1 60px', textAlign: 'center', padding: '8px 4px', background: 'var(--surface2)', borderRadius: 'var(--r-md)', minWidth: 60 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: s.value >= 80 ? 'var(--ok-text)' : s.value >= 60 ? 'var(--warn-text)' : 'var(--bad-text)' }}>{s.value}</div>
             <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{s.label}</div>
           </div>
         ))}
@@ -143,7 +143,7 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
       {/* Risk badge */}
       <div style={{ textAlign: 'center', marginBottom: 12 }}>
         <span style={{
-          padding: '4px 12px', borderRadius: 12, fontSize: 10, fontWeight: 600, textTransform: 'uppercase',
+          padding: '4px 12px', borderRadius: 'var(--r-xl)', fontSize: 10, fontWeight: 600, textTransform: 'uppercase',
           background: c.riskLevel === 'low' ? '#10b98115' : c.riskLevel === 'medium' ? '#f59e0b15' : '#ef444415',
           color: c.riskLevel === 'low' ? '#10b981' : c.riskLevel === 'medium' ? '#f59e0b' : '#ef4444',
         }}>
@@ -156,16 +156,16 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
         {swarm.review.agents.map(output => (
           <button key={output.agentId} onClick={() => setActiveAgent(activeAgent === output.agentId ? null : output.agentId)} style={{
             display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', width: '100%',
-            background: activeAgent === output.agentId ? 'var(--accent-light, rgba(99,102,241,0.1))' : 'transparent',
+            background: activeAgent === output.agentId ? 'var(--accent-light, color-mix(in srgb, var(--accent) 10%, transparent))' : 'transparent',
             border: `1px solid ${activeAgent === output.agentId ? output.color : 'var(--border)'}`,
-            borderRadius: 8, cursor: 'pointer', textAlign: 'left', borderLeft: `3px solid ${output.color}`,
+            borderRadius: 'var(--r-md)', cursor: 'pointer', textAlign: 'left', borderLeft: `3px solid ${output.color}`,
           }}>
             <span style={{ fontSize: 14 }}><EmojiIcon glyph={output.icon} /></span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>{output.title}</div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{output.summary}</div>
             </div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: output.scores[0]?.value >= 80 ? '#10b981' : output.scores[0]?.value >= 60 ? '#f59e0b' : '#ef4444' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: output.scores[0]?.value >= 80 ? 'var(--ok-text)' : output.scores[0]?.value >= 60 ? 'var(--warn-text)' : 'var(--bad-text)' }}>
               {output.scores[0]?.value || '—'}
             </div>
           </button>
@@ -174,7 +174,7 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
 
       {/* Agent detail */}
       {activeOutput && (
-        <div style={{ marginTop: 12, padding: 12, background: 'var(--surface2)', borderRadius: 8, borderLeft: `3px solid ${activeOutput.color}` }}>
+        <div style={{ marginTop: 12, padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)', borderLeft: `3px solid ${activeOutput.color}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
             <span style={{ fontSize: 16 }}><EmojiIcon glyph={activeOutput.icon} /></span>
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{activeOutput.title}</span>
@@ -182,9 +182,9 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
           <p style={{ fontSize: 12, color: 'var(--text)', lineHeight: 1.5, marginBottom: 8 }}>{activeOutput.summary}</p>
 
           {activeOutput.warnings.length > 0 && (
-            <div style={{ padding: '6px 10px', background: '#f59e0b10', borderRadius: 6, marginBottom: 8 }}>
+            <div style={{ padding: '6px 10px', background: '#f59e0b10', borderRadius: 'var(--r-sm)', marginBottom: 8 }}>
               {activeOutput.warnings.map((w, i) => (
-                <div key={i} style={{ fontSize: 11, color: '#f59e0b', display: 'flex', gap: 4 }}>
+                <div key={i} style={{ fontSize: 11, color: 'var(--warn-text)', display: 'flex', gap: 4 }}>
                   <span><EmojiIcon glyph="⚠️" /></span><span>{w}</span>
                 </div>
               ))}
@@ -218,7 +218,7 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
 
       {/* Top findings */}
       {c.topFindings.length > 0 && !activeAgent && (
-        <div style={{ marginTop: 12, padding: 10, background: 'var(--surface2)', borderRadius: 8 }}>
+        <div style={{ marginTop: 12, padding: 10, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--accent)', marginBottom: 6 }}><EmojiIcon glyph="💡" /> Key Findings</div>
           {c.topFindings.slice(0, 4).map((f, i) => (
             <div key={i} style={{ fontSize: 11, color: 'var(--text)', marginTop: 3 }}>{i + 1}. {f}</div>
@@ -229,7 +229,7 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
       {/* Re-run */}
       <button onClick={() => swarm.runReview(entry)} style={{
         marginTop: 12, width: '100%', padding: '8px', background: 'var(--surface2)',
-        border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)',
+        border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text-muted)',
         cursor: 'pointer', fontSize: 11, fontWeight: 500,
       }}>
         <EmojiIcon glyph="🔄" /> Re-run Analysis
@@ -256,7 +256,7 @@ function SuggestionsTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: Ent
     <div style={{ padding: 12 }}>
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', marginBottom: 10 }}><EmojiIcon glyph="💡" /> Smart Suggestions for {entry.template.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</div>
       {swarm.suggestions.suggestions.map((sg, i) => (
-        <div key={i} style={{ marginBottom: 12, padding: 10, background: 'var(--surface2)', borderRadius: 8 }}>
+        <div key={i} style={{ marginBottom: 12, padding: 10, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
             <span style={{ fontSize: 14 }}><EmojiIcon glyph={sg.icon} /></span>
             <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{sg.category}</span>
@@ -297,7 +297,7 @@ function ManuscriptTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: Entr
         {sections.map(s => (
           <button key={s.type} onClick={() => handleGenerate(s.type)} disabled={generating} style={{
             padding: '6px 12px', background: 'var(--surface2)', border: '1px solid var(--border)',
-            borderRadius: 8, cursor: generating ? 'wait' : 'pointer', fontSize: 11, color: 'var(--text)',
+            borderRadius: 'var(--r-md)', cursor: generating ? 'wait' : 'pointer', fontSize: 11, color: 'var(--text)',
             display: 'flex', alignItems: 'center', gap: 4,
           }}>
             <span><EmojiIcon glyph={s.icon} /></span>{s.label}
@@ -305,12 +305,12 @@ function ManuscriptTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: Entr
         ))}
       </div>
       {swarm.manuscriptSection && (
-        <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 8, border: '1px solid var(--border)' }}>
+        <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--accent)', marginBottom: 6 }}>{swarm.manuscriptSection.title}</div>
           <div style={{ fontSize: 12, color: 'var(--text)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{swarm.manuscriptSection.content}</div>
           <button onClick={() => navigator.clipboard.writeText(swarm.manuscriptSection?.content || '')} style={{
-            marginTop: 8, padding: '4px 10px', background: 'var(--accent)', border: 'none',
-            borderRadius: 6, color: '#fff', cursor: 'pointer', fontSize: 10, fontWeight: 600,
+            marginTop: 8, padding: '4px 10px', background: 'var(--accent-fill)', border: 'none',
+            borderRadius: 'var(--r-sm)', color: '#fff', cursor: 'pointer', fontSize: 10, fontWeight: 600,
           }}>
             <EmojiIcon glyph="📋" /> Copy to Clipboard
           </button>
@@ -344,7 +344,7 @@ function GrantTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCont
         {sections.map(s => (
           <button key={s.type} onClick={() => handleGenerate(s.type)} disabled={generating} style={{
             padding: '6px 12px', background: 'var(--surface2)', border: '1px solid var(--border)',
-            borderRadius: 8, cursor: generating ? 'wait' : 'pointer', fontSize: 11, color: 'var(--text)',
+            borderRadius: 'var(--r-md)', cursor: generating ? 'wait' : 'pointer', fontSize: 11, color: 'var(--text)',
             display: 'flex', alignItems: 'center', gap: 4,
           }}>
             <span><EmojiIcon glyph={s.icon} /></span>{s.label}
@@ -352,12 +352,12 @@ function GrantTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCont
         ))}
       </div>
       {swarm.grantSection && (
-        <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 8, border: '1px solid var(--border)' }}>
+        <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--accent)', marginBottom: 6 }}>{swarm.grantSection.title}</div>
           <div style={{ fontSize: 12, color: 'var(--text)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{swarm.grantSection.content}</div>
           <button onClick={() => navigator.clipboard.writeText(swarm.grantSection?.content || '')} style={{
-            marginTop: 8, padding: '4px 10px', background: 'var(--accent)', border: 'none',
-            borderRadius: 6, color: '#fff', cursor: 'pointer', fontSize: 10, fontWeight: 600,
+            marginTop: 8, padding: '4px 10px', background: 'var(--accent-fill)', border: 'none',
+            borderRadius: 'var(--r-sm)', color: '#fff', cursor: 'pointer', fontSize: 10, fontWeight: 600,
           }}>
             <EmojiIcon glyph="📋" /> Copy to Clipboard
           </button>
@@ -385,7 +385,7 @@ function GeneratorTab({ swarm }: { swarm: UseELNSwarmReturn }) {
       <div style={{ padding: 12 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}><EmojiIcon glyph="✨" /> Generated Experiment</div>
-          <button onClick={() => { swarm.resetSwarm() }} style={{ padding: '4px 10px', border: '1px solid var(--border)', borderRadius: 6, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 10 }}>New</button>
+          <button onClick={() => { swarm.resetSwarm() }} style={{ padding: '4px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 10 }}>New</button>
         </div>
         <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--accent)', marginBottom: 8 }}>{exp.title}</div>
 
@@ -408,15 +408,15 @@ function GeneratorTab({ swarm }: { swarm: UseELNSwarmReturn }) {
 
         <div style={{ marginBottom: 8 }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}><EmojiIcon glyph="🧬" /> Controls</div>
-          <div style={{ fontSize: 11, color: '#10b981' }}>Positive: {exp.controls.positive.join('; ')}</div>
-          <div style={{ fontSize: 11, color: '#ef4444' }}>Negative: {exp.controls.negative.join('; ')}</div>
-          <div style={{ fontSize: 11, color: '#6366f1' }}>Internal: {exp.controls.internal.join('; ')}</div>
+          <div style={{ fontSize: 11, color: 'var(--ok-text)' }}>Positive: {exp.controls.positive.join('; ')}</div>
+          <div style={{ fontSize: 11, color: 'var(--bad-text)' }}>Negative: {exp.controls.negative.join('; ')}</div>
+          <div style={{ fontSize: 11, color: 'var(--accent)' }}>Internal: {exp.controls.internal.join('; ')}</div>
         </div>
 
         <div style={{ marginBottom: 8 }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}><EmojiIcon glyph="⚠️" /> Potential Pitfalls</div>
           {exp.potentialPitfalls.map((p, i) => (
-            <div key={i} style={{ fontSize: 11, color: '#f59e0b', paddingLeft: 12, position: 'relative' }}>
+            <div key={i} style={{ fontSize: 11, color: 'var(--warn-text)', paddingLeft: 12, position: 'relative' }}>
               <span style={{ position: 'absolute', left: 0 }}>•</span>{p}
             </div>
           ))}
@@ -440,8 +440,8 @@ function GeneratorTab({ swarm }: { swarm: UseELNSwarmReturn }) {
           {TECHNIQUES.map(t => <option key={t} value={t}>{t}</option>)}
         </select>
         <button onClick={handleGenerate} disabled={!form.researchQuestion.trim() || swarm.isGenerating} style={{
-          padding: '10px', background: form.researchQuestion.trim() ? 'var(--accent)' : 'var(--surface2)',
-          border: 'none', borderRadius: 8, color: form.researchQuestion.trim() ? '#fff' : 'var(--text-muted)',
+          padding: '10px', background: form.researchQuestion.trim() ? 'var(--accent-fill)' : 'var(--surface2)',
+          border: 'none', borderRadius: 'var(--r-md)', color: form.researchQuestion.trim() ? '#fff' : 'var(--text-muted)',
           cursor: form.researchQuestion.trim() ? 'pointer' : 'not-allowed', fontSize: 12, fontWeight: 600,
         }}>
           {swarm.isGenerating ? <><EmojiIcon glyph="⏳" />{" Generating..."}</> : <><EmojiIcon glyph="✨" />{" Generate Experiment"}</>}
@@ -481,10 +481,10 @@ function ChatTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryConte
           const agent = msg.agentId ? ELN_AGENT_DEFINITIONS.find(a => a.id === msg.agentId) : null
           return (
             <div key={msg.id} style={{ display: 'flex', flexDirection: isUser ? 'row-reverse' : 'row', gap: 6, alignItems: 'flex-start' }}>
-              <div style={{ width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: isUser ? 'var(--accent)' : (agent?.color || '#6366f1') + '20', fontSize: 12, flexShrink: 0 }}>
+              <div style={{ width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: isUser ? 'var(--accent-fill)' : (agent?.color || '#6366f1') + '20', fontSize: 12, flexShrink: 0 }}>
                 {isUser ? <><EmojiIcon glyph="👤" /></> : agent?.icon || <><EmojiIcon glyph="🧬" /></>}
               </div>
-              <div style={{ maxWidth: '80%', padding: '8px 12px', background: isUser ? 'var(--accent)' : 'var(--surface2)', borderRadius: isUser ? '10px 10px 2px 10px' : '10px 10px 10px 2px', border: isUser ? 'none' : '1px solid var(--border)' }}>
+              <div style={{ maxWidth: '80%', padding: '8px 12px', background: isUser ? 'var(--accent-fill)' : 'var(--surface2)', borderRadius: isUser ? '10px 10px 2px 10px' : '10px 10px 10px 2px', border: isUser ? 'none' : '1px solid var(--border)' }}>
                 {!isUser && agent && <div style={{ fontSize: 9, fontWeight: 600, color: agent.color, marginBottom: 2 }}>{agent.name}</div>}
                 <div style={{ fontSize: 11, color: isUser ? '#fff' : 'var(--text)', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{msg.content}</div>
               </div>
@@ -498,8 +498,8 @@ function ChatTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryConte
         <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
           placeholder="Ask about your experiment..." style={{ ...inp, flex: 1 }} />
         <button onClick={handleSend} disabled={!input.trim() || sending} style={{
-          padding: '6px 14px', background: input.trim() ? 'var(--accent)' : 'var(--surface2)',
-          border: 'none', borderRadius: 6, color: input.trim() ? '#fff' : 'var(--text-muted)',
+          padding: '6px 14px', background: input.trim() ? 'var(--accent-fill)' : 'var(--surface2)',
+          border: 'none', borderRadius: 'var(--r-sm)', color: input.trim() ? '#fff' : 'var(--text-muted)',
           cursor: input.trim() ? 'pointer' : 'not-allowed', fontSize: 11, fontWeight: 600,
         }}>Send</button>
       </div>
@@ -509,5 +509,5 @@ function ChatTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryConte
 
 const inp: React.CSSProperties = {
   padding: '7px 10px', background: 'var(--surface)', border: '1px solid var(--border)',
-  borderRadius: 6, color: 'var(--text)', fontSize: 12, width: '100%', boxSizing: 'border-box', outline: 'none',
+  borderRadius: 'var(--r-sm)', color: 'var(--text)', fontSize: 12, width: '100%', boxSizing: 'border-box', outline: 'none',
 }

@@ -144,7 +144,7 @@ export default function PaymentMethodsPage() {
           </p>
         </div>
         <button onClick={load}
-          style={{ padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer' }}>
+          style={{ padding: '8px 14px', borderRadius: 'var(--r-md)', fontSize: 13, fontWeight: 600, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer' }}>
           ↻ Refresh
         </button>
       </div>
@@ -154,8 +154,8 @@ export default function PaymentMethodsPage() {
         <div className="card" style={{ marginBottom: 20, padding: 14, background: 'rgba(34,197,94,0.08)', borderColor: 'rgba(34,197,94,0.3)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
             <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#22c55e' }} />
-            <strong style={{ color: '#22c55e' }}>Stripe connected</strong>
-            <span style={{ color: 'var(--text-muted)' }}>· mode: <code style={{ background: 'var(--surface2)', padding: '1px 6px', borderRadius: 4 }}>{publishableKey?.startsWith('pk_test') ? 'test' : 'live'}</code></span>
+            <strong style={{ color: 'var(--ok-text)' }}>Stripe connected</strong>
+            <span style={{ color: 'var(--text-muted)' }}>· mode: <code style={{ background: 'var(--surface2)', padding: '1px 6px', borderRadius: 'var(--r-xs)' }}>{publishableKey?.startsWith('pk_test') ? 'test' : 'live'}</code></span>
           </div>
         </div>
       ) : (
@@ -186,9 +186,9 @@ export default function PaymentMethodsPage() {
           {!adding && (
             <button onClick={startAddCard} disabled={!isConfigured || !stripeReady}
               style={{
-                padding: '8px 16px', borderRadius: 8, border: 'none', cursor: isConfigured ? 'pointer' : 'not-allowed',
+                padding: '8px 16px', borderRadius: 'var(--r-md)', border: 'none', cursor: isConfigured ? 'pointer' : 'not-allowed',
                 fontSize: 13, fontWeight: 600, color: '#fff',
-                background: isConfigured ? 'var(--accent)' : 'var(--surface2)',
+                background: isConfigured ? 'var(--accent-fill)' : 'var(--surface2)',
               }}>
               + Add new card
             </button>
@@ -198,25 +198,25 @@ export default function PaymentMethodsPage() {
         {/* Stripe Elements card form */}
         {adding && (
           <div style={{
-            padding: 20, borderRadius: 12, marginBottom: 16,
+            padding: 20, borderRadius: 'var(--r-xl)', marginBottom: 16,
             border: '1px solid var(--border)', background: 'var(--surface2)',
           }}>
             <h4 style={{ margin: '0 0 16px', fontSize: 14, fontWeight: 600 }}>Add a payment method</h4>
             <div
               id="stripe-card-element"
               style={{
-                padding: 12, borderRadius: 8, minHeight: 44,
-                border: '1px solid var(--border)', background: '#fff',
+                padding: 12, borderRadius: 'var(--r-md)', minHeight: 44,
+                border: '1px solid var(--border)', background: 'var(--surface)',
                 marginBottom: 12,
               }}
             />
             {cardError && (
-              <div style={{ color: '#ef4444', fontSize: 12, marginBottom: 12 }}>{cardError}</div>
+              <div style={{ color: 'var(--bad-text)', fontSize: 12, marginBottom: 12 }}>{cardError}</div>
             )}
             <div style={{ display: 'flex', gap: 10 }}>
               <button onClick={confirmCard}
                 style={{
-                  padding: '10px 20px', borderRadius: 8, border: 'none',
+                  padding: '10px 20px', borderRadius: 'var(--r-md)', border: 'none',
                   background: 'linear-gradient(135deg, #22c55e, #16a34a)', color: '#fff',
                   cursor: 'pointer', fontWeight: 600, fontSize: 13,
                 }}>
@@ -224,7 +224,7 @@ export default function PaymentMethodsPage() {
               </button>
               <button onClick={() => { setAdding(false); setStripeElements(null); setCardError(''); }}
                 style={{
-                  padding: '10px 20px', borderRadius: 8,
+                  padding: '10px 20px', borderRadius: 'var(--r-md)',
                   border: '1px solid var(--border)', background: 'transparent',
                   color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13,
                 }}>
@@ -245,21 +245,21 @@ export default function PaymentMethodsPage() {
             {methods.map((m, i) => (
               <div key={m.id} style={{
                 display: 'flex', alignItems: 'center', gap: 14,
-                padding: '14px 16px', borderRadius: 10, border: '1px solid var(--border)',
-                background: i === 0 ? 'rgba(99,102,241,0.06)' : 'transparent',
+                padding: '14px 16px', borderRadius: 'var(--r-lg)', border: '1px solid var(--border)',
+                background: i === 0 ? 'color-mix(in srgb, var(--accent) 6%, transparent)' : 'transparent',
               }}>
                 <span style={{ fontSize: 28 }}>{BRAND_ICONS[m.brand] || <><EmojiIcon glyph="💳" /></>}</span>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 700, fontSize: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
                     {m.brand.charAt(0).toUpperCase() + m.brand.slice(1)} ····{m.last4}
-                    {i === 0 && <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 700, background: 'rgba(99,102,241,0.18)', color: '#818cf8' }}>DEFAULT</span>}
+                    {i === 0 && <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 700, background: 'color-mix(in srgb, var(--accent) 18%, transparent)', color: 'var(--accent)' }}>DEFAULT</span>}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                     Expires {String(m.exp_month).padStart(2, '0')}/{String(m.exp_year).slice(-2)}
                   </div>
                 </div>
                 <button onClick={() => removeMethod(m.id)}
-                  style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid rgba(239,68,68,0.3)', background: 'transparent', color: '#ef4444', cursor: 'pointer', fontSize: 12 }}>
+                  style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', border: '1px solid rgba(239,68,68,0.3)', background: 'transparent', color: 'var(--bad-text)', cursor: 'pointer', fontSize: 12 }}>
                   Remove
                 </button>
               </div>

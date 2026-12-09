@@ -33,13 +33,13 @@ export default function VideoTile({ tile, big, onPin, pinned, hand }: { tile: Ti
   const hasVideo = tile.stream.getVideoTracks().some((t) => t.enabled && t.readyState === 'live')
   return (
     <div onClick={onPin} title={pinned ? 'Click to unpin' : 'Click to enlarge'}
-      style={{ position: 'relative', background: '#0f172a', borderRadius: 10, overflow: 'hidden', cursor: 'pointer', minHeight: big ? 0 : 160, aspectRatio: big ? undefined : '16 / 9',
+      style={{ position: 'relative', background: '#0f172a', borderRadius: 'var(--r-lg)', overflow: 'hidden', cursor: 'pointer', minHeight: big ? 0 : 160, aspectRatio: big ? undefined : '16 / 9',
         border: tile.kind === 'screen' ? '2px solid #38bdf8' : speaking ? '2px solid #22c55e' : '1px solid #1e293b', height: big ? '100%' : undefined,
         boxShadow: speaking ? '0 0 0 3px rgba(34,197,94,.35)' : undefined, transition: 'box-shadow .15s' }}>
       <video ref={ref} autoPlay playsInline muted={tile.local}
         style={{ width: '100%', height: '100%', objectFit: tile.kind === 'screen' ? 'contain' : 'cover', transform: tile.local && tile.kind === 'cam' ? 'scaleX(-1)' : undefined, display: hasVideo ? 'block' : 'none' }} />
-      {!hasVideo && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 34, fontWeight: 700, color: '#64748b' }}>{tile.name.trim().charAt(0).toUpperCase()}</div>}
-      <span style={{ position: 'absolute', left: 8, bottom: 8, background: 'rgba(0,0,0,.65)', padding: '2px 8px', borderRadius: 6, fontSize: 12 }}>
+      {!hasVideo && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 34, fontWeight: 700, color: 'var(--text-muted)' }}>{tile.name.trim().charAt(0).toUpperCase()}</div>}
+      <span style={{ position: 'absolute', left: 8, bottom: 8, background: 'rgba(0,0,0,.65)', padding: '2px 8px', borderRadius: 'var(--r-sm)', fontSize: 12 }}>
         {tile.kind === 'screen' ? '🖥 ' : ''}{tile.name}
       </span>
       {hand && <span title="Hand raised" style={{ position: 'absolute', right: 8, top: 8, fontSize: 22 }}>✋</span>}

@@ -95,7 +95,7 @@ export default function ProtocolsPage({ embedded = false }: { embedded?: boolean
         ].map(stat => (
           <div key={stat.label} style={{
             padding: '10px 18px', background: 'var(--surface)', border: '1px solid var(--border)',
-            borderRadius: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 80,
+            borderRadius: 'var(--r-lg)', display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 80,
           }}>
             <div style={{ fontSize: 22, fontWeight: 700, color: stat.color }}>{stat.value}</div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{stat.label}</div>
@@ -139,15 +139,15 @@ export default function ProtocolsPage({ embedded = false }: { embedded?: boolean
                 <button onClick={() => setShowFilters(f => !f)} style={{
                   background: showFilters ? 'var(--accent-light)' : 'var(--surface)',
                   border: `1px solid ${showFilters ? 'var(--accent)' : 'var(--border)'}`,
-                  borderRadius: 8, color: showFilters ? 'var(--accent)' : 'var(--text)',
+                  borderRadius: 'var(--r-md)', color: showFilters ? 'var(--accent)' : 'var(--text)',
                   padding: '10px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 500,
                 }}>
                   <EmojiIcon glyph="⚙️" /> Filters {showFilters ? '▲' : '▼'}
                 </button>
-                <div style={{ display: 'flex', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ display: 'flex', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', overflow: 'hidden' }}>
                   {(['table', 'grid'] as const).map(m => (
                     <button key={m} onClick={() => store.setViewMode(m)} style={{
-                      background: store.viewMode === m ? 'var(--accent)' : 'transparent', border: 'none',
+                      background: store.viewMode === m ? 'var(--accent-fill)' : 'transparent', border: 'none',
                       color: store.viewMode === m ? '#fff' : 'var(--text)', padding: '10px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 500,
                     }}>{m === 'table' ? '☰ Table' : '⊞ Grid'}</button>
                   ))}
@@ -221,7 +221,7 @@ export default function ProtocolsPage({ embedded = false }: { embedded?: boolean
 
       {/* ── Editor Tab ── */}
       {mainTab === 'editor' && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden', minHeight: 600 }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', overflow: 'hidden', minHeight: 600 }}>
           <ProtocolEditor
             protocol={editingProtocol || {}}
             onSave={handleEditorSave}
@@ -238,7 +238,7 @@ export default function ProtocolsPage({ embedded = false }: { embedded?: boolean
               <button key={k} type="button" onClick={() => setAiMode(k)} aria-pressed={aiMode === k} title={hint}
                 style={{ padding: '7px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', fontWeight: aiMode === k ? 700 : 500,
                   border: `1px solid ${aiMode === k ? 'var(--accent)' : 'var(--border)'}`,
-                  background: aiMode === k ? 'rgba(99,102,241,0.12)' : 'transparent', color: 'var(--text)' }}>
+                  background: aiMode === k ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'transparent', color: 'var(--text)' }}>
                 {label}
               </button>
             ))}
@@ -272,7 +272,7 @@ export default function ProtocolsPage({ embedded = false }: { embedded?: boolean
 }
 
 const headerBtn = (bg: string, border: string): React.CSSProperties => ({
-  background: bg, border: `1px solid ${border}`, borderRadius: 8,
+  background: bg, border: `1px solid ${border}`, borderRadius: 'var(--r-md)',
   color: bg === 'var(--surface2)' ? 'var(--text)' : '#ffffff',
   padding: '9px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 600,
   transition: 'all 0.15s ease',

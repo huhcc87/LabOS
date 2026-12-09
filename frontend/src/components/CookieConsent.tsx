@@ -62,7 +62,7 @@ export function CookieConsent() {
                 to improve the system. See our{' '}
                 <button
                   onClick={() => setShowDetails(true)}
-                  style={{ background: 'none', border: 'none', color: '#818cf8', cursor: 'pointer', padding: 0, fontSize: 14, textDecoration: 'underline' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', padding: 0, fontSize: 14, textDecoration: 'underline' }}
                 >
                   cookie preferences
                 </button>
@@ -73,7 +73,7 @@ export function CookieConsent() {
               <button
                 onClick={() => save({ analytics: false })}
                 style={{
-                  padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border, #2a3f5f)',
+                  padding: '8px 16px', borderRadius: 'var(--r-md)', border: '1px solid var(--border, #2a3f5f)',
                   background: 'transparent', color: 'var(--text-muted, #8fa3b8)',
                   cursor: 'pointer', fontSize: 13, fontWeight: 600,
                 }}
@@ -83,8 +83,8 @@ export function CookieConsent() {
               <button
                 onClick={() => save({ analytics: true })}
                 style={{
-                  padding: '8px 20px', borderRadius: 8, border: 'none',
-                  background: '#6366f1', color: '#fff',
+                  padding: '8px 20px', borderRadius: 'var(--r-md)', border: 'none',
+                  background: 'var(--accent-fill)', color: '#fff',
                   cursor: 'pointer', fontSize: 13, fontWeight: 700,
                 }}
               >
@@ -107,7 +107,7 @@ export function CookieConsent() {
             {/* Essential cookies — always on */}
             <div style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-              padding: '12px 14px', background: 'var(--surface2, #0d1b2a)', borderRadius: 10, marginBottom: 8,
+              padding: '12px 14px', background: 'var(--surface2, #0d1b2a)', borderRadius: 'var(--r-lg)', marginBottom: 8,
             }}>
               <div style={{ flex: 1, paddingRight: 16 }}>
                 <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 3 }}>Essential Cookies</div>
@@ -117,15 +117,15 @@ export function CookieConsent() {
                 </div>
               </div>
               <span style={{
-                padding: '4px 10px', borderRadius: 6, background: 'rgba(34,197,94,0.15)',
-                color: '#4ade80', fontSize: 11, fontWeight: 700, flexShrink: 0,
+                padding: '4px 10px', borderRadius: 'var(--r-sm)', background: 'rgba(34,197,94,0.15)',
+                color: 'var(--ok-text)', fontSize: 11, fontWeight: 700, flexShrink: 0,
               }}>Always on</span>
             </div>
 
             {/* Analytics — toggleable */}
             <div style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-              padding: '12px 14px', background: 'var(--surface2, #0d1b2a)', borderRadius: 10, marginBottom: 16,
+              padding: '12px 14px', background: 'var(--surface2, #0d1b2a)', borderRadius: 'var(--r-lg)', marginBottom: 16,
             }}>
               <div style={{ flex: 1, paddingRight: 16 }}>
                 <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 3 }}>Analytics Cookies</div>
@@ -136,8 +136,8 @@ export function CookieConsent() {
               <button
                 onClick={() => setAnalytics(v => !v)}
                 style={{
-                  width: 44, height: 24, borderRadius: 12, border: 'none', cursor: 'pointer',
-                  background: analytics ? '#6366f1' : 'var(--border, #2a3f5f)',
+                  width: 44, height: 24, borderRadius: 'var(--r-xl)', border: 'none', cursor: 'pointer',
+                  background: analytics ? 'var(--accent-fill)' : 'var(--border, #2a3f5f)',
                   position: 'relative', transition: 'background 0.2s', flexShrink: 0,
                 }}
                 aria-label={analytics ? 'Disable analytics' : 'Enable analytics'}
@@ -154,8 +154,8 @@ export function CookieConsent() {
               <button
                 onClick={() => save({ analytics })}
                 style={{
-                  padding: '9px 20px', borderRadius: 8, border: 'none',
-                  background: '#6366f1', color: '#fff', cursor: 'pointer',
+                  padding: '9px 20px', borderRadius: 'var(--r-md)', border: 'none',
+                  background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer',
                   fontSize: 13, fontWeight: 700,
                 }}
               >

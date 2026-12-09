@@ -58,7 +58,7 @@ export default function BackgroundPicker({ value, busy, onChange }: { value: BgM
 
   const pick = async (m: BgMode) => { setError(''); const err = await onChange(m); if (err) setError(err) }
   const on = (m: BgMode) => value.kind === m.kind && (m.kind === 'none' || (m.kind === 'blur' && value.kind === 'blur' && value.amount === m.amount) || (m.kind === 'image' && value.kind === 'image' && value.src === m.src))
-  const chip = (active: boolean): React.CSSProperties => ({ border: active ? '2px solid #60a5fa' : '1px solid #475569', borderRadius: 8, padding: 0, cursor: busy ? 'wait' : 'pointer', background: '#0f172a', color: '#fff', fontSize: 11, overflow: 'hidden', width: 74, height: 48, textAlign: 'center' })
+  const chip = (active: boolean): React.CSSProperties => ({ border: active ? '2px solid #60a5fa' : '1px solid #475569', borderRadius: 'var(--r-md)', padding: 0, cursor: busy ? 'wait' : 'pointer', background: '#0f172a', color: '#fff', fontSize: 11, overflow: 'hidden', width: 74, height: 48, textAlign: 'center' })
 
   const upload = async (f?: File) => {
     if (!f) return

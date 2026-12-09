@@ -21,11 +21,11 @@ export default function AgendaPanel({ roomId, items, index, isHost }: { roomId: 
   const over = elapsed > items[cur].duration * 60
   return (
     <div>
-      <div style={{ background: '#020617', border: '1px solid #334155', borderRadius: 8, padding: 10, marginBottom: 10 }}>
+      <div style={{ background: '#020617', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 10, marginBottom: 10 }}>
         <div style={muted}>NOW · topic {cur + 1} of {items.length}</div>
         <div style={{ fontSize: 16, fontWeight: 700 }}>{items[cur].title}</div>
         <div style={muted}>{items[cur].presenter ? `${items[cur].presenter} · ` : ''}{items[cur].duration} min planned</div>
-        <div style={{ fontSize: 22, fontWeight: 700, color: over ? '#f87171' : '#4ade80', marginTop: 4 }}>{clock(elapsed)}{over ? ' over time' : ''}</div>
+        <div style={{ fontSize: 22, fontWeight: 700, color: over ? 'var(--bad-text)' : 'var(--ok-text)', marginTop: 4 }}>{clock(elapsed)}{over ? ' over time' : ''}</div>
         {isHost
           ? <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
               <button style={smallBtn} disabled={cur === 0} onClick={() => go(cur - 1)}>Back</button>
@@ -35,7 +35,7 @@ export default function AgendaPanel({ roomId, items, index, isHost }: { roomId: 
       </div>
       <ol style={{ margin: 0, paddingLeft: 20 }}>
         {items.map((a, i) => (
-          <li key={i} style={{ padding: '4px 0', color: i === cur ? '#fff' : i < cur ? '#64748b' : '#cbd5e1', textDecoration: i < cur ? 'line-through' : 'none' }}>
+          <li key={i} style={{ padding: '4px 0', color: i === cur ? '#fff' : i < cur ? 'var(--text-muted)' : 'var(--text-muted)', textDecoration: i < cur ? 'line-through' : 'none' }}>
             {a.title} <span style={muted}>({a.duration} min)</span>
           </li>
         ))}

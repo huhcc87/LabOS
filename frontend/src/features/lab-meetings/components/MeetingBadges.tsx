@@ -6,7 +6,7 @@ import { getMeetingTypeLabel, getMeetingTypeColor, getMeetingTypeIcon, getStatus
 const badge = (label: string, color: string, icon?: string): React.CSSProperties => ({
   display: 'inline-flex', alignItems: 'center', gap: 4,
   background: color + '22', color, fontSize: 11, fontWeight: 600,
-  padding: '2px 8px', borderRadius: 4, whiteSpace: 'nowrap' as const,
+  padding: '2px 8px', borderRadius: 'var(--r-xs)', whiteSpace: 'nowrap' as const,
 })
 
 export function MeetingTypeBadge({ type }: { type: MeetingType }) {

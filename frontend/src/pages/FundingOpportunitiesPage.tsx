@@ -88,19 +88,19 @@ export default function FundingOpportunitiesPage() {
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#22c55e' }}>
           <span className="metric-label">New This Week</span>
-          <div className="metric-value" style={{ color: '#22c55e' }}>{opportunities.filter(o => o.isNew).length}</div>
+          <div className="metric-value" style={{ color: 'var(--ok-text)' }}>{opportunities.filter(o => o.isNew).length}</div>
           <div className="metric-sub">Recently posted</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">Closing Soon</span>
-          <div className="metric-value" style={{ color: '#f59e0b' }}>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>
             {opportunities.filter(o => getDaysUntilDeadline(o.deadline) <= 30).length}
           </div>
           <div className="metric-sub">Within 30 days</div>
         </div>
-        <div className="metric-card" style={{ borderLeftColor: '#6366f1' }}>
+        <div className="metric-card" style={{ borderLeftColor: 'var(--accent)' }}>
           <span className="metric-label">Saved</span>
-          <div className="metric-value" style={{ color: '#6366f1' }}>{opportunities.filter(o => o.isSaved).length}</div>
+          <div className="metric-value" style={{ color: 'var(--accent)' }}>{opportunities.filter(o => o.isSaved).length}</div>
           <div className="metric-sub">Your watchlist</div>
         </div>
       </div>
@@ -141,9 +141,9 @@ export default function FundingOpportunitiesPage() {
               onClick={() => setSortBy(s.key as any)}
               style={{
                 padding: '4px 12px',
-                borderRadius: 6,
+                borderRadius: 'var(--r-sm)',
                 border: 'none',
-                background: sortBy === s.key ? 'var(--accent)' : 'var(--surface2)',
+                background: sortBy === s.key ? 'var(--accent-fill)' : 'var(--surface2)',
                 color: sortBy === s.key ? '#fff' : 'var(--text-soft)',
                 fontSize: 12,
                 cursor: 'pointer',
@@ -196,16 +196,16 @@ export default function FundingOpportunitiesPage() {
                         {opp.isNew && (
                           <span style={{
                             padding: '2px 8px',
-                            borderRadius: 4,
+                            borderRadius: 'var(--r-xs)',
                             fontSize: 10,
                             fontWeight: 700,
                             background: 'rgba(34, 197, 94, 0.15)',
-                            color: '#22c55e',
+                            color: 'var(--ok-text)',
                           }}>NEW</span>
                         )}
                         <span style={{
                           padding: '2px 8px',
-                          borderRadius: 4,
+                          borderRadius: 'var(--r-xs)',
                           fontSize: 10,
                           fontWeight: 600,
                           background: 'var(--accent-light)',
@@ -213,7 +213,7 @@ export default function FundingOpportunitiesPage() {
                         }}>{opp.agency}</span>
                         <span style={{
                           padding: '2px 8px',
-                          borderRadius: 4,
+                          borderRadius: 'var(--r-xs)',
                           fontSize: 10,
                           fontWeight: 600,
                           background: 'var(--surface2)',
@@ -231,7 +231,7 @@ export default function FundingOpportunitiesPage() {
                         {opp.keywords.slice(0, 4).map(kw => (
                           <span key={kw} style={{
                             padding: '3px 8px',
-                            borderRadius: 4,
+                            borderRadius: 'var(--r-xs)',
                             fontSize: 10,
                             background: 'var(--surface2)',
                             color: 'var(--text-soft)',
@@ -258,7 +258,7 @@ export default function FundingOpportunitiesPage() {
                       <div style={{
                         fontSize: 12,
                         fontWeight: 600,
-                        color: isUrgent ? '#ef4444' : isClosingSoon ? '#f59e0b' : 'var(--text-soft)',
+                        color: isUrgent ? 'var(--bad-text)' : isClosingSoon ? 'var(--warn-text)' : 'var(--text-soft)',
                       }}>
                         {isUrgent ? <><EmojiIcon glyph="🔴" /></> : isClosingSoon ? <><EmojiIcon glyph="🟡" /></> : <><EmojiIcon glyph="🟢" /></>} {daysLeft} days left
                       </div>
@@ -281,7 +281,7 @@ export default function FundingOpportunitiesPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{
                   padding: '4px 10px',
-                  borderRadius: 6,
+                  borderRadius: 'var(--r-sm)',
                   fontSize: 11,
                   fontWeight: 600,
                   background: 'var(--accent-light)',
@@ -297,11 +297,11 @@ export default function FundingOpportunitiesPage() {
             </h2>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
-              <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 8 }}>
+              <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Funding Amount</div>
                 <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--accent)' }}>{selectedOpp.amount}</div>
               </div>
-              <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 8 }}>
+              <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Deadline</div>
                 <div style={{ fontSize: 16, fontWeight: 700 }}>{new Date(selectedOpp.deadline).toLocaleDateString()}</div>
               </div>
@@ -329,7 +329,7 @@ export default function FundingOpportunitiesPage() {
                 {selectedOpp.keywords.map(kw => (
                   <span key={kw} style={{
                     padding: '4px 10px',
-                    borderRadius: 6,
+                    borderRadius: 'var(--r-sm)',
                     fontSize: 11,
                     background: 'var(--accent-light)',
                     color: 'var(--accent)',
