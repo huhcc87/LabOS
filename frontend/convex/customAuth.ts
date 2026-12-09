@@ -25,6 +25,21 @@ function maskEmail(email: string): string {
 
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours (hardened)
 
+// ── Lockout: 5 failed attempts → 30 min lock ──────────────────────────────
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MS = 30 * MIN;
+
+/** Counts one failed sign-in (wrong password or wrong 2FA code). A lock that has run out
+ *  starts a fresh count, so one wrong try after a lockout doesn't lock for another 30 min. */
+export function nextFailedLogin(
+  user: { failed_login_attempts?: number; locked_until?: number },
+  now: number,
+): { attempts: number; locked_until: number | undefined } {
+  const lockOver = user.locked_until != null && user.locked_until <= now;
+  const attempts = (lockOver ? 0 : user.failed_login_attempts ?? 0) + 1;
+  return { attempts, locked_until: attempts >= MAX_ATTEMPTS ? now + LOCKOUT_MS : undefined };
+}
+
 // ── Register ─────────────────────────────────────────────────────────────
 export const register = action({
   args: {
@@ -70,9 +85,7 @@ export const login = action({
     if (!user) throw new ConvexError("Invalid email or password");
     if (!user.is_active) throw new ConvexError("Account is disabled");
 
-    // Account lockout check (5 failed attempts → 30 min lock)
-    const MAX_ATTEMPTS = 5;
-    const LOCKOUT_MS = 30 * 60 * 1000;
+    // Account lockout check (see nextFailedLogin)
     if (user.failed_login_attempts >= MAX_ATTEMPTS && user.locked_until && user.locked_until > Date.now()) {
       const minutes = Math.ceil((user.locked_until - Date.now()) / 60000);
       await ctx.runMutation(internal.customAuth.logSecurityEvent, {
@@ -86,13 +99,9 @@ export const login = action({
 
     const valid = await bcrypt.compare(password, user.hashed_password);
     if (!valid) {
-      const attempts = (user.failed_login_attempts ?? 0) + 1;
-      const locked = attempts >= MAX_ATTEMPTS;
-      await ctx.runMutation(internal.customAuth.trackFailedLogin, {
-        user_id: user._id,
-        attempts,
-        locked_until: locked ? Date.now() + LOCKOUT_MS : undefined,
-      });
+      const { attempts, locked_until } = nextFailedLogin(user, Date.now());
+      const locked = locked_until !== undefined;
+      await ctx.runMutation(internal.customAuth.trackFailedLogin, { user_id: user._id, attempts, locked_until });
       await ctx.runMutation(internal.customAuth.logSecurityEvent, {
         user_id: user._id,
         action: locked ? "ACCOUNT_LOCKED_BRUTE_FORCE" : "LOGIN_FAILED",
@@ -118,9 +127,9 @@ export const login = action({
       }
       if (!ok) {
         // A wrong code counts like a wrong password, so the 6-digit code can't be guessed.
-        const attempts = (user.failed_login_attempts ?? 0) + 1;
-        const locked = attempts >= MAX_ATTEMPTS;
-        await ctx.runMutation(internal.customAuth.trackFailedLogin, { user_id: user._id, attempts, locked_until: locked ? Date.now() + LOCKOUT_MS : undefined });
+        const { attempts, locked_until } = nextFailedLogin(user, Date.now());
+        const locked = locked_until !== undefined;
+        await ctx.runMutation(internal.customAuth.trackFailedLogin, { user_id: user._id, attempts, locked_until });
         await ctx.runMutation(internal.customAuth.logSecurityEvent, {
           user_id: user._id,
           action: locked ? "ACCOUNT_LOCKED_BRUTE_FORCE" : "LOGIN_FAILED_2FA",
