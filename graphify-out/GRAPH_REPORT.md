@@ -1,16 +1,16 @@
-# Graph Report - friendly-snyder-d5289b  (2026-12-09)
+# Graph Report - friendly-snyder-d5289b  (2026-12-11)
 
 ## Corpus Check
-- 675 files · ~842,642 words
+- 768 files · ~915,230 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 6735 nodes · 17229 edges · 392 communities (296 shown, 96 thin omitted)
-- Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 2785 edges (avg confidence: 0.56)
+- 7418 nodes · 19246 edges · 409 communities (310 shown, 99 thin omitted)
+- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 2843 edges (avg confidence: 0.56)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2559201e`
+- Built from commit: `a6e9276c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -349,90 +349,107 @@
 - setup.ts
 - recharts
 - @tanstack/react-query
+- SwarmChat.tsx
+- dataModel.d.ts
 - @tanstack/react-table
+- SwarmConsensusView.tsx
+- aiReviewScores.test.ts
 - @types/bwip-js
+- generic.js
 - compliance.py
 - ProtocolInventoryCheck.tsx
 - @vitejs/plugin-react
 - references.py
 - vitest
 - chronobio
+- @capacitor/push-notifications
+- @capacitor/status-bar
 - react-hot-toast
 - @tiptap/extension-table-row
+- dompurify
 - @types/qrcode
+- html2canvas
+- react-hook-form
+- recharts
+- socket.io-client
+- @tiptap/extension-highlight
+- @tiptap/extension-link
 - react-dropzone
 - Icon.tsx
+- @tiptap/extension-typography
+- @tiptap/pm
+- @types/dompurify
+- zod
 - key
-- bwip-js
 
 ## God Nodes (most connected - your core abstractions)
-1. `UserRole` - 153 edges
-2. `host_permissions` - 149 edges
-3. `EmojiIcon()` - 143 edges
-4. `AuditAction` - 141 edges
-5. `write_audit()` - 133 edges
-6. `User` - 124 edges
-7. `useAuth()` - 115 edges
-8. `ReminderStatus` - 109 edges
-9. `TaskStatus` - 107 edges
-10. `BookingStatus` - 103 edges
+1. `useAuth()` - 182 edges
+2. `UserRole` - 153 edges
+3. `host_permissions` - 149 edges
+4. `EmojiIcon()` - 144 edges
+5. `AuditAction` - 141 edges
+6. `write_audit()` - 133 edges
+7. `User` - 124 edges
+8. `errText()` - 123 edges
+9. `ReminderStatus` - 109 edges
+10. `TaskStatus` - 107 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `_to_out()` --calls--> `parse()`  [INFERRED]
   backend/app/api/references.py → chronobio/tests/test_layout_figures.py
 - `World` --uses--> `Settings`  [INFERRED]
   chronobio/tests/world.py → backend/app/core/config.py
-- `plainSummary()` --indirect_call--> `text()`  [INFERRED]
-  frontend/convex/huddleCall.ts → extension/content/_shared.js
-- `toSteps()` --indirect_call--> `text()`  [INFERRED]
-  frontend/convex/protocolMerge.ts → extension/content/_shared.js
-- `AppInner()` --indirect_call--> `text()`  [INFERRED]
-  frontend/src/App.tsx → extension/content/_shared.js
+- `getSettings()` --indirect_call--> `s()`  [INFERRED]
+  extension/popup.js → frontend/src/features/stockimport/parse.ts
+- `init()` --indirect_call--> `s()`  [INFERRED]
+  extension/popup.js → frontend/src/features/stockimport/parse.ts
+- `Corpus` --uses--> `Settings`  [INFERRED]
+  chronobio/tests/swarm_world.py → backend/app/core/config.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (392 total, 96 thin omitted)
+## Communities (409 total, 99 thin omitted)
 
 ### Community 0 - "UserRole"
-Cohesion: 0.28
-Nodes (113): AuditAction, BookingStatus, CostCategory, CostStatus, IncidentSeverity, MaintenanceStatus, MaintenanceType, MeetingStatus (+105 more)
+Cohesion: 0.11
+Nodes (197): create_integration(), delete_integration(), _enrich(), get_integration(), list_integrations(), Session, User, Test an integration connection (+189 more)
 
 ### Community 1 - "InventoryItem"
-Cohesion: 0.13
-Nodes (41): add_restricted(), approve_items(), check_budget(), create_borrow(), create_budget(), create_rule(), del_restricted(), delete_budget() (+33 more)
+Cohesion: 0.07
+Nodes (90): create_setup_intent(), _customer_id_for(), delete_method(), list_methods(), list_orders(), BaseModel, Session, User (+82 more)
 
 ### Community 2 - "meetingUtils.ts"
-Cohesion: 0.06
-Nodes (78): ActionItemForm(), dayInput(), PRIORITIES, Props, ActionItemsPanel(), Props, CATEGORIES, Props (+70 more)
+Cohesion: 0.12
+Nodes (25): CreateMeetingModal(), Props, TYPES, MeetingShare(), DEFAULT_FILTERS, DEFAULT_REMINDERS, fromDoc(), iso() (+17 more)
 
 ### Community 3 - "swarmEngine.ts"
-Cohesion: 0.06
-Nodes (60): AgentPanel(), Props, scoreColor(), Props, SOPTab, ChatBubble(), Props, SUGGESTIONS (+52 more)
+Cohesion: 0.09
+Nodes (18): Props, SOPTab, AgentDefinition, AgentScore, AgentStatus, GeneratedSOP, KnowledgeEdge, KnowledgeGraph (+10 more)
 
 ### Community 4 - "Table.tsx"
 Cohesion: 0.03
-Nodes (128): ConfirmDialog(), ConfirmDialogProps, NavItem, Modal(), ModalProps, COLORS, LABELS, RoleBadge() (+120 more)
+Nodes (125): AddVendor(), getToken(), input, label, ConfirmDialog(), ConfirmDialogProps, btn, card (+117 more)
 
 ### Community 5 - "suppliers.py"
-Cohesion: 0.44
-Nodes (16): log_action(), Log an action to the audit log., cancel_meeting(), complete_meeting(), create_meeting(), delete_meeting(), get_meeting(), list_meetings() (+8 more)
+Cohesion: 0.05
+Nodes (75): BudgetForecast, COUNTED, forecastBudget(), ForecastRow, key(), total(), when(), ImportStep() (+67 more)
 
 ### Community 6 - "server.js"
 Cohesion: 0.02
-Nodes (124): chat, history, inventoryPredictions, hubGuard(), get, { requireAuth }, save, create (+116 more)
+Nodes (165): list, myActivity, recent, stats, history, inventoryPredictions, enter(), mine() (+157 more)
 
 ### Community 7 - "api.ts"
-Cohesion: 0.03
-Nodes (81): AIChatPanel(), Msg, renderMarkdownInline(), STARTER_QUESTIONS, errText(), field, PollRow, PollsTab() (+73 more)
+Cohesion: 0.05
+Nodes (67): errText(), field, PollRow, PollsTab(), activityApi, adapt(), aiApi, auditApi (+59 more)
 
 ### Community 8 - "migrations.py"
-Cohesion: 0.04
-Nodes (87): assertPlan(), assertSeatFree(), assertWithinLimit(), LEADER_ROLES, requireRole(), ROLE_ORDER, UserRole, DEFAULT_HUBS (+79 more)
+Cohesion: 0.03
+Nodes (99): assertSeatFree(), requireRole(), mutation, query, DEFAULT_HUBS, Hub, HUBS, isHub() (+91 more)
 
 ### Community 9 - "App.tsx"
 Cohesion: 0.03
-Nodes (59): AcceptInvitePage, AdminHubPage, AILabManagerPage, AuditPage, BiosketchGeneratorPage, BudgetCalculatorPage, CalendarPage, CapaPage (+51 more)
+Nodes (63): AcceptInvitePage, AdminHubPage, AILabManagerPage, AlertRulesPage, AuditPage, BiosketchGeneratorPage, BudgetCalculatorPage, CalendarPage (+55 more)
 
 ### Community 10 - "host_permissions"
 Cohesion: 0.01
@@ -446,29 +463,25 @@ Nodes (19): audit(), _dependency_names(), egress_guard(), EgressBlocked, license
 Cohesion: 0.07
 Nodes (58): create_migration(), CreateRevisionRequest, DowngradeRequest, get_history(), get_migration_status(), BaseModel, Admin endpoints for database migration management., Full migration status: current revision, head, pending count, history. (+50 more)
 
-### Community 13 - "🟢 Chrome Web Store — Full Upload Walkthrough"
-Cohesion: 0.04
-Nodes (98): asdict_dims(), build_records(), _cite(), critic_label(), export_swarm(), _markdown(), Path, Publication (+90 more)
-
 ### Community 14 - "protocols/pages/ProtocolsPage.tsx"
 Cohesion: 0.05
 Nodes (43): Apple Developer ($99/year) — only if you want Safari, Apply, Chrome Web Store ($5 one-time), 🟢 Chrome Web Store — Full Upload Walkthrough, Configure, Cons, Data usage disclosure, ✅ Final Pre-Flight Checklist (+35 more)
 
 ### Community 15 - "AuthContext.tsx"
-Cohesion: 0.11
-Nodes (21): AssistantIcon(), BellIcon(), MonitorIcon(), MoonIcon(), SearchIcon(), SunIcon(), AppNotification, EXTRA_PAGE_HUB (+13 more)
+Cohesion: 0.08
+Nodes (27): AssistantIcon(), BellIcon(), MonitorIcon(), MoonIcon(), SearchIcon(), SunIcon(), AppNotification, EXTRA_PAGE_HUB (+19 more)
 
 ### Community 16 - "iot.py"
-Cohesion: 0.10
-Nodes (47): AbstractEventLoop, acknowledge_alert(), AlertOut, create_sensor(), delete_sensor(), _enrich(), get_history(), get_sensor() (+39 more)
+Cohesion: 0.15
+Nodes (34): AbstractEventLoop, acknowledge_alert(), AlertOut, create_sensor(), delete_sensor(), _enrich(), get_history(), get_sensor() (+26 more)
 
 ### Community 17 - "useAuth"
-Cohesion: 0.15
-Nodes (34): capa_stats(), create_capa(), delete_capa(), get_capa(), list_capas(), Session, User, update_capa() (+26 more)
+Cohesion: 0.17
+Nodes (27): _csv_response(), export_capa_xlsx(), export_eln_pdf(), export_grants_xlsx(), export_inventory_csv(), export_inventory_xlsx(), export_procurement_xlsx(), export_samples_csv() (+19 more)
 
 ### Community 18 - "api/security.py"
-Cohesion: 0.06
-Nodes (69): change_password(), _check_lockout(), create_user(), delete_user(), list_users(), login(), me(), Request (+61 more)
+Cohesion: 0.07
+Nodes (56): change_password(), _check_lockout(), create_user(), delete_user(), list_users(), login(), me(), Request (+48 more)
 
 ### Community 19 - "video_call.py"
 Cohesion: 0.06
@@ -476,43 +489,43 @@ Nodes (33): Category, Certifications (toggle these on), 📋 Chrome Web Store Li
 
 ### Community 20 - "ResearchAITab.tsx"
 Cohesion: 0.07
-Nodes (31): fundingApi, swarmFeedbackApi, AgencyOverview, Article, ArticleLibrary, dateFilterToDays(), downloadText(), europePmcSearch() (+23 more)
+Nodes (30): detectSearchKind(), AgencyOverview, Article, ArticleLibrary, dateFilterToDays(), downloadText(), europePmcSearch(), fetchByDOI() (+22 more)
 
 ### Community 21 - "📋 Chrome Web Store Listing — Paste-Ready Kit"
-Cohesion: 0.04
-Nodes (65): committedFor(), COUNTED, key(), Line, lineTotal(), matchingBudgets(), overBudget(), cents() (+57 more)
+Cohesion: 0.03
+Nodes (91): add, dropFiles(), filesOf(), Kind, kinds, remove, { requireAuth }, uploadUrl (+83 more)
 
 ### Community 22 - "scheduling.py"
-Cohesion: 0.19
-Nodes (29): booking_utilization(), create_calendar_event(), create_reminder(), delete_calendar_event(), delete_calendar_series(), delete_reminder(), detect_conflicts(), _enrich_cal() (+21 more)
+Cohesion: 0.25
+Nodes (18): create_booking(), create_instrument(), delete_booking(), delete_instrument(), _enrich_booking(), get_instrument(), list_bookings(), list_instruments() (+10 more)
 
 ### Community 23 - "ProtocolBadges.tsx"
-Cohesion: 0.13
-Nodes (29): AiGeneratedBadge(), ApprovalBadge(), badge(), BiosafetyBadge(), DifficultyBadge(), OpenAccessBadge(), ProtocolTypeBadge(), SourceBadge() (+21 more)
+Cohesion: 0.17
+Nodes (22): ApprovalBadge(), badge(), BiosafetyBadge(), DifficultyBadge(), ProtocolTypeBadge(), SourceBadge(), ProtocolCardGrid(), btnStyle() (+14 more)
 
 ### Community 24 - "protocolImportService.ts"
-Cohesion: 0.09
-Nodes (32): ImportHook, Props, SOURCES, useProtocolImport(), TODO: Bio-protocol does not have a public REST API., searchBioProtocol(), TODO: Replace with real Crossref API (free, no key required):, searchCrossref() (+24 more)
+Cohesion: 0.11
+Nodes (24): ImportHook, Props, SOURCES, useProtocolImport(), TODO: Bio-protocol does not have a public REST API., searchBioProtocol(), TODO: Replace with real Crossref API (free, no key required):, searchCrossref() (+16 more)
 
 ### Community 25 - "useELNSwarm.ts"
-Cohesion: 0.17
-Nodes (18): ELNSwarmCallbacks, EntryContext, inp, Props, ELNAgentDefinition, ELNAgentId, ELNAgentOutput, ELNAgentStatus (+10 more)
+Cohesion: 0.13
+Nodes (23): ELNSwarmCallbacks, EntryContext, ChatTab(), inp, Props, ELNAgentDefinition, ELNAgentId, ELNAgentOutput (+15 more)
 
 ### Community 26 - "TasksPage.tsx"
 Cohesion: 0.04
-Nodes (60): b64(), encryptionConfigured(), importKey(), openSecret(), sealSecret(), sha256Hex(), unb64(), adminResetPassword (+52 more)
+Nodes (56): b64(), encryptionConfigured(), importKey(), openSecret(), sealSecret(), unb64(), adminResetPassword, consumeLoginLink (+48 more)
 
 ### Community 27 - "main.py"
-Cohesion: 0.14
-Nodes (37): all_consents(), _consent_dict(), ConsentUpdate, _ensure_all_consents(), get_current_policy(), list_policy_versions(), my_consents(), PolicyVersionCreate (+29 more)
+Cohesion: 0.21
+Nodes (23): all_consents(), _consent_dict(), ConsentUpdate, _ensure_all_consents(), get_current_policy(), list_policy_versions(), my_consents(), PolicyVersionCreate (+15 more)
 
 ### Community 28 - "procurement.ts"
-Cohesion: 0.08
-Nodes (37): FreezerReminders(), nextInSeries(), NEUTRAL, STATUS_MARK, StatusChip(), statusStyle(), STYLE, SampleEvent (+29 more)
+Cohesion: 0.05
+Nodes (56): FreezerReminders(), SelectOrCustom(), box, CheckoutCard(), CheckOutForm(), Due(), DuePicker(), OutNow() (+48 more)
 
 ### Community 29 - "files.py"
-Cohesion: 0.06
-Nodes (108): describe_uncertainty(), _evidence_text(), EvidenceItem, json_object(), opposing_claims(), propose(), Hypothesis proposer and skeptical critic.  Division of labour: the model writes, Pool claims that disagree with the supporting ones: opposite relation, or a cont (+100 more)
+Cohesion: 0.05
+Nodes (107): describe_uncertainty(), _evidence_text(), EvidenceItem, json_object(), opposing_claims(), propose(), Hypothesis proposer and skeptical critic.  Division of labour: the model writes, Pool claims that disagree with the supporting ones: opposite relation, or a cont (+99 more)
 
 ### Community 30 - "LabOS Mobile Build Guide"
 Cohesion: 0.07
@@ -520,19 +533,19 @@ Nodes (27): 1. Build the web bundle, 2. Sync Capacitor, 3. Configure the backend
 
 ### Community 31 - "dependencies"
 Cohesion: 0.05
-Nodes (37): @capacitor/core, @capacitor/device, @capacitor/haptics, @capacitor/keyboard, @capacitor/push-notifications, @capacitor/status-bar, dependencies, @capacitor/core (+29 more)
+Nodes (37): axios, bcryptjs, bwip-js, @capacitor/app, @capacitor/device, @capacitor/filesystem, @capacitor/haptics, @capacitor/ios (+29 more)
 
 ### Community 32 - "public/manifest.json"
 Cohesion: 0.07
 Nodes (26): background_color, categories, description, display, display_override, handle_links, icons, id (+18 more)
 
 ### Community 33 - "elnSwarmEngine.ts"
-Cohesion: 0.14
-Nodes (30): AGENT_GENERATORS, generateBiosafetyOutput(), generateExperiment(), generateLiteratureOutput(), generateMockLiterature(), generateOptimizationOutput(), generateProtocolComplianceOutput(), generateReproducibilityOutput() (+22 more)
+Cohesion: 0.16
+Nodes (26): AGENT_GENERATORS, generateBiosafetyOutput(), generateExperiment(), generateLiteratureOutput(), generateMockLiterature(), generateOptimizationOutput(), generateProtocolComplianceOutput(), generateReproducibilityOutput() (+18 more)
 
 ### Community 34 - "comingSoon"
-Cohesion: 0.02
-Nodes (127): DOTS, EmojiIcon(), iconFor(), MAP, Props, EmptyState(), EmptyStateProps, ART (+119 more)
+Cohesion: 0.03
+Nodes (97): DOTS, EmojiIcon(), iconFor(), MAP, Props, ART, Props, Props (+89 more)
 
 ### Community 35 - "email_notifications.py"
 Cohesion: 0.10
@@ -540,47 +553,47 @@ Nodes (28): broadcast_to_room(), create_video_room(), CreateRoomRequest, delete_
 
 ### Community 36 - "ELNPage.tsx"
 Cohesion: 0.09
-Nodes (22): ADDBTN, CANCELBTN, ChartType, ExperimentResultsPanel(), FINP, LBL, Props, ResultPoint (+14 more)
+Nodes (23): ADDBTN, CANCELBTN, ChartType, ExperimentResultsPanel(), FINP, LBL, Props, ResultPoint (+15 more)
 
 ### Community 37 - "InventoryPage.tsx"
-Cohesion: 0.18
-Nodes (23): ExpiryAlertRequest, notify_expiry_alerts(), notify_welcome(), BaseModel, Session, User, send_test_email(), smtp_status() (+15 more)
+Cohesion: 0.11
+Nodes (33): ExpiryAlertRequest, notify_expiry_alerts(), notify_welcome(), BaseModel, Session, User, send_test_email(), smtp_status() (+25 more)
 
 ### Community 38 - "gdpr.py"
 Cohesion: 0.19
 Nodes (33): accept_invite(), approve(), can_i_manage(), _can_manage_lab(), invite(), InviteIn, JoinRequestIn, list_members() (+25 more)
 
 ### Community 39 - "Protocol"
-Cohesion: 0.10
-Nodes (23): text(), plainSummary(), AI_ACTIONS, AIAction, Props, Props, Props, Props (+15 more)
+Cohesion: 0.13
+Nodes (16): AI_ACTIONS, AIAction, Props, Props, Props, TEMPLATE_CONTENT, Props, ProtocolExportButtons() (+8 more)
 
 ### Community 40 - "ProtocolDetailTabs.tsx"
-Cohesion: 0.09
-Nodes (24): Form, lbl, MAPPED, StoreForm(), day(), Lot, StockHits, StockResult() (+16 more)
+Cohesion: 0.07
+Nodes (31): lastUsed(), lbl, letter(), Location, LocationPicker(), storageKind(), DETAIL_NAMES, Form (+23 more)
 
 ### Community 41 - "consent.py"
-Cohesion: 0.11
-Nodes (18): AdverseEvent, AE_META, AESeverity, ClinicalResearchHubPage(), ClinicalTrial, Cohort, EnrollStatus, INP (+10 more)
+Cohesion: 0.06
+Nodes (29): EmptyState(), EmptyStateProps, AdverseEvent, AE_META, AESeverity, ClinicalResearchHubPage(), ClinicalTrial, Cohort (+21 more)
 
 ### Community 42 - "LabHubPage.tsx"
-Cohesion: 0.11
-Nodes (25): fmt(), parseSteps(), Props, ProtocolExecutionModal(), Step, protocolsApi, approvalBadge(), downloadTextFile() (+17 more)
+Cohesion: 0.13
+Nodes (17): approvalBadge(), errText(), Booking, HubTab, Instrument, INSTRUMENT_TYPES, LAB_LOCATIONS, LabHubPage() (+9 more)
 
 ### Community 43 - "IoTDashboardPage.tsx"
-Cohesion: 0.40
-Nodes (4): ConnState, SensorFrame, useIoTWebSocket(), WS_URL
+Cohesion: 0.07
+Nodes (31): crons, api, components, internal, vendorKey(), btn, extensionApiBase(), ExtensionKeyCard() (+23 more)
 
 ### Community 44 - "LabOS v3 — Production Deployment Guide"
-Cohesion: 0.12
-Nodes (48): ai_recommend_suppliers(), approve_purchase_order(), create_purchase_order(), create_review(), create_supplier(), delete_supplier(), _get_match_reason(), get_order_stats() (+40 more)
+Cohesion: 0.09
+Nodes (67): log_action(), Log an action to the audit log., cancel_meeting(), complete_meeting(), create_meeting(), delete_meeting(), get_meeting(), list_meetings() (+59 more)
 
 ### Community 45 - "ai.py"
-Cohesion: 0.08
-Nodes (68): DatasetError, ingest_csv(), is_missing(), _is_numeric_column(), load_table(), numeric(), Path, ValueError (+60 more)
+Cohesion: 0.05
+Nodes (99): load_settings(), Path, DatasetError, ingest_csv(), is_missing(), _is_numeric_column(), load_table(), numeric() (+91 more)
 
 ### Community 46 - "api/auth.py"
-Cohesion: 0.14
-Nodes (18): afterEdit(), ApprovalMode, Approver, canDecide(), isApproved(), ProtocolApproval, area, group (+10 more)
+Cohesion: 0.27
+Nodes (7): afterEdit(), ApprovalMode, approvalValidator, Approver, canDecide(), isApproved(), pi
 
 ### Community 47 - "components/index.ts"
 Cohesion: 0.09
@@ -595,16 +608,16 @@ Cohesion: 0.10
 Nodes (20): compilerOptions, allowImportingTsExtensions, allowSyntheticDefaultImports, esModuleInterop, isolatedModules, jsx, lib, module (+12 more)
 
 ### Community 50 - "write_audit"
-Cohesion: 0.09
-Nodes (41): chunk_pages(), claim_id(), extract_claims(), _parse_array(), Publication, Settings, Extract verified claims from a parsed PDF (`doc`) or the publication's abstract., Stable id: re-extracting the same passage yields the same claim id. (+33 more)
+Cohesion: 0.06
+Nodes (62): chunk_pages(), extract_claims(), _parse_array(), Publication, Settings, Extract verified claims from a parsed PDF (`doc`) or the publication's abstract., Group consecutive pages into prompt-sized chunks: (prompt_text, plain_source_tex, _flag() (+54 more)
 
 ### Community 51 - "AppDelegate"
 Cohesion: 0.13
 Nodes (13): Bool, Capacitor, AppDelegate, Any, NSUserActivity, UIApplication, UIApplicationDelegate, UIKit (+5 more)
 
 ### Community 52 - "grants.ts"
-Cohesion: 0.23
-Nodes (11): productLink(), isCasNumber(), VENDOR_SEARCHES, VendorSearch, vendorSearchUrl(), inventoryApi, procurementApi, ChemicalSearchPage() (+3 more)
+Cohesion: 0.09
+Nodes (41): money(), norm(), RequestForm(), REQUIRED_WORDS, emptyItem(), Filled, fillFrom(), ItemDraft (+33 more)
 
 ### Community 53 - "compilerOptions"
 Cohesion: 0.10
@@ -619,24 +632,24 @@ Cohesion: 0.11
 Nodes (18): 4a. Install Fly CLI, 4b. Launch the app (don't deploy yet), 4c. Set secrets (one command — paste your actual values), 4d. Deploy, 4e. Verify it works, 🆘 If something breaks, 🚀 LabOS — Sequential Production Setup, ⛔ PREREQUISITE — rotate exposed secrets first (+10 more)
 
 ### Community 56 - "get_current_user"
-Cohesion: 0.29
-Nodes (16): CartItemIn, CartItemUpdate, checkout(), CheckoutIn, create_item(), delete_item(), list_items(), BaseModel (+8 more)
+Cohesion: 0.06
+Nodes (30): addRestricted, approve, checkBudget, createBorrow, createBudget, createRule, deleteBudget, deleteRestricted (+22 more)
 
 ### Community 57 - "protocols.py"
-Cohesion: 0.38
-Nodes (20): AltPrice, ApprovalRuleIn, ApproveBody, BorrowIn, BudgetIn, EnrichmentOptIn, BaseModel, ReceiveBody (+12 more)
+Cohesion: 0.09
+Nodes (19): all, create, expiringSoon, get, list, lowStock, remove, { requireAuth } (+11 more)
 
 ### Community 58 - "AdminHubPage.tsx"
-Cohesion: 0.28
-Nodes (17): _ai_call(), ai_draft(), ai_research_synthesis(), AIDraftRequest, AIDraftResponse, HypothesisItem, LiteratureText, PaperSummary (+9 more)
+Cohesion: 0.15
+Nodes (29): get_activity_stats(), get_activity_timeline(), _get_entity_name(), get_my_activity(), get_recent_activity(), Session, User, Get recent activity (last N entries) (+21 more)
 
 ### Community 59 - "ClinicalResearchHubPage.tsx"
-Cohesion: 0.25
-Nodes (17): create_protocol(), create_version(), delete_protocol(), _enrich(), get_protocol(), get_protocol_for_print(), list_protocols(), list_versions() (+9 more)
+Cohesion: 0.31
+Nodes (16): create_protocol(), create_version(), delete_protocol(), _enrich(), get_protocol(), get_protocol_for_print(), list_protocols(), list_versions() (+8 more)
 
 ### Community 60 - "🚀 LabOS — Sequential Production Setup"
-Cohesion: 0.04
-Nodes (43): hasRole(), articleFields, createArticle, createPoll, deleteArticle, deletePoll, listArticles, listPolls (+35 more)
+Cohesion: 0.14
+Nodes (14): articleFields, createArticle, createPoll, deleteArticle, deletePoll, listArticles, listPolls, ownArticleOrManager() (+6 more)
 
 ### Community 61 - "freezer.py"
 Cohesion: 0.14
@@ -644,31 +657,31 @@ Nodes (6): _create_sensor_for_reading(), Tests for /api/iot/* — sensors, readi
 
 ### Community 62 - "User"
 Cohesion: 0.07
-Nodes (25): Barcode(), BarcodeProps, SelectOrCustom(), sendZpl(), DEFAULT_FIELDS, DEFAULT_TYPOGRAPHY, ENTITY_PRESETS, FIELD_OPTIONS (+17 more)
+Nodes (32): Barcode(), BarcodeProps, detailsOf(), LabelField, LabelLayout, labelsToSave(), printedLines(), PrintLabel (+24 more)
 
 ### Community 66 - "funding.ts"
-Cohesion: 0.04
-Nodes (43): ackSignals, Act, actionShape, addLine, addStroke, chat, clearBoard, controls (+35 more)
+Cohesion: 0.03
+Nodes (67): addFile, addStep, generateUploadUrl, overview, PRIORITIES, remove, removeFile, removeResult (+59 more)
 
 ### Community 67 - "4. Feature Modules"
 Cohesion: 0.12
 Nodes (17): 4.10 AI Lab Manager, 4.11 IoT Dashboard, 4.12 Safety Hub (Incidents, Compliance, CAPA, Training), 4.13 Collaboration Hub, 4.14 Lab Meetings, 4.15 Admin Hub, 4.16 Reports & Analytics, 4.1 Dashboard (+9 more)
 
 ### Community 68 - "error_tracking.py"
-Cohesion: 0.09
-Nodes (31): PlanId, exportCSV(), exportPDF(), Billing, day(), esc(), InvoiceDoc, PaymentLine (+23 more)
+Cohesion: 0.07
+Nodes (41): AIChatPanel(), Decided, Msg, Reply, STARTERS, date(), EditOrder(), EditRequest() (+33 more)
 
 ### Community 69 - "test_ai.py"
 Cohesion: 0.14
 Nodes (13): Configure the connection, 📦 Distribute to your lab (Chrome Web Store), 🦊 Firefox (version 121+), 📦 Folder you'll need, 🟢 Google Chrome (also Edge, Brave, Arc, Opera, Vivaldi), 🧪 Install the LabOS Reagent Capture extension, 📲 Mobile, 🆘 Need help? (+5 more)
 
 ### Community 70 - "test_org_hierarchy.py"
-Cohesion: 0.43
-Nodes (6): formatDate(), getStatusColor(), Props, ProtocolApprovalWorkflow(), ApprovalRequest, ApprovalReviewer
+Cohesion: 0.15
+Nodes (15): formatDate(), getStatusColor(), Props, ProtocolApprovalWorkflow(), ApprovalRequest, ApprovalReviewer, AuditEntry, ComplianceCheck (+7 more)
 
 ### Community 71 - "ProtocolScheduling.tsx"
-Cohesion: 0.19
-Nodes (15): applyCustomConfig(), extract(), run(), Equipment, formatDate(), formatDuration(), formatTime(), getInitials() (+7 more)
+Cohesion: 0.26
+Nodes (12): Equipment, formatDate(), formatDuration(), formatTime(), getInitials(), getNextDays(), isEquipmentAvailable(), Props (+4 more)
 
 ### Community 72 - "LabelPrinterPage.tsx"
 Cohesion: 0.12
@@ -679,12 +692,12 @@ Cohesion: 0.12
 Nodes (15): Add-on URL slug (auto-suggested — accept or set to), After submission, AMO-specific requirements checklist, Description (paste into the rich-text field), Firefox Add-ons Listing — Paste-Ready Kit, Name, Section 1 — Basic information, Section 2 — Categories & tags (+7 more)
 
 ### Community 74 - "NotebookCanvas.tsx"
-Cohesion: 0.09
-Nodes (52): _count(), _defs(), _edge_geometry(), edge_style(), _flow(), graph_body(), graph_svg(), graph_svg_slider() (+44 more)
+Cohesion: 0.05
+Nodes (109): build_aliases(), canonical_key(), is_generic(), Entity merging and generic-term filtering for the evidence graph.  The model nam, Normalised identity of an entity name., node id -> id of the node it is merged into (only for nodes that are merged away, _count(), _defs() (+101 more)
 
 ### Community 75 - "protocol.types.ts"
-Cohesion: 0.05
-Nodes (102): get_activity_stats(), get_activity_timeline(), _get_entity_name(), get_my_activity(), get_recent_activity(), Session, User, Get recent activity (last N entries) (+94 more)
+Cohesion: 0.12
+Nodes (57): analyze_protocol(), anomaly_detection(), chat(), ChatRequest, ChatResponse, _gather_lab_context(), inventory_predictions(), lab_search() (+49 more)
 
 ### Community 76 - "protocolStorage.ts"
 Cohesion: 0.12
@@ -695,8 +708,8 @@ Cohesion: 0.44
 Nodes (9): BiosketchUpdate, get_biosketch(), _get_or_create(), BaseModel, Session, User, save_biosketch(), _to_out() (+1 more)
 
 ### Community 78 - "instruments.py"
-Cohesion: 0.05
-Nodes (46): callAI(), callAnthropic(), callDeepSeek(), chat, inventoryPredictions, crons, AGENCY_DEFS, analyzeFunding (+38 more)
+Cohesion: 0.03
+Nodes (70): callAI(), callAnthropic(), chat, inventoryPredictions, Db, expiry(), findMatches(), ON_HAND() (+62 more)
 
 ### Community 79 - "LabOS — Data Privacy & Flow Documentation"
 Cohesion: 0.18
@@ -707,8 +720,8 @@ Cohesion: 0.12
 Nodes (15): 1️⃣1️⃣ Monitoring + alerts, 1️⃣2️⃣ Final smoke test (before sharing the URL), 1️⃣ Push code to GitHub, 2️⃣ Set up Neon Postgres (5 min, free), 3️⃣ Set up Stripe (5 min, you already have keys), 6️⃣ Configure Stripe webhooks (optional, for charge confirmations), 8️⃣ Initial superadmin user (one-time), 9️⃣ Lab Members (PI access control) (+7 more)
 
 ### Community 81 - "Firefox Add-ons Listing — Paste-Ready Kit"
-Cohesion: 0.09
-Nodes (30): ExportMenu(), ExportMenuProps, EVENT_ICONS, Experiment, ExperimentFile, ExperimentStep, INITIAL_EXPERIMENTS, INITIAL_FILES (+22 more)
+Cohesion: 0.21
+Nodes (15): ExportMenu(), ExportMenuProps, downloadFile(), EXPORT_OPTIONS, ExportButtonConfig, exportData(), ExportFormat, ExportOptions (+7 more)
 
 ### Community 82 - "api.d.ts"
 Cohesion: 0.22
@@ -719,28 +732,28 @@ Cohesion: 0.33
 Nodes (8): _cluster(), components(), _force_layout(), Layout, Deterministic graph layout, computed once so the time slider never moves nodes., Positions inside their own (0,0)-(w,h) box, plus the box size., Push apart any two nodes closer than MIN_NODE_GAP, keeping them inside the box., _separate()
 
 ### Community 84 - "ResourcesHubPage.tsx"
-Cohesion: 0.35
-Nodes (14): create_integration(), delete_integration(), _enrich(), get_integration(), list_integrations(), Session, User, Test an integration connection (+6 more)
+Cohesion: 0.14
+Nodes (20): BoxDialog(), ConfirmDelete(), field, FREEZER_TYPES, FreezerDialog(), label, LOCATION_CHOICES, NameDialog() (+12 more)
 
 ### Community 86 - "export.py"
-Cohesion: 0.37
-Nodes (14): create_lab(), create_org(), create_site(), delete_lab(), delete_org(), delete_site(), list_labs(), list_orgs() (+6 more)
+Cohesion: 0.16
+Nodes (32): AuditAction, capa_stats(), create_capa(), delete_capa(), get_capa(), list_capas(), Session, User (+24 more)
 
 ### Community 87 - "integrations.py"
-Cohesion: 0.27
-Nodes (14): create_setup_intent(), _customer_id_for(), delete_method(), list_methods(), list_orders(), BaseModel, Session, User (+6 more)
+Cohesion: 0.18
+Nodes (18): callDeepSeek(), braveSearch(), catalogIn(), decode(), duckDuckGoSearch(), fetchText(), parseDuckDuckGo(), ProductHit (+10 more)
 
 ### Community 88 - "payments.py"
-Cohesion: 0.05
-Nodes (49): xlsx, BoxDialog(), ConfirmDelete(), field, FREEZER_TYPES, FreezerDialog(), label, LOCATION_CHOICES (+41 more)
+Cohesion: 0.09
+Nodes (25): FillOrder, letter(), orderWells(), PlaceSamples(), posName(), WAITING, waitingSamples(), Box (+17 more)
 
 ### Community 89 - "signatures.py"
-Cohesion: 0.31
-Nodes (12): Can(), CanProps, usePermissions(), atLeast(), can(), canAll(), canAny(), Permission (+4 more)
+Cohesion: 0.07
+Nodes (47): Can(), CanProps, groupSpend(), SpendBucket, spendBuckets(), SpendGroup, SpendKey, SpendLine (+39 more)
 
 ### Community 90 - "LabOS — End User License Agreement (EULA)"
-Cohesion: 0.34
-Nodes (14): bulk_update_settings(), create_setting(), delete_setting(), get_setting_by_key(), get_settings_by_category(), list_settings(), Session, User (+6 more)
+Cohesion: 0.15
+Nodes (14): LLMDisabled, OllamaLLM, Client, RuntimeError, Settings, Raised when a model call is attempted while disabled or in dry-run., _mock_client(), test_defaults_are_off_and_local() (+6 more)
 
 ### Community 91 - "devDependencies"
 Cohesion: 0.12
@@ -775,20 +788,20 @@ Cohesion: 0.14
 Nodes (12): AuthBrand(), POINTS, SecurityInfo(), AcceptInvitePage(), errText(), Props, LoginForm, LoginPage() (+4 more)
 
 ### Community 99 - "maintenance.ts"
-Cohesion: 0.09
-Nodes (41): Two-hop hypotheses: A activates B and B activates C suggests A is linked to C., suggest_inferred_edges(), _claims(), ids(), keys(), run(), test_before_any_evidence_the_graph_is_empty(), test_build_resumes_without_reprocessing_or_duplicating() (+33 more)
+Cohesion: 0.07
+Nodes (53): _claims(), ids(), keys(), run(), test_before_any_evidence_the_graph_is_empty(), test_build_resumes_without_reprocessing_or_duplicating(), test_conflicting_evidence_marks_the_link_contested(), test_cutoff_excludes_later_evidence_edges_and_nodes() (+45 more)
 
 ### Community 100 - "ElectronicSignatureDialog.tsx"
 Cohesion: 0.16
 Nodes (13): authHeaders(), cancelBtn, dialog, ElectronicSignatureDialog(), inputStyle, labelStyle, overlay, Props (+5 more)
 
 ### Community 101 - "ErrorBoundary.tsx"
-Cohesion: 0.22
-Nodes (8): BatchImport(), BatchImportProps, ColumnMapping, IMPORT_CONFIGS, ImportConfig, ImportStatus, ParsedData, csv()
+Cohesion: 0.11
+Nodes (14): Answer(), BatchImport(), BatchImportProps, ColumnMapping, IMPORT_CONFIGS, ImportConfig, ImportStatus, ParsedData (+6 more)
 
 ### Community 102 - "main.tsx"
-Cohesion: 0.18
-Nodes (19): StockImportTab(), cartCsv(), csvCell(), downloadText(), esc(), ExportRow, openPrint(), poHtml() (+11 more)
+Cohesion: 0.05
+Nodes (67): csvCell(), csvText(), CommunityCatalog(), getToken(), PlanBanner(), NavigationContext, useNavigate(), AtRisk() (+59 more)
 
 ### Community 103 - "ProcurementHubPage.tsx"
 Cohesion: 0.13
@@ -803,8 +816,8 @@ Cohesion: 0.15
 Nodes (12): 11. Browser Extension, 12. IoT / Raspberry Pi Integration, 14. Environment Variables, 15. Accounts, 17. Testing, 18. Known Limitations, 1. Project Overview, 2. Architecture (+4 more)
 
 ### Community 106 - "activity.py"
-Cohesion: 0.09
-Nodes (25): dompurify, dompurify, emptyValue(), HIGHLIGHTER_COLORS, HL_WIDTHS, NotebookCanvas(), NotebookPage, PageData (+17 more)
+Cohesion: 0.10
+Nodes (23): emptyValue(), HIGHLIGHTER_COLORS, HL_WIDTHS, NotebookCanvas(), NotebookPage, PageData, PaperStyle, parseNotebookCanvas() (+15 more)
 
 ### Community 107 - "test_grants.py"
 Cohesion: 0.20
@@ -819,16 +832,16 @@ Cohesion: 0.48
 Nodes (11): create_template(), delete_template(), _enrich(), get_template(), list_templates(), Session, User, Render a template with provided variables (+3 more)
 
 ### Community 112 - "LabOS IoT Instrument Dashboard — Sensor Reference"
-Cohesion: 0.07
-Nodes (24): exportBtnStyle, injectTiptapCSS(), RichELNEditor(), RichELNEditorProps, ToolbarButtonProps, wordCount(), BudgetForecast, COUNTED (+16 more)
+Cohesion: 0.15
+Nodes (4): INP, OCRTab(), Tab, TABS
 
 ### Community 114 - "maintenance.py"
-Cohesion: 0.06
-Nodes (30): list, log, addFile, addStep, generateUploadUrl, overview, PRIORITIES, remove (+22 more)
+Cohesion: 0.25
+Nodes (17): AGENT_GENERATORS, buildGeneratedSOP(), buildProcedureSteps(), DETAIL_FIELDS, generateArchitectOutput(), generateBiosafetyOutput(), generateEquipmentOutput(), generateLiteratureOutput() (+9 more)
 
 ### Community 115 - "sops.py"
-Cohesion: 0.03
-Nodes (97): baseline_hypotheses(), citation_fidelity(), CountingLLM, _distinct_falsifier(), expert_sheet(), _has_verbatim_span(), _markdown(), novelty_precision() (+89 more)
+Cohesion: 0.08
+Nodes (41): baseline_hypotheses(), citation_fidelity(), CountingLLM, _distinct_falsifier(), expert_sheet(), _has_verbatim_span(), historical_audit(), _markdown() (+33 more)
 
 ### Community 116 - "Task"
 Cohesion: 0.17
@@ -839,28 +852,28 @@ Cohesion: 0.49
 Nodes (10): create_workspace(), delete_workspace(), _enrich(), get_workspace(), list_workspaces(), Session, User, update_workspace() (+2 more)
 
 ### Community 118 - "test_gdpr.py"
-Cohesion: 0.05
-Nodes (57): api, components, btn, extensionApiBase(), ExtensionKeyCard(), mono, AskPi(), Check() (+49 more)
+Cohesion: 0.03
+Nodes (85): AskPi(), Check(), Isolate, TwoFactorGate(), APPS, TwoFactorSetup(), useAuth(), check (+77 more)
 
 ### Community 119 - "test_samples.py"
 Cohesion: 0.30
 Nodes (14): delete_attachment(), download_file(), get_upload_path(), list_attachments(), Path, Session, User, Sanitize filename to prevent directory traversal and other attacks. (+6 more)
 
 ### Community 120 - "RichELNEditor.tsx"
-Cohesion: 0.12
-Nodes (18): statusOf(), CATEGORIES, dayOnly(), Form, grid, IMPACTS, input, INSTRUMENT_STATE (+10 more)
+Cohesion: 0.15
+Nodes (15): cents(), Charge, chargeFor(), accountsFor(), assign, createBill, Db, Line (+7 more)
 
 ### Community 121 - "exportDocx.ts"
-Cohesion: 0.22
-Nodes (11): grantsApi, exportGrantDocx(), exportSwarmDocx(), GrantExportOptions, saveBlob(), SwarmExportOptions, DISEASE_TYPES, GRANT_TYPES (+3 more)
+Cohesion: 0.24
+Nodes (10): exportGrantDocx(), exportSwarmDocx(), GrantExportOptions, saveBlob(), SwarmExportOptions, DISEASE_TYPES, GRANT_TYPES, GrantComposePage() (+2 more)
 
 ### Community 122 - "CapaPage.tsx"
 Cohesion: 0.18
 Nodes (11): authHeaders(), Capa, CapaPage(), CapaSeverity, CapaStatus, EMPTY_FORM, SEVERITIES, SEVERITY_META (+3 more)
 
 ### Community 123 - "FreezerBiobankPage.tsx"
-Cohesion: 0.39
-Nodes (17): create_freezer(), delete_freezer(), _freezer_out(), FreezerCreate, get_box_slots(), get_expiring(), _get_or_create_box(), list_freezers() (+9 more)
+Cohesion: 0.36
+Nodes (18): create_freezer(), delete_freezer(), _freezer_out(), FreezerCreate, get_box_slots(), get_expiring(), _get_or_create_box(), list_freezers() (+10 more)
 
 ### Community 124 - "OrgHierarchyPage.tsx"
 Cohesion: 0.23
@@ -875,7 +888,7 @@ Cohesion: 0.20
 Nodes (9): Accounts, Core operations, Included modules, LabOS v2 — Centralized Lab Management System, New in v2, Notes, Run locally, Suggested next upgrades (+1 more)
 
 ### Community 128 - "LabOS — Vendor Security Questionnaire (Pre-filled)"
-Cohesion: 0.31
+Cohesion: 0.29
 Nodes (7): BOUGHT, flagRequests(), FlagRow, norm(), OPEN, RequestFlag, sameItem()
 
 ### Community 129 - "6. Frontend — Libraries & Stack"
@@ -887,12 +900,12 @@ Cohesion: 0.18
 Nodes (11): 7. Database Models, GDPR / Privacy, Grants & Research, Inventory & Procurement, IoT, Lab Operations, Meetings & Collaboration, Org Hierarchy (+3 more)
 
 ### Community 131 - "compliance.py"
-Cohesion: 0.13
-Nodes (17): box, BudgetRow, InvoicePanel(), lbl, MATCH_LABEL, MatchRow, RequestForm(), RequestInput (+9 more)
+Cohesion: 0.14
+Nodes (15): f(), Activity, CollaborationHubPage(), DURATION_OPTIONS, Feedback, FEEDBACK_TYPES, Meeting, MEETING_LOCATIONS (+7 more)
 
 ### Community 132 - "feedback.py"
-Cohesion: 0.04
-Nodes (50): assertHub(), mustSetUp2fa(), PRIVILEGED_ROLES, twoFactorPolicyOn(), addToCart, CommunityFacts, communityKey(), norm() (+42 more)
+Cohesion: 0.03
+Nodes (67): mustSetUp2fa(), PRIVILEGED_ROLES, twoFactorPolicyOn(), addToCart, CommunityFacts, communityKey(), norm(), recordCommunityProduct() (+59 more)
 
 ### Community 133 - "grant_versions.py"
 Cohesion: 0.13
@@ -903,12 +916,12 @@ Cohesion: 0.10
 Nodes (19): BarcodeScanner(), BarcodeScannerProps, CAMERA_PERMISSION_HELP, PRODUCT_DATABASE, InventoryItem, CHEMICAL_COMPATIBILITY, GHS_HAZARDS, HAZARD_CLASSES (+11 more)
 
 ### Community 135 - "references.py"
-Cohesion: 0.20
-Nodes (22): Confirmation, input, InstrumentBooking(), lbl, PRESETS, allTimeZones(), DATE_FORMATS, DateFormat (+14 more)
+Cohesion: 0.06
+Nodes (63): muted, OutsideBookings(), TONE, fmtMin(), downloadIcs(), esc(), Ev, googleCalendarUrl() (+55 more)
 
 ### Community 136 - "training.py"
-Cohesion: 0.06
-Nodes (61): AgendaLite, AgendaPanel(), BackgroundPicker(), fromFile(), loadBg(), presets(), saveBg(), BoardOverlay() (+53 more)
+Cohesion: 0.05
+Nodes (65): AgendaLite, AgendaPanel(), BackgroundPicker(), fromFile(), loadBg(), presets(), saveBg(), BoardOverlay() (+57 more)
 
 ### Community 137 - "workspaces.py"
 Cohesion: 0.18
@@ -919,7 +932,7 @@ Cohesion: 0.35
 Nodes (9): ViewModeBar(), applyViewMode(), getViewMode(), originals, PRETEND_WIDTH, rewriteQueries(), setViewport(), ViewMode (+1 more)
 
 ### Community 139 - "_shared.js"
-Cohesion: 0.27
+Cohesion: 0.24
 Nodes (7): captureProduct(), ensureStyles(), findHazardCodes(), findSdsUrl(), injectCaptureButton(), showToast(), updateBadge()
 
 ### Community 140 - "Extension Store Submission Guide"
@@ -939,32 +952,32 @@ Cohesion: 0.16
 Nodes (14): DashboardSummary, DEFAULT_KPI_GOALS, isOverdue(), kpiColor(), KpiGoal, LabUser, loadTargets(), PIE_COLORS (+6 more)
 
 ### Community 144 - "GrantHubPage.tsx"
-Cohesion: 0.21
-Nodes (12): clean(), dots(), Dpi, findZebra(), labelsToZpl(), requestZebra(), Usb, usbApi() (+4 more)
+Cohesion: 0.18
+Nodes (14): clean(), dots(), Dpi, findZebra(), labelsToZpl(), pairErrorMessage(), requestZebra(), sendZpl() (+6 more)
 
 ### Community 145 - "GrantBudgetPage.tsx"
-Cohesion: 0.06
-Nodes (31): DataModel, Doc, Id, TableNames, internalQuery, audit, backfill, startFirstLab (+23 more)
+Cohesion: 0.10
+Nodes (18): approvalConfig, create, createVersion, decide, editableFields, get, list, listAll (+10 more)
 
 ### Community 146 - "biosketch.py"
 Cohesion: 0.47
 Nodes (10): create_version(), delete_version(), list_all_versions(), list_versions(), BaseModel, Session, User, _to_out() (+2 more)
 
 ### Community 147 - "settings.py"
-Cohesion: 0.31
-Nodes (6): _get_limit(), Request, RateLimitMiddleware, Security headers and rate-limiting middleware. Adds OWASP-recommended HTTP heade, SecurityHeadersMiddleware, BaseHTTPMiddleware
+Cohesion: 0.14
+Nodes (21): maybe_start_mqtt(), Called once at startup. No-ops if MQTT_BROKER_HOST is not configured., create_notification_rule(), delete_notification_rule(), get_notification_rule(), list_notification_rules(), Session, User (+13 more)
 
 ### Community 148 - "env.py"
-Cohesion: 0.27
-Nodes (13): design_experiment(), Publication, Two-sided, two-group comparison of means (normal approximation): n = 2 * ((z_a +, sample_size_per_group(), test_I_the_report_has_aims_controls_outcomes_data_requirements_and_citations(), corpus_and_hyp(), test_a_measured_effect_is_used_and_called_optimistic(), test_a_user_supplied_effect_size_is_labelled_an_assumption() (+5 more)
+Cohesion: 0.30
+Nodes (15): admin_list_signatures(), _content_hash(), get_document_signatures(), invalidate_signature(), my_signatures(), Request, Session, User (+7 more)
 
 ### Community 150 - "test_auth.py"
-Cohesion: 0.14
-Nodes (12): create, createEvent, deleteEvent, get, list, listAll, listAllEvents, listEvents (+4 more)
+Cohesion: 0.06
+Nodes (32): create, customFieldArgs, KINDS, list, remove, byCode(), chaseLate, checkOut (+24 more)
 
 ### Community 153 - "text"
-Cohesion: 0.11
-Nodes (16): fakeClient, CalendarPage(), CalEvent, DURATION_PRESETS, EVENT_TITLE_TEMPLATES, EVENT_TYPE_COLORS, EVENT_TYPE_OPTIONS, LabUser (+8 more)
+Cohesion: 0.08
+Nodes (22): fakeClient, Attachment, downloadBlob(), CalendarPage(), CalEvent, DURATION_PRESETS, EVENT_TITLE_TEMPLATES, EVENT_TYPE_COLORS (+14 more)
 
 ### Community 154 - "instruments.ts"
 Cohesion: 0.10
@@ -983,12 +996,12 @@ Cohesion: 0.19
 Nodes (8): ErrorBoundary, Props, State, dedupKey(), ErrorReport, initErrorTracking(), _reported, reportError()
 
 ### Community 158 - "scheduling.ts"
-Cohesion: 0.07
-Nodes (80): AuditAction, create_booking(), create_instrument(), delete_booking(), delete_instrument(), _enrich_booking(), get_instrument(), list_bookings() (+72 more)
+Cohesion: 0.35
+Nodes (16): create_sample(), create_sample_event(), delete_sample(), delete_sample_event(), _enrich_event(), _enrich_sample(), get_sample(), list_sample_events() (+8 more)
 
 ### Community 159 - "ProtocolAnalyticsDashboard.tsx"
-Cohesion: 0.04
-Nodes (50): sanitizeUser(), internalAction, internalMutation, buildIcs(), icsText(), sendBookingEmail, stamp(), emailConfigured() (+42 more)
+Cohesion: 0.03
+Nodes (70): send, Match, atRisk, digest, digestLab, freezerAlarm(), GUARD, kind (+62 more)
 
 ### Community 160 - "CollaborationHubPage.tsx"
 Cohesion: 0.22
@@ -999,28 +1012,28 @@ Cohesion: 0.25
 Nodes (7): Architecture, Custom vendors, How payment works, Install (dev mode), LabOS Reagent Capture — Browser Extension, Pre-supported vendors, Setup
 
 ### Community 162 - "reagents.py"
-Cohesion: 0.25
-Nodes (7): bulkUpdate, create, getByKey, list, remove, update, updateByKey
+Cohesion: 0.33
+Nodes (13): MeetingTypeBadge(), MeetingCard(), DrawerTab, MeetingDetailDrawer(), NextMeetingBanner(), LabMeetingsPage(), formatMeetingDate(), formatMeetingDuration() (+5 more)
 
 ### Community 163 - "costs.ts"
 Cohesion: 0.25
 Nodes (7): 1. Architecture Overview, 5. Security Headers, 9. Threat Protection Matrix, Cache Headers, LabOS — Enterprise-Grade Security Documentation, Table of Contents, Version History
 
 ### Community 164 - "iot.ts"
-Cohesion: 0.29
-Nodes (7): formatDate(), formatDuration(), Props, ProtocolAnalyticsDashboard(), Props, ExecutionSession, ProtocolAnalytics
+Cohesion: 0.31
+Nodes (6): formatDate(), formatDuration(), Props, ProtocolAnalyticsDashboard(), ProtocolAnalytics, months()
 
 ### Community 166 - "LabNotebookPage.tsx"
-Cohesion: 0.24
-Nodes (8): AdminPrivacyPanel(), api, ConsentRecord, ErasureRequest, fmtDate(), PolicyInfo, PrivacyCenterPage(), STATUS_COLORS
+Cohesion: 0.09
+Nodes (22): NavItem, AuthContext, AuthContextValue, AuthProvider(), clearToken(), saveToken(), UserRole, errText() (+14 more)
 
 ### Community 167 - "ProtocolComplianceAudit.tsx"
-Cohesion: 0.10
-Nodes (28): useSwarm(), Props, fld(), GenHook, inp(), Props, ProtocolGenerateModal(), sel() (+20 more)
+Cohesion: 0.11
+Nodes (26): Props, fld(), GenHook, inp(), Props, ProtocolGenerateModal(), sel(), Props (+18 more)
 
 ### Community 168 - "Suggested Additional Features"
-Cohesion: 0.33
-Nodes (6): authHeaders(), COLORS, Conflict, EquipmentAnalyticsPage(), InstrumentUtil, UtilizationData
+Cohesion: 0.12
+Nodes (14): authHeaders(), COLORS, Conflict, EquipmentAnalyticsPage(), InstrumentUtil, UtilizationData, APPROVAL_COLORS, PO_STATUS_COLORS (+6 more)
 
 ### Community 169 - "DocumentsPage.tsx"
 Cohesion: 0.43
@@ -1031,8 +1044,8 @@ Cohesion: 0.48
 Nodes (11): approve_sop(), create_sop(), delete_sop(), _enrich(), get_sop(), list_sops(), Session, User (+3 more)
 
 ### Community 171 - "SuccessAnalyticsPage.tsx"
-Cohesion: 0.19
-Nodes (13): CommunityCatalog(), getToken(), OnboardingWizard(), STEPS, PlanBanner(), NavigationContext, useNavigate(), lastUsed() (+5 more)
+Cohesion: 0.12
+Nodes (15): EVENT_ICONS, Experiment, ExperimentFile, ExperimentStep, INITIAL_EXPERIMENTS, INITIAL_FILES, INITIAL_RESULTS, INITIAL_TIMELINE (+7 more)
 
 ### Community 172 - "SuppliersPage.tsx"
 Cohesion: 0.83
@@ -1047,16 +1060,16 @@ Cohesion: 0.25
 Nodes (8): A. Push to GitHub (one-time), B. Neon database (5 min), C. Railway backend (10 min), D. Update vercel.json with Railway URL, E. Vercel frontend (5 min), F. Final wiring (2 min), G. Smoke test, REST Backend: Neon DB + Railway + Vercel
 
 ### Community 175 - "LabOS Reagent Capture — Browser Extension"
-Cohesion: 0.53
-Nodes (5): downloadIcs(), esc(), Ev, googleCalendarUrl(), stamp()
+Cohesion: 0.20
+Nodes (12): AttendanceSheet(), Props, STATUS_COLORS, STATUS_ICONS, STATUSES, Props, ProgressReportPanel(), Props (+4 more)
 
 ### Community 176 - "freezer.ts"
-Cohesion: 0.04
-Nodes (46): addBox, addRack, addShelf, boxSlots, clearSlot, collectRows(), create, deleteBox() (+38 more)
+Cohesion: 0.03
+Nodes (79): assertWithinLimit(), limitLeft(), addOther(), addRows, addSample(), custom_fields, dayOf(), equipmentRow (+71 more)
 
 ### Community 177 - "inventory.ts"
-Cohesion: 0.50
-Nodes (5): list_audit_logs(), Session, User, Verify the SHA-256 hash chain of the audit log. Returns first tampered entry if, verify_chain()
+Cohesion: 0.12
+Nodes (23): list_audit_logs(), Session, User, Verify the SHA-256 hash chain of the audit log. Returns first tampered entry if, verify_chain(), create_incident(), delete_incident(), _enrich() (+15 more)
 
 ### Community 178 - "labMembers.ts"
 Cohesion: 0.40
@@ -1067,20 +1080,20 @@ Cohesion: 0.15
 Nodes (16): clear_errors(), ClientErrorReport, ErrorRecord, list_errors(), BaseModel, Request, Built-in error tracking — zero cost, no external service.  - Frontend errors POS, View recent errors (admin only). Filter by source: 'client' or 'server'. (+8 more)
 
 ### Community 180 - "payments.ts"
-Cohesion: 0.13
-Nodes (17): AddVendor(), getToken(), input, label, BIOMEDICAL_SUPPLIERS, SUPPLIER_CATEGORIES, SupplierEntry, VENDOR_LINKS (+9 more)
+Cohesion: 0.17
+Nodes (13): BIOMEDICAL_SUPPLIERS, SUPPLIER_CATEGORIES, SupplierEntry, VENDOR_LINKS, VendorLinks, VendorProductType, getToken(), hostOf() (+5 more)
 
 ### Community 181 - "protocols.ts"
-Cohesion: 0.33
-Nodes (6): btn, DataTable(), DataTableProps, disabledBtn, exportToCsv(), exportToXlsx()
+Cohesion: 0.23
+Nodes (9): xlsx, btn, DataTable(), DataTableProps, disabledBtn, exportToCsv(), exportToXlsx(), csv() (+1 more)
 
 ### Community 182 - "capa.py"
-Cohesion: 0.29
-Nodes (8): AlertReason, AlertRow, field(), num(), StockAlert, stockAlerts(), inst(), NOW
+Cohesion: 0.20
+Nodes (11): AgentPanel(), Props, scoreColor(), Props, SwarmDashboard(), SwarmCallbacks, AgentId, AgentOutput (+3 more)
 
 ### Community 183 - "feedback.py"
-Cohesion: 0.10
-Nodes (48): Settings, BaseSettings, assess_novelty(), _mentions(), Publication, build(), Corpus, Paper (+40 more)
+Cohesion: 0.08
+Nodes (56): Settings, BaseSettings, design_experiment(), Publication, Two-sided, two-group comparison of means (normal approximation): n = 2 * ((z_a +, sample_size_per_group(), build(), Corpus (+48 more)
 
 ### Community 184 - "a11y.ts"
 Cohesion: 0.40
@@ -1091,8 +1104,8 @@ Cohesion: 0.25
 Nodes (4): DEFAULT_TOUR_STEPS, FeatureSpotlightProps, OnboardingTourProps, TourStep
 
 ### Community 186 - "QRCodeGenerator.tsx"
-Cohesion: 0.25
-Nodes (4): BatchQRCodeGeneratorProps, BatchQRItem, QRCodeGeneratorProps, QRCodeModalProps
+Cohesion: 0.18
+Nodes (11): Link, TABLE, exportBtnStyle, injectTiptapCSS(), RichELNEditor(), RichELNEditorProps, ToolbarButtonProps, wordCount() (+3 more)
 
 ### Community 187 - "EquipmentHubPage.tsx"
 Cohesion: 0.40
@@ -1103,8 +1116,8 @@ Cohesion: 0.40
 Nodes (5): 2. Authentication Security, Force Logout Capability, Password Exclusion, Password Hashing, Session Management
 
 ### Community 189 - "VersionHistoryPage.tsx"
-Cohesion: 0.41
-Nodes (13): create_submission(), delete_submission(), get_analytics(), list_submissions(), BaseModel, Session, User, SubmissionCreate (+5 more)
+Cohesion: 0.36
+Nodes (11): ActionItemsPanel(), Props, ActionStatusBadge(), AgendaStatusBadge(), AttendanceBadge(), badge(), MeetingStatusBadge(), PriorityBadge() (+3 more)
 
 ### Community 190 - "WritingResourcesPage.tsx"
 Cohesion: 0.28
@@ -1115,8 +1128,8 @@ Cohesion: 0.40
 Nodes (5): 6. Audit & Monitoring, Audit Log Access, Audit Log Fields, PII Masking in Audit Logs, Security Events Logged
 
 ### Community 192 - "LabOS — Enterprise-Grade Security Documentation"
-Cohesion: 0.20
-Nodes (19): detailFields(), HIDDEN, KINDS, Loaded, readFile(), REASONS, clean(), cleanHeader() (+11 more)
+Cohesion: 0.09
+Nodes (38): AlertReason, AlertRow, field(), num(), StockAlert, stockAlerts(), detailFields(), HIDDEN (+30 more)
 
 ### Community 193 - "5. Backend — Libraries & Stack"
 Cohesion: 0.29
@@ -1135,8 +1148,8 @@ Cohesion: 0.40
 Nodes (5): 8. Data Protection, Cookie Consent & GDPR, Data Retention, Encryption at Rest, Encryption in Transit
 
 ### Community 197 - "DashboardPage.tsx"
-Cohesion: 0.50
-Nodes (3): Seed suppliers data from biomedical suppliers master list, Seed suppliers into the database, seed_suppliers()
+Cohesion: 0.15
+Nodes (12): BIOSKETCH_FORMATS, BiosketchGeneratorPage(), Education, Grant, INITIAL_EDUCATION, INITIAL_GRANTS, INITIAL_PERSONAL, INITIAL_POSITIONS (+4 more)
 
 ### Community 199 - "ProtocolTrainingTracker.tsx"
 Cohesion: 0.83
@@ -1179,8 +1192,8 @@ Cohesion: 0.50
 Nodes (4): Feature 6: Approval Workflow, Flow Diagram, How to Use, Overview
 
 ### Community 210 - "ProgressReportsPage.tsx"
-Cohesion: 0.08
-Nodes (21): ChronoBioTab, DISEASE_TYPES, Grant, GRANT_TYPES, GrantToolsModule, ResearchAITab, SECTIONS, STATUS_COLORS (+13 more)
+Cohesion: 0.17
+Nodes (10): ChronoBioTab, DISEASE_TYPES, Grant, GRANT_TYPES, GrantHubPage(), GrantToolsModule, ResearchAITab, SECTIONS (+2 more)
 
 ### Community 211 - "ReferenceManagerPage.tsx"
 Cohesion: 0.50
@@ -1199,8 +1212,8 @@ Cohesion: 0.40
 Nodes (5): 9. Authentication & Security, JWT Authentication, Role-Based Access Control (RBAC), Security Middleware, Two-Factor Authentication (2FA)
 
 ### Community 215 - "Settings"
-Cohesion: 0.08
-Nodes (68): Document, Settings, run_swarm(), Acceptance suite: one test per criterion A-J from the ChronoBio specification., test_D_every_hypothesis_carries_its_evidence_falsifiers_and_uncertainty(), test_E_the_critic_rejects_weak_and_contradicted_hypotheses(), test_F_novelty_searches_are_recorded_with_query_and_date(), test_H_every_graphic_has_a_legend_a_claim_mapping_and_visibly_distinct_hypotheses() (+60 more)
+Cohesion: 0.05
+Nodes (90): asdict_dims(), build_records(), _cite(), critic_label(), export_swarm(), _markdown(), Path, Publication (+82 more)
 
 ### Community 216 - "4️⃣ Deploy the backend — pay-as-you-go path (Fly.io)"
 Cohesion: 0.40
@@ -1279,8 +1292,8 @@ Cohesion: 0.67
 Nodes (3): 12. Input Validation, Convex Schema Validation, Registration Validation (Server-Side)
 
 ### Community 242 - "Feature 5: Media Attachments"
-Cohesion: 0.33
-Nodes (4): btn, card, InstallPrompt, primary
+Cohesion: 0.48
+Nodes (11): complete_maintenance(), create_maintenance_log(), delete_maintenance_log(), _enrich(), get_maintenance_log(), list_maintenance_logs(), Session, User (+3 more)
 
 ### Community 243 - "Feature 6: Approval Workflow"
 Cohesion: 0.50
@@ -1291,8 +1304,8 @@ Cohesion: 0.67
 Nodes (5): build(), evaluate(), looksLikeProduct(), settings(), toProduct()
 
 ### Community 245 - "Feature 8: Analytics Dashboard"
-Cohesion: 0.25
-Nodes (11): askELNSwarm(), computeELNConsensus(), delay(), emptyConsensus(), generateGrantSection(), generateManuscriptSection(), getSmartSuggestions(), runELNSwarmReview() (+3 more)
+Cohesion: 0.29
+Nodes (10): askELNSwarm(), computeELNConsensus(), delay(), emptyConsensus(), generateGrantSection(), generateManuscriptSection(), getSmartSuggestions(), runELNSwarmReview() (+2 more)
 
 ### Community 246 - "Feature 9: Scheduling & Resource Planning"
 Cohesion: 0.67
@@ -1303,16 +1316,28 @@ Cohesion: 0.67
 Nodes (3): 15. Security Recommendations, Implemented (Active), Recommended Enhancements
 
 ### Community 248 - "templates.py"
-Cohesion: 0.32
-Nodes (7): BookingCalendar(), CalBooking, CalNote, clock(), fmtMin(), Props, ymd()
+Cohesion: 0.17
+Nodes (13): BookingCalendar(), CalBooking, CalNote, clock(), Props, ymd(), computeHealthScore(), DashboardPage() (+5 more)
+
+### Community 250 - "11. Session Management"
+Cohesion: 0.45
+Nodes (10): create_reference(), delete_reference(), list_folders(), list_references(), Session, User, _to_out(), update_reference() (+2 more)
+
+### Community 252 - "3. Brute Force Protection"
+Cohesion: 0.24
+Nodes (7): CATEGORIES, Props, Props, Props, Props, AgendaItem, Meeting
 
 ### Community 253 - "4. XSS & Injection Protection"
-Cohesion: 0.43
-Nodes (6): appBase(), instrumentIdFrom(), instrumentUrl(), qrValueFor(), takeInstrumentScan(), LabelInner()
+Cohesion: 0.32
+Nodes (9): appBase(), instrumentIdFrom(), instrumentUrl(), isPublicAppBase(), qrValueFor(), takeInstrumentScan(), labelQrText(), parseScan() (+1 more)
 
 ### Community 254 - "10. PWA & Mobile"
 Cohesion: 0.67
 Nodes (3): 10. PWA & Mobile, Mobile App (Capacitor), Progressive Web App
+
+### Community 255 - "0001_initial.py"
+Cohesion: 0.49
+Nodes (9): create_log(), delete_log(), _enrich(), get_log(), list_logs(), Session, User, update_log() (+1 more)
 
 ### Community 259 - "0005_security_clearance_mfa_sessions.py"
 Cohesion: 0.29
@@ -1342,9 +1367,29 @@ Nodes (3): 7️⃣ Update the browser extension for production, Option A — use
 Cohesion: 0.83
 Nodes (3): extract(), inject(), start()
 
+### Community 287 - "@capacitor/cli"
+Cohesion: 0.38
+Nodes (8): AGENCY_DEFS, analyzeFunding, cleanQuery(), ercSearch(), fetchWithTimeout(), nihSearch(), nsfSearch(), ukriSearch()
+
+### Community 289 - "@capacitor/network"
+Cohesion: 0.22
+Nodes (9): create, get, list, remove, { requireAuth }, sign, update, withNames() (+1 more)
+
+### Community 291 - "@capacitor/haptics"
+Cohesion: 0.53
+Nodes (8): create_disposal_log(), delete_disposal_log(), expiry_alerts(), list_disposal_logs(), Session, User, sds_status(), ReagentDisposalLog
+
 ### Community 297 - ".__init__"
-Cohesion: 0.04
-Nodes (48): list, myActivity, recent, stats, requireAuth(), approve, canManageLab(), invite (+40 more)
+Cohesion: 0.10
+Nodes (19): sanitizeUser(), approve, canManageLab(), invite, listForLab, listMy, MANAGER_LAB_ROLES, pendingApprovals (+11 more)
+
+### Community 299 - "date-fns"
+Cohesion: 0.33
+Nodes (7): cents(), matchPo(), MatchStatus, PoLine, PoMatch, usd(), lines
+
+### Community 305 - "CapApp-SPM/README.md"
+Cohesion: 0.33
+Nodes (7): fmt(), parseSteps(), Props, ProtocolExecutionModal(), Step, downloadTextFile(), protocolFilename()
 
 ### Community 311 - "moment"
 Cohesion: 0.45
@@ -1355,28 +1400,32 @@ Cohesion: 0.18
 Nodes (11): authHeaders(), emptyLab, emptyOrg, emptySite, LAB_TYPES, LabNode, OrgHierarchyPage(), OrgNode (+3 more)
 
 ### Community 319 - "UserRole"
-Cohesion: 0.40
-Nodes (4): CATEGORIES, FormData, Props, AgendaCategory
+Cohesion: 0.15
+Nodes (15): ActionItemForm(), dayInput(), PRIORITIES, Props, CATEGORIES, FormData, Props, MeetingAnalytics() (+7 more)
 
 ### Community 320 - "_draw"
-Cohesion: 0.53
-Nodes (5): _draw(), paper_pdf(), Path, A PDF with no selectable text, standing in for a scanned page., scanned_pdf()
+Cohesion: 0.31
+Nodes (8): _draw(), paper_pdf(), Path, A PDF with no selectable text, standing in for a scanned page., scanned_pdf(), 20 generated PDFs, each with a unique finding sentence on page 1 and a different, test_B_twenty_papers_give_exact_highlighted_passages_and_every_citation_checks_out(), twenty_papers()
 
 ### Community 321 - "reactflow"
 Cohesion: 0.43
 Nodes (6): Modal(), isoDate(), pad(), PlannedRow, PlanSeriesDialog(), PlanValues
 
 ### Community 322 - "recharts"
-Cohesion: 0.09
-Nodes (19): addNote, book, cancel, complete, days(), decide, detailLine(), FREE (+11 more)
+Cohesion: 0.05
+Nodes (57): amount, checkIn, joinWaitlist, leaveWaitlist, releaseNoShows, { requireAuth, requireRole }, setRules, token (+49 more)
+
+### Community 324 - "@sentry/react"
+Cohesion: 0.36
+Nodes (7): askSwarm(), computeConsensus(), delay(), runSwarmAnalysis(), uid(), SwarmPhase, useSwarm()
 
 ### Community 325 - "ReferenceManagerPage.tsx"
 Cohesion: 0.33
 Nodes (6): action, default_icon, default_popup, 128, 16, 48
 
 ### Community 327 - "@stripe/stripe-js"
-Cohesion: 0.13
-Nodes (17): Avatar(), formatTimeAgo(), getInitials(), Props, ProtocolComments(), findBestMatch(), InventoryItem, LinkedReagent (+9 more)
+Cohesion: 0.12
+Nodes (17): ExecutionSession, formatTime(), parseDuration(), Props, ProtocolExecutionMode(), StepExecution, findBestMatch(), InventoryItem (+9 more)
 
 ### Community 331 - "ProtocolExecutionMode.tsx"
 Cohesion: 0.21
@@ -1386,45 +1435,69 @@ Nodes (8): AppInner(), Field, textField(), unType(), useScannerWedge(), meetsCon
 Cohesion: 0.48
 Nodes (6): formatDate(), isExpired(), isExpiringSoon(), Props, ProtocolTrainingTracker(), ProtocolTraining
 
+### Community 335 - "@tiptap/extension-task-list"
+Cohesion: 0.36
+Nodes (7): mentions(), Avatar(), formatTimeAgo(), getInitials(), Props, ProtocolComments(), ProtocolComment
+
+### Community 342 - "dataModel.d.ts"
+Cohesion: 0.39
+Nodes (7): ProtocolApproval, ProtocolDetails, LabProtocol, ProtocolInput, toArgs(), toLab(), useLabProtocols()
+
 ### Community 344 - "sops.ts"
-Cohesion: 0.08
-Nodes (23): approve, create, decide, FILE_TYPES, generateUploadUrl, get, list, overview (+15 more)
+Cohesion: 0.07
+Nodes (23): HANDLERS, IMPACTS, LABEL, OPEN, overview, PRIORITIES, remove, report (+15 more)
 
 ### Community 345 - "budgetForecast.test.ts"
 Cohesion: 0.29
 Nodes (6): Data handling, Inventory import (local, read-only), Not built, Run it on macOS, Tests, What it does
 
+### Community 347 - "web-vitals"
+Cohesion: 0.33
+Nodes (5): area, group, label, Props, ProtocolFormFields()
+
 ### Community 355 - "stockImport.ts"
-Cohesion: 0.21
-Nodes (9): ExecutionSession, formatTime(), parseDuration(), Props, ProtocolExecutionMode(), StepExecution, emptyStep, Props (+1 more)
+Cohesion: 0.13
+Nodes (18): AiGeneratedBadge(), OpenAccessBadge(), generatePrintHTML(), handlePrint(), Props, ProtocolDetailDrawer(), Props, Tab (+10 more)
+
+### Community 369 - "SwarmChat.tsx"
+Cohesion: 0.47
+Nodes (5): ChatBubble(), Props, SUGGESTIONS, SwarmChat(), SwarmChatMessage
+
+### Community 370 - "dataModel.d.ts"
+Cohesion: 0.40
+Nodes (4): DataModel, Doc, Id, TableNames
+
+### Community 375 - "generic.js"
+Cohesion: 0.83
+Nodes (3): applyCustomConfig(), extract(), run()
 
 ### Community 380 - "references.py"
-Cohesion: 0.40
-Nodes (15): approve_cost(), create_cost(), delete_cost(), _enrich(), get_cost(), get_cost_summary(), list_costs(), Session (+7 more)
+Cohesion: 0.39
+Nodes (14): approve_cost(), create_cost(), delete_cost(), _enrich(), get_cost(), get_cost_summary(), list_costs(), Session (+6 more)
 
 ### Community 403 - "Icon.tsx"
 Cohesion: 0.10
 Nodes (21): AdminPasswordReset(), Props, Icon(), IconName, PATHS, Props, AdminHubPage(), AuditLog (+13 more)
 
 ## Knowledge Gaps
-- **2284 isolated node(s):** `build-mobile.sh script`, `chronobio`, `manifest_version`, `name`, `short_name` (+2279 more)
+- **2534 isolated node(s):** `build-mobile.sh script`, `chronobio`, `manifest_version`, `name`, `short_name` (+2529 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **96 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **99 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `dependencies` connect `dependencies` to `0003_iot_sensors_readings_alerts.py`, `0004_privacy_consent_gdpr.py`, `react-hot-toast`, `@tiptap/extension-table-row`, `@types/qrcode`, `🟢 Chrome Web Store — Full Upload Walkthrough`, `react-dropzone`, `CookieConsent.tsx`, `12. Input Validation`, `14. Vulnerability Management`, `compliance.py`, `build-mobile.sh`, `bwip-js`, `@capacitor/cli`, `@capacitor/android`, `@capacitor/network`, `@capacitor/filesystem`, `@capacitor/haptics`, `@capacitor/keyboard`, `date-fns`, `dexie`, `file-saver`, `CapApp-SPM/README.md`, `@hookform/resolvers`, `html2canvas`, `lucide-react`, `mermaid`, `labNotebook.ts`, `otplib`, `qrcode`, `react`, `react-dropzone`, `remark-gfm`, `@sentry/react`, `@tanstack/react-table`, `@tiptap/extension-image`, `@tiptap/extension-table-cell`, `@tiptap/extension-table-header`, `@tiptap/extension-task-list`, `@tiptap/extension-typography`, `@tiptap/pm`, `@tiptap/react`, `@types/bwip-js`, `payments.py`, `package.json`, `jspdf`, `list_audit_logs`, `web-vitals`, `key`, `bwip-js`, `@tiptap/extension-underline`, `activity.py`, `recharts`, `@tanstack/react-query`, `@tanstack/react-table`, `@types/bwip-js`, `compliance.py`, `ProtocolInventoryCheck.tsx`, `11. Session Management`, `3. Brute Force Protection`, `0001_initial.py`?**
-  _High betweenness centrality (0.329) - this node is a cross-community bridge._
-- **Why does `uuid` connect `labNotebook.ts` to `email_notifications.py`, `Protocol Library - Advanced Features Guide`, `files.py`?**
-  _High betweenness centrality (0.183) - this node is a cross-community bridge._
-- **Why does `uuid` connect `labNotebook.ts` to `dependencies`?**
-  _High betweenness centrality (0.176) - this node is a cross-community bridge._
+- **Why does `str` connect `UserRole` to `InventoryItem`, `gdpr.py`, `FreezerBiobankPage.tsx`, `protocol.types.ts`, `LabOS v3 — Production Deployment Guide`, `iot.py`, `useAuth`, `api/security.py`, `freezer.ts`, `env.py`, `main.py`?**
+  _High betweenness centrality (0.221) - this node is a cross-community bridge._
+- **Why does `dependencies` connect `dependencies` to `0003_iot_sensors_readings_alerts.py`, `0004_privacy_consent_gdpr.py`, `@capacitor/push-notifications`, `@capacitor/status-bar`, `react-hot-toast`, `@tiptap/extension-table-row`, `dompurify`, `@types/qrcode`, `html2canvas`, `react-hook-form`, `recharts`, `socket.io-client`, `@tiptap/extension-highlight`, `@tiptap/extension-link`, `react-dropzone`, `@tiptap/extension-typography`, `@tiptap/pm`, `CookieConsent.tsx`, `@types/dompurify`, `zod`, `12. Input Validation`, `14. Vulnerability Management`, `compliance.py`, `build-mobile.sh`, `bwip-js`, `@capacitor/android`, `@capacitor/filesystem`, `@capacitor/keyboard`, `dexie`, `file-saver`, `@hookform/resolvers`, `html2canvas`, `lucide-react`, `mermaid`, `labNotebook.ts`, `protocols.ts`, `otplib`, `qrcode`, `react`, `react-dropzone`, `remark-gfm`, `@tanstack/react-table`, `@tiptap/extension-image`, `@tiptap/extension-table-cell`, `@tiptap/extension-table-header`, `@tiptap/extension-typography`, `@tiptap/pm`, `@tiptap/react`, `@types/bwip-js`, `Settings`, `package.json`, `jspdf`, `list_audit_logs`, `key`, `@tiptap/extension-underline`, `recharts`, `@tanstack/react-query`, `@tanstack/react-table`, `@types/bwip-js`, `compliance.py`, `ProtocolInventoryCheck.tsx`?**
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+- **Why does `xlsx` connect `protocols.ts` to `LabOS — Enterprise-Grade Security Documentation`, `suppliers.py`, `Protocol`, `useELNSwarm`, `payments.py`, `dependencies`?**
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Are the 115 inferred relationships involving `UserRole` (e.g. with `ConsentUpdate` and `PolicyVersionCreate`) actually correct?**
   _`UserRole` has 115 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 105 inferred relationships involving `AuditAction` (e.g. with `ChatRequest` and `ChatResponse`) actually correct?**
   _`AuditAction` has 105 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `build-mobile.sh script`, `chronobio`, `manifest_version` to the rest of the system?**
-  _2284 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `InventoryItem` be split into smaller, more focused modules?**
-  _Cohesion score 0.12659698025551683 - nodes in this community are weakly interconnected._
+  _2534 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `UserRole` be split into smaller, more focused modules?**
+  _Cohesion score 0.10644257703081232 - nodes in this community are weakly interconnected._
