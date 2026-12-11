@@ -12,6 +12,7 @@ import { AddSensorDialog } from '../features/iot/AddSensorDialog';
 import { SetupGuide } from '../features/iot/SetupGuide';
 import { SensorDetail, type SensorRow } from '../features/iot/SensorDetail';
 import LabBanner from '../components/LabBanner';
+import AtRisk from '../features/alerts/AtRisk';
 
 const QUICK = ['ult80', 'f20', 'ln2temp', 'ln2level'];
 
@@ -23,6 +24,7 @@ export default function IoTDashboardPage() {
   const ack = useMutation(api.iot.acknowledgeAlert);
   const [adding, setAdding] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [riskFor, setRiskFor] = useState<string | null>(null); // the alert whose samples are listed
 
   const canManage = !!user && hasRole(user.role, 'staff');
   const canDelete = !!user && hasRole(user.role, 'manager');
@@ -72,6 +74,13 @@ export default function IoTDashboardPage() {
                   <span style={{ flex: 1, minWidth: 200, fontSize: 14 }}>{a.message}</span>
                   <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{ago(a.created_at)}</span>
                   <button className="btn btn-sm btn-secondary" onClick={() => ack({ token: token ?? undefined, id: a._id as Id<'iot_alerts'> }).catch((e) => toast.error(errText(e)))}>Acknowledge</button>
+                  {(() => {
+                    const freezer = rows.find((s) => s._id === a.sensor_id)?.freezer_id;
+                    return freezer && <>
+                      <button className="btn btn-sm btn-primary" aria-expanded={riskFor === a._id} onClick={() => setRiskFor(riskFor === a._id ? null : a._id)}>Samples at risk</button>
+                      {riskFor === a._id && <AtRisk freezerId={freezer as Id<'freezers'>} />}
+                    </>;
+                  })()}
                 </div>
               ))}
             </div>

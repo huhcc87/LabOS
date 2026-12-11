@@ -79,7 +79,7 @@ export default function SwarmDashboard({ swarm }: Props) {
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)' }}>{s.protocolTitle}</div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                      {s.protocolCategory} · Score: {s.consensus.overallScore}/100
+                      {s.protocolCategory} · Details given: {s.consensus.overallScore ?? 0}%
                     </div>
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
@@ -215,17 +215,14 @@ export default function SwarmDashboard({ swarm }: Props) {
       {swarm.consensus && (
         <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
           {[
-            { label: 'Overall', value: swarm.consensus.overallScore, color: '#6366f1' },
-            { label: 'Scientific', value: swarm.consensus.scientificValidity, color: '#10b981' },
-            { label: 'Safety', value: swarm.consensus.safetyCompliance, color: '#ef4444' },
-            { label: 'Reproducibility', value: swarm.consensus.reproducibility, color: '#f59e0b' },
-            { label: 'Agreement', value: swarm.consensus.agentAgreement, color: '#8b5cf6' },
+            { label: 'Details given', value: `${swarm.consensus.overallScore ?? 0}%` },
+            { label: 'Risk level', value: swarm.consensus.riskLevel },
           ].map(s => (
             <div key={s.label} style={{
               padding: '10px 16px', background: 'var(--surface)', border: '1px solid var(--border)',
               borderRadius: 'var(--r-md)', display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 80,
             }}>
-              <div style={{ fontSize: 20, fontWeight: 700, color: s.color }}>{s.value}</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', textTransform: 'capitalize' }}>{s.value}</div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>{s.label}</div>
             </div>
           ))}

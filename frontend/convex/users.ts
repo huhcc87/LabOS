@@ -27,6 +27,16 @@ export const getMe = query({
   },
 });
 
+/** Names of the active people in the caller's lab, for pickers. No emails or roles. */
+export const names = query({
+  args: { token: v.optional(v.string()) },
+  handler: async (ctx, { token }) => {
+    await requireAuth(ctx, token);
+    const people = (await ctx.db.query("users").collect()).filter((u) => u.is_active);
+    return people.map((u) => ({ _id: u._id, full_name: u.full_name })).sort((a, b) => a.full_name.localeCompare(b.full_name));
+  },
+});
+
 export const list = query({
   args: {
     token: v.optional(v.string()),

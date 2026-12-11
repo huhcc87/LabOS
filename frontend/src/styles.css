@@ -77,13 +77,13 @@
   --cat-cancer: #f472b6;
   --cat-default: #60a5fa;
 
-  /* Header specific — professional white, single accent (no gradients) */
-  --header-bg: #ffffff;
-  --header-text: #16324f;
-  --header-text-muted: rgba(22, 50, 79, 0.6);
-  --header-border: #e3e8ef;
-  --header-hover: rgba(22, 50, 79, 0.06);
-  --header-accent: #1a4480;
+  /* Header specific — same deep blue as the sidebar. It was white, which hid the light text of its buttons. */
+  --header-bg: #0f1e2e;
+  --header-text: #e8eef5;
+  --header-text-muted: rgba(232, 238, 245, 0.68);
+  --header-border: #1e3347;
+  --header-hover: rgba(255, 255, 255, 0.08);
+  --header-accent: #2f6db3;
 
   /* Sidebar specific */
   --sidebar-bg: #0f1e2e;
@@ -1798,7 +1798,7 @@ a:hover { text-decoration: underline; }
   align-items: center;
   justify-content: space-between;
   padding: 20px 28px;
-  background: var(--surface2); /* --header-bg is white even in dark theme, which hid the title */
+  background: var(--surface2);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
   border-radius: 16px 16px 0 0;

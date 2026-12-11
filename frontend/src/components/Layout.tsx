@@ -1,12 +1,16 @@
 import { initials } from '../lib/initials';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useQuery } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
+import type { Id } from '../../convex/_generated/dataModel';
+import { pageFor } from '../features/alerts/inbox';
+import { openRecord } from '../lib/find';
 import { useAuth } from '../context/AuthContext';
 import type { UserRole } from '../lib/types';
 import { RoleBadge } from './RoleBadge';
 import { AIChatPanel } from './AIChatPanel';
 import { OnboardingWizard } from './OnboardingWizard';
+import TransferOffer from '../features/transfer/TransferOffer';
 import { PWAInstallPrompt } from './PWAInstallPrompt';
 import { ErrorBoundary } from './ErrorBoundary';
 import EmojiIcon from './EmojiIcon';
@@ -32,6 +36,10 @@ interface SearchResult {
 
 interface AppNotification {
   id: string;
+  /** Set for a message saved for this person; dismissing it marks it read. */
+  saved?: Id<'notifications'>;
+  /** The record to open on that page. */
+  record?: string;
   type: 'danger' | 'warning' | 'info' | 'success';
   icon: string;
   title: string;
@@ -78,6 +86,7 @@ const NAV_CATEGORIES: NavCategory[] = [
     description: 'Protocols, instruments & scheduling',
     items: [
       { key: 'lab-hub', label: 'Lab Hub', icon: '🔬', minRole: 'trainee' },
+      { key: 'core-billing', label: 'Instrument Billing', icon: '🧾', minRole: 'manager' },
     ]
   },
   {
@@ -136,6 +145,8 @@ const NAV_CATEGORIES: NavCategory[] = [
     color: '#64748b',
     description: 'Users, audit & settings',
     items: [
+      { key: 'data-transfer', label: 'Move Data In', icon: '📥', minRole: 'manager' },
+      { key: 'alert-rules', label: 'Alerts', icon: '🔔', minRole: 'manager' },
       { key: 'users', label: 'Users', icon: '👥', minRole: 'admin' },
       { key: 'subscriptions', label: 'Subscriptions', icon: '💳', minRole: 'superadmin' },
       { key: 'your-plan', label: 'Your Plan', icon: '🪪', minRole: 'admin' },
@@ -195,6 +206,8 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
   // ── Convex: live summary for notifications ────────────────────────────
   const summary = useQuery(api.dashboard.summary, token ? { token } : 'skip');
+  const inbox = useQuery(api.notifications.mine, token ? { token } : 'skip');
+  const markRead = useMutation(api.notifications.markRead);
 
   // ── Convex: search (debounced) ────────────────────────────────────────
   const searchResults = useQuery(
@@ -210,8 +223,12 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
   // ── Derive notifications from live summary ─────────────────────────────
   const notifications = useMemo<AppNotification[]>(() => {
     if (!summary) return [];
-    const built: AppNotification[] = [];
     const now = Date.now();
+    // Messages written for this person come first: bookings, alerts, samples due back, approvals.
+    const built: AppNotification[] = (inbox ?? []).map(n => {
+      const page = pageFor(n);
+      return { id: n._id, saved: n._id, type: /^(Act now|Booking released)/.test(n.title) ? 'danger' : 'info', icon: '🔔', title: n.title, detail: n.message, action: page ? 'Open →' : '', page, record: n.entity_type === 'request' ? n.entity_id : undefined, ts: n.created_at };
+    });
     const overdue = (summary as any).overdue_reminders ?? 0;
     const pending = (summary as any).reminders_pending ?? 0;
     const quarantine = (summary as any).quarantine_samples ?? 0;
@@ -232,7 +249,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
     if (built.length === 0) built.push({ id: 'all-clear', type: 'success', icon: '✅', title: 'All clear', detail: 'No pending issues', action: '', page: '', ts: now });
     return built;
-  }, [summary]);
+  }, [summary, inbox]);
 
   const FAB_ACTIONS = [
     { icon: '🧪', label: 'New Sample', page: 'samples', color: '#6366f1' },
@@ -246,6 +263,8 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
   const visibleNotifications = notifications.filter(n => !dismissedIds.has(n.id));
 
   const dismissNotification = (id: string) => {
+    const saved = notifications.find(n => n.id === id)?.saved;
+    if (saved) { markRead({ token: token ?? undefined, id: saved }).catch(() => undefined); return; } // stays in the list if it could not be saved
     setDismissedIds(prev => {
       const next = new Set(prev);
       next.add(id);
@@ -611,7 +630,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                           <div className="notification-time">{notif.detail}</div>
                           {notif.action && notif.page && (
                             <button
-                              onClick={() => { onNavigate(notif.page); setNotificationsOpen(false); }}
+                              onClick={() => { if (notif.saved) dismissNotification(notif.id); if (notif.record) openRecord(onNavigate, notif.page, notif.record); else onNavigate(notif.page); setNotificationsOpen(false); }}
                               style={{
                                 marginTop: 6, padding: '3px 10px', fontSize: 11, fontWeight: 600,
                                 border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer',
@@ -730,6 +749,8 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
             setShowOnboarding(false);
           }} />
         )}
+
+        {!showOnboarding && <TransferOffer />}
 
         {/* Professional NIH-Style Footer */}
         <footer className="app-footer">

@@ -46,10 +46,10 @@ export default function ShopPage() {
 
   return (
     <div>
-      <LabBanner art="inventory" title="Shop" subtitle="Find a product in your stock, check it against your restricted list, and jump to the vendors that sell it." />
+      <LabBanner art="inventory" title="Shop" subtitle="Search any product: see matching vendor pages, what you already have in stock, and any restriction, then request it." />
 
       <form onSubmit={go} role="search" style={{ display: 'flex', gap: 8, maxWidth: 720, margin: '0 auto 8px' }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" placeholder="Product name, manufacturer, or CAS #"
+        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" placeholder="Product name, catalog number, or CAS #"
           style={{ flex: 1, padding: '12px 16px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 15 }} />
         <button className="btn btn-primary" type="submit" disabled={!q.trim()}>Search</button>
       </form>

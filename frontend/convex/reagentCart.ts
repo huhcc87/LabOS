@@ -5,6 +5,10 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { lineTotal, overBudget, committedFor } from "./cartBudgets";
 import { matchPo } from "./invoiceMatch";
 import { logProcurement } from "./procurementAudit";
+import { draftReorder } from "./reorder";
+import { checkRequired, listing, mayDecide, needsPi, piIds, readRules, saveAutoLimit, tell, tellApprovers } from "./requestRules";
+import { customFieldArgs } from "./customFields";
+import { dropFiles } from "./attachedFiles";
 import { recordCommunityVendor } from "./communityVendors";
 // Students only reach this module if their PI allowed this hub.
 const { requireAuth, requireRole } = hubGuard("Resources");
@@ -16,14 +20,10 @@ const { requireAuth, requireRole } = hubGuard("Resources");
  */
 
 const URGENCY = ["normal", "urgent"];
-const AUTO_APPROVE_KEY = "cart_auto_approve_limit";
 const DAY = 86_400_000;
-
-async function autoApproveLimit(ctx: { db: any }): Promise<number> {
-  const row = await ctx.db.query("settings").withIndex("by_key", (q: any) => q.eq("key", AUTO_APPROVE_KEY)).first();
-  const n = Number(row?.value);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-}
+const MAX_ITEMS = 100;
+/** Changing any of these on an approved request means it is no longer what was approved. */
+const APPROVED_TERMS = ["quantity", "unit_price", "grant", "project", "budget_code"];
 
 // ── List ──────────────────────────────────────────────────────────────────────
 
@@ -37,24 +37,28 @@ export const list = query({
   },
 });
 
-/** Everyone's requests in the lab for managers; your own for everyone else. Includes who asked. */
+/** Everyone's requests in the lab for managers; your own, and those on budgets you look after, for everyone else. Includes who asked. */
 export const listAll = query({
   args: { token: v.optional(v.string()) },
   handler: async (ctx, { token }) => {
     const userId = await requireAuth(ctx, token);
     const me = (await ctx.db.get(userId))!;
-    const rows = hasRole(me.role, "manager")
-      ? await ctx.db.query("reagent_cart").collect()
-      : await ctx.db.query("reagent_cart").withIndex("by_user", (q) => q.eq("user_id", userId)).collect();
     const names = new Map<string, string>();
     const budgets = await ctx.db.query("procurement_budgets").collect();
     const everyone = await ctx.db.query("reagent_cart").collect(); // budgets count the whole lab's requests
+    const rows = everyone.filter((r) => r.user_id === userId || mayDecide(me, r, budgets));
+    const tally = (ids: string[]) => ids.reduce((m, id) => m.set(id, (m.get(id) ?? 0) + 1), new Map<string, number>());
+    const comments = tally((await ctx.db.query("request_comments").collect()).map((c) => c.request_id));
+    const files = tally((await ctx.db.query("attachments").collect()).filter((f) => f.entity_type === "request").map((f) => f.entity_id));
     const out = [];
     for (const r of rows) {
       if (!names.has(r.user_id)) names.set(r.user_id, (await ctx.db.get(r.user_id))?.full_name ?? "Unknown");
       // Budgets this request would push over their limit if approved.
       const over = r.status === "pending" ? overBudget(budgets, everyone, r, r._id).map((o) => o.name) : [];
-      out.push({ ...r, requested_by: names.get(r.user_id)!, over_budget: over });
+      out.push({
+        ...r, requested_by: names.get(r.user_id)!, over_budget: over, comment_count: comments.get(r._id) ?? 0, file_count: files.get(r._id) ?? 0,
+        can_decide: r.status === "pending" && mayDecide(me, r, budgets), waiting_for_pi: r.status === "pending" && !!r.endorsed_by,
+      });
     }
     return out.sort((a, b) => b.created_at - a.created_at);
   },
@@ -66,20 +70,15 @@ export const config = query({
   handler: async (ctx, { token }) => {
     const userId = await requireAuth(ctx, token);
     const me = (await ctx.db.get(userId))!;
-    return { auto_approve_limit: await autoApproveLimit(ctx), can_manage: hasRole(me.role, "manager") };
+    const { auto_approve_limit, pi_approval_over, required } = await readRules(ctx);
+    return { auto_approve_limit, pi_approval_over, required, can_manage: hasRole(me.role, "manager") };
   },
 });
 
+/** Kept for tabs still open on an older version; the settings panel uses requestRules.save. */
 export const setAutoApproveLimit = mutation({
   args: { token: v.optional(v.string()), limit: v.number() },
-  handler: async (ctx, { token, limit }) => {
-    await requireRole(ctx, token, "manager");
-    if (!Number.isFinite(limit) || limit < 0) throw new ConvexError("Enter an amount of 0 or more.");
-    const now = Date.now();
-    const row = await ctx.db.query("settings").withIndex("by_key", (q) => q.eq("key", AUTO_APPROVE_KEY)).first();
-    if (row) await ctx.db.patch(row._id, { value: String(limit), updated_at: now });
-    else await ctx.db.insert("settings", { key: AUTO_APPROVE_KEY, value: String(limit), category: "procurement", label: "Auto-approve requests up to", created_at: now, updated_at: now });
-  },
+  handler: async (ctx, { token, limit }) => { await requireRole(ctx, token, "manager"); await saveAutoLimit(ctx, limit); },
 });
 
 // ── Create ────────────────────────────────────────────────────────────────────
@@ -98,6 +97,9 @@ const detailArgs = {
   budget_code: v.optional(v.string()),
   urgency: v.optional(v.string()),
   needed_by: v.optional(v.number()),
+  type: v.optional(v.string()),
+  requisition_number: v.optional(v.string()),
+  custom_fields: customFieldArgs,
 };
 
 function checkDetails(a: { quantity?: number; unit_price?: number; urgency?: string; name?: string }) {
@@ -117,10 +119,11 @@ export async function insertRequest(
   fields: { name: string; quantity: number; unit_price?: number; urgency?: string; [k: string]: unknown },
 ): Promise<Id<"reagent_cart">> {
   checkDetails(fields);
-  const limit = await autoApproveLimit(ctx);
+  const rules = await readRules(ctx);
+  const limit = rules.auto_approve_limit;
   // A request that would exceed a grant/project/budget limit always waits for a manager.
   const over = overBudget(await ctx.db.query("procurement_budgets").collect(), await ctx.db.query("reagent_cart").collect(), fields as any);
-  const auto = !over.length && limit > 0 && fields.unit_price !== undefined && lineTotal({ unit_price: fields.unit_price, quantity: fields.quantity }) <= limit;
+  const auto = !over.length && limit > 0 && fields.unit_price !== undefined && lineTotal({ unit_price: fields.unit_price, quantity: fields.quantity }) <= limit && !needsPi(rules, fields);
   const id = await ctx.db.insert("reagent_cart", {
     ...fields,
     name: fields.name.trim(),
@@ -142,10 +145,36 @@ export const create = mutation({
   handler: async (ctx, args) => {
     const userId = await requireAuth(ctx, args.token);
     const { token: _t, ...fields } = args;
+    checkRequired(await readRules(ctx), fields);
     const id = await insertRequest(ctx, userId, fields);
+    await tellApprovers(ctx, userId, [id]);
     // A product link from a vendor that is not listed yet adds the vendor to Shop & Vendors for every lab.
     await recordCommunityVendor(ctx.db, { supplier: fields.supplier, url: fields.url });
     return id;
+  },
+});
+
+/** Several requests in one go. Either all of them are saved or none. */
+export const createMany = mutation({
+  args: { token: v.optional(v.string()), items: v.array(v.object({ name: v.string(), quantity: v.number(), ...detailArgs })) },
+  handler: async (ctx, { token, items }) => {
+    const userId = await requireAuth(ctx, token);
+    if (!items.length) throw new ConvexError("Add at least one item.");
+    if (items.length > MAX_ITEMS) throw new ConvexError(`Send at most ${MAX_ITEMS} items at a time.`);
+    const rules = await readRules(ctx);
+    const ids: Id<"reagent_cart">[] = [];
+    for (const [i, fields] of items.entries()) {
+      try {
+        checkRequired(rules, fields);
+        ids.push(await insertRequest(ctx, userId, fields));
+      } catch (e) {
+        if (e instanceof ConvexError && items.length > 1) throw new ConvexError(`Item ${i + 1}${fields.name.trim() ? ` (${fields.name.trim()})` : ""}: ${String(e.data)}`);
+        throw e;
+      }
+      await recordCommunityVendor(ctx.db, { supplier: fields.supplier, url: fields.url });
+    }
+    await tellApprovers(ctx, userId, ids);
+    return ids;
   },
 });
 
@@ -180,14 +209,14 @@ export const update = mutation({
 
     const patch: Record<string, unknown> = {};
     for (const [k, val] of Object.entries(fields)) if (val !== undefined) patch[k] = k === "name" ? (val as string).trim() : val;
-    // Changing a request someone already approved sends it back for approval.
-    const changesMoney = ["quantity", "unit_price"].some((k) => k in patch && patch[k] !== (item as any)[k]);
-    if (item.status === "approved" && changesMoney && !isManager) {
-      patch.status = "pending";
-      patch.approved_by = undefined;
-      patch.approved_at = undefined;
-    }
+    // Changing how much or who pays on a request someone already approved sends it back for approval.
+    // A manager can change it without that, unless the new total is for the PI to approve.
+    const changesTerms = APPROVED_TERMS.some((k) => k in patch && patch[k] !== (item as any)[k]);
+    const forPi = !hasRole(me.role, "pi") && needsPi(await readRules(ctx), { ...item, ...patch } as typeof item);
+    const isReopened = changesTerms && patch.status === undefined && (item.status === "approved" ? !isManager || forPi : item.status === "pending" && !!item.endorsed_by);
+    if (isReopened) Object.assign(patch, { status: "pending", approved_by: undefined, approved_at: undefined, endorsed_by: undefined, endorsed_at: undefined });
     await ctx.db.patch(id, patch);
+    if (isReopened) await tellApprovers(ctx, userId, [id]);
     // Record what changed (old to new) so a price or quantity edit can't pass unnoticed.
     const changes = Object.fromEntries(Object.entries(patch).filter(([k, val]) => (item as any)[k] !== val).map(([k, val]) => [k, { from: (item as any)[k] ?? null, to: val ?? null }]));
     if (Object.keys(changes).length) await logProcurement(ctx, userId, patch.status === "cancelled" ? "cancel" : "update", id, { item: item.name, changes });
@@ -205,6 +234,8 @@ export const remove = mutation({
     if (item.user_id !== userId && !hasRole(me.role, "manager")) throw new ConvexError("You can only remove your own requests.");
     if (["ordered", "received"].includes(item.status)) throw new ConvexError("Ordered requests are kept as a record. Cancel it instead.");
     await logProcurement(ctx, userId, "cancel", id, { item: item.name, status_was: item.status });
+    for (const c of await ctx.db.query("request_comments").withIndex("by_request", (q) => q.eq("request_id", id)).collect()) await ctx.db.delete(c._id);
+    await dropFiles(ctx, "request", id);
     await ctx.db.delete(id);
     return id;
   },
@@ -222,32 +253,46 @@ export const decide = mutation({
     override: v.optional(v.boolean()),
   },
   handler: async (ctx, { token, ids, decision, note, override }) => {
-    const manager = await requireRole(ctx, token, "manager");
+    const userId = await requireAuth(ctx, token);
+    const me = (await ctx.db.get(userId))!;
+    const rules = await readRules(ctx);
     const now = Date.now();
     let changed = 0;
+    const forPi: string[] = [];
     const blocked: { id: Id<"reagent_cart">; name: string; budgets: string[] }[] = [];
-    const budgets = decision === "approve" ? await ctx.db.query("procurement_budgets").collect() : [];
+    const budgets = await ctx.db.query("procurement_budgets").collect();
     let rows = decision === "approve" ? await ctx.db.query("reagent_cart").collect() : [];
     for (const id of ids) {
       const item = await ctx.db.get(id);
       if (!item || item.status !== "pending") continue;
+      if (!mayDecide(me, item, budgets)) throw new ConvexError("Only a manager, or whoever looks after the budget, can decide on this request.");
       if (decision === "approve" && !override) {
         const over = overBudget(budgets, rows, item, id);
         if (over.length) { blocked.push({ id, name: item.name, budgets: over.map((o) => o.name) }); continue; }
       }
+      // Over the lab's limit a manager's yes passes it on to the PI.
+      if (decision === "approve" && needsPi(rules, item) && !hasRole(me.role, "pi")) {
+        forPi.push(item.name);
+        if (item.endorsed_by) continue;
+        await ctx.db.patch(id, { endorsed_by: userId, endorsed_at: now, decision_note: note?.trim() || undefined });
+        await logProcurement(ctx, userId, "endorse", id, { item: item.name, total: lineTotal(item) });
+        await tell(ctx, await piIds(ctx), userId, id, "A large request is waiting for you", `${me.full_name ?? "A manager"} approved ${item.name}. It needs the PI because it is over ${rules.pi_approval_over}.`);
+        continue;
+      }
       await ctx.db.patch(id, {
         status: decision === "approve" ? "approved" : "rejected",
-        approved_by: manager._id,
+        approved_by: userId,
         approved_at: now,
         decision_note: note?.trim() || undefined,
       });
+      await tell(ctx, [item.user_id], userId, id, decision === "approve" ? "Your request is approved" : "Your request was not approved", `${item.name}${note?.trim() ? `: ${note.trim()}` : ""}`);
       if (decision === "approve") rows = rows.map((r) => (r._id === id ? { ...r, status: "approved" } : r)); // counts for the next one
-      await logProcurement(ctx, manager._id, decision, id, {
+      await logProcurement(ctx, userId, decision, id, {
         item: item.name, total: lineTotal(item), ...(note?.trim() ? { note: note.trim() } : {}), ...(override ? { budget_override: true } : {}),
       });
       changed++;
     }
-    return { changed, blocked };
+    return { changed, blocked, waiting_for_pi: forPi };
   },
 });
 
@@ -276,13 +321,17 @@ export const placeOrder = mutation({
       const po = `PO-${stamp}-${String(++n).padStart(2, "0")}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
       for (const r of group) await ctx.db.patch(r._id, { status: "ordered", po_number: po, ordered_at: now });
       await logProcurement(ctx, orderer._id, "order", po, { supplier, items: group.map((r) => r.name), total: group.reduce((s, r) => s + lineTotal(r), 0) });
+      for (const person of new Set(group.map((r) => r.user_id))) {
+        const theirs = group.filter((r) => r.user_id === person);
+        await tell(ctx, [person], orderer._id, theirs[0]._id, "Your request is ordered", `${listing(theirs.map((r) => r.name))} from ${supplier}.`);
+      }
       orders.push({ po_number: po, supplier, total: group.reduce((s, r) => s + lineTotal(r), 0), ids: group.map((r) => r._id as Id<"reagent_cart">) });
     }
     return { ordered: rows.length, skipped: ids.length - rows.length, orders };
   },
 });
 
-/** Older name kept for the existing cart screen: orders the approved requests among `item_ids`. */
+/** Older name, kept for callers that still use it: orders the approved requests among `item_ids`. */
 export const checkout = mutation({
   args: { token: v.optional(v.string()), item_ids: v.array(v.id("reagent_cart")) },
   handler: async (ctx, { token, item_ids }): Promise<Id<"reagent_cart">[]> => {
@@ -307,20 +356,7 @@ export const reorderLowStock = mutation({
   handler: async (ctx, { token }) => {
     const userId = await requireAuth(ctx, token);
     const low = (await ctx.db.query("inventory").collect()).filter((i) => i.minimum_quantity !== undefined && i.quantity <= i.minimum_quantity);
-    const open = (await ctx.db.query("reagent_cart").collect()).filter((r) => ["pending", "approved", "ordered"].includes(r.status));
-    const openCat = new Set(open.map((r) => (r.catalog_number ?? "").toLowerCase()).filter(Boolean));
-    const openName = new Set(open.map((r) => r.name.toLowerCase()));
-    let created = 0;
-    for (const i of low) {
-      if ((i.catalog_number && openCat.has(i.catalog_number.toLowerCase())) || openName.has(i.name.toLowerCase())) continue;
-      await ctx.db.insert("reagent_cart", {
-        user_id: userId, name: i.name, catalog_number: i.catalog_number, supplier: i.supplier, unit: i.unit,
-        unit_price: i.cost_per_unit, quantity: Math.max(1, (i.minimum_quantity ?? 0) * 2 - i.quantity),
-        notes: "Low stock: auto-requested", status: "pending", created_at: Date.now(),
-      });
-      created++;
-    }
-    return { created, low: low.length };
+    return { created: await draftReorder(ctx, userId, low.map((i) => i._id), "Low stock: auto-requested"), low: low.length };
   },
 });
 

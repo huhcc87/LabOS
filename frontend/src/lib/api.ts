@@ -43,6 +43,7 @@ export {
   stockImportApi,
   paymentsApi,
   procurementApi,
+  productSearchApi,
   protocolsPrintApi,
   orgApi,
   fundingApi,

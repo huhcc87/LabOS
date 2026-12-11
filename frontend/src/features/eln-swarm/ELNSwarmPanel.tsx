@@ -127,14 +127,13 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
       {/* Score cards */}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
         {[
-          { label: 'Overall', value: c.overallScore, color: '#6366f1' },
-          { label: 'Scientific', value: c.scientificScore, color: '#10b981' },
-          { label: 'Compliance', value: c.complianceScore, color: '#f59e0b' },
-          { label: 'Safety', value: c.safetyScore, color: '#ef4444' },
-          { label: 'Reproducibility', value: c.reproducibilityScore, color: '#06b6d4' },
+          { label: 'Overall', value: c.overallScore },
+          { label: 'Design checks', value: c.scientificScore },
+          { label: 'Fields filled', value: c.complianceScore },
+          { label: 'Completeness', value: c.reproducibilityScore },
         ].map(s => (
           <div key={s.label} style={{ flex: '1 1 60px', textAlign: 'center', padding: '8px 4px', background: 'var(--surface2)', borderRadius: 'var(--r-md)', minWidth: 60 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: s.value >= 80 ? 'var(--ok-text)' : s.value >= 60 ? 'var(--warn-text)' : 'var(--bad-text)' }}>{s.value}</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: s.value === null ? 'var(--text-muted)' : s.value >= 80 ? 'var(--ok-text)' : s.value >= 60 ? 'var(--warn-text)' : 'var(--bad-text)' }}>{s.value ?? '—'}</div>
             <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{s.label}</div>
           </div>
         ))}
@@ -166,7 +165,7 @@ function ReviewTab({ swarm, entry }: { swarm: UseELNSwarmReturn; entry: EntryCon
               <div style={{ fontSize: 10, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{output.summary}</div>
             </div>
             <div style={{ fontSize: 12, fontWeight: 700, color: output.scores[0]?.value >= 80 ? 'var(--ok-text)' : output.scores[0]?.value >= 60 ? 'var(--warn-text)' : 'var(--bad-text)' }}>
-              {output.scores[0]?.value || '—'}
+              {output.scores[0]?.value ?? ''}
             </div>
           </button>
         ))}

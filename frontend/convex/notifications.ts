@@ -14,10 +14,21 @@ export const list = query({
   },
 });
 
+/** The signed-in person's unread messages, newest first, for the bell. */
+export const mine = query({
+  args: { token: v.optional(v.string()) },
+  handler: async (ctx, { token }) => {
+    const userId = await requireAuth(ctx, token);
+    return await ctx.db.query("notifications").withIndex("by_user_read", (q) => q.eq("user_id", userId).eq("is_read", false)).order("desc").take(30);
+  },
+});
+
+/** Marks one of your own messages read; with no id, all of them. */
 export const markRead = mutation({
-  args: { token: v.optional(v.string()), id: v.id("notifications") },
+  args: { token: v.optional(v.string()), id: v.optional(v.id("notifications")) },
   handler: async (ctx, { token, id }) => {
-    await requireAuth(ctx, token);
-    await ctx.db.patch(id, { is_read: true });
+    const userId = await requireAuth(ctx, token);
+    const rows = id ? [await ctx.db.get(id)] : await ctx.db.query("notifications").withIndex("by_user_read", (q) => q.eq("user_id", userId).eq("is_read", false)).take(500);
+    for (const n of rows) if (n?.user_id === userId) await ctx.db.patch(n._id, { is_read: true });
   },
 });

@@ -2,8 +2,11 @@ import { query, mutation } from "./tenant";
 import { v } from "convex/values";
 import { ConvexError } from "convex/values";
 import { hubGuard, hasRole } from "./authHelper";
+import { FREE, offerSlot, slotProblem } from "./bookingRules";
+import type { TenantMutationCtx } from "./tenant";
+import type { Id } from "./_generated/dataModel";
 // Students only reach this module if their PI allowed this hub.
-const { requireAuth } = hubGuard("Lab Hub");
+const { requireAuth, requireRole } = hubGuard("Lab Hub");
 
 export const list = query({
   args: {
@@ -107,7 +110,7 @@ export const update = mutation({
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await requireAuth(ctx, args.token);
+    await requireRole(ctx, args.token, "manager"); // status and calibration dates decide who can book
     const { id, token: _, ...fields } = args;
     const patch: Record<string, unknown> = { updated_at: Date.now() };
     for (const [key, value] of Object.entries(fields)) {
@@ -121,7 +124,7 @@ export const update = mutation({
 export const remove = mutation({
   args: { token: v.optional(v.string()), id: v.id("instruments") },
   handler: async (ctx, args) => {
-    await requireAuth(ctx, args.token);
+    await requireRole(ctx, args.token, "manager");
     await ctx.db.delete(args.id);
     return { success: true };
   },
@@ -183,7 +186,11 @@ export const createBooking = mutation({
     status: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await requireAuth(ctx, args.token);
+    const userId = await requireAuth(ctx, args.token);
+    if (args.user_id !== userId && !hasRole((await ctx.db.get(userId))!.role, "manager")) throw new ConvexError("Only an admin or PI can book for someone else.");
+    const inst = await ctx.db.get(args.instrument_id);
+    const problem = inst ? await slotProblem(ctx, inst, args.user_id, args) : "Instrument not found.";
+    if (problem) throw new ConvexError(problem);
     return await ctx.db.insert("bookings", {
       instrument_id: args.instrument_id,
       user_id: args.user_id,
@@ -191,11 +198,20 @@ export const createBooking = mutation({
       end_time: args.end_time,
       purpose: args.purpose,
       notes: args.notes,
-      status: args.status ?? "confirmed",
+      status: "confirmed",
       created_at: Date.now(),
     });
   },
 });
+
+/** The booking, if it is yours or you are an admin / PI. */
+async function ownBooking(ctx: TenantMutationCtx, token: string | undefined, id: Id<"bookings">) {
+  const userId = await requireAuth(ctx, token);
+  const b = await ctx.db.get(id);
+  if (!b) throw new ConvexError("Booking not found.");
+  if (b.user_id !== userId && !hasRole((await ctx.db.get(userId))!.role, "manager")) throw new ConvexError("Only the person who booked, or an admin / PI, can change this booking.");
+  return b;
+}
 
 export const updateBooking = mutation({
   args: {
@@ -208,8 +224,14 @@ export const updateBooking = mutation({
     status: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await requireAuth(ctx, args.token);
+    const b = await ownBooking(ctx, args.token, args.id);
     const { id, token: _, ...fields } = args;
+    if (fields.status && fields.status !== b.status && !FREE.includes(fields.status)) throw new ConvexError("A booking can only be cancelled or completed here.");
+    if (fields.start_time !== undefined || fields.end_time !== undefined) {
+      const inst = await ctx.db.get(b.instrument_id);
+      const problem = inst && (await slotProblem(ctx, inst, b.user_id, { start_time: fields.start_time ?? b.start_time, end_time: fields.end_time ?? b.end_time }, id));
+      if (problem) throw new ConvexError(problem);
+    }
     const patch: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined) patch[key] = value;
@@ -222,8 +244,9 @@ export const updateBooking = mutation({
 export const cancelBooking = mutation({
   args: { token: v.optional(v.string()), id: v.id("bookings") },
   handler: async (ctx, args) => {
-    await requireAuth(ctx, args.token);
+    const b = await ownBooking(ctx, args.token, args.id);
     await ctx.db.patch(args.id, { status: "cancelled" });
+    await offerSlot(ctx, b);
     return await ctx.db.get(args.id);
   },
 });

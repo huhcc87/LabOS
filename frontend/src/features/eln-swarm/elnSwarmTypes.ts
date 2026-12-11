@@ -42,7 +42,6 @@ export interface ELNAgentOutput {
   warnings: string[]
   recommendations: string[]
   timestamp: string
-  durationMs: number
 }
 
 // ── Agent Definitions ────────────────────────────────────────────────────
@@ -135,16 +134,13 @@ export interface ELNSwarmReview {
   consensus: ELNConsensus
 }
 
+/** null = not measured. */
 export interface ELNConsensus {
-  overallScore: number
-  scientificScore: number
-  complianceScore: number
-  safetyScore: number
-  reproducibilityScore: number
-  optimizationScore: number
-  confidenceScore: number
+  overallScore: number | null
+  scientificScore: number | null
+  complianceScore: number | null
+  reproducibilityScore: number | null
   riskLevel: 'low' | 'medium' | 'high' | 'critical'
-  agentAgreement: number
   topFindings: string[]
   criticalIssues: string[]
 }

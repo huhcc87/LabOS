@@ -7,6 +7,7 @@ import { Modal } from '../components/Modal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { sopsApi } from '../lib/api';
 import LabBanner from '../components/LabBanner';
+import { useFind } from '../lib/find';
 
 interface SOP {
   id: number;
@@ -53,6 +54,7 @@ export default function SOPsPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState('');
+  useFind('sops', setSearch);
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<string>('');
   const [modalOpen, setModalOpen] = useState(false);

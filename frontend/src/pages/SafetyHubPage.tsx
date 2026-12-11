@@ -1,10 +1,18 @@
 import { useState } from 'react';
+import { useMutation, useQuery } from 'convex/react';
+import { api } from '../../convex/_generated/api';
+import type { Id } from '../../convex/_generated/dataModel';
+import { usePermissions } from '../hooks/usePermissions';
+import { useAuth } from '../context/AuthContext';
+import TrainingTab from '../features/safety/TrainingTab';
+import { errText } from '../lib/errors';
+import { fromDay, toDay } from '../lib/day';
 import EmojiIcon from '../components/EmojiIcon';
 import LabBanner from '../components/LabBanner';
 
 // Types
 interface Incident {
-  id: number;
+  id: Id<'incidents'>;
   title: string;
   description: string;
   type: string;
@@ -17,7 +25,7 @@ interface Incident {
 }
 
 interface Compliance {
-  id: number;
+  id: Id<'compliance'>;
   name: string;
   standard: string;
   status: 'compliant' | 'non-compliant' | 'pending' | 'in-review';
@@ -27,25 +35,14 @@ interface Compliance {
   notes: string;
 }
 
-interface Training {
-  id: number;
-  name: string;
-  description: string;
-  category: string;
-  status: 'completed' | 'in_progress' | 'required' | 'expired';
-  assignedTo: string;
-  dueDate: string;
-  completedDate?: string;
-  certificate?: string;
-}
-
 // Constants
 const INCIDENT_TYPES = ['Chemical Spill', 'Equipment Malfunction', 'Injury', 'Fire', 'Biohazard', 'Electrical', 'Slip/Fall', 'Other'];
 const LOCATIONS = ['Lab 101', 'Lab 102', 'Lab 103', 'Storage Room', 'Common Area', 'Equipment Room', 'Office', 'Other'];
-const TRAINING_CATEGORIES = ['Safety', 'Compliance', 'Technical', 'Equipment', 'Certification', 'Other'];
 const COMPLIANCE_STANDARDS = ['GLP', 'GMP', 'ISO 17025', 'OSHA', '21 CFR Part 11', 'CLIA', 'CAP', 'Other'];
 
 export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab?: 'incidents' | 'compliance' | 'training' }) {
+  const { token, user } = useAuth();
+  const canManage = usePermissions().atLeast('manager');
   const [activeTab, setActiveTab] = useState<'incidents' | 'compliance' | 'training'>(initialTab);
   const [showHelpModal, setShowHelpModal] = useState(false);
 
@@ -57,138 +54,88 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
   };
 
   // Incidents state
-  const [incidents, setIncidents] = useState<Incident[]>([]);
+  const incidentRows = useQuery(api.incidents.list, token ? { token, paginationOpts: { numItems: 500, cursor: null } } : 'skip');
+  const createIncident = useMutation(api.incidents.create);
+  const updateIncident = useMutation(api.incidents.update);
+  const removeIncident = useMutation(api.incidents.remove);
+  const incidents: Incident[] = (incidentRows?.page ?? []).map(i => ({
+    id: i._id, title: i.title, description: i.description ?? '', type: i.incident_type ?? 'Other', severity: i.severity as Incident['severity'],
+    status: i.status as Incident['status'], location: i.location ?? '', reportedBy: i.reported_by_name ?? 'Former member', date: toDay(i.occurred_at ?? i.created_at), resolution: i.corrective_action,
+  }));
   const [showIncidentModal, setShowIncidentModal] = useState(false);
   const [editingIncident, setEditingIncident] = useState<Incident | null>(null);
   const [viewingIncident, setViewingIncident] = useState<Incident | null>(null);
   const [incidentFilter, setIncidentFilter] = useState({ status: '', severity: '' });
-  const [newIncident, setNewIncident] = useState<{ title: string; description: string; type: string; severity: Incident['severity']; location: string; reportedBy: string }>({
-    title: '', description: '', type: 'Chemical Spill', severity: 'low', location: 'Lab 101', reportedBy: ''
+  const [newIncident, setNewIncident] = useState<{ title: string; description: string; type: string; severity: Incident['severity']; location: string }>({
+    title: '', description: '', type: 'Chemical Spill', severity: 'low', location: 'Lab 101'
   });
 
   // Compliance state
-  const [compliances, setCompliances] = useState<Compliance[]>([]);
+  const complianceRows = useQuery(api.compliance.list, token ? { token } : 'skip');
+  const createCompliance = useMutation(api.compliance.create);
+  const updateCompliance = useMutation(api.compliance.update);
+  const removeCompliance = useMutation(api.compliance.remove);
+  const compliances: Compliance[] = (complianceRows ?? []).map(c => ({
+    id: c._id, name: c.title, standard: c.regulation ?? 'Other', status: (c.status === 'open' ? 'pending' : c.status) as Compliance['status'],
+    lastAudit: toDay(c.completed_at), nextAudit: toDay(c.due_date), auditor: c.auditor ?? '', notes: c.notes ?? '',
+  }));
+  const trainings = useQuery(api.training.list, token ? { token } : 'skip') ?? [];
   const [showComplianceModal, setShowComplianceModal] = useState(false);
   const [editingCompliance, setEditingCompliance] = useState<Compliance | null>(null);
   const [newCompliance, setNewCompliance] = useState({
     name: '', standard: 'GLP', lastAudit: '', nextAudit: '', auditor: '', notes: ''
   });
 
-  // Training state
-  const [trainings, setTrainings] = useState<Training[]>([]);
-  const [showTrainingModal, setShowTrainingModal] = useState(false);
-  const [editingTraining, setEditingTraining] = useState<Training | null>(null);
-  const [newTraining, setNewTraining] = useState({
-    name: '', description: '', category: 'Safety', assignedTo: '', dueDate: ''
-  });
-
-  // Incident handlers
-  const handleCreateIncident = () => {
-    if (!newIncident.title) {
-      showToast('Please enter incident title', 'error');
-      return;
-    }
-    const incident: Incident = {
-      id: Date.now(),
-      ...newIncident,
-      status: 'open',
-      date: new Date().toISOString().slice(0, 10)
-    };
-    setIncidents(prev => [...prev, incident]);
-    setNewIncident({ title: '', description: '', type: 'Chemical Spill', severity: 'low', location: 'Lab 101', reportedBy: '' });
-    setShowIncidentModal(false);
-    showToast('Incident reported!');
+  /** Saves, then says so; a failure is shown and nothing is reported as saved. */
+  const save = async (fn: () => Promise<unknown>, ok: string) => {
+    try { await fn(); showToast(ok); return true; } catch (e) { showToast(errText(e), 'error'); return false; }
   };
 
-  const handleUpdateIncident = () => {
+  // Incident handlers
+  const handleCreateIncident = async () => {
+    if (!newIncident.title.trim()) return showToast('Please enter incident title', 'error');
+    const { type, ...rest } = newIncident;
+    if (!await save(() => createIncident({ token: token!, ...rest, incident_type: type, occurred_at: Date.now() }), 'Incident reported')) return;
+    setNewIncident({ title: '', description: '', type: 'Chemical Spill', severity: 'low', location: 'Lab 101' });
+    setShowIncidentModal(false);
+  };
+
+  const handleUpdateIncident = async () => {
     if (!editingIncident) return;
-    setIncidents(prev => prev.map(i => i.id === editingIncident.id ? editingIncident : i));
-    setEditingIncident(null);
-    showToast('Incident updated!');
+    const { id, title, description, type, severity, location, status } = editingIncident;
+    if (await save(() => updateIncident({ token: token!, id, title, description, incident_type: type, severity, location, status }), 'Incident updated')) setEditingIncident(null);
   };
 
   const handleDeleteIncident = (incident: Incident) => {
-    setIncidents(prev => prev.filter(i => i.id !== incident.id));
-    showToast('Incident deleted');
+    if (confirm(`Delete "${incident.title}"? This cannot be undone.`)) save(() => removeIncident({ token: token!, id: incident.id }), 'Incident deleted');
   };
 
-  const handleIncidentStatus = (incident: Incident, status: Incident['status'], resolution?: string) => {
-    setIncidents(prev => prev.map(i => i.id === incident.id ? { ...i, status, resolution } : i));
-    showToast(`Incident ${status}`);
-    setViewingIncident(null);
+  const handleIncidentStatus = async (incident: Incident, status: Incident['status'], resolution?: string) => {
+    if (await save(() => updateIncident({ token: token!, id: incident.id, status, corrective_action: resolution || undefined }), `Incident ${status}`)) setViewingIncident(null);
   };
 
   // Compliance handlers
-  const handleCreateCompliance = () => {
-    if (!newCompliance.name) {
-      showToast('Please enter compliance name', 'error');
-      return;
-    }
-    const compliance: Compliance = {
-      id: Date.now(),
-      ...newCompliance,
-      status: 'pending'
-    };
-    setCompliances(prev => [...prev, compliance]);
+  const complianceFields = (c: Omit<Compliance, 'id' | 'status'>) => ({
+    token: token!, title: c.name.trim(), regulation: c.standard, completed_at: fromDay(c.lastAudit), due_date: fromDay(c.nextAudit), auditor: c.auditor, notes: c.notes,
+  });
+  const handleCreateCompliance = async () => {
+    if (!newCompliance.name.trim()) return showToast('Please enter compliance name', 'error');
+    if (!await save(() => createCompliance({ ...complianceFields(newCompliance), status: 'pending' }), 'Compliance record added')) return;
     setNewCompliance({ name: '', standard: 'GLP', lastAudit: '', nextAudit: '', auditor: '', notes: '' });
     setShowComplianceModal(false);
-    showToast('Compliance record added!');
   };
 
-  const handleUpdateCompliance = () => {
+  const handleUpdateCompliance = async () => {
     if (!editingCompliance) return;
-    setCompliances(prev => prev.map(c => c.id === editingCompliance.id ? editingCompliance : c));
-    setEditingCompliance(null);
-    showToast('Compliance updated!');
+    if (await save(() => updateCompliance({ ...complianceFields(editingCompliance), id: editingCompliance.id, status: editingCompliance.status }), 'Compliance updated')) setEditingCompliance(null);
   };
 
   const handleDeleteCompliance = (compliance: Compliance) => {
-    setCompliances(prev => prev.filter(c => c.id !== compliance.id));
-    showToast('Compliance deleted');
+    if (confirm(`Delete "${compliance.name}"? This cannot be undone.`)) save(() => removeCompliance({ token: token!, id: compliance.id }), 'Compliance deleted');
   };
 
-  const handleComplianceStatus = (compliance: Compliance, status: Compliance['status']) => {
-    setCompliances(prev => prev.map(c => c.id === compliance.id ? { ...c, status } : c));
-    showToast(`Status updated to ${status}`);
-  };
-
-  // Training handlers
-  const handleCreateTraining = () => {
-    if (!newTraining.name) {
-      showToast('Please enter training name', 'error');
-      return;
-    }
-    const training: Training = {
-      id: Date.now(),
-      ...newTraining,
-      status: 'required'
-    };
-    setTrainings(prev => [...prev, training]);
-    setNewTraining({ name: '', description: '', category: 'Safety', assignedTo: '', dueDate: '' });
-    setShowTrainingModal(false);
-    showToast('Training assigned!');
-  };
-
-  const handleUpdateTraining = () => {
-    if (!editingTraining) return;
-    setTrainings(prev => prev.map(t => t.id === editingTraining.id ? editingTraining : t));
-    setEditingTraining(null);
-    showToast('Training updated!');
-  };
-
-  const handleDeleteTraining = (training: Training) => {
-    setTrainings(prev => prev.filter(t => t.id !== training.id));
-    showToast('Training deleted');
-  };
-
-  const handleTrainingStatus = (training: Training, status: Training['status']) => {
-    const updates: Partial<Training> = { status };
-    if (status === 'completed') {
-      updates.completedDate = new Date().toISOString().slice(0, 10);
-    }
-    setTrainings(prev => prev.map(t => t.id === training.id ? { ...t, ...updates } : t));
-    showToast(`Training ${status.replace('_', ' ')}`);
-  };
+  const handleComplianceStatus = (compliance: Compliance, status: Compliance['status']) =>
+    save(() => updateCompliance({ token: token!, id: compliance.id, status }), `Status updated to ${status}`);
 
   // Filtered data
   const filteredIncidents = incidents.filter(i => {
@@ -220,7 +167,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
   const tabs = [
     { key: 'incidents', label: 'Incidents', icon: '⚠️', count: incidents.filter(i => i.status !== 'resolved').length },
     { key: 'compliance', label: 'Compliance', icon: '✅', count: compliances.length },
-    { key: 'training', label: 'Training', icon: '🎓', count: trainings.filter(t => t.status === 'required').length },
+    { key: 'training', label: 'Training', icon: '🎓', count: trainings.filter(t => t.status === 'required' || t.status === 'expired').length },
   ];
 
   const modalStyle: React.CSSProperties = {
@@ -259,7 +206,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
           { label: 'Open Incidents', value: incidents.filter(i => i.status === 'open').length, icon: '🚨', color: '#f87171' },
           { label: 'Investigating', value: incidents.filter(i => i.status === 'investigating').length, icon: '🔍', color: '#fbbf24' },
           { label: 'Compliant', value: compliances.filter(c => c.status === 'compliant').length, icon: '✅', color: '#4ade80' },
-          { label: 'Training Due', value: trainings.filter(t => t.status === 'required').length, icon: '🎓', color: '#60a5fa' },
+          { label: 'Training Due', value: trainings.filter(t => t.status === 'required' || t.status === 'expired').length, icon: '🎓', color: '#60a5fa' },
         ].map(stat => (
           <div key={stat.label} className="card" style={{ textAlign: 'center', padding: 16 }}>
             <div style={{ fontSize: 24, marginBottom: 4 }}><EmojiIcon glyph={stat.icon} /></div>
@@ -377,7 +324,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn btn-sm btn-secondary" onClick={() => setViewingIncident(inc)}><EmojiIcon glyph="👁️" /> View</button>
                     <button className="btn btn-sm btn-secondary" onClick={() => setEditingIncident(inc)}><EmojiIcon glyph="✏️" /> Edit</button>
-                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteIncident(inc)}><EmojiIcon glyph="🗑️" /></button>
+                    {canManage && <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteIncident(inc)}><EmojiIcon glyph="🗑️" /></button>}
                   </div>
                 </div>
               ))}
@@ -390,7 +337,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
       {activeTab === 'compliance' && (
         <div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-            <button className="btn btn-primary" onClick={() => setShowComplianceModal(true)}>+ Add Compliance Record</button>
+            {canManage && <button className="btn btn-primary" onClick={() => setShowComplianceModal(true)}>+ Add Compliance Record</button>}
           </div>
 
           {compliances.length === 0 ? (
@@ -398,7 +345,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
               <div style={{ fontSize: 48, marginBottom: 16 }}><EmojiIcon glyph="✅" /></div>
               <h3 style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>No Compliance Records</h3>
               <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 20 }}>Track your regulatory compliance and audits</p>
-              <button className="btn btn-primary" onClick={() => setShowComplianceModal(true)}>+ Add First Record</button>
+              {canManage && <button className="btn btn-primary" onClick={() => setShowComplianceModal(true)}>+ Add First Record</button>}
             </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
@@ -421,6 +368,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
                     <div>Next Audit: {c.nextAudit || 'N/A'}</div>
                     {c.auditor && <div>Auditor: {c.auditor}</div>}
                   </div>
+                  {canManage && <>
                   <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
                     <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: 'var(--ok-text)', border: 'none', flex: 1 }} onClick={() => handleComplianceStatus(c, 'compliant')}>✓ Compliant</button>
                     <button className="btn btn-sm" style={{ background: 'rgba(59,130,246,0.15)', color: 'var(--info-text)', border: 'none', flex: 1 }} onClick={() => handleComplianceStatus(c, 'in-review')}><EmojiIcon glyph="🔍" /> Review</button>
@@ -429,6 +377,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
                     <button className="btn btn-sm btn-secondary" style={{ flex: 1 }} onClick={() => setEditingCompliance(c)}><EmojiIcon glyph="✏️" /> Edit</button>
                     <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteCompliance(c)}><EmojiIcon glyph="🗑️" /></button>
                   </div>
+                  </>}
                 </div>
               ))}
             </div>
@@ -436,79 +385,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
         </div>
       )}
 
-      {/* Training Tab */}
-      {activeTab === 'training' && (
-        <div>
-          {/* Stats */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginBottom: 24 }}>
-            {[
-              { label: 'Completed', value: trainings.filter(t => t.status === 'completed').length, color: '#4ade80' },
-              { label: 'In Progress', value: trainings.filter(t => t.status === 'in_progress').length, color: '#60a5fa' },
-              { label: 'Required', value: trainings.filter(t => t.status === 'required').length, color: '#f87171' },
-              { label: 'Expired', value: trainings.filter(t => t.status === 'expired').length, color: '#6b7280' },
-            ].map(stat => (
-              <div key={stat.label} className="card" style={{ textAlign: 'center', padding: 16 }}>
-                <div style={{ fontSize: 28, fontWeight: 700, color: stat.color }}>{stat.value}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{stat.label}</div>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-            <button className="btn btn-primary" onClick={() => setShowTrainingModal(true)}>+ Assign Training</button>
-          </div>
-
-          {trainings.length === 0 ? (
-            <div className="card" style={{ textAlign: 'center', padding: 60 }}>
-              <div style={{ fontSize: 48, marginBottom: 16 }}><EmojiIcon glyph="🎓" /></div>
-              <h3 style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>No Training Assigned</h3>
-              <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 20 }}>Assign training to team members</p>
-              <button className="btn btn-primary" onClick={() => setShowTrainingModal(true)}>+ Assign First Training</button>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {trainings.map(t => (
-                <div key={t.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                    <div style={{ width: 48, height: 48, borderRadius: 'var(--r-xl)', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
-                      <EmojiIcon glyph="🎓" />
-                    </div>
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
-                        <h4 style={{ fontSize: 14, fontWeight: 600 }}>{t.name}</h4>
-                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, fontWeight: 500, background: statusColors[t.status]?.bg, color: statusColors[t.status]?.text }}>
-                          {t.status.replace('_', ' ')}
-                        </span>
-                        <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, background: 'var(--surface2)', color: 'var(--text-muted)' }}>
-                          {t.category}
-                        </span>
-                      </div>
-                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                        Assigned to: {t.assignedTo || 'Unassigned'} • Due: {t.dueDate || 'No deadline'}
-                        {t.completedDate && ` • Completed: ${t.completedDate}`}
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    {t.status !== 'completed' && (
-                      <>
-                        {t.status === 'required' && (
-                          <button className="btn btn-sm" style={{ background: 'rgba(59,130,246,0.15)', color: 'var(--info-text)', border: 'none' }} onClick={() => handleTrainingStatus(t, 'in_progress')}><EmojiIcon glyph="▶️" /> Start</button>
-                        )}
-                        {t.status === 'in_progress' && (
-                          <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: 'var(--ok-text)', border: 'none' }} onClick={() => handleTrainingStatus(t, 'completed')}>✓ Complete</button>
-                        )}
-                      </>
-                    )}
-                    <button className="btn btn-sm btn-secondary" onClick={() => setEditingTraining(t)}><EmojiIcon glyph="✏️" /> Edit</button>
-                    <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleDeleteTraining(t)}><EmojiIcon glyph="🗑️" /></button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {activeTab === 'training' && <TrainingTab />}
 
       {/* Report/Edit Incident Modal */}
       {(showIncidentModal || editingIncident) && (
@@ -556,12 +433,7 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
                   value={editingIncident ? editingIncident.description : newIncident.description}
                   onChange={e => editingIncident ? setEditingIncident({ ...editingIncident, description: e.target.value }) : setNewIncident({ ...newIncident, description: e.target.value })} />
               </div>
-              <div>
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Reported By</label>
-                <input type="text" className="form-input" placeholder="Your name"
-                  value={editingIncident ? editingIncident.reportedBy : newIncident.reportedBy}
-                  onChange={e => editingIncident ? setEditingIncident({ ...editingIncident, reportedBy: e.target.value }) : setNewIncident({ ...newIncident, reportedBy: e.target.value })} />
-              </div>
+              <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Reported by {editingIncident ? editingIncident.reportedBy : user?.full_name ?? 'you'}</div>
               {editingIncident && (
                 <div>
                   <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Status</label>
@@ -697,68 +569,6 @@ export default function SafetyHubPage({ initialTab = 'incidents' }: { initialTab
               <button className="btn btn-secondary" onClick={() => { setShowComplianceModal(false); setEditingCompliance(null); }} style={{ flex: 1 }}>Cancel</button>
               <button className="btn btn-primary" onClick={editingCompliance ? handleUpdateCompliance : handleCreateCompliance} style={{ flex: 1 }}>
                 {editingCompliance ? 'Save Changes' : 'Add Record'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Add/Edit Training Modal */}
-      {(showTrainingModal || editingTraining) && (
-        <div style={modalStyle} onClick={() => { setShowTrainingModal(false); setEditingTraining(null); }}>
-          <div style={modalContentStyle} onClick={e => e.stopPropagation()}>
-            <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 20 }}>{editingTraining ? 'Edit Training' : 'Assign Training'}</h3>
-            <div style={{ display: 'grid', gap: 16 }}>
-              <div>
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Training Name *</label>
-                <input type="text" className="form-input" placeholder="e.g., Biosafety Level 2"
-                  value={editingTraining ? editingTraining.name : newTraining.name}
-                  onChange={e => editingTraining ? setEditingTraining({ ...editingTraining, name: e.target.value }) : setNewTraining({ ...newTraining, name: e.target.value })} />
-              </div>
-              <div>
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Category</label>
-                <select className="form-select" style={{ width: '100%' }}
-                  value={editingTraining ? editingTraining.category : newTraining.category}
-                  onChange={e => editingTraining ? setEditingTraining({ ...editingTraining, category: e.target.value }) : setNewTraining({ ...newTraining, category: e.target.value })}>
-                  {TRAINING_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-              <div>
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Assigned To</label>
-                <input type="text" className="form-input" placeholder="Team member name"
-                  value={editingTraining ? editingTraining.assignedTo : newTraining.assignedTo}
-                  onChange={e => editingTraining ? setEditingTraining({ ...editingTraining, assignedTo: e.target.value }) : setNewTraining({ ...newTraining, assignedTo: e.target.value })} />
-              </div>
-              <div>
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Due Date</label>
-                <input type="date" className="form-input"
-                  value={editingTraining ? editingTraining.dueDate : newTraining.dueDate}
-                  onChange={e => editingTraining ? setEditingTraining({ ...editingTraining, dueDate: e.target.value }) : setNewTraining({ ...newTraining, dueDate: e.target.value })} />
-              </div>
-              <div>
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Description</label>
-                <textarea className="form-input" rows={3} placeholder="Training description..."
-                  value={editingTraining ? editingTraining.description : newTraining.description}
-                  onChange={e => editingTraining ? setEditingTraining({ ...editingTraining, description: e.target.value }) : setNewTraining({ ...newTraining, description: e.target.value })} />
-              </div>
-              {editingTraining && (
-                <div>
-                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Status</label>
-                  <select className="form-select" style={{ width: '100%' }}
-                    value={editingTraining.status}
-                    onChange={e => setEditingTraining({ ...editingTraining, status: e.target.value as Training['status'] })}>
-                    <option value="required">Required</option>
-                    <option value="in_progress">In Progress</option>
-                    <option value="completed">Completed</option>
-                    <option value="expired">Expired</option>
-                  </select>
-                </div>
-              )}
-            </div>
-            <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
-              <button className="btn btn-secondary" onClick={() => { setShowTrainingModal(false); setEditingTraining(null); }} style={{ flex: 1 }}>Cancel</button>
-              <button className="btn btn-primary" onClick={editingTraining ? handleUpdateTraining : handleCreateTraining} style={{ flex: 1 }}>
-                {editingTraining ? 'Save Changes' : 'Assign Training'}
               </button>
             </div>
           </div>

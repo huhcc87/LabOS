@@ -7,13 +7,18 @@ import { api } from '../../convex/_generated/api';
 import { useAuth } from '../context/AuthContext';
 import { useLabSamples, localDate, localTime, localDateTime, type LabSample } from '../lib/useLabSamples';
 import FreezerReminders from '../components/FreezerReminders';
+import { CheckoutCard, CheckOutForm, OutNow } from '../features/samples/Checkout';
+import FamilyTree from '../features/samples/FamilyTree';
 import { STATUS_MARK, statusStyle } from '../lib/sampleStatus';
 import { useLabSampleEvents, type SampleEvent } from '../lib/useLabSampleEvents';
 import { errText } from '../lib/errors';
+import { useFind } from '../lib/find';
 import { SelectOrCustom } from '../components/SelectOrCustom';
 import EmojiIcon from '../components/EmojiIcon';
 import LabBanner from '../components/LabBanner';
 import PlanSeriesDialog from '../features/samples/PlanSeriesDialog';
+import { CustomFieldsEditor, CustomFieldsList, useFieldDefs } from '../features/fields/CustomFields';
+import { missingRequired, type CustomValue } from '../features/fields/customValues';
 import { nextInSeries } from '../lib/sampleIds';
 
 // Types
@@ -182,6 +187,13 @@ export default function SampleHubPage() {
   const [showEventModal, setShowEventModal] = useState(false);
   const [viewSample, setViewSample] = useState<Sample | null>(null);
   const [editMode, setEditMode] = useState(false);
+  const [takingOut, setTakingOut] = useState(false);
+  // The open sample follows live changes (checked out, split, stored) unless someone is typing in it.
+  useEffect(() => {
+    if (!viewSample || editMode) return;
+    const live = samples.find(s => s.id === viewSample.id);
+    if (live && live !== viewSample) setViewSample(live);
+  }, [samples, viewSample, editMode]);
   const [viewEvent, setViewEvent] = useState<SampleEvent | null>(null);
   const [editEventMode, setEditEventMode] = useState(false);
 
@@ -193,6 +205,7 @@ export default function SampleHubPage() {
 
   // Search and filter
   const [searchQuery, setSearchQuery] = useState('');
+  useFind('samples', setSearchQuery);
   const [typeFilter, setTypeFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [locationFilter, setLocationFilter] = useState('all');
@@ -266,6 +279,11 @@ export default function SampleHubPage() {
     freezeBy: '',
   });
 
+  const [newFields, setNewFields] = useState<CustomValue[]>([]);
+  const [newNameExpiry, setNewNameExpiry] = useState({ name: '', expires: '' });
+  const fieldDefs = useFieldDefs('samples');
+  const [shown, setShown] = useState(200); // rows drawn at once; big imports would freeze the page otherwise
+
   // New event form
   const [newEvent, setNewEvent] = useState({
     sampleId: '',
@@ -296,9 +314,8 @@ export default function SampleHubPage() {
 
   // Filter samples
   const filteredSamples = samples.filter(s => {
-    const matchesSearch = s.sampleId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.owner.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = [s.sampleId, s.name, s.type, s.owner, s.barcode, s.notes, ...(s.customFields ?? []).map(x => x.value)]
+      .some(x => x?.toLowerCase().includes(searchQuery.trim().toLowerCase()));
     const matchesType = typeFilter === 'all' || s.type === typeFilter;
     const matchesStatus = statusFilter === 'all' || s.status === statusFilter;
     const matchesLocation = locationFilter === 'all' || s.location === locationFilter;
@@ -373,6 +390,9 @@ export default function SampleHubPage() {
       return;
     }
 
+    const missing = missingRequired(fieldDefs, newFields);
+    if (missing.length) { showToast(`Fill in: ${missing.join(', ')}`, 'error'); return; }
+
     const sampleId = newSample.sampleId.trim() || (newSample.projectId && nextInProject(newSample.projectId)) || nextSampleId();
     if (samples.some(s => s.sampleId.toLowerCase() === sampleId.toLowerCase())) {
       showToast(`Sample ID ${sampleId} is already used.`, 'error');
@@ -391,7 +411,10 @@ export default function SampleHubPage() {
         owner: newSample.owner || 'Unknown', quantity: newSample.quantity || '1', unit: newSample.unit,
         temperature: newSample.temperature || 'Room Temperature (20-25°C)', notes: newSample.notes,
         parentSampleId: newSample.parentSampleId || undefined, projectId: newSample.projectId || undefined,
+        name: newNameExpiry.name.trim() || undefined, expires: newNameExpiry.expires || undefined, customFields: newFields,
       });
+      setNewFields([]);
+      setNewNameExpiry({ name: '', expires: '' });
     } catch (e) { showToast(errText(e), 'error'); return; }
 
     // Add creation event
@@ -412,6 +435,8 @@ export default function SampleHubPage() {
       const { id, ...rest } = viewSample;
       const next = { ...rest, sampleId: rest.sampleId.trim(), type: rest.type.trim(), location: rest.location.trim(), status: rest.status.trim() || 'processing' };
       const before = samples.find(x => x.id === id);
+      const missing = missingRequired(fieldDefs, next.customFields ?? []);
+      if (missing.length) { showToast(`Fill in: ${missing.join(', ')}`, 'error'); return; }
       if (!next.sampleId) { showToast('Sample ID can\'t be empty.', 'error'); return; }
       if (samples.some(x => x.id !== id && x.sampleId.toLowerCase() === next.sampleId.toLowerCase())) { showToast(`Sample ID ${next.sampleId} is already used.`, 'error'); return; }
       // Only send sampleId when it changed, so ordinary edits never depend on the rename field.
@@ -988,6 +1013,7 @@ export default function SampleHubPage() {
       {activeTab === 'samples' && (
         <div>
           <FreezerReminders samples={samples} onOpen={() => navigate('freezer-biobank')} />
+          <OutNow />
           {/* Projects: one group of samples per project */}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
             {/* One dropdown instead of a button per project, so many projects stay tidy. */}
@@ -1054,7 +1080,7 @@ export default function SampleHubPage() {
             <div style={{ display: 'flex', gap: 8 }}>
               <button className="btn btn-secondary btn-sm" onClick={() => {
                 const visibleSamples = filteredSamples ?? samples;
-                exportCSV(visibleSamples.map((s) => ({ 'Sample ID': s.sampleId, Barcode: s.barcode || '', Type: s.type, Status: s.status, Location: s.location || '', 'Collected On': s.date || '', Owner: s.owner || '', Quantity: s.quantity ? `${s.quantity} ${s.unit}`.trim() : '', Notes: s.notes || '' })), 'samples');
+                exportCSV(visibleSamples.map((s) => ({ 'Sample ID': s.sampleId, Name: s.name || '', Barcode: s.barcode || '', Type: s.type, Status: s.status, Location: s.location || '', 'Collected On': s.date || '', Owner: s.owner || '', Quantity: s.quantity ? `${s.quantity} ${s.unit}`.trim() : '', Expires: s.expires || '', Notes: s.notes || '', 'Extra fields': (s.customFields ?? []).map(x => `${x.label}: ${x.value}`).join('; ') })), 'samples');
               }}><EmojiIcon glyph="⬇" /> CSV</button>
               <button className="btn btn-secondary btn-sm" onClick={() => {
                 const visibleSamples = filteredSamples ?? samples;
@@ -1108,7 +1134,8 @@ export default function SampleHubPage() {
               </span>
             </div>
             {selectedSamples.size > 0 && (
-              <div style={{ display: 'flex', gap: 10 }}>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <button className="btn btn-sm btn-primary" aria-expanded={takingOut} onClick={() => setTakingOut(!takingOut)}>Check out ({selectedSamples.size})</button>
                 <button className="btn btn-sm" style={{ background: '#8b5cf6', color: 'white', border: 'none', fontWeight: 500, padding: '8px 16px', borderRadius: 'var(--r-md)' }}
                   onClick={() => {
                     printSampleLabels(samples.filter(s => selectedSamples.has(s.id)));
@@ -1138,6 +1165,12 @@ export default function SampleHubPage() {
             )}
           </div>
 
+          {takingOut && selectedSamples.size > 0 && (
+            <div style={{ marginBottom: 16 }}>
+              <CheckOutForm ids={samples.filter(s => selectedSamples.has(s.id)).map(s => s.sampleId)} onDone={() => { setTakingOut(false); selectNoneSamples(); }} />
+            </div>
+          )}
+
           {/* Samples Table (scrolls sideways on a phone) */}
           <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
             <table className="stack-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -1158,12 +1191,12 @@ export default function SampleHubPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredSamples.map(s => (
+                {filteredSamples.slice(0, shown).map(s => (
                   <tr key={s.id} style={{ borderTop: '1px solid var(--border)', background: selectedSamples.has(s.id) ? 'rgba(34,197,94,0.05)' : 'transparent' }}>
                     <td data-label="" style={{ padding: 12 }}>
                       <input type="checkbox" checked={selectedSamples.has(s.id)} onChange={() => toggleSampleSelection(s.id)} style={{ cursor: 'pointer' }} />
                     </td>
-                    <td data-label="Sample ID" style={{ padding: 12, fontSize: 14, fontWeight: 600, color: 'var(--accent)' }}>{s.sampleId}</td>
+                    <td data-label="Sample ID" style={{ padding: 12, fontSize: 14, fontWeight: 600, color: 'var(--accent)' }}>{s.sampleId}{s.name && <div style={{ fontSize: 12, fontWeight: 400, color: 'var(--text-muted)' }}>{s.name}</div>}</td>
                     <td data-label="Type" style={{ padding: 12, fontSize: 13 }}>{s.type}</td>
                     <td data-label="Status" style={{ padding: 12 }}>
                       <span style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 600, background: statusColors[s.status]?.bg, color: statusColors[s.status]?.text, border: s.status === 'not collected' ? '1px dashed currentColor' : undefined, whiteSpace: 'nowrap' }}>
@@ -1223,6 +1256,11 @@ export default function SampleHubPage() {
               </tbody>
             </table>
           </div>
+          {filteredSamples.length > shown && (
+            <div style={{ textAlign: 'center', marginTop: 14 }}>
+              <button className="btn btn-secondary" onClick={() => setShown(n => n + 200)}>Show 200 more ({(filteredSamples.length - shown).toLocaleString()} left)</button>
+            </div>
+          )}
         </div>
       )}
 
@@ -1518,6 +1556,10 @@ export default function SampleHubPage() {
       {/* Batch Import Tab */}
       {activeTab === 'import' && (
         <div>
+          <div className="card" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
+            <p style={{ flex: '1 1 300px', margin: 0, fontSize: 14, lineHeight: 1.5 }}>Coming from another app, or have a spreadsheet with its own columns? Move Data In matches the columns for you, fills your freezer boxes and can be undone.</p>
+            <button className="btn btn-primary" onClick={() => navigate('data-transfer')}>Open Move Data In</button>
+          </div>
           <div className="card" style={{ textAlign: 'center', padding: 40 }}>
             <div style={{ fontSize: 64, marginBottom: 16 }}><EmojiIcon glyph="📤" /></div>
             <h3 style={{ fontSize: 20, fontWeight: 600, marginBottom: 8 }}>Batch Import Samples</h3>
@@ -1914,6 +1956,18 @@ export default function SampleHubPage() {
                 <textarea className="form-input" placeholder="Additional information..." rows={3}
                   value={newSample.notes} onChange={e => setNewSample({ ...newSample, notes: e.target.value })} style={{ resize: 'vertical' }} />
               </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }} htmlFor="new-sample-name">Name (optional)</label>
+                  <input id="new-sample-name" className="form-input" value={newNameExpiry.name} onChange={e => setNewNameExpiry({ ...newNameExpiry, name: e.target.value })} />
+                </div>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }} htmlFor="new-sample-expires">Expiry date</label>
+                  <input id="new-sample-expires" type="date" className="form-input" value={newNameExpiry.expires} onChange={e => setNewNameExpiry({ ...newNameExpiry, expires: e.target.value })} />
+                </div>
+              </div>
+              <CustomFieldsEditor target="samples" value={newFields} onChange={setNewFields} />
             </div>
 
             <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
@@ -2000,6 +2054,17 @@ export default function SampleHubPage() {
                   <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Notes</label>
                   <textarea className="form-input" rows={3} value={viewSample.notes} onChange={e => setViewSample({ ...viewSample, notes: e.target.value })} />
                 </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
+                  <div>
+                    <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }} htmlFor="edit-sample-name">Name (optional)</label>
+                    <input id="edit-sample-name" className="form-input" value={viewSample.name ?? ''} onChange={e => setViewSample({ ...viewSample, name: e.target.value })} />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }} htmlFor="edit-sample-expires">Expiry date</label>
+                    <input id="edit-sample-expires" type="date" className="form-input" value={viewSample.expires ?? ''} onChange={e => setViewSample({ ...viewSample, expires: e.target.value || undefined })} />
+                  </div>
+                </div>
+                <CustomFieldsEditor target="samples" value={viewSample.customFields ?? []} onChange={customFields => setViewSample({ ...viewSample, customFields })} />
                 <div style={{ display: 'flex', gap: 12 }}>
                   <button className="btn btn-secondary" onClick={() => setEditMode(false)} style={{ flex: 1 }}>Cancel</button>
                   <button className="btn btn-primary" onClick={handleUpdateSample} style={{ flex: 1 }}>Save Changes</button>
@@ -2009,6 +2074,7 @@ export default function SampleHubPage() {
               <div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
                   {[
+                    ...(viewSample.name ? [{ label: 'Name', value: viewSample.name }] : []),
                     { label: 'Type', value: viewSample.type },
                     { label: 'Location', value: viewSample.location },
                     { label: 'Owner', value: viewSample.owner },
@@ -2017,6 +2083,8 @@ export default function SampleHubPage() {
                     { label: 'Collected', value: `${viewSample.date}${viewSample.time ? ` at ${viewSample.time}` : ''}` },
                     { label: 'How collected', value: viewSample.method || '—' },
                     { label: 'Project', value: projectName(viewSample.projectId) || 'No project' },
+                    { label: 'Expires', value: viewSample.expires || 'Not set' },
+                    ...(viewSample.thaws ? [{ label: 'Times thawed', value: String(viewSample.thaws) }] : []),
                     { label: 'Freezer reminder', value: viewSample.freezeBy ? new Date(viewSample.freezeBy).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'None' },
                   ].map(item => (
                     <div key={item.label}>
@@ -2025,13 +2093,18 @@ export default function SampleHubPage() {
                     </div>
                   ))}
                 </div>
+                <CustomFieldsList value={viewSample.customFields ?? []} />
                 {viewSample.notes && (
                   <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 12, marginBottom: 20 }}>
                     <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Notes</div>
                     <div style={{ fontSize: 13 }}>{viewSample.notes}</div>
                   </div>
                 )}
-                <button className="btn btn-primary" onClick={() => setEditMode(true)} style={{ width: '100%' }}>Edit Sample</button>
+                <FamilyTree key={viewSample.id} samples={samples} sample={viewSample} onOpen={s => setViewSample(s)} />
+                <div style={{ display: 'grid', gap: 10 }}>
+                  <CheckoutCard sampleId={viewSample.sampleId} status={viewSample.status} />
+                  <button className="btn btn-primary" onClick={() => setEditMode(true)} style={{ width: '100%' }}>Edit Sample</button>
+                </div>
               </div>
             )}
           </div>

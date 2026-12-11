@@ -3,10 +3,13 @@ import DOMPurify from 'dompurify';
 import toast from 'react-hot-toast';
 import { notebookApi } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { usePermissions } from '../hooks/usePermissions';
+import { errText } from '../lib/errors';
 import { exportCSV, exportPDF } from '../lib/export';
 import NotebookCanvas, { parseNotebookCanvas, serializeNotebookCanvas } from '../components/NotebookCanvas';
 import type { NotebookCanvasValue } from '../components/NotebookCanvas';
 import EmojiIcon from '../components/EmojiIcon';
+import { useFind } from '../lib/find';
 
 // Handwriting is stored inside the same `content` field as an HTML-comment
 // trailer so it round-trips through the backend with zero schema changes.
@@ -30,8 +33,8 @@ function joinContent(text: string, canvas: NotebookCanvasValue | null): string {
 
 type Entry = {
   id: string | number; title: string; content: string; experiment_type: string; tags: string;
-  author_id: number; author_name?: string; signed_at?: string;
-  witnessed_by_id?: number; witnessed_at?: string; is_archived: boolean;
+  author_id: number | string; author_name?: string; signed_at?: string; signed_by_name?: string;
+  witness_name?: string; witnessed_at?: string; is_archived?: boolean;
   linked_sample_id?: number; linked_protocol_id?: number;
   created_at: string; updated_at: string;
 };
@@ -69,9 +72,11 @@ function renderMarkdown(text: string): string {
 
 export default function LabNotebookPage() {
   const { user } = useAuth();
+  const isPi = usePermissions().atLeast('pi');
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  useFind('lab-notebook', setSearch);
   const [filterType, setFilterType] = useState('');
   const [selectedEntry, setSelectedEntry] = useState<Entry | null>(null);
   const [editMode, setEditMode] = useState(false);
@@ -101,7 +106,7 @@ export default function LabNotebookPage() {
       const extra = filterType ? { experiment_type: filterType } : undefined;
       const res = await notebookApi.list(1, 50, search, extra);
       setEntries(res.data.items);
-    } catch { toast.error('Failed to load notebook'); }
+    } catch (e) { toast.error(errText(e)); }
     finally { setLoading(false); }
   }
 
@@ -117,7 +122,7 @@ export default function LabNotebookPage() {
       setSelectedEntry(res.data);
       setShowNew(false);
       setForm({ title: '', content: '', experiment_type: 'General Experiment', tags: '' });
-    } catch { toast.error('Failed to create entry'); }
+    } catch (e) { toast.error(errText(e)); }
     finally { setSaving(false); }
   }
 
@@ -135,14 +140,14 @@ export default function LabNotebookPage() {
       setSelectedEntry(res.data);
       setEntries(prev => prev.map(e => e.id === res.data.id ? res.data : e));
       setEditMode(false);
-    } catch (e: any) {
-      toast.error(e?.response?.data?.detail || 'Failed to save');
+    } catch (e) { toast.error(errText(e));
     } finally { setSaving(false); }
   }
 
   async function handleSign() {
     if (!selectedEntry) return;
     try {
+      if (!confirm('Sign this entry as yourself? It is then locked and can\'t be changed.')) return;
       const res = await notebookApi.sign(selectedEntry.id);
       toast.success('Entry signed — it is now locked');
       const updated = res.data as Entry;
@@ -152,7 +157,7 @@ export default function LabNotebookPage() {
       } else {
         loadEntries();
       }
-    } catch (e: any) { toast.error(e?.response?.data?.detail || 'Failed to sign'); }
+    } catch (e) { toast.error(errText(e)); }
   }
 
   async function handleWitness() {
@@ -167,7 +172,7 @@ export default function LabNotebookPage() {
       } else {
         loadEntries();
       }
-    } catch (e: any) { toast.error(e?.response?.data?.detail || 'Failed to witness'); }
+    } catch (e) { toast.error(errText(e)); }
   }
 
   async function handleDelete() {
@@ -177,7 +182,7 @@ export default function LabNotebookPage() {
       toast.success('Deleted');
       setEntries(prev => prev.filter(e => e.id !== selectedEntry.id));
       setSelectedEntry(null);
-    } catch { toast.error('Failed to delete'); }
+    } catch (e) { toast.error(errText(e)); }
   }
 
   function insertMarkdown(prefix: string, suffix = '') {
@@ -331,12 +336,12 @@ export default function LabNotebookPage() {
                     {preview ? 'Edit' : 'Preview'}
                   </button>
                 )}
-                {!isSigned && !editMode && <button className="btn btn-secondary btn-sm" onClick={() => setEditMode(true)}>Edit</button>}
+                {!isSigned && isAuthor && !editMode && <button className="btn btn-secondary btn-sm" onClick={() => setEditMode(true)}>Edit</button>}
                 {editMode && !isSigned && <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>}
                 {editMode && <button className="btn btn-secondary btn-sm" onClick={() => setEditMode(false)}>Cancel</button>}
                 {!isSigned && isAuthor && !editMode && <button onClick={handleSign} style={{ background: '#22c55e20', color: '#22c55e', border: '1px solid #22c55e40', borderRadius: 'var(--r-md)', padding: '5px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>✓ Sign</button>}
                 {isSigned && !isWitnessed && !isAuthor && <button onClick={handleWitness} style={{ background: 'color-mix(in srgb, var(--accent) 13%, transparent)', color: '#6366f1', border: '1px solid color-mix(in srgb, var(--accent) 25%, transparent)', borderRadius: 'var(--r-md)', padding: '5px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>✓ Witness</button>}
-                {!isSigned && <button onClick={handleDelete} style={{ background: '#ef444420', color: '#ef4444', border: '1px solid #ef444440', borderRadius: 'var(--r-md)', padding: '5px 10px', cursor: 'pointer', fontSize: 12 }}><EmojiIcon glyph="🗑" /></button>}
+                {!isSigned && (isAuthor || isPi) && <button aria-label="Delete entry" onClick={handleDelete} style={{ background: '#ef444420', color: '#ef4444', border: '1px solid #ef444440', borderRadius: 'var(--r-md)', padding: '5px 10px', cursor: 'pointer', fontSize: 12 }}><EmojiIcon glyph="🗑" /></button>}
               </div>
 
               {/* Title */}
@@ -350,8 +355,8 @@ export default function LabNotebookPage() {
                   <span>By {selectedEntry.author_name}</span>
                   <span>Created: {formatDate(selectedEntry.created_at)}</span>
                   <span>Updated: {formatDate(selectedEntry.updated_at)}</span>
-                  {isSigned && <span style={{ color: 'var(--ok-text)' }}>Signed: {formatDate(selectedEntry.signed_at!)}</span>}
-                  {isWitnessed && <span style={{ color: 'var(--accent)' }}>Witnessed: {formatDate(selectedEntry.witnessed_at!)}</span>}
+                  {isSigned && <span style={{ color: 'var(--ok-text)' }}>Signed{selectedEntry.signed_by_name ? ` by ${selectedEntry.signed_by_name}` : ''}: {formatDate(selectedEntry.signed_at!)}</span>}
+                  {isWitnessed && <span style={{ color: 'var(--accent)' }}>Witnessed{selectedEntry.witness_name ? ` by ${selectedEntry.witness_name}` : ''}: {formatDate(selectedEntry.witnessed_at!)}</span>}
                 </div>
               </div>
 
@@ -380,7 +385,7 @@ export default function LabNotebookPage() {
                   <div
                     style={{ lineHeight: 1.7, fontSize: 14, color: 'var(--text)', cursor: 'text' }}
                     dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderMarkdown(split.text)) || '<span style="color:var(--text-muted)">No content yet. Click Edit to start writing.</span>' }}
-                    onClick={() => setEditMode(true)}
+                    onClick={() => { if (isAuthor) setEditMode(true); }}
                   />
                 )}
               </div>

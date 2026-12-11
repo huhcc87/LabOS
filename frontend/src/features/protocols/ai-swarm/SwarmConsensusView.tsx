@@ -26,12 +26,12 @@ export default function SwarmConsensusView({ consensus }: Props) {
         background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)',
         padding: 24, textAlign: 'center',
       }}>
-        <div style={{ fontSize: 48, fontWeight: 800, color: scoreColor(consensus.overallScore), marginBottom: 4 }}>
-          {consensus.overallScore}
+        <div style={{ fontSize: 48, fontWeight: 800, color: 'var(--text)', marginBottom: 4 }}>
+          {consensus.overallScore ?? 0}%
         </div>
-        <div style={{ fontSize: 14, color: 'var(--text)', fontWeight: 600 }}>Overall Protocol Score</div>
+        <div style={{ fontSize: 14, color: 'var(--text)', fontWeight: 600 }}>Details given</div>
         <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
-          Based on consensus from 10 specialized agents
+          How much of the form you filled in. This is not a quality score: a person must review the protocol.
         </div>
 
         {/* Risk Badge */}
@@ -41,41 +41,8 @@ export default function SwarmConsensusView({ consensus }: Props) {
           borderRadius: 20, fontSize: 12, fontWeight: 600, color: risk.text,
           textTransform: 'uppercase',
         }}>
-          Risk Level: {consensus.riskLevel}
+          Risk level from biosafety level: {consensus.riskLevel}
         </div>
-      </div>
-
-      {/* Dimension Scores */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-        {[
-          { label: 'Scientific Validity', value: consensus.scientificValidity, icon: '🔬' },
-          { label: 'Safety Compliance', value: consensus.safetyCompliance, icon: '☣️' },
-          { label: 'Reproducibility', value: consensus.reproducibility, icon: '🔄' },
-          { label: 'Optimization Potential', value: consensus.optimizationPotential, icon: '⚡' },
-          { label: 'Confidence Score', value: consensus.confidenceScore, icon: '🎯' },
-          { label: 'Agent Agreement', value: consensus.agentAgreement, icon: '🤝' },
-        ].map(dim => (
-          <div key={dim.label} style={{
-            padding: '16px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-              <span style={{ fontSize: 16 }}><EmojiIcon glyph={dim.icon} /></span>
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{dim.label}</span>
-            </div>
-            {/* Progress bar */}
-            <div style={{ width: '100%', height: 6, background: 'var(--surface2)', borderRadius: 3, overflow: 'hidden', marginBottom: 6 }}>
-              <div style={{
-                width: `${dim.value}%`, height: '100%',
-                background: scoreColor(dim.value), borderRadius: 3,
-                transition: 'width 0.5s ease',
-              }} />
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 18, fontWeight: 700, color: scoreColor(dim.value) }}>{dim.value}</span>
-              <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>/100</span>
-            </div>
-          </div>
-        ))}
       </div>
 
       {/* Top Recommendations */}

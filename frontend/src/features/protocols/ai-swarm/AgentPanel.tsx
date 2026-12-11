@@ -36,8 +36,6 @@ export default function AgentPanel({ output }: Props) {
         </div>
         <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>{output.summary}</p>
         <div style={{ display: 'flex', gap: 6, marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>
-          <span>Duration: {output.durationMs}ms</span>
-          <span>·</span>
           <span>{output.sections.length} sections</span>
           {output.warnings.length > 0 && (
             <>

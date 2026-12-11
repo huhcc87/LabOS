@@ -217,7 +217,7 @@ export default function ReportsPage() {
   for (let d = rangeStart; d <= rangeEnd; d += 86400000) { const w = new Date(d).getDay(); if (w !== 0 && w !== 6) workdays++; }
   const workHours = Math.max(1, workdays * 8);
   const equipmentRows = (live?.instruments ?? []).map((i) => {
-    const ms = (live?.bookings ?? []).filter((b) => b.instrument_id === i.id && b.status !== 'cancelled')
+    const ms = (live?.bookings ?? []).filter((b) => b.instrument_id === i.id && b.status !== 'cancelled' && b.status !== 'no_show')
       .reduce((sum, b) => sum + Math.max(0, Math.min(b.end, rangeEnd) - Math.max(b.start, rangeStart)), 0);
     const hours = Math.round(ms / 360000) / 10;
     const daysLeft = i.next_calibration ? Math.ceil((i.next_calibration - Date.now()) / 86400000) : null;

@@ -1,19 +1,11 @@
 // CSV and PDF export utilities
+import { csvText } from '../../convex/csv';
+import { esc } from '../features/cart/cartExport';
 
 export function exportCSV(rows: Record<string, any>[], filename: string) {
   if (rows.length === 0) return;
-  const headers = Object.keys(rows[0]);
-  const lines = [
-    headers.join(','),
-    ...rows.map(row =>
-      headers.map(h => {
-        const val = row[h] ?? '';
-        const str = String(val).replace(/"/g, '""');
-        return str.includes(',') || str.includes('\n') || str.includes('"') ? `"${str}"` : str;
-      }).join(',')
-    ),
-  ];
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const headers = [...new Set(rows.flatMap(r => Object.keys(r)))]; // rows can have different extra fields
+  const blob = new Blob([csvText(headers, rows.map(row => headers.map(h => row[h])))], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -32,10 +24,10 @@ export function exportPDF(title: string, headers: string[], rows: string[][], fi
     td { padding: 7px 10px; border-bottom: 1px solid #e5e7eb; font-size: 11px; }
     tr:nth-child(even) td { background: #f9fafb; }
   `;
-  const tHead = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
-  const tBody = rows.map(r => `<tr>${r.map(c => `<td>${c ?? ''}</td>`).join('')}</tr>`).join('');
-  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${style}</style></head>
-  <body><h1>${title}</h1><div class="meta">Exported ${new Date().toLocaleString()} · ${rows.length} records</div>
+  const tHead = `<tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr>`;
+  const tBody = rows.map(r => `<tr>${r.map(c => `<td>${esc(String(c ?? ''))}</td>`).join('')}</tr>`).join('');
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${style}</style></head>
+  <body><h1>${esc(title)}</h1><div class="meta">Exported ${new Date().toLocaleString()} · ${rows.length} records</div>
   <table><thead>${tHead}</thead><tbody>${tBody}</tbody></table></body></html>`;
   const win = window.open('', '_blank');
   if (!win) return;

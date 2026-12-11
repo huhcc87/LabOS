@@ -37,7 +37,7 @@ async function callAnthropic(
   return data.content?.[0]?.text ?? "";
 }
 
-async function callDeepSeek(
+export async function callDeepSeek(
   messages: { role: string; content: string }[],
   systemPrompt: string,
   maxTokens = 1024

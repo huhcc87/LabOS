@@ -318,14 +318,18 @@ export const schedulingApi = {
   },
 };
 
+const notebookCrud = crudApi(
+  api.labNotebook.list,
+  api.labNotebook.create,
+  api.labNotebook.update,
+  api.labNotebook.remove,
+  api.labNotebook.get
+);
 export const notebookApi = {
-  ...crudApi(
-    api.labNotebook.list,
-    api.labNotebook.create,
-    api.labNotebook.update,
-    api.labNotebook.remove,
-    api.labNotebook.get
-  ),
+  ...notebookCrud,
+  // The page shows the saved entry straight away, so hand back the whole row instead of only its id.
+  create: async (data: any) => notebookCrud.get((await notebookCrud.create(data)).data as any),
+  update: async (id: IdLike, data: any) => { await notebookCrud.update(id, data); return notebookCrud.get(id); },
   sign: async (id: IdLike) => {
     const token = getToken();
     await client.mutation(api.labNotebook.sign, { token, id: id as any });
@@ -334,7 +338,7 @@ export const notebookApi = {
   },
   witness: async (id: IdLike) => {
     const token = getToken();
-    await client.mutation(api.labNotebook.witness, { token, id: id as any, witnessed_by: id as any });
+    await client.mutation(api.labNotebook.witness, { token, id: id as any });
     const entry = await client.query(api.labNotebook.get, { token: getToken(), id: id as any });
     return { data: entry ? adapt(entry) : { id, success: true } };
   },
@@ -380,8 +384,8 @@ export const meetingsApi = {
 };
 
 /** Convex request row -> the shape the Reagent Cart screen uses. */
-const cartRow = (r: any) => ({
-  id: r._id,
+export const cartRow = (r: any) => ({
+  id: r._id as string,
   vendor: r.supplier ?? '',
   name: r.name,
   catalog: r.catalog_number ?? '',
@@ -406,6 +410,13 @@ const cartRow = (r: any) => ({
   decision_note: r.decision_note ?? '',
   received_quantity: r.received_quantity ?? 0,
   over_budget: (r.over_budget ?? []) as string[],
+  type: (r.type ?? '') as string,
+  comment_count: (r.comment_count ?? 0) as number,
+  file_count: (r.file_count ?? 0) as number,
+  can_decide: !!r.can_decide,
+  waiting_for_pi: !!r.waiting_for_pi,
+  is_backordered: !!r.is_backordered,
+  expected_at: (r.expected_at ?? null) as number | null,
 });
 
 /** The fields the screen may send, renamed to what Convex stores. Anything else is dropped. */
@@ -414,7 +425,7 @@ const cartFields = (d: any) => {
   const map: Record<string, string> = {
     name: 'name', quantity: 'quantity', vendor: 'supplier', supplier: 'supplier', catalog: 'catalog_number', catalog_number: 'catalog_number',
     unit_price: 'unit_price', url: 'url', notes: 'notes', size: 'size', cas: 'cas', project: 'project', grant: 'grant',
-    budget_code: 'budget_code', urgency: 'urgency', needed_by: 'needed_by', unit: 'unit',
+    budget_code: 'budget_code', urgency: 'urgency', needed_by: 'needed_by', unit: 'unit', type: 'type', requisition_number: 'requisition_number', custom_fields: 'custom_fields',
   };
   for (const [from, to] of Object.entries(map)) {
     const val = d?.[from];
@@ -433,6 +444,8 @@ export const reagentCartApi = {
     const result = await client.mutation(api.reagentCart.create, { token: getToken(), ...(cartFields(data) as any) });
     return { data: result };
   },
+  /** Several at once: all are saved or none. Returns their ids in the same order. */
+  createMany: async (items: object[]) => ({ data: await client.mutation(api.reagentCart.createMany, { token: getToken(), items: items.map((i) => cartFields(i) as any) }) }),
   update: async (id: IdLike, data: any) => {
     const token = getToken();
     // Approving is a decision, not an edit: it goes through decide so the role is checked.
@@ -710,13 +723,17 @@ export const protocolsApi = {
   },
 };
 
-export const inventoryApi = crudApi(
-  api.inventory.list,
-  api.inventory.create,
-  api.inventory.update,
-  api.inventory.remove,
-  api.inventory.get
-);
+export const inventoryApi = {
+  ...crudApi(
+    api.inventory.list,
+    api.inventory.create,
+    api.inventory.update,
+    api.inventory.remove,
+    api.inventory.get
+  ),
+  /** Every item, not one page of them. */
+  all: async () => (await client.query(api.inventory.all, { token: getToken() })).map((i) => ({ ...i, id: i._id })),
+};
 
 export const samplesApi = {
   ...crudApi(
@@ -1037,11 +1054,6 @@ export const filesApi = {
 };
 
 export const aiApi = {
-  chat: async (question: string) => {
-    const token = getToken();
-    const result = await client.mutation(api.aiChat.chat, { token, question });
-    return { data: result };
-  },
   inventoryPredictions: async () => {
     const token = getToken();
     const result = await client.query(api.aiChat.inventoryPredictions, { token });
@@ -1138,6 +1150,14 @@ export const paymentsApi = {
     const token = getToken();
     const result = await client.query(api.payments.listOrders, { token });
     return { data: (result ?? []).map(adapt) };
+  },
+};
+
+/** Live product search on vendor sites (convex/productSearch.ts). */
+export const productSearchApi = {
+  search: async (query: string) => {
+    const result = await client.action(api.productSearch.search, { token: getToken(), query });
+    return { data: result };
   },
 };
 

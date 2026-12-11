@@ -3,6 +3,7 @@ import { inventoryApi, procurementApi } from '../lib/api';
 import { useNavigate } from '../context/NavigationContext';
 import { VENDOR_SEARCHES, vendorSearchUrl, isCasNumber } from '../data/vendorSearch';
 import LabBanner from '../components/LabBanner';
+import { VendorResults, type VendorHit } from '../features/cart/VendorResults';
 
 interface StockRow { id: string; name: string; quantity: number; unit?: string; location?: string; supplier?: string; catalog_number?: string; hazards?: string; sds_url?: string }
 interface Restricted { name: string; cas_number?: string; reason?: string }
@@ -53,12 +54,18 @@ export default function ChemicalSearchPage() {
     navigate('requests');
   };
 
+  /** Hand a vendor product to the Requests page with its vendor, catalog number, size and link filled in. */
+  const requestHit = (hit: VendorHit) => {
+    sessionStorage.setItem('labos_request_prefill', JSON.stringify({ ...hit, notes: cas ? `CAS ${term}` : '' }));
+    navigate('requests');
+  };
+
   const field: React.CSSProperties = { padding: '10px 14px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, flex: 1, minWidth: 0 };
   const kinds = Array.from(new Set(VENDOR_SEARCHES.map((v) => v.kind)));
 
   return (
     <div>
-      <LabBanner art="inventory" title="Chemical search" subtitle="Look up a chemical by name or CAS number: what you have in stock, whether it is restricted, and where to buy it." />
+      <LabBanner art="inventory" title="Chemical search" subtitle="Look up a product by name, catalog number or CAS number: what you have in stock, whether it is restricted, and the vendor pages that sell it." />
 
       <form onSubmit={search} style={{ display: 'flex', gap: 8, marginBottom: 6 }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} style={field} aria-label="Chemical name or CAS number" placeholder="Product name, manufacturer, or CAS # (for example 67-56-1)" autoFocus />
@@ -95,7 +102,12 @@ export default function ChemicalSearchPage() {
           </div>
 
           <div className="card" style={{ padding: 16 }}>
-            <h2 style={{ margin: '0 0 4px', fontSize: 16 }}>Find it from vendors</h2>
+            <h2 style={{ margin: '0 0 8px', fontSize: 16 }}>On vendor sites</h2>
+            <VendorResults term={term} onRequest={requestHit} />
+          </div>
+
+          <div className="card" style={{ padding: 16 }}>
+            <h2 style={{ margin: '0 0 4px', fontSize: 16 }}>Search a vendor's own site</h2>
             <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--text-muted)' }}>Each link opens that vendor's own search in a new tab. Prices and stock are shown on their site.</p>
             {kinds.map((k) => (
               <div key={k} style={{ marginBottom: 10 }}>

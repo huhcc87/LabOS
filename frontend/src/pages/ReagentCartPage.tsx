@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { reagentCartApi, paymentsApi, procurementApi } from '../lib/api';
-import { RequestForm, SpendPanel, type RequestInput } from '../features/cart/CartPanels';
+import { RequestForm, type RequestConfig, type RequestInput } from '../features/cart/RequestForm';
+import { SpendView } from '../features/cart/SpendView';
 import { cartCsv, downloadText, openPrint, poHtml } from '../features/cart/cartExport';
 import { InvoicePanel } from '../features/cart/CartPanels';
 import { useNavigate } from '../context/NavigationContext';
@@ -68,7 +69,7 @@ export default function ReagentCartPage() {
   const [checkingOut, setCheckingOut] = useState(false);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [voiceListening, setVoiceListening] = useState(false);
-  const [cfg, setCfg] = useState({ auto_approve_limit: 0, can_manage: false });
+  const [cfg, setCfg] = useState<RequestConfig>({ auto_approve_limit: 0, can_manage: false });
   const [showForm, setShowForm] = useState(false);
   const [showSpend, setShowSpend] = useState(false);
   const [showInvoices, setShowInvoices] = useState(false);
@@ -176,11 +177,11 @@ export default function ReagentCartPage() {
     clearSelection();
   };
 
-  const submitRequest = async (r: RequestInput) => {
-    await reagentCartApi.create(r);
-    setShowForm(false);
-    setNotice('Request submitted.');
+  const submitRequest = async (list: RequestInput[]) => {
+    const ids = (await reagentCartApi.createMany(list)).data as string[];
+    setNotice(ids.length === 1 ? 'Request sent.' : `${ids.length} requests sent.`);
     load();
+    return ids;
   };
 
   const orderAgain = async (item: CartItem) => {
@@ -315,8 +316,8 @@ export default function ReagentCartPage() {
           ))}
         </div>
       )}
-      {showForm && <RequestForm autoLimit={cfg.auto_approve_limit} onSubmit={submitRequest} onCancel={() => setShowForm(false)} />}
-      {showSpend && cfg.can_manage && <SpendPanel onClose={() => setShowSpend(false)} />}
+      {showForm && <RequestForm config={cfg} onSubmit={submitRequest} onCancel={() => setShowForm(false)} />}
+      {showSpend && cfg.can_manage && <SpendView />}
       {showInvoices && cfg.can_manage && <InvoicePanel onClose={() => setShowInvoices(false)} />}
 
       {/* Extension install banner */}

@@ -7,6 +7,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { PLANS, effectivePlan } from "./plans";
+import { sha256Hex } from "./cryptoSecrets";
 
 export const monthKey = (at = Date.now()) => { const d = new Date(at); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`; };
 const GB = 1024 ** 3;
@@ -41,7 +42,8 @@ export async function storageUsed(ctx: QueryCtx, labId: Id<"labs">) {
 export const useAiCredit = internalMutation({
   args: { token: v.string() },
   handler: async (ctx, { token }) => {
-    const session = await ctx.db.query("sessions").withIndex("by_token", (q) => q.eq("token", token)).first();
+    const hashed = await sha256Hex(token); // sessions store only the hash of the token
+    const session = await ctx.db.query("sessions").withIndex("by_token", (q) => q.eq("token", hashed)).first();
     const user = session ? await ctx.db.get(session.user_id) : null;
     if (!user?.home_lab_id) return; // nothing to count against (auth is checked by the caller)
     const labId = user.home_lab_id;

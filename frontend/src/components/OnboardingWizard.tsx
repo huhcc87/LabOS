@@ -14,7 +14,7 @@ const STEPS = [
           { icon: '🧪', label: 'Sample Biorepository', desc: 'Full chain-of-custody sample tracking' },
           { icon: '📦', label: 'Smart Inventory', desc: 'AI-powered reorder predictions' },
           { icon: '📝', label: 'AI Grant Writing', desc: 'Draft NIH/NSF sections in seconds' },
-          { icon: '🛡️', label: 'Safety & Compliance', desc: '21 CFR Part 11, GLP, ISO 17025 built-in' },
+          { icon: '🛡️', label: 'Safety & Compliance', desc: 'Incidents, training and audit records in one place' },
         ].map(item => (
           <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 14px', background: 'var(--surface2)', borderRadius: 'var(--r-lg)' }}>
             <span style={{ fontSize: 22 }}><EmojiIcon glyph={item.icon} /></span>
@@ -36,7 +36,7 @@ const STEPS = [
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ background: 'color-mix(in srgb, var(--accent) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--accent) 30%, transparent)', borderRadius: 'var(--r-lg)', padding: '14px 16px' }}>
           <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--accent)', marginBottom: 6 }}><EmojiIcon glyph="💡" /> Pro tip</div>
-          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>You can bulk import your existing Excel/CSV inventory from the Resources Hub. Or add items one by one using the "+" button.</div>
+          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Moving from another lab app or a spreadsheet? Open Move Data In to bring your samples, stock and orders with you. Or add items one by one using the "+" button.</div>
         </div>
         {[
           { step: '1', text: 'Go to Resources Hub → Inventory tab' },
