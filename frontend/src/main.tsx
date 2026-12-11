@@ -10,6 +10,7 @@ import { initErrorTracking } from './lib/errorTracker'
 import './styles.css'
 import './styles/apple.css'
 import { applyViewMode, getViewMode } from './lib/viewMode'
+import { convexUrl } from './lib/convexUrl'
 
 // Restore the chosen Mobile / Desktop / Auto view before the first paint of the app.
 applyViewMode(getViewMode())
@@ -19,7 +20,7 @@ initErrorTracking();
 initWebVitals();
 initAnalytics();
 
-const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string)
+const convex = new ConvexReactClient(convexUrl(import.meta.env.VITE_CONVEX_URL as string))
 
 const queryClient = new QueryClient({
   defaultOptions: {
