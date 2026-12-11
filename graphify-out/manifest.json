@@ -1540,8 +1540,8 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/convexClient.ts": {
-    "mtime": 1796935298.5200377,
-    "ast_hash": "1b3e62e5018649d2fa31dc1a578282f9",
+    "mtime": 1797022835.4081655,
+    "ast_hash": "6378f16e7ab53cf2aec693dd3ed487fd",
     "semantic_hash": ""
   },
   "frontend/src/lib/errorTracker.ts": {
@@ -1595,8 +1595,8 @@
     "semantic_hash": ""
   },
   "frontend/src/main.tsx": {
-    "mtime": 1796831659.275175,
-    "ast_hash": "ec76831b0b988549067ee6e03d672194",
+    "mtime": 1797022835.407091,
+    "ast_hash": "88b1e1827c06e0e7e99bd1b661fca872",
     "semantic_hash": ""
   },
   "frontend/src/pages/AILabManagerPage.tsx": {
@@ -2070,8 +2070,8 @@
     "semantic_hash": ""
   },
   "frontend/vite.config.ts": {
-    "mtime": 1796828735.5216238,
-    "ast_hash": "3526767975793b47cbe9e7be49de610e",
+    "mtime": 1797022835.4086828,
+    "ast_hash": "8c0cd0f271bb2edfe4b60500da7283b6",
     "semantic_hash": ""
   },
   "frontend/vitest.config.ts": {
@@ -3060,8 +3060,8 @@
     "semantic_hash": ""
   },
   "run-local.sh": {
-    "mtime": 1796828735.5718176,
-    "ast_hash": "a6d85160612dd719793dc87b8c99314b",
+    "mtime": 1797022835.4093988,
+    "ast_hash": "02a101988e33890f430164998f016c84",
     "semantic_hash": ""
   },
   ".github/workflows/security.yml": {
@@ -4082,6 +4082,16 @@
   "frontend/tests/unit/transferMapping.test.ts": {
     "mtime": 1796916472.7998133,
     "ast_hash": "a21aed5c39c8085414abc2338a6d8237",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/convexUrl.ts": {
+    "mtime": 1797022637.2328806,
+    "ast_hash": "4b316b0c3de7da84022a3295f6437304",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/convexUrl.test.ts": {
+    "mtime": 1797022634.6970232,
+    "ast_hash": "e1c9742983c9c7099055b9c6ddf24743",
     "semantic_hash": ""
   }
 }
