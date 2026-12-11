@@ -1,8 +1,9 @@
 import { ConvexHttpClient } from "convex/browser";
 import { sensorState } from '../features/iot/presets';
 import { api } from "../../convex/_generated/api";
+import { convexUrl } from "./convexUrl";
 
-const CONVEX_URL = import.meta.env.VITE_CONVEX_URL as string;
+const CONVEX_URL = convexUrl(import.meta.env.VITE_CONVEX_URL as string);
 const client = new ConvexHttpClient(CONVEX_URL);
 
 const TOKEN_KEY = "labos_auth_token";

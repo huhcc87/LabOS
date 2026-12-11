@@ -3,6 +3,8 @@
 #   ./run-local.sh            start database + website (data is kept between runs)
 #   ./run-local.sh --admin    also create the first admin account (asks for a password)
 #   ./run-local.sh --backup   save all your data to backups/ (run while the app is running)
+#   ./run-local.sh --local-only  keep the website on this Mac (by default phones on the same Wi-Fi
+#                             can open it, so label QR codes open the sample on a phone camera)
 # Open http://localhost:5173 when it says "ready". Press Ctrl+C to stop.
 #
 # The database is Convex's free local backend (127.0.0.1:3210). It stores data on this Mac in
@@ -100,6 +102,8 @@ if [ "${1:-}" = "--reset-password" ]; then
   unset PW PW2 ARGS
 fi
 
+[ "${1:-}" = "--local-only" ] && export LABOS_LOCAL_ONLY=1
+
 LINK=""
 [ "${1:-}" = "--login-link" ] && make_login_link
 
@@ -107,11 +111,14 @@ echo "Database ready. Starting the website…"
 # Point the website at THIS local database. Real env vars beat every .env file, including the tracked
 # .env.development (a cloud dev URL), which Vite would otherwise prefer over .env.local.
 VITE_CONVEX_URL=http://127.0.0.1:3210 VITE_CONVEX_SITE_URL=http://127.0.0.1:3211 \
-  npx vite --host 127.0.0.1 --port 5173 &
+  npx vite &
 PIDS+=($!)
 sleep 3
 [ -n "$LINK" ] && open "$LINK"
 echo
 echo "  LabOS is ready: http://localhost:5173"
+if [ "${LABOS_LOCAL_ONLY:-}" != 1 ]; then
+  echo "  Phones on the same Wi-Fi: the Network address above. Label QR codes open samples there."
+fi
 echo "  Stop with Ctrl+C. Database log: $ROOT/.convex-local.log"
 wait
