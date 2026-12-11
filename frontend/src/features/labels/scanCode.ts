@@ -1,8 +1,13 @@
 /** What a printed label's QR code contains, and how to read a scan back. */
+import { appBase } from '../instruments/instrumentQr';
+
 const MAX_CODE = 300;
 
-/** QR content: opens LabOS straight at "store this sample" when scanned with a phone camera. */
-export const scanUrl = (code: string): string => `${window.location.origin}/?label=${encodeURIComponent(code)}`;
+/** A link that opens LabOS on this sample (Freezer / Biobank, "Store scanned sample"). Phone cameras open links, not plain codes. */
+export const scanUrl = (code: string): string => `${appBase()}/?label=${encodeURIComponent(code)}`;
+
+/** What a sample label's QR holds: a LabOS link any phone camera can open, or just the short code (the smallest QR). */
+export const labelQrText = (code: string, link: boolean): string => (link ? scanUrl(code) : code);
 
 /**
  * Turn a scan into a code. LabOS label links give their code; anything else

@@ -8,7 +8,10 @@ export const PICK_KEY = 'labos_pick_instrument';
 const PARAM = 'instrument';
 
 /** Where phones should open the app. Set VITE_PUBLIC_APP_URL when printing from a local copy (localhost can't be reached by a phone). */
-const appBase = (): string => (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined)?.replace(/\/+$/, '') || window.location.origin;
+export const appBase = (): string => (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined)?.replace(/\/+$/, '') || window.location.origin;
+
+/** True when a phone can reach the app: a real web address, not this computer's localhost. */
+export const isPublicAppBase = (): boolean => !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(appBase());
 
 /** The link a printed instrument QR opens. */
 export const instrumentUrl = (id: string): string => `${appBase()}/?${PARAM}=${encodeURIComponent(id)}`;
