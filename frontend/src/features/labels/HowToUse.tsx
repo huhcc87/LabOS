@@ -40,7 +40,7 @@ function ScannerCheck() {
     return () => window.removeEventListener('keydown', onKey, true);
   }, []);
   return (
-    <div style={{ marginTop: 12, padding: 12, borderRadius: 8, background: 'var(--surface-2, rgba(0,0,0,0.04))', fontSize: 13 }}>
+    <div style={{ marginTop: 12, padding: 12, borderRadius: 'var(--r-md)', background: 'var(--surface-2, rgba(0,0,0,0.04))', fontSize: 13 }}>
       <strong>Scanner check</strong> — scan any label now. What this page receives:
       <div aria-live="polite" style={{ fontFamily: 'monospace', fontSize: 15, marginTop: 6, minHeight: 22 }}>{seen || 'nothing yet'}</div>
       {slow > 2 && <div style={{ color: 'var(--warn-text)', marginTop: 4 }}>Characters are arriving slowly; if scans don't open the sample, use the Scan a label box and press Enter.</div>}

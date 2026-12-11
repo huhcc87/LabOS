@@ -2,7 +2,7 @@ import { query, mutation } from "./tenant";
 import { v, ConvexError } from "convex/values";
 import { hubGuard } from "./authHelper";
 // Students only reach this module if their PI allowed this hub.
-const { requireAuth } = hubGuard("Safety & Quality");
+const { requireAuth, requireRole } = hubGuard("Safety & Quality");
 
 export const list = query({
   args: {
@@ -39,7 +39,8 @@ export const list = query({
     const hasMore = results.length > numItems;
     const page = hasMore ? results.slice(0, numItems) : results;
 
-    return { page, hasMore };
+    const names = await Promise.all(page.map(async (i) => (await ctx.db.get(i.reported_by))?.full_name));
+    return { page: page.map((i, n) => ({ ...i, reported_by_name: names[n] })), hasMore };
   },
 });
 
@@ -56,6 +57,8 @@ export const create = mutation({
     token: v.optional(v.string()),
     title: v.string(),
     description: v.optional(v.string()),
+    incident_type: v.optional(v.string()),
+    location: v.optional(v.string()),
     severity: v.string(),
     assigned_to: v.optional(v.id("users")),
     occurred_at: v.optional(v.number()),
@@ -69,6 +72,8 @@ export const create = mutation({
     return await ctx.db.insert("incidents", {
       title: args.title,
       description: args.description,
+      incident_type: args.incident_type,
+      location: args.location,
       severity: args.severity,
       status: "open",
       reported_by: userId,
@@ -88,6 +93,8 @@ export const update = mutation({
     id: v.id("incidents"),
     title: v.optional(v.string()),
     description: v.optional(v.string()),
+    incident_type: v.optional(v.string()),
+    location: v.optional(v.string()),
     severity: v.optional(v.string()),
     status: v.optional(v.string()),
     assigned_to: v.optional(v.id("users")),
@@ -103,6 +110,7 @@ export const update = mutation({
     if (!existing) throw new ConvexError("Incident not found");
 
     const patch: Record<string, unknown> = { updated_at: Date.now() };
+    if (fields.status && fields.status !== existing.status) patch.resolved_at = fields.status === "resolved" ? Date.now() : undefined;
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined) patch[key] = value;
     }
@@ -137,4 +145,10 @@ export const resolve = mutation({
     });
     return args.id;
   },
+});
+
+/** Safety records are kept: only a manager, PI or admin can delete one. */
+export const remove = mutation({
+  args: { token: v.optional(v.string()), id: v.id("incidents") },
+  handler: async (ctx, { token, id }) => { await requireRole(ctx, token, "manager"); await ctx.db.delete(id); },
 });

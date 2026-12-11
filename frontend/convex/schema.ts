@@ -148,6 +148,17 @@ export default defineSchema({
     // Hours bookable without approval, as minutes after local midnight (default 08:00-18:00); set by an admin/PI
     work_start_min: v.optional(v.number()),
     work_end_min: v.optional(v.number()),
+    // Booking rules, set by a manager, PI or admin
+    requires_training: v.optional(v.boolean()), // only people with current training can book
+    retrain_months: v.optional(v.number()),
+    block_when_calibration_due: v.optional(v.boolean()),
+    check_in_minutes: v.optional(v.number()), // free the slot when nobody checks in within this many minutes
+    check_in_since: v.optional(v.number()), // when that rule was switched on; earlier bookings are left alone
+    rate_per_hour: v.optional(v.number()), // internal price, in dollars
+    external_rate_per_hour: v.optional(v.number()),
+    no_show_fee: v.optional(v.number()),
+    // Extra columns the lab keeps: its own fields, and anything brought over from another app
+    custom_fields: v.optional(v.array(v.object({ label: v.string(), value: v.string() }))),
     created_at: v.number(),
     updated_at: v.number(),
   }).index("by_lab", ["lab_id"]).searchIndex("search_name", { searchField: "name" }),
@@ -170,11 +181,97 @@ export default defineSchema({
     last_reminded_at: v.optional(v.number()),
     outside_hours: v.optional(v.boolean()), // status "pending_approval" until an admin/PI decides
     decided_by: v.optional(v.id("users")),
+    series_id: v.optional(v.string()), // the same on every date of one repeating booking
+    checked_in_at: v.optional(v.number()),
+    ended_at: v.optional(v.number()), // marked complete, possibly before end_time
+    account_id: v.optional(v.id("billing_accounts")), // who pays
+    bill_id: v.optional(v.id("instrument_bills")), // set once it is on a bill
     created_at: v.number(),
   }).index("by_lab", ["lab_id"])
     .index("by_instrument", ["instrument_id"])
+    .index("by_instrument_start", ["instrument_id", "start_time"])
     .index("by_user", ["user_id"])
     .index("by_start", ["start_time"]),
+
+  // Who pays for instrument time: a grant or fund in the lab, or an outside customer (convex/coreBilling.ts)
+  billing_accounts: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    name: v.string(),
+    kind: v.string(), // internal | external (pays the outside price)
+    code: v.optional(v.string()), // grant, fund or PO number
+    contact: v.optional(v.string()),
+    email: v.optional(v.string()),
+    people: v.array(v.id("users")), // their bookings go here unless they choose otherwise; empty = open to everyone in the lab
+    is_active: v.boolean(),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
+  instrument_bills: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    number: v.string(), // B-2026-001
+    account_id: v.id("billing_accounts"),
+    account_name: v.string(),
+    account_code: v.optional(v.string()),
+    contact: v.optional(v.string()),
+    email: v.optional(v.string()),
+    from: v.number(),
+    to: v.number(),
+    lines: v.array(v.object({
+      booking_id: v.id("bookings"), instrument: v.string(), person: v.string(), start_time: v.number(), hours: v.number(), rate: v.number(), amount: v.number(),
+      what: v.string(), // use | missed
+      purpose: v.optional(v.string()),
+    })),
+    total: v.number(),
+    status: v.string(), // draft | sent | paid | void
+    sent_at: v.optional(v.number()),
+    paid_at: v.optional(v.number()),
+    created_by: v.id("users"),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
+  // Links that let people outside the lab ask for instrument time (convex/outsideBooking.ts). Only a hash of the link is stored.
+  booking_links: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    name: v.string(),
+    instrument_ids: v.array(v.id("instruments")),
+    token_hash: v.string(),
+    is_active: v.boolean(),
+    expires_at: v.number(),
+    created_by: v.id("users"),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_hash", ["token_hash"]),
+  outside_requests: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    link_id: v.id("booking_links"),
+    instrument_id: v.id("instruments"),
+    name: v.string(),
+    email: v.string(),
+    organisation: v.string(),
+    purpose: v.string(),
+    start_time: v.number(),
+    end_time: v.number(),
+    tz: v.string(),
+    status: v.string(), // waiting | approved | declined | withdrawn
+    note: v.optional(v.string()), // the lab's answer
+    booking_id: v.optional(v.id("bookings")),
+    decided_by: v.optional(v.id("users")),
+    decided_at: v.optional(v.number()),
+    ref_hash: v.string(),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_ref", ["ref_hash"]),
+
+  // People waiting for a taken slot, first come first served
+  booking_waitlist: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    instrument_id: v.id("instruments"),
+    user_id: v.id("users"),
+    person_name: v.optional(v.string()),
+    start_time: v.number(),
+    end_time: v.number(),
+    purpose: v.optional(v.string()),
+    when_text: v.optional(v.string()),
+    needs_approval: v.optional(v.boolean()), // outside working hours
+    status: v.string(), // waiting, booked, left, expired
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_instrument", ["instrument_id", "status"]),
 
   // ── Inventory ────────────────────────────────────────────────────────
   inventory: defineTable({
@@ -193,6 +290,10 @@ export default defineSchema({
     barcode: v.optional(v.string()),
     sds_url: v.optional(v.string()),
     hazards: v.optional(v.string()),
+    maximum_quantity: v.optional(v.number()), // the most the lab keeps; a reorder fills up to it. 0 = not set
+    auto_reorder: v.optional(v.boolean()), // request more as soon as stock falls to its minimum
+    // Extra columns the lab keeps: its own fields, and anything brought over from another app
+    custom_fields: v.optional(v.array(v.object({ label: v.string(), value: v.string() }))),
     created_by: v.optional(v.id("users")),
     created_at: v.number(),
     updated_at: v.number(),
@@ -232,12 +333,31 @@ export default defineSchema({
     description: v.optional(v.string()),
     barcode: v.optional(v.string()),
     metadata: v.optional(v.string()),
+    expires_at: v.optional(v.number()),
+    // Extra columns the lab keeps: its own fields, and anything brought over from another app
+    custom_fields: v.optional(v.array(v.object({ label: v.string(), value: v.string() }))),
+    freeze_thaws: v.optional(v.number()), // counted when a sample comes back thawed
     created_at: v.number(),
     updated_at: v.number(),
   }).index("by_lab", ["lab_id"])
     .index("by_status", ["status"])
     .index("by_sample_id", ["sample_id"])
     .searchIndex("search_name", { searchField: "name" }),
+
+  // A sample taken out of storage for a while. Its freezer position stays reserved.
+  sample_checkouts: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    sample_id: v.id("samples"),
+    user_id: v.id("users"),
+    taken_at: v.number(),
+    due_at: v.number(),
+    purpose: v.optional(v.string()),
+    status: v.string(), // out | returned | used_up | ended (the sample was changed elsewhere)
+    was: v.string(), // the sample's status before it was taken
+    returned_at: v.optional(v.number()),
+    told_at: v.optional(v.number()),
+    managers_told_at: v.optional(v.number()),
+  }).index("by_lab", ["lab_id"]).index("by_status", ["status", "due_at"]).index("by_sample", ["sample_id", "status"]),
 
   // Projects group samples: make Project 1, add samples to it, then Project 2, and so on.
   sample_projects: defineTable({
@@ -262,9 +382,12 @@ export default defineSchema({
     lab_id: v.optional(v.id("labs")),
     user_id: v.id("users"),
     training_name: v.string(),
+    instrument_id: v.optional(v.id("instruments")), // set when this training allows the person to book that instrument
     category: v.optional(v.string()),
-    status: v.string(),
+    status: v.string(), // required | in_progress | completed | expired
+    due_at: v.optional(v.number()),
     completed_at: v.optional(v.number()),
+    verified_by: v.optional(v.id("users")), // the manager or PI who confirmed it
     expires_at: v.optional(v.number()),
     score: v.optional(v.number()),
     notes: v.optional(v.string()),
@@ -280,6 +403,8 @@ export default defineSchema({
     description: v.optional(v.string()),
     severity: v.string(),
     status: v.string(),
+    incident_type: v.optional(v.string()),
+    location: v.optional(v.string()),
     reported_by: v.id("users"),
     assigned_to: v.optional(v.id("users")),
     occurred_at: v.optional(v.number()),
@@ -537,7 +662,33 @@ export default defineSchema({
     created_at: v.number(),
   }).index("by_lab", ["lab_id"])
     .index("by_user", ["user_id"])
+    .index("by_user_read", ["user_id", "is_read"])
     .index("by_read", ["is_read"]),
+
+  // What a lab wants to be told about, and who to tell (convex/alertRules.ts)
+  alert_rules: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    name: v.string(),
+    kind: v.string(), // stock_low | stock_expiry | sample_expiry | calibration | freezer
+    days: v.optional(v.number()), // how far ahead to look for the expiry and calibration kinds
+    below: v.optional(v.number()), // stock_low: the minimum for items that have none of their own
+    contains: v.optional(v.string()), // only things that mention this
+    draft_order: v.optional(v.boolean()),
+    critical_only: v.optional(v.boolean()),
+    email: v.string(), // none | instant | daily
+    user_ids: v.array(v.id("users")),
+    is_active: v.boolean(),
+    created_by: v.id("users"),
+    created_at: v.number(),
+    updated_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
+  // Things a rule already told people about, removed when they stop matching
+  alert_hits: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    rule_id: v.id("alert_rules"),
+    key: v.string(),
+    at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_rule", ["rule_id"]),
 
   // ── Audit Logs ───────────────────────────────────────────────────────
   audit_logs: defineTable({
@@ -551,13 +702,16 @@ export default defineSchema({
     created_at: v.number(),
   }).index("by_lab", ["lab_id"])
     .index("by_user", ["user_id"])
-    .index("by_entity", ["entity_type"]),
+    .index("by_entity", ["entity_type"])
+    .index("by_entity_id", ["entity_id"])
+    .index("by_lab_action", ["lab_id", "action", "created_at"]),
 
   // ── Compliance ───────────────────────────────────────────────────────
   compliance: defineTable({
     lab_id: v.optional(v.id("labs")),
     title: v.string(),
     regulation: v.optional(v.string()),
+    auditor: v.optional(v.string()),
     status: v.string(),
     due_date: v.optional(v.number()),
     completed_at: v.optional(v.number()),
@@ -670,7 +824,9 @@ export default defineSchema({
     content: v.optional(v.string()),
     author_id: v.id("users"),
     tags: v.optional(v.string()),
+    experiment_type: v.optional(v.string()),
     signed_at: v.optional(v.number()),
+    signed_by: v.optional(v.id("users")),
     witnessed_by: v.optional(v.id("users")),
     witnessed_at: v.optional(v.number()),
     is_locked: v.boolean(),
@@ -699,6 +855,7 @@ export default defineSchema({
     offline_after_min: v.optional(v.number()),
     last_reading: v.optional(v.number()),
     last_reading_at: v.optional(v.number()),
+    told: v.optional(v.object({ kind: v.string(), rank: v.number(), at: v.number() })), // the problem people were last told about; cleared when readings are normal again
     created_at: v.number(),
   }).index("by_lab", ["lab_id"]).index("by_key_hash", ["api_key_hash"]),
 
@@ -1061,8 +1218,41 @@ export default defineSchema({
     decision_note: v.optional(v.string()),
     po_number: v.optional(v.string()),
     ordered_at: v.optional(v.number()),
+    endorsed_by: v.optional(v.id("users")), // a manager said yes and it now waits for the PI
+    endorsed_at: v.optional(v.number()),
+    type: v.optional(v.string()), // kind of product: Antibody, Enzyme, Consumables…
+    // After ordering: what the vendor told us
+    requisition_number: v.optional(v.string()),
+    confirmation_number: v.optional(v.string()),
+    tracking_number: v.optional(v.string()),
+    shipping_cost: v.optional(v.number()),
+    is_backordered: v.optional(v.boolean()),
+    expected_at: v.optional(v.number()),
+    imported_requested_at: v.optional(v.number()), // request date in the app it was imported from
+    // Extra columns the lab keeps: its own fields, and anything brought over from another app
+    custom_fields: v.optional(v.array(v.object({ label: v.string(), value: v.string() }))),
     created_at: v.number(),
   }).index("by_lab", ["lab_id"]).index("by_user", ["user_id"]),
+
+  request_comments: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    request_id: v.id("reagent_cart"),
+    user_id: v.id("users"),
+    text: v.string(),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]).index("by_request", ["request_id"]),
+
+  // Copies of the lab's records as CSV files, made on a schedule (convex/backups.ts)
+  lab_backups: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    kind: v.string(),
+    name: v.string(),
+    rows: v.number(),
+    size: v.number(),
+    storage_id: v.id("_storage"),
+    is_automatic: v.boolean(),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
 
   // Supplier invoices entered against a PO, for the PO / receipt / invoice match.
   cart_invoices: defineTable({
@@ -1147,6 +1337,7 @@ export default defineSchema({
     spent: v.number(),
     period: v.string(),
     department: v.optional(v.string()),
+    owner_id: v.optional(v.id("users")), // hears about requests on this budget and may approve them
     created_by: v.id("users"),
     created_at: v.number(),
   }).index("by_lab", ["lab_id"]),
@@ -1193,6 +1384,55 @@ export default defineSchema({
     imported_at: v.number(),
   }).index("by_lab", ["lab_id"]).index("by_key", ["kind", "external_id"])
     .searchIndex("by_text", { searchField: "search_text", filterFields: ["kind", "category"] }),
+
+  // ── Moving data in from another app ──────────────────────────────────
+  // One row per imported file (or sheet), so it can be reviewed and undone.
+  transfer_batches: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    source: v.string(), // "Quartzy", "Excel or Google Sheets"…
+    target: v.string(), // samples | inventory | orders | equipment | notebook
+    file_name: v.string(),
+    status: v.string(), // importing | done | undone
+    total_rows: v.number(),
+    added: v.number(),
+    duplicates: v.number(),
+    failed: v.number(),
+    kept_on_undo: v.optional(v.number()), // edited after the import, so undo left them alone
+    created_by: v.id("users"),
+    created_at: v.number(),
+    finished_at: v.optional(v.number()),
+    undone_at: v.optional(v.number()),
+  }).index("by_lab", ["lab_id"]),
+
+  // What each import created. `records` is one imported row with everything made for it;
+  // the fingerprint shows whether it was edited later.
+  transfer_items: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    batch_id: v.id("transfer_batches"),
+    records: v.array(v.object({ table: v.string(), id: v.string(), fingerprint: v.string() })),
+    kept: v.optional(v.boolean()),
+    key: v.optional(v.string()), // notebook pages: what the original page was, to spot the same page again
+  }).index("by_lab", ["lab_id"]).index("by_batch", ["batch_id"]),
+
+  // Remembered column matching per source app and kind of data.
+  transfer_mappings: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    source: v.string(),
+    target: v.string(),
+    mapping: v.string(), // JSON: { column heading: field }
+    updated_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
+
+  // The lab's own extra fields on samples and stock items.
+  custom_field_defs: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    target: v.string(), // samples | inventory
+    label: v.string(),
+    kind: v.string(), // text | number | date | choice
+    options: v.optional(v.array(v.string())),
+    required: v.boolean(),
+    created_at: v.number(),
+  }).index("by_lab", ["lab_id"]),
 
   // LabHuddle polls: one row per poll, one row per person's vote (so nobody can vote twice).
   meeting_polls: defineTable({
@@ -1460,6 +1700,17 @@ export default defineSchema({
   }).index("by_lab", ["lab_id"]).index("by_entity", ["entity_id"]),
 
   // ── AI Chat ─────────────────────────────────────────────────────────
+  // Changes the assistant suggested. Each one runs only after the person who asked approves it (convex/assistant.ts)
+  ai_actions: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    user_id: v.id("users"),
+    kind: v.string(), // order | stock | task | checkout | book
+    args: v.string(), // JSON, checked when it was suggested
+    summary: v.string(),
+    status: v.string(), // proposed | done | dismissed
+    created_at: v.number(),
+    decided_at: v.optional(v.number()),
+  }).index("by_lab", ["lab_id"]).index("by_user", ["user_id"]),
   ai_chat_history: defineTable({
     lab_id: v.optional(v.id("labs")),
     user_id: v.id("users"),

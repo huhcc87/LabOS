@@ -59,7 +59,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
       <div style={{
         position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
         width: 'min(600px, 90vw)', maxHeight: '85vh', overflowY: 'auto',
-        background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12,
+        background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)',
         boxShadow: '0 20px 60px rgba(0, 0, 0, 0.5)', zIndex: 201,
       }}>
         {/* Header */}
@@ -75,7 +75,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
             onClick={onClose}
             style={{
               background: 'var(--surface-hover)', border: '1px solid var(--border)',
-              borderRadius: 6, color: 'var(--text-muted)', padding: '6px 10px',
+              borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '6px 10px',
               cursor: 'pointer', fontSize: 16,
             }}
           >
@@ -99,7 +99,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
                 required
                 style={{
                   width: '100%', padding: '10px 12px', background: 'var(--bg)',
-                  border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)',
+                  border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)',
                   fontSize: 14, outline: 'none', boxSizing: 'border-box',
                 }}
               />
@@ -118,7 +118,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
                 rows={4}
                 style={{
                   width: '100%', padding: '10px 12px', background: 'var(--bg)',
-                  border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)',
+                  border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)',
                   fontSize: 14, outline: 'none', resize: 'vertical', boxSizing: 'border-box',
                   fontFamily: 'inherit',
                 }}
@@ -138,7 +138,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
                   placeholder="e.g., 30 min"
                   style={{
                     width: '100%', padding: '10px 12px', background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)',
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)',
                     fontSize: 14, outline: 'none', boxSizing: 'border-box',
                   }}
                 />
@@ -154,7 +154,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
                   placeholder="e.g., 37°C"
                   style={{
                     width: '100%', padding: '10px 12px', background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)',
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)',
                     fontSize: 14, outline: 'none', boxSizing: 'border-box',
                   }}
                 />
@@ -170,7 +170,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
                   placeholder="e.g., 3000 rpm"
                   style={{
                     width: '100%', padding: '10px 12px', background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)',
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)',
                     fontSize: 14, outline: 'none', boxSizing: 'border-box',
                   }}
                 />
@@ -179,7 +179,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
 
             {/* Caution */}
             <div>
-              <label style={{ display: 'block', color: '#fbbf24', fontSize: 12, fontWeight: 600, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <label style={{ display: 'block', color: 'var(--warn-text)', fontSize: 12, fontWeight: 600, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Caution / Warning
               </label>
               <textarea
@@ -189,7 +189,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
                 rows={2}
                 style={{
                   width: '100%', padding: '10px 12px', background: '#78350f22',
-                  border: '1px solid #d9770666', borderRadius: 6, color: '#fbbf24',
+                  border: '1px solid #d9770666', borderRadius: 'var(--r-sm)', color: '#fbbf24',
                   fontSize: 14, outline: 'none', resize: 'vertical', boxSizing: 'border-box',
                   fontFamily: 'inherit',
                 }}
@@ -208,7 +208,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
                 rows={2}
                 style={{
                   width: '100%', padding: '10px 12px', background: 'var(--bg)',
-                  border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)',
+                  border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)',
                   fontSize: 14, outline: 'none', resize: 'vertical', boxSizing: 'border-box',
                   fontFamily: 'inherit',
                 }}
@@ -217,7 +217,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
 
             {/* Expected Output */}
             <div>
-              <label style={{ display: 'block', color: '#10b981', fontSize: 12, fontWeight: 600, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <label style={{ display: 'block', color: 'var(--ok-text)', fontSize: 12, fontWeight: 600, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Expected Output
               </label>
               <input
@@ -227,7 +227,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
                 placeholder="What should be observed after this step..."
                 style={{
                   width: '100%', padding: '10px 12px', background: 'var(--bg)',
-                  border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)',
+                  border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)',
                   fontSize: 14, outline: 'none', boxSizing: 'border-box',
                 }}
               />
@@ -235,7 +235,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
 
             {/* Troubleshooting Tip */}
             <div>
-              <label style={{ display: 'block', color: '#6366f1', fontSize: 12, fontWeight: 600, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <label style={{ display: 'block', color: 'var(--accent)', fontSize: 12, fontWeight: 600, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Troubleshooting Tip
               </label>
               <textarea
@@ -245,7 +245,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
                 rows={2}
                 style={{
                   width: '100%', padding: '10px 12px', background: 'var(--bg)',
-                  border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)',
+                  border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)',
                   fontSize: 14, outline: 'none', resize: 'vertical', boxSizing: 'border-box',
                   fontFamily: 'inherit',
                 }}
@@ -257,7 +257,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
               display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer',
               background: formData.qcPoint ? '#065f4622' : 'transparent',
               border: `1px solid ${formData.qcPoint ? '#065f46' : 'var(--border)'}`,
-              borderRadius: 8, padding: '12px 14px',
+              borderRadius: 'var(--r-md)', padding: '12px 14px',
             }}>
               <input
                 type="checkbox"
@@ -286,7 +286,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
               onClick={onClose}
               style={{
                 background: 'transparent', border: '1px solid var(--border)',
-                borderRadius: 6, color: 'var(--text-muted)', padding: '10px 20px',
+                borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '10px 20px',
                 cursor: 'pointer', fontSize: 14, fontWeight: 500,
               }}
             >
@@ -295,7 +295,7 @@ export default function StepEditModal({ step, stepIndex, isOpen, onClose, onSave
             <button
               type="submit"
               style={{
-                background: 'var(--accent)', border: 'none', borderRadius: 6,
+                background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)',
                 color: '#fff', padding: '10px 24px', cursor: 'pointer',
                 fontSize: 14, fontWeight: 600,
               }}

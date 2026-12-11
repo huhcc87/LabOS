@@ -1,8 +1,29 @@
 import { query, mutation } from "./tenant";
-import { v } from "convex/values";
+import { v, ConvexError } from "convex/values";
 import { hubGuard } from "./authHelper";
+import { customFieldArgs } from "./customFields";
+import { reorderIfLow } from "./reorder";
+import { dropFiles } from "./attachedFiles";
 // Students only reach this module if their PI allowed this hub.
 const { requireAuth } = hubGuard("Resources");
+
+const checkCount = (n?: number) => { if (n !== undefined && !(n >= 0 && Number.isFinite(n))) throw new ConvexError("The amount in stock can't be below 0."); };
+/** An empty form field is saved as "" or 0. That is not a change from a value that was never set. */
+const isBlank = (x: unknown) => x === undefined || x === null || x === "" || x === 0 || x === false;
+
+const checkLevels = (min?: number, max?: number) => {
+  if (max !== undefined && (!Number.isFinite(max) || max < 0)) throw new ConvexError("The most you keep must be 0 or more.");
+  if (max && min !== undefined && max <= min) throw new ConvexError("The most you keep must be more than the minimum.");
+};
+
+/** Every stock item, for the Inventory tab. */
+export const all = query({
+  args: { token: v.optional(v.string()) },
+  handler: async (ctx, { token }) => {
+    await requireAuth(ctx, token);
+    return await ctx.db.query("inventory").order("desc").take(8000); // ponytail: one query, page on the server past this
+  },
+});
 
 export const list = query({
   args: {
@@ -71,14 +92,20 @@ export const create = mutation({
     barcode: v.optional(v.string()),
     sds_url: v.optional(v.string()),
     hazards: v.optional(v.string()),
+    maximum_quantity: v.optional(v.number()),
+    auto_reorder: v.optional(v.boolean()),
+    custom_fields: customFieldArgs,
     created_by: v.optional(v.id("users")),
   },
   handler: async (ctx, args) => {
-    await requireAuth(ctx, args.token);
+    const userId = await requireAuth(ctx, args.token);
     const { token: _, ...fields } = args;
+    checkCount(fields.quantity);
+    checkLevels(fields.minimum_quantity, fields.maximum_quantity);
     const now = Date.now();
     return await ctx.db.insert("inventory", {
       ...fields,
+      created_by: fields.created_by ?? userId,
       created_at: now,
       updated_at: now,
     });
@@ -97,21 +124,38 @@ export const update = mutation({
     unit: v.optional(v.string()),
     location: v.optional(v.string()),
     minimum_quantity: v.optional(v.number()),
-    expiry_date: v.optional(v.number()),
+    expiry_date: v.optional(v.union(v.number(), v.null())), // null clears it
     cost_per_unit: v.optional(v.number()),
     notes: v.optional(v.string()),
     barcode: v.optional(v.string()),
     sds_url: v.optional(v.string()),
     hazards: v.optional(v.string()),
+    maximum_quantity: v.optional(v.number()),
+    auto_reorder: v.optional(v.boolean()),
+    custom_fields: customFieldArgs,
   },
   handler: async (ctx, args) => {
-    await requireAuth(ctx, args.token);
+    const userId = await requireAuth(ctx, args.token);
     const { id, token: _, ...fields } = args;
     const patch: Record<string, unknown> = { updated_at: Date.now() };
     for (const [key, value] of Object.entries(fields)) {
-      if (value !== undefined) patch[key] = value;
+      if (value !== undefined) patch[key] = value ?? undefined;
     }
+    const before = await ctx.db.get(id);
+    if (!before) throw new ConvexError("Item not found.");
+    checkCount(fields.quantity);
+    checkLevels(fields.minimum_quantity ?? before.minimum_quantity, fields.maximum_quantity ?? before.maximum_quantity);
     await ctx.db.patch(id, patch);
+    const log = (action: string, details: object) => ctx.db.insert("audit_logs", { user_id: userId, action, entity_type: "inventory", entity_id: id, details: JSON.stringify(details), created_at: Date.now() });
+    // A lower count is use. The reorder forecast (aiChat.ts) reads these, together with lots used on the Receiving page.
+    const isUse = fields.quantity !== undefined && fields.quantity < before.quantity;
+    if (isUse) await log("consume", { quantity: before.quantity - fields.quantity! });
+    const old = before as unknown as Record<string, unknown>;
+    const changes = Object.fromEntries(Object.entries(patch)
+      .filter(([k, x]) => k !== "updated_at" && k !== "custom_fields" && !(k === "quantity" && isUse) && old[k] !== x && !(isBlank(old[k]) && isBlank(x)))
+      .map(([k, x]) => [k, { from: old[k] ?? null, to: x ?? null }]));
+    if (Object.keys(changes).length) await log("update", { changes });
+    if (isUse) await reorderIfLow(ctx, userId, id);
     return await ctx.db.get(id);
   },
 });
@@ -120,6 +164,9 @@ export const remove = mutation({
   args: { token: v.optional(v.string()), id: v.id("inventory") },
   handler: async (ctx, args) => {
     await requireAuth(ctx, args.token);
+    await dropFiles(ctx, "inventory", args.id);
+    // Its lots go too: a lot that points at a deleted item breaks lot lists and label scans.
+    for (const lot of await ctx.db.query("inventory_lots").withIndex("by_inventory", (q) => q.eq("inventory_id", args.id)).collect()) await ctx.db.delete(lot._id);
     await ctx.db.delete(args.id);
     return { success: true };
   },

@@ -94,11 +94,11 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
   return (
     <div>
       {/* Tab Nav */}
-      <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid #2a2d3e', marginBottom: 20, overflowX: 'auto' }}>
+      <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid var(--border)', marginBottom: 20, overflowX: 'auto' }}>
         {TABS.map(t => (
           <button key={t} onClick={() => setTab(t)} style={{
-            background: 'none', border: 'none', borderBottom: `2px solid ${tab === t ? '#6366f1' : 'transparent'}`,
-            color: tab === t ? '#6366f1' : '#94a3b8', padding: '8px 14px', fontSize: 13, cursor: 'pointer',
+            background: 'none', border: 'none', borderBottom: `2px solid ${tab === t ? 'var(--accent)' : 'transparent'}`,
+            color: tab === t ? 'var(--accent)' : 'var(--text-muted)', padding: '8px 14px', fontSize: 13, cursor: 'pointer',
             fontWeight: tab === t ? 600 : 400, whiteSpace: 'nowrap', transition: 'color 0.15s',
           }}>{t}</button>
         ))}
@@ -106,7 +106,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
 
       {tab === 'Overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <p style={{ color: '#e2e8f0', lineHeight: 1.7, margin: 0 }}>{p.abstract}</p>
+          <p style={{ color: 'var(--text)', lineHeight: 1.7, margin: 0 }}>{p.abstract}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
             {[
               ['Organism', p.organism], ['Sample Type', p.sampleType],
@@ -114,9 +114,9 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
               ['Owner', p.owner], ['Journal', p.journal],
               ['Year', p.publicationYear], ['Steps', p.steps.length],
             ].filter(([,v]) => v).map(([k, v]) => (
-              <div key={String(k)} style={{ background: '#242838', borderRadius: 8, padding: 10 }}>
-                <div style={{ color: '#64748b', fontSize: 11, marginBottom: 4 }}>{String(k)}</div>
-                <div style={{ color: '#e2e8f0', fontSize: 13, fontWeight: 500 }}>{String(v)}</div>
+              <div key={String(k)} style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 10 }}>
+                <div style={{ color: 'var(--text-muted)', fontSize: 11, marginBottom: 4 }}>{String(k)}</div>
+                <div style={{ color: 'var(--text)', fontSize: 13, fontWeight: 500 }}>{String(v)}</div>
               </div>
             ))}
           </div>
@@ -129,7 +129,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
           <ProtocolSourceLinkGroup doi={p.doi} pmid={p.pmid} pmcid={p.pmcid} sourceUrl={p.sourceUrl} sourceName={p.sourceName} />
           {/* Prerequisites Section */}
           <div>
-            <div style={{ color: '#94a3b8', fontSize: 12, marginBottom: 6, fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 6, fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span>Prerequisites ({p.prerequisites.length})</span>
             </div>
             {/* Add new prerequisite */}
@@ -142,7 +142,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                   placeholder="Add prerequisite..."
                   style={{
                     flex: 1, padding: '8px 10px', background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 13, outline: 'none',
                   }}
                   onKeyDown={e => {
@@ -161,8 +161,8 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                   }}
                   disabled={!newPrerequisite.trim()}
                   style={{
-                    background: newPrerequisite.trim() ? 'var(--accent)' : 'var(--surface)',
-                    border: 'none', borderRadius: 6, color: '#fff',
+                    background: newPrerequisite.trim() ? 'var(--accent-fill)' : 'var(--surface)',
+                    border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
                     padding: '8px 12px', cursor: newPrerequisite.trim() ? 'pointer' : 'not-allowed',
                     fontSize: 13, fontWeight: 600, opacity: newPrerequisite.trim() ? 1 : 0.5,
                   }}
@@ -174,7 +174,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
             {p.prerequisites.length === 0 ? (
               <div style={{ color: 'var(--text-muted)', fontSize: 13, padding: '8px 0' }}>No prerequisites listed</div>
             ) : (
-              <ul style={{ margin: 0, paddingLeft: 18, color: '#e2e8f0', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--text)', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {p.prerequisites.map((pr, i) => (
                   <li key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     {editingPrerequisite?.index === i ? (
@@ -185,7 +185,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                         autoFocus
                         style={{
                           flex: 1, padding: '4px 8px', background: 'var(--bg)',
-                          border: '1px solid var(--accent)', borderRadius: 4,
+                          border: '1px solid var(--accent)', borderRadius: 'var(--r-xs)',
                           color: 'var(--text)', fontSize: 13, outline: 'none',
                         }}
                         onKeyDown={e => {
@@ -220,7 +220,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                             </button>
                             <button
                               onClick={() => onUpdatePrerequisites(p.prerequisites.filter((_, idx) => idx !== i))}
-                              style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: 2, fontSize: 11 }}
+                              style={{ background: 'none', border: 'none', color: 'var(--bad-text)', cursor: 'pointer', padding: 2, fontSize: 11 }}
                             >
                               <EmojiIcon glyph="🗑️" />
                             </button>
@@ -235,8 +235,8 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
           </div>
 
           {/* Safety Notes Section */}
-          <div style={{ background: '#7f1d1d22', border: '1px solid #ef444466', borderRadius: 8, padding: 12 }}>
-            <div style={{ color: '#ef4444', fontWeight: 600, fontSize: 12, marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ background: '#7f1d1d22', border: '1px solid #ef444466', borderRadius: 'var(--r-md)', padding: 12 }}>
+            <div style={{ color: 'var(--bad-text)', fontWeight: 600, fontSize: 12, marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span><EmojiIcon glyph="⚠️" /> Safety Notes ({p.safetyNotes.length})</span>
             </div>
             {/* Add new safety note */}
@@ -249,8 +249,8 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                   placeholder="Add safety note..."
                   style={{
                     flex: 1, padding: '8px 10px', background: 'rgba(0,0,0,0.2)',
-                    border: '1px solid #ef444466', borderRadius: 6,
-                    color: '#fca5a5', fontSize: 13, outline: 'none',
+                    border: '1px solid #ef444466', borderRadius: 'var(--r-sm)',
+                    color: 'var(--bad-text)', fontSize: 13, outline: 'none',
                   }}
                   onKeyDown={e => {
                     if (e.key === 'Enter' && newSafetyNote.trim()) {
@@ -269,7 +269,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                   disabled={!newSafetyNote.trim()}
                   style={{
                     background: newSafetyNote.trim() ? '#ef4444' : 'transparent',
-                    border: '1px solid #ef4444', borderRadius: 6, color: '#fff',
+                    border: '1px solid #ef4444', borderRadius: 'var(--r-sm)', color: '#fff',
                     padding: '8px 12px', cursor: newSafetyNote.trim() ? 'pointer' : 'not-allowed',
                     fontSize: 13, fontWeight: 600, opacity: newSafetyNote.trim() ? 1 : 0.5,
                   }}
@@ -279,9 +279,9 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
               </div>
             )}
             {p.safetyNotes.length === 0 ? (
-              <div style={{ color: '#fca5a5', fontSize: 13, opacity: 0.7 }}>No safety notes</div>
+              <div style={{ color: 'var(--bad-text)', fontSize: 13, opacity: 0.7 }}>No safety notes</div>
             ) : (
-              <ul style={{ margin: 0, paddingLeft: 18, color: '#fca5a5', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--bad-text)', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {p.safetyNotes.map((n, i) => (
                   <li key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     {editingSafetyNote?.index === i ? (
@@ -292,8 +292,8 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                         autoFocus
                         style={{
                           flex: 1, padding: '4px 8px', background: 'rgba(0,0,0,0.2)',
-                          border: '1px solid #ef4444', borderRadius: 4,
-                          color: '#fca5a5', fontSize: 13, outline: 'none',
+                          border: '1px solid #ef4444', borderRadius: 'var(--r-xs)',
+                          color: 'var(--bad-text)', fontSize: 13, outline: 'none',
                         }}
                         onKeyDown={e => {
                           if (e.key === 'Enter' && editingSafetyNote.value.trim() && onUpdateSafetyNotes) {
@@ -321,13 +321,13 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                           <div style={{ display: 'flex', gap: 4 }}>
                             <button
                               onClick={() => setEditingSafetyNote({ index: i, value: n })}
-                              style={{ background: 'none', border: 'none', color: '#fca5a5', cursor: 'pointer', padding: 2, fontSize: 11 }}
+                              style={{ background: 'none', border: 'none', color: 'var(--bad-text)', cursor: 'pointer', padding: 2, fontSize: 11 }}
                             >
                               <EmojiIcon glyph="✏️" />
                             </button>
                             <button
                               onClick={() => onUpdateSafetyNotes(p.safetyNotes.filter((_, idx) => idx !== i))}
-                              style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: 2, fontSize: 11 }}
+                              style={{ background: 'none', border: 'none', color: 'var(--bad-text)', cursor: 'pointer', padding: 2, fontSize: 11 }}
                             >
                               <EmojiIcon glyph="🗑️" />
                             </button>
@@ -343,7 +343,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
           {p.tags.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {p.tags.map(t => (
-                <span key={t} style={{ background: '#242838', color: '#6366f1', fontSize: 12, padding: '3px 8px', borderRadius: 4, border: '1px solid #6366f133' }}>{t}</span>
+                <span key={t} style={{ background: 'var(--surface2)', color: 'var(--accent)', fontSize: 12, padding: '3px 8px', borderRadius: 'var(--r-xs)', border: '1px solid color-mix(in srgb, var(--accent) 20%, transparent)' }}>{t}</span>
               ))}
             </div>
           )}
@@ -358,7 +358,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
               <button
                 onClick={handleAddStep}
                 style={{
-                  background: 'var(--accent)', border: 'none', borderRadius: 6,
+                  background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)',
                   color: '#fff', padding: '8px 16px', cursor: 'pointer',
                   fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6,
                 }}
@@ -376,7 +376,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                 <button
                   onClick={handleAddStep}
                   style={{
-                    background: 'var(--accent)', border: 'none', borderRadius: 6,
+                    background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)',
                     color: '#fff', padding: '10px 20px', cursor: 'pointer',
                     fontSize: 14, fontWeight: 600, marginTop: 8,
                   }}
@@ -390,14 +390,14 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
           {p.steps.map((s, i) => (
             <div key={i} style={{ display: 'flex', gap: 16, paddingBottom: 20 }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
-                <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#6366f1', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13 }}>{s.stepNumber}</div>
+                <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--accent-fill)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13 }}>{s.stepNumber}</div>
                 {i < p.steps.length - 1 && <div style={{ width: 2, flex: 1, background: '#2a2d3e', marginTop: 4 }} />}
               </div>
               <div style={{ flex: 1, paddingTop: 4 }}>
-                <div style={{ color: '#e2e8f0', fontWeight: 600, fontSize: 14, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
+                <div style={{ color: 'var(--text)', fontWeight: 600, fontSize: 14, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     {s.title}
-                    {s.qcPoint && <span style={{ background: '#065f46', color: '#6ee7b7', fontSize: 10, padding: '1px 6px', borderRadius: 4, fontWeight: 600 }}>QC</span>}
+                    {s.qcPoint && <span style={{ background: '#065f46', color: '#6ee7b7', fontSize: 10, padding: '1px 6px', borderRadius: 'var(--r-xs)', fontWeight: 600 }}>QC</span>}
                   </div>
                   {/* Step Action Buttons */}
                   {editable && onUpdateSteps && (
@@ -409,7 +409,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                         title="Move Up"
                         style={{
                           background: i === 0 ? 'transparent' : 'var(--surface-hover)',
-                          border: '1px solid var(--border)', borderRadius: 4,
+                          border: '1px solid var(--border)', borderRadius: 'var(--r-xs)',
                           color: i === 0 ? 'var(--text-muted)' : 'var(--text)',
                           padding: '4px 8px', cursor: i === 0 ? 'not-allowed' : 'pointer',
                           fontSize: 12, opacity: i === 0 ? 0.4 : 1,
@@ -424,7 +424,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                         title="Move Down"
                         style={{
                           background: i === p.steps.length - 1 ? 'transparent' : 'var(--surface-hover)',
-                          border: '1px solid var(--border)', borderRadius: 4,
+                          border: '1px solid var(--border)', borderRadius: 'var(--r-xs)',
                           color: i === p.steps.length - 1 ? 'var(--text-muted)' : 'var(--text)',
                           padding: '4px 8px', cursor: i === p.steps.length - 1 ? 'not-allowed' : 'pointer',
                           fontSize: 12, opacity: i === p.steps.length - 1 ? 0.4 : 1,
@@ -438,7 +438,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                         title="Edit Step"
                         style={{
                           background: 'var(--surface-hover)', border: '1px solid var(--border)',
-                          borderRadius: 4, color: 'var(--accent)', padding: '4px 8px',
+                          borderRadius: 'var(--r-xs)', color: 'var(--accent)', padding: '4px 8px',
                           cursor: 'pointer', fontSize: 12,
                         }}
                       >
@@ -451,7 +451,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                         style={{
                           background: deleteConfirm === i ? '#7f1d1d' : 'var(--surface-hover)',
                           border: `1px solid ${deleteConfirm === i ? '#ef4444' : 'var(--border)'}`,
-                          borderRadius: 4, color: deleteConfirm === i ? '#fff' : '#ef4444',
+                          borderRadius: 'var(--r-xs)', color: deleteConfirm === i ? '#fff' : '#ef4444',
                           padding: '4px 8px', cursor: 'pointer', fontSize: 12,
                         }}
                       >
@@ -464,17 +464,17 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                 {/* Delete Confirmation */}
                 {deleteConfirm === i && (
                   <div style={{
-                    background: '#7f1d1d22', border: '1px solid #ef4444', borderRadius: 6,
+                    background: '#7f1d1d22', border: '1px solid #ef4444', borderRadius: 'var(--r-sm)',
                     padding: '10px 12px', marginBottom: 10, display: 'flex', alignItems: 'center',
                     justifyContent: 'space-between', gap: 12,
                   }}>
-                    <span style={{ color: '#fca5a5', fontSize: 13 }}>Delete this step?</span>
+                    <span style={{ color: 'var(--bad-text)', fontSize: 13 }}>Delete this step?</span>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button
                         onClick={() => setDeleteConfirm(null)}
                         style={{
                           background: 'transparent', border: '1px solid var(--border)',
-                          borderRadius: 4, color: 'var(--text-muted)', padding: '4px 12px',
+                          borderRadius: 'var(--r-xs)', color: 'var(--text-muted)', padding: '4px 12px',
                           cursor: 'pointer', fontSize: 12,
                         }}
                       >
@@ -483,7 +483,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                       <button
                         onClick={() => handleDeleteStep(i)}
                         style={{
-                          background: '#ef4444', border: 'none', borderRadius: 4,
+                          background: '#ef4444', border: 'none', borderRadius: 'var(--r-xs)',
                           color: '#fff', padding: '4px 12px', cursor: 'pointer',
                           fontSize: 12, fontWeight: 600,
                         }}
@@ -494,18 +494,18 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                   </div>
                 )}
 
-                <p style={{ color: '#cbd5e1', fontSize: 13, lineHeight: 1.7, margin: '0 0 8px' }}>{s.instruction}</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.7, margin: '0 0 8px' }}>{s.instruction}</p>
                 {(s.duration || s.temperature || s.rpm) && (
                   <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-                    {s.duration && <span style={{ background: '#242838', color: '#94a3b8', fontSize: 11, padding: '2px 8px', borderRadius: 4 }}><EmojiIcon glyph="⏱" /> {s.duration}</span>}
-                    {s.temperature && <span style={{ background: '#242838', color: '#94a3b8', fontSize: 11, padding: '2px 8px', borderRadius: 4 }}><EmojiIcon glyph="🌡" /> {s.temperature}</span>}
-                    {s.rpm && <span style={{ background: '#242838', color: '#94a3b8', fontSize: 11, padding: '2px 8px', borderRadius: 4 }}><EmojiIcon glyph="🔄" /> {s.rpm}</span>}
+                    {s.duration && <span style={{ background: 'var(--surface2)', color: 'var(--text-muted)', fontSize: 11, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}><EmojiIcon glyph="⏱" /> {s.duration}</span>}
+                    {s.temperature && <span style={{ background: 'var(--surface2)', color: 'var(--text-muted)', fontSize: 11, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}><EmojiIcon glyph="🌡" /> {s.temperature}</span>}
+                    {s.rpm && <span style={{ background: 'var(--surface2)', color: 'var(--text-muted)', fontSize: 11, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}><EmojiIcon glyph="🔄" /> {s.rpm}</span>}
                   </div>
                 )}
-                {s.caution && <div style={{ background: '#78350f22', border: '1px solid #d9770666', borderRadius: 6, padding: '8px 10px', color: '#fbbf24', fontSize: 12, marginBottom: 8 }}><EmojiIcon glyph="⚠️" /> {s.caution}</div>}
-                {s.notes && <div style={{ color: '#64748b', fontSize: 12, fontStyle: 'italic' }}><EmojiIcon glyph="📝" /> {s.notes}</div>}
-                {s.expectedOutput && <div style={{ color: '#10b981', fontSize: 12, marginTop: 4 }}>✓ Expected: {s.expectedOutput}</div>}
-                {s.troubleshootingTip && <div style={{ color: '#6366f1', fontSize: 12, marginTop: 4 }}><EmojiIcon glyph="💡" /> {s.troubleshootingTip}</div>}
+                {s.caution && <div style={{ background: '#78350f22', border: '1px solid #d9770666', borderRadius: 'var(--r-sm)', padding: '8px 10px', color: '#fbbf24', fontSize: 12, marginBottom: 8 }}><EmojiIcon glyph="⚠️" /> {s.caution}</div>}
+                {s.notes && <div style={{ color: 'var(--text-muted)', fontSize: 12, fontStyle: 'italic' }}><EmojiIcon glyph="📝" /> {s.notes}</div>}
+                {s.expectedOutput && <div style={{ color: 'var(--ok-text)', fontSize: 12, marginTop: 4 }}>✓ Expected: {s.expectedOutput}</div>}
+                {s.troubleshootingTip && <div style={{ color: 'var(--accent)', fontSize: 12, marginTop: 4 }}><EmojiIcon glyph="💡" /> {s.troubleshootingTip}</div>}
               </div>
             </div>
           ))}
@@ -517,7 +517,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                 onClick={handleAddStep}
                 style={{
                   background: 'transparent', border: '1px dashed var(--accent)',
-                  borderRadius: 6, color: 'var(--accent)', padding: '10px 24px',
+                  borderRadius: 'var(--r-sm)', color: 'var(--accent)', padding: '10px 24px',
                   cursor: 'pointer', fontSize: 13, fontWeight: 500,
                 }}
               >
@@ -543,7 +543,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
           {/* Reagents Column */}
           <div>
-            <h4 style={{ color: '#e2e8f0', fontSize: 14, margin: '0 0 12px', paddingBottom: 8, borderBottom: '1px solid #2a2d3e', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h4 style={{ color: 'var(--text)', fontSize: 14, margin: '0 0 12px', paddingBottom: 8, borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span><EmojiIcon glyph="🧪" /> Reagents ({p.reagents.length})</span>
             </h4>
             {/* Add new reagent */}
@@ -556,7 +556,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                   placeholder="Add new reagent..."
                   style={{
                     flex: 1, padding: '8px 10px', background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 13, outline: 'none',
                   }}
                   onKeyDown={e => {
@@ -575,8 +575,8 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                   }}
                   disabled={!newReagent.trim()}
                   style={{
-                    background: newReagent.trim() ? 'var(--accent)' : 'var(--surface)',
-                    border: 'none', borderRadius: 6, color: '#fff',
+                    background: newReagent.trim() ? 'var(--accent-fill)' : 'var(--surface)',
+                    border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
                     padding: '8px 12px', cursor: newReagent.trim() ? 'pointer' : 'not-allowed',
                     fontSize: 13, fontWeight: 600, opacity: newReagent.trim() ? 1 : 0.5,
                   }}
@@ -592,7 +592,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
             ) : (
               p.reagents.map((r, i) => (
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0', borderBottom: '1px solid #2a2d3e22' }}>
-                  <input type="checkbox" style={{ accentColor: '#6366f1', flexShrink: 0 }} />
+                  <input type="checkbox" style={{ accentColor: 'var(--accent)', flexShrink: 0 }} />
                   {editingReagent?.index === i ? (
                     <input
                       type="text"
@@ -601,7 +601,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                       autoFocus
                       style={{
                         flex: 1, padding: '4px 8px', background: 'var(--bg)',
-                        border: '1px solid var(--accent)', borderRadius: 4,
+                        border: '1px solid var(--accent)', borderRadius: 'var(--r-xs)',
                         color: 'var(--text)', fontSize: 13, outline: 'none',
                       }}
                       onKeyDown={e => {
@@ -624,7 +624,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                       }}
                     />
                   ) : (
-                    <span style={{ flex: 1, color: '#e2e8f0', fontSize: 13 }}>{r}</span>
+                    <span style={{ flex: 1, color: 'var(--text)', fontSize: 13 }}>{r}</span>
                   )}
                   {editable && onUpdateReagents && !editingReagent && (
                     <div style={{ display: 'flex', gap: 4, opacity: 0.6 }} className="hover-actions">
@@ -637,7 +637,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                       </button>
                       <button
                         onClick={() => onUpdateReagents(p.reagents.filter((_, idx) => idx !== i))}
-                        style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: 4, fontSize: 12 }}
+                        style={{ background: 'none', border: 'none', color: 'var(--bad-text)', cursor: 'pointer', padding: 4, fontSize: 12 }}
                         title="Delete"
                       >
                         <EmojiIcon glyph="🗑️" />
@@ -651,7 +651,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
 
           {/* Equipment Column */}
           <div>
-            <h4 style={{ color: '#e2e8f0', fontSize: 14, margin: '0 0 12px', paddingBottom: 8, borderBottom: '1px solid #2a2d3e', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h4 style={{ color: 'var(--text)', fontSize: 14, margin: '0 0 12px', paddingBottom: 8, borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span><EmojiIcon glyph="⚙️" /> Equipment ({p.equipment.length})</span>
             </h4>
             {/* Add new equipment */}
@@ -664,7 +664,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                   placeholder="Add new equipment..."
                   style={{
                     flex: 1, padding: '8px 10px', background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 13, outline: 'none',
                   }}
                   onKeyDown={e => {
@@ -683,8 +683,8 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                   }}
                   disabled={!newEquipment.trim()}
                   style={{
-                    background: newEquipment.trim() ? 'var(--accent)' : 'var(--surface)',
-                    border: 'none', borderRadius: 6, color: '#fff',
+                    background: newEquipment.trim() ? 'var(--accent-fill)' : 'var(--surface)',
+                    border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
                     padding: '8px 12px', cursor: newEquipment.trim() ? 'pointer' : 'not-allowed',
                     fontSize: 13, fontWeight: 600, opacity: newEquipment.trim() ? 1 : 0.5,
                   }}
@@ -700,7 +700,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
             ) : (
               p.equipment.map((e, i) => (
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0', borderBottom: '1px solid #2a2d3e22' }}>
-                  <input type="checkbox" style={{ accentColor: '#6366f1', flexShrink: 0 }} />
+                  <input type="checkbox" style={{ accentColor: 'var(--accent)', flexShrink: 0 }} />
                   {editingEquipment?.index === i ? (
                     <input
                       type="text"
@@ -709,7 +709,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                       autoFocus
                       style={{
                         flex: 1, padding: '4px 8px', background: 'var(--bg)',
-                        border: '1px solid var(--accent)', borderRadius: 4,
+                        border: '1px solid var(--accent)', borderRadius: 'var(--r-xs)',
                         color: 'var(--text)', fontSize: 13, outline: 'none',
                       }}
                       onKeyDown={ev => {
@@ -732,7 +732,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                       }}
                     />
                   ) : (
-                    <span style={{ flex: 1, color: '#e2e8f0', fontSize: 13 }}>{e}</span>
+                    <span style={{ flex: 1, color: 'var(--text)', fontSize: 13 }}>{e}</span>
                   )}
                   {editable && onUpdateEquipment && !editingEquipment && (
                     <div style={{ display: 'flex', gap: 4, opacity: 0.6 }} className="hover-actions">
@@ -745,7 +745,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                       </button>
                       <button
                         onClick={() => onUpdateEquipment(p.equipment.filter((_, idx) => idx !== i))}
-                        style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: 4, fontSize: 12 }}
+                        style={{ background: 'none', border: 'none', color: 'var(--bad-text)', cursor: 'pointer', padding: 4, fontSize: 12 }}
                         title="Delete"
                       >
                         <EmojiIcon glyph="🗑️" />
@@ -761,16 +761,16 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
 
       {tab === 'Literature' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ color: '#64748b', fontSize: 12, marginBottom: 4 }}>All references are linked to their original source. Open-access articles are marked <EmojiIcon glyph="🔓" />.</div>
+          <div style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 4 }}>All references are linked to their original source. Open-access articles are marked <EmojiIcon glyph="🔓" />.</div>
           {p.references.map(ref => (
-            <div key={ref.id} style={{ background: '#242838', border: '1px solid #2a2d3e', borderRadius: 8, padding: 14 }}>
-              <div style={{ color: '#e2e8f0', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>{ref.title}</div>
-              <div style={{ color: '#94a3b8', fontSize: 12, marginBottom: 8, fontStyle: 'italic' }}>{ref.citationText}</div>
+            <div key={ref.id} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 14 }}>
+              <div style={{ color: 'var(--text)', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>{ref.title}</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 8, fontStyle: 'italic' }}>{ref.citationText}</div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                 {ref.openAccess && <OpenAccessBadge />}
-                {ref.doi && <a href={`https://doi.org/${ref.doi}`} target="_blank" rel="noopener noreferrer" style={{ color: '#6366f1', fontSize: 11, textDecoration: 'none' }}>DOI: {ref.doi}</a>}
-                {ref.pmid && <a href={`https://pubmed.ncbi.nlm.nih.gov/${ref.pmid}/`} target="_blank" rel="noopener noreferrer" style={{ color: '#3b82f6', fontSize: 11, textDecoration: 'none' }}>PMID: {ref.pmid}</a>}
-                {ref.url && <a href={ref.url} target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', fontSize: 11, textDecoration: 'none' }}><EmojiIcon glyph="🔗" /> Source</a>}
+                {ref.doi && <a href={`https://doi.org/${ref.doi}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', fontSize: 11, textDecoration: 'none' }}>DOI: {ref.doi}</a>}
+                {ref.pmid && <a href={`https://pubmed.ncbi.nlm.nih.gov/${ref.pmid}/`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--info-text)', fontSize: 11, textDecoration: 'none' }}>PMID: {ref.pmid}</a>}
+                {ref.url && <a href={ref.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-muted)', fontSize: 11, textDecoration: 'none' }}><EmojiIcon glyph="🔗" /> Source</a>}
               </div>
             </div>
           ))}
@@ -781,7 +781,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* QC Checklist Section */}
           <div>
-            <h4 style={{ color: '#e2e8f0', fontSize: 14, margin: '0 0 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h4 style={{ color: 'var(--text)', fontSize: 14, margin: '0 0 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span><EmojiIcon glyph="✅" /> QC Checklist ({p.qcChecklist.length})</span>
             </h4>
             {/* Add new QC item */}
@@ -794,7 +794,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                   placeholder="Add new QC checklist item..."
                   style={{
                     flex: 1, padding: '8px 10px', background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 13, outline: 'none',
                   }}
                   onKeyDown={e => {
@@ -814,7 +814,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                   disabled={!newQcItem.trim()}
                   style={{
                     background: newQcItem.trim() ? '#10b981' : 'var(--surface)',
-                    border: 'none', borderRadius: 6, color: '#fff',
+                    border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
                     padding: '8px 12px', cursor: newQcItem.trim() ? 'pointer' : 'not-allowed',
                     fontSize: 13, fontWeight: 600, opacity: newQcItem.trim() ? 1 : 0.5,
                   }}
@@ -839,7 +839,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                       autoFocus
                       style={{
                         flex: 1, padding: '4px 8px', background: 'var(--bg)',
-                        border: '1px solid var(--accent)', borderRadius: 4,
+                        border: '1px solid var(--accent)', borderRadius: 'var(--r-xs)',
                         color: 'var(--text)', fontSize: 13, outline: 'none',
                       }}
                       onKeyDown={e => {
@@ -862,7 +862,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                       }}
                     />
                   ) : (
-                    <span style={{ flex: 1, color: '#e2e8f0', fontSize: 13 }}>{item}</span>
+                    <span style={{ flex: 1, color: 'var(--text)', fontSize: 13 }}>{item}</span>
                   )}
                   {editable && onUpdateQcChecklist && !editingQc && (
                     <div style={{ display: 'flex', gap: 4, opacity: 0.6 }}>
@@ -875,7 +875,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                       </button>
                       <button
                         onClick={() => onUpdateQcChecklist(p.qcChecklist.filter((_, idx) => idx !== i))}
-                        style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: 4, fontSize: 12 }}
+                        style={{ background: 'none', border: 'none', color: 'var(--bad-text)', cursor: 'pointer', padding: 4, fontSize: 12 }}
                         title="Delete"
                       >
                         <EmojiIcon glyph="🗑️" />
@@ -889,12 +889,12 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
 
           {/* Troubleshooting Section */}
           <div>
-            <h4 style={{ color: '#e2e8f0', fontSize: 14, margin: '0 0 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h4 style={{ color: 'var(--text)', fontSize: 14, margin: '0 0 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span><EmojiIcon glyph="🔧" /> Troubleshooting ({p.troubleshooting.length})</span>
             </h4>
             {/* Add new troubleshooting */}
             {editable && onUpdateTroubleshooting && (
-              <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: 12, marginBottom: 12 }}>
+              <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 12, marginBottom: 12 }}>
                 <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
                   <input
                     type="text"
@@ -903,8 +903,8 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                     placeholder="Problem description..."
                     style={{
                       flex: 1, padding: '8px 10px', background: 'var(--bg)',
-                      border: '1px solid var(--border)', borderRadius: 6,
-                      color: '#fbbf24', fontSize: 13, outline: 'none',
+                      border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
+                      color: 'var(--warn-text)', fontSize: 13, outline: 'none',
                     }}
                   />
                 </div>
@@ -916,7 +916,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                     placeholder="Solution..."
                     style={{
                       flex: 1, padding: '8px 10px', background: 'var(--bg)',
-                      border: '1px solid var(--border)', borderRadius: 6,
+                      border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                       color: 'var(--text)', fontSize: 13, outline: 'none',
                     }}
                     onKeyDown={e => {
@@ -935,8 +935,8 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                     }}
                     disabled={!newTrouble.problem.trim() || !newTrouble.solution.trim()}
                     style={{
-                      background: newTrouble.problem.trim() && newTrouble.solution.trim() ? 'var(--accent)' : 'var(--surface)',
-                      border: 'none', borderRadius: 6, color: '#fff',
+                      background: newTrouble.problem.trim() && newTrouble.solution.trim() ? 'var(--accent-fill)' : 'var(--surface)',
+                      border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
                       padding: '8px 16px', cursor: newTrouble.problem.trim() && newTrouble.solution.trim() ? 'pointer' : 'not-allowed',
                       fontSize: 13, fontWeight: 600, opacity: newTrouble.problem.trim() && newTrouble.solution.trim() ? 1 : 0.5,
                     }}
@@ -954,10 +954,10 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
                   <tr>
-                    <th style={{ textAlign: 'left', padding: '8px 12px', color: '#94a3b8', fontSize: 11, borderBottom: '1px solid #2a2d3e', width: '35%' }}>PROBLEM</th>
-                    <th style={{ textAlign: 'left', padding: '8px 12px', color: '#94a3b8', fontSize: 11, borderBottom: '1px solid #2a2d3e' }}>SOLUTION</th>
+                    <th style={{ textAlign: 'left', padding: '8px 12px', color: 'var(--text-muted)', fontSize: 11, borderBottom: '1px solid var(--border)', width: '35%' }}>PROBLEM</th>
+                    <th style={{ textAlign: 'left', padding: '8px 12px', color: 'var(--text-muted)', fontSize: 11, borderBottom: '1px solid var(--border)' }}>SOLUTION</th>
                     {editable && onUpdateTroubleshooting && (
-                      <th style={{ textAlign: 'right', padding: '8px 12px', color: '#94a3b8', fontSize: 11, borderBottom: '1px solid #2a2d3e', width: 80 }}>ACTIONS</th>
+                      <th style={{ textAlign: 'right', padding: '8px 12px', color: 'var(--text-muted)', fontSize: 11, borderBottom: '1px solid var(--border)', width: 80 }}>ACTIONS</th>
                     )}
                   </tr>
                 </thead>
@@ -973,8 +973,8 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                               onChange={e => setEditingTrouble({ ...editingTrouble, problem: e.target.value })}
                               style={{
                                 width: '100%', padding: '6px 8px', background: 'var(--bg)',
-                                border: '1px solid var(--accent)', borderRadius: 4,
-                                color: '#fbbf24', fontSize: 13, outline: 'none', boxSizing: 'border-box',
+                                border: '1px solid var(--accent)', borderRadius: 'var(--r-xs)',
+                                color: 'var(--warn-text)', fontSize: 13, outline: 'none', boxSizing: 'border-box',
                               }}
                             />
                           </td>
@@ -985,7 +985,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                               onChange={e => setEditingTrouble({ ...editingTrouble, solution: e.target.value })}
                               style={{
                                 width: '100%', padding: '6px 8px', background: 'var(--bg)',
-                                border: '1px solid var(--accent)', borderRadius: 4,
+                                border: '1px solid var(--accent)', borderRadius: 'var(--r-xs)',
                                 color: 'var(--text)', fontSize: 13, outline: 'none', boxSizing: 'border-box',
                               }}
                               onKeyDown={e => {
@@ -1011,7 +1011,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                                 setEditingTrouble(null)
                               }}
                               style={{
-                                background: '#10b981', border: 'none', borderRadius: 4,
+                                background: '#10b981', border: 'none', borderRadius: 'var(--r-xs)',
                                 color: '#fff', padding: '4px 8px', cursor: 'pointer', fontSize: 11, marginRight: 4,
                               }}
                             >
@@ -1020,7 +1020,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                             <button
                               onClick={() => setEditingTrouble(null)}
                               style={{
-                                background: 'transparent', border: '1px solid var(--border)', borderRadius: 4,
+                                background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--r-xs)',
                                 color: 'var(--text-muted)', padding: '4px 8px', cursor: 'pointer', fontSize: 11,
                               }}
                             >
@@ -1030,8 +1030,8 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                         </>
                       ) : (
                         <>
-                          <td style={{ padding: '10px 12px', color: '#fbbf24', fontSize: 13, borderBottom: '1px solid #2a2d3e22', verticalAlign: 'top' }}>{t.problem}</td>
-                          <td style={{ padding: '10px 12px', color: '#e2e8f0', fontSize: 13, borderBottom: '1px solid #2a2d3e22' }}>{t.solution}</td>
+                          <td style={{ padding: '10px 12px', color: 'var(--warn-text)', fontSize: 13, borderBottom: '1px solid #2a2d3e22', verticalAlign: 'top' }}>{t.problem}</td>
+                          <td style={{ padding: '10px 12px', color: 'var(--text)', fontSize: 13, borderBottom: '1px solid #2a2d3e22' }}>{t.solution}</td>
                           {editable && onUpdateTroubleshooting && (
                             <td style={{ padding: '10px 12px', borderBottom: '1px solid #2a2d3e22', textAlign: 'right' }}>
                               <button
@@ -1043,7 +1043,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                               </button>
                               <button
                                 onClick={() => onUpdateTroubleshooting(p.troubleshooting.filter((_, idx) => idx !== i))}
-                                style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: 4, fontSize: 12 }}
+                                style={{ background: 'none', border: 'none', color: 'var(--bad-text)', cursor: 'pointer', padding: 4, fontSize: 12 }}
                                 title="Delete"
                               >
                                 <EmojiIcon glyph="🗑️" />
@@ -1071,7 +1071,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
             {executionHistory.length === 0 ? (
               <div style={{
                 background: 'var(--surface)', border: '1px solid var(--border)',
-                borderRadius: 12, padding: 32, textAlign: 'center', color: 'var(--text-muted)',
+                borderRadius: 'var(--r-xl)', padding: 32, textAlign: 'center', color: 'var(--text-muted)',
               }}>
                 <div style={{ fontSize: 32, marginBottom: 8 }}><EmojiIcon glyph="📋" /></div>
                 <div style={{ fontSize: 14 }}>No execution records yet</div>
@@ -1086,7 +1086,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                     key={exec.id}
                     style={{
                       background: 'var(--surface)', border: '1px solid var(--border)',
-                      borderRadius: 8, padding: 14, display: 'flex', alignItems: 'center', gap: 14,
+                      borderRadius: 'var(--r-md)', padding: 14, display: 'flex', alignItems: 'center', gap: 14,
                     }}
                   >
                     <div style={{
@@ -1104,7 +1104,7 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
                         })}
                         <span style={{
                           marginLeft: 8, fontSize: 11, fontWeight: 500,
-                          color: exec.status === 'completed' ? '#10b981' : exec.status === 'aborted' ? '#ef4444' : '#3b82f6',
+                          color: exec.status === 'completed' ? 'var(--ok-text)' : exec.status === 'aborted' ? 'var(--bad-text)' : 'var(--info-text)',
                         }}>
                           {exec.status.toUpperCase()}
                         </span>
@@ -1136,22 +1136,22 @@ export default function ProtocolDetailTabs({ protocol: p, onUpdateSteps, onUpdat
         <div>
           {p.aiGenerated ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ background: '#4c1d9522', border: '1px solid #8b5cf6', borderRadius: 8, padding: 14 }}>
-                <div style={{ color: '#c4b5fd', fontWeight: 600, marginBottom: 4 }}><EmojiIcon glyph="🤖" /> AI-Generated Protocol</div>
-                <div style={{ color: '#a78bfa', fontSize: 13 }}>Model: {p.aiModel || 'Unknown'}</div>
-                {p.confidenceScore && <div style={{ color: '#a78bfa', fontSize: 13 }}>Confidence: {Math.round(p.confidenceScore * 100)}%</div>}
+              <div style={{ background: '#4c1d9522', border: '1px solid #8b5cf6', borderRadius: 'var(--r-md)', padding: 14 }}>
+                <div style={{ color: 'var(--purple-text)', fontWeight: 600, marginBottom: 4 }}><EmojiIcon glyph="🤖" /> AI-Generated Protocol</div>
+                <div style={{ color: 'var(--purple-text)', fontSize: 13 }}>Model: {p.aiModel || 'Unknown'}</div>
+                {p.confidenceScore && <div style={{ color: 'var(--purple-text)', fontSize: 13 }}>Confidence: {Math.round(p.confidenceScore * 100)}%</div>}
               </div>
-              <div style={{ background: '#7f1d1d22', border: '1px solid #ef4444', borderRadius: 8, padding: 14 }}>
-                <div style={{ color: '#ef4444', fontWeight: 600, marginBottom: 6 }}><EmojiIcon glyph="⚠️" /> DISCLAIMER</div>
-                <div style={{ color: '#fca5a5', fontSize: 13, lineHeight: 1.6 }}>This protocol is AI-generated and must be reviewed by a qualified scientist before laboratory use. Do not use this protocol without expert validation.</div>
+              <div style={{ background: '#7f1d1d22', border: '1px solid #ef4444', borderRadius: 'var(--r-md)', padding: 14 }}>
+                <div style={{ color: 'var(--bad-text)', fontWeight: 600, marginBottom: 6 }}><EmojiIcon glyph="⚠️" /> DISCLAIMER</div>
+                <div style={{ color: 'var(--bad-text)', fontSize: 13, lineHeight: 1.6 }}>This protocol is AI-generated and must be reviewed by a qualified scientist before laboratory use. Do not use this protocol without expert validation.</div>
               </div>
-              {p.reviewNotes && <div style={{ color: '#94a3b8', fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{p.reviewNotes}</div>}
+              {p.reviewNotes && <div style={{ color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{p.reviewNotes}</div>}
             </div>
           ) : (
-            <div style={{ color: '#64748b', fontSize: 13, textAlign: 'center', padding: 40 }}>
+            <div style={{ color: 'var(--text-muted)', fontSize: 13, textAlign: 'center', padding: 40 }}>
               This is a published or internal protocol. No AI notes available.
               <br /><br />
-              <button style={{ background: '#6366f133', border: '1px solid #6366f1', color: '#6366f1', borderRadius: 6, padding: '8px 16px', cursor: 'pointer' }}>
+              <button style={{ background: 'color-mix(in srgb, var(--accent) 20%, transparent)', border: '1px solid var(--accent)', color: '#6366f1', borderRadius: 'var(--r-sm)', padding: '8px 16px', cursor: 'pointer' }}>
                 <EmojiIcon glyph="🤖" /> Generate AI Variant
               </button>
             </div>

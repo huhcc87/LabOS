@@ -1,5 +1,5 @@
 import { query, mutation } from "./tenant";
-import { v } from "convex/values";
+import { v, ConvexError } from "convex/values";
 import { hubGuard } from "./authHelper";
 import { committedFor } from "./cartBudgets";
 import { logProcurement } from "./procurementAudit";
@@ -131,6 +131,16 @@ export const createBudget = mutation({
     });
     await logProcurement(ctx, caller._id, "budget_create", id, { name, amount, period });
     return id;
+  },
+});
+
+/** Who looks after a budget: they hear about requests on it and may approve them. */
+export const setBudgetOwner = mutation({
+  args: { token: v.optional(v.string()), id: v.id("procurement_budgets"), owner_id: v.union(v.id("users"), v.null()) },
+  handler: async (ctx, { token, id, owner_id }) => {
+    await requireRole(ctx, token, "manager");
+    if (owner_id && !(await ctx.db.get(owner_id))) throw new ConvexError("That person is not in this lab.");
+    await ctx.db.patch(id, { owner_id: owner_id ?? undefined });
   },
 });
 

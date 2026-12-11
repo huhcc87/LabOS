@@ -41,7 +41,7 @@ export default function SwarmDashboard({ swarm }: Props) {
           {AGENT_DEFINITIONS.map(agent => (
             <div key={agent.id} style={{
               padding: '14px 12px', background: 'var(--surface)',
-              border: '1px solid var(--border)', borderRadius: 10,
+              border: '1px solid var(--border)', borderRadius: 'var(--r-lg)',
               display: 'flex', alignItems: 'center', gap: 10,
               borderLeft: `3px solid ${agent.color}`,
             }}>
@@ -55,10 +55,10 @@ export default function SwarmDashboard({ swarm }: Props) {
         </div>
 
         <button onClick={swarm.startNewSession} style={{
-          background: 'var(--accent)',
-          border: 'none', borderRadius: 10, color: '#fff', padding: '14px 32px',
+          background: 'var(--accent-fill)',
+          border: 'none', borderRadius: 'var(--r-lg)', color: '#fff', padding: '14px 32px',
           fontSize: 15, fontWeight: 600, cursor: 'pointer',
-          boxShadow: '0 4px 16px rgba(99,102,241,0.3)',
+          boxShadow: '0 4px 16px color-mix(in srgb, var(--accent) 30%, transparent)',
         }}>
           <EmojiIcon glyph="🚀" /> Launch AI Swarm Analysis
         </button>
@@ -74,12 +74,12 @@ export default function SwarmDashboard({ swarm }: Props) {
                 <button key={s.id} onClick={() => swarm.loadSession(s)} style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   padding: '12px 16px', background: 'var(--surface)', border: '1px solid var(--border)',
-                  borderRadius: 8, cursor: 'pointer', textAlign: 'left', width: '100%',
+                  borderRadius: 'var(--r-md)', cursor: 'pointer', textAlign: 'left', width: '100%',
                 }}>
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)' }}>{s.protocolTitle}</div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                      {s.protocolCategory} · Score: {s.consensus.overallScore}/100
+                      {s.protocolCategory} · Details given: {s.consensus.overallScore ?? 0}%
                     </div>
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
@@ -127,12 +127,12 @@ export default function SwarmDashboard({ swarm }: Props) {
         {/* Progress Bar */}
         <div style={{
           width: '100%', height: 8, background: 'var(--surface2)',
-          borderRadius: 4, overflow: 'hidden', marginBottom: 12,
+          borderRadius: 'var(--r-xs)', overflow: 'hidden', marginBottom: 12,
         }}>
           <div style={{
             width: `${swarm.progress}%`, height: '100%',
-            background: 'var(--accent)',
-            borderRadius: 4, transition: 'width 0.3s ease',
+            background: 'var(--accent-fill)',
+            borderRadius: 'var(--r-xs)', transition: 'width 0.3s ease',
           }} />
         </div>
         <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 32 }}>
@@ -151,7 +151,7 @@ export default function SwarmDashboard({ swarm }: Props) {
               <div key={agent.id} style={{
                 padding: '10px 12px', background: 'var(--surface)',
                 border: `1px solid ${isActive ? agent.color : output ? '#10b981' : 'var(--border)'}`,
-                borderRadius: 8, opacity: output ? 1 : isActive ? 1 : 0.5,
+                borderRadius: 'var(--r-md)', opacity: output ? 1 : isActive ? 1 : 0.5,
                 transition: 'all 0.3s ease',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -168,7 +168,7 @@ export default function SwarmDashboard({ swarm }: Props) {
 
         <button onClick={swarm.cancelAnalysis} style={{
           marginTop: 32, background: 'none', border: '1px solid var(--border)',
-          borderRadius: 8, color: 'var(--text-muted)', padding: '10px 24px',
+          borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '10px 24px',
           cursor: 'pointer', fontSize: 13,
         }}>
           Cancel
@@ -204,7 +204,7 @@ export default function SwarmDashboard({ swarm }: Props) {
           </div>
         </div>
         <button onClick={swarm.startNewSession} style={{
-          background: 'var(--accent)', border: 'none', borderRadius: 8,
+          background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)',
           color: '#fff', padding: '8px 16px', cursor: 'pointer', fontSize: 12, fontWeight: 600,
         }}>
           + New Analysis
@@ -215,17 +215,14 @@ export default function SwarmDashboard({ swarm }: Props) {
       {swarm.consensus && (
         <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
           {[
-            { label: 'Overall', value: swarm.consensus.overallScore, color: '#6366f1' },
-            { label: 'Scientific', value: swarm.consensus.scientificValidity, color: '#10b981' },
-            { label: 'Safety', value: swarm.consensus.safetyCompliance, color: '#ef4444' },
-            { label: 'Reproducibility', value: swarm.consensus.reproducibility, color: '#f59e0b' },
-            { label: 'Agreement', value: swarm.consensus.agentAgreement, color: '#8b5cf6' },
+            { label: 'Details given', value: `${swarm.consensus.overallScore ?? 0}%` },
+            { label: 'Risk level', value: swarm.consensus.riskLevel },
           ].map(s => (
             <div key={s.label} style={{
               padding: '10px 16px', background: 'var(--surface)', border: '1px solid var(--border)',
-              borderRadius: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 80,
+              borderRadius: 'var(--r-md)', display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 80,
             }}>
-              <div style={{ fontSize: 20, fontWeight: 700, color: s.color }}>{s.value}</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', textTransform: 'capitalize' }}>{s.value}</div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>{s.label}</div>
             </div>
           ))}
@@ -293,7 +290,7 @@ function AgentResults({
               display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px',
               background: isActive ? 'var(--accent-light)' : 'var(--surface)',
               border: `1px solid ${isActive ? 'var(--accent)' : 'var(--border)'}`,
-              borderRadius: 8, cursor: 'pointer', textAlign: 'left', width: '100%',
+              borderRadius: 'var(--r-md)', cursor: 'pointer', textAlign: 'left', width: '100%',
               borderLeft: `3px solid ${output.color}`,
             }}>
               <span style={{ fontSize: 18 }}><EmojiIcon glyph={output.icon} /></span>
@@ -306,7 +303,7 @@ function AgentResults({
                 </div>
               </div>
               {output.warnings.length > 0 && (
-                <span style={{ fontSize: 11, color: '#f59e0b' }}><EmojiIcon glyph="⚠️" /></span>
+                <span style={{ fontSize: 11, color: 'var(--warn-text)' }}><EmojiIcon glyph="⚠️" /></span>
               )}
             </button>
           )
@@ -320,7 +317,7 @@ function AgentResults({
         ) : (
           <div style={{
             padding: '40px 20px', textAlign: 'center', color: 'var(--text-muted)',
-            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)',
           }}>
             <div style={{ fontSize: 28, marginBottom: 8 }}><EmojiIcon glyph="👈" /></div>
             <div style={{ fontSize: 13 }}>Select an agent to view detailed analysis</div>

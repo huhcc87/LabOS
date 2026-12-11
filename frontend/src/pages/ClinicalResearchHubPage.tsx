@@ -5,7 +5,7 @@ import EmojiIcon from '../components/EmojiIcon';
 import LabBanner from '../components/LabBanner';
 
 // ─── Shared ──────────────────────────────────────────────────────────────────
-const INP: React.CSSProperties = { padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
+const INP: React.CSSProperties = { padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
 const TA: React.CSSProperties = { ...INP, resize: 'vertical', minHeight: 80, fontFamily: 'inherit', lineHeight: 1.6 };
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -174,7 +174,7 @@ export default function ClinicalResearchHubPage() {
           </div>
 
           {showNewIRB && (
-            <div className="card" style={{ marginBottom: 16, borderColor: 'rgba(99,102,241,0.3)', background: 'rgba(99,102,241,0.03)' }}>
+            <div className="card" style={{ marginBottom: 16, borderColor: 'color-mix(in srgb, var(--accent) 30%, transparent)', background: 'color-mix(in srgb, var(--accent) 3%, transparent)' }}>
               <h4 style={{ fontWeight: 600, marginBottom: 14 }}>New IRB Protocol</h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <input style={INP} placeholder="Protocol title *" value={newIRB.title} onChange={e => setNewIRB(p => ({ ...p, title: e.target.value }))} />
@@ -188,7 +188,7 @@ export default function ClinicalResearchHubPage() {
                   </select>
                 </div>
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                  <button onClick={() => setShowNewIRB(false)} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>Cancel</button>
+                  <button onClick={() => setShowNewIRB(false)} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>Cancel</button>
                   <button onClick={submitIRB} className="btn btn-primary">Create Protocol</button>
                 </div>
               </div>
@@ -214,7 +214,7 @@ export default function ClinicalResearchHubPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, flexWrap: 'wrap' }}>
                           <span style={{ fontWeight: 600, fontSize: 15 }}>{p.title}</span>
                           <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, background: sm.bg, color: sm.color, flexShrink: 0 }}>{sm.label}</span>
-                          <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, background: p.riskLevel === 'minimal' ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)', color: p.riskLevel === 'minimal' ? '#4ade80' : '#f87171', flexShrink: 0 }}>{p.riskLevel === 'minimal' ? 'Minimal Risk' : 'Greater Risk'}</span>
+                          <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, background: p.riskLevel === 'minimal' ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)', color: p.riskLevel === 'minimal' ? 'var(--ok-text)' : 'var(--bad-text)', flexShrink: 0 }}>{p.riskLevel === 'minimal' ? 'Minimal Risk' : 'Greater Risk'}</span>
                         </div>
                         <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                           {p.irbNumber} · PI: {p.pi} · Submitted: {p.submittedDate}
@@ -224,8 +224,8 @@ export default function ClinicalResearchHubPage() {
                         </div>
                       </div>
                       <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                        <button onClick={e => { e.stopPropagation(); }} style={{ padding: '5px 10px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>+ Amendment</button>
-                        <button onClick={e => { e.stopPropagation(); }} style={{ padding: '5px 10px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><EmojiIcon glyph="⬇" /> Export</button>
+                        <button onClick={e => { e.stopPropagation(); }} style={{ padding: '5px 10px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>+ Amendment</button>
+                        <button onClick={e => { e.stopPropagation(); }} style={{ padding: '5px 10px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><EmojiIcon glyph="⬇" /> Export</button>
                       </div>
                     </div>
                     {isSelected && (
@@ -247,7 +247,7 @@ export default function ClinicalResearchHubPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
             <h3 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>Patient Cohorts (De-identified)</h3>
             <div style={{ display: 'flex', gap: 8 }}>
-              <span style={{ padding: '6px 12px', borderRadius: 8, background: 'rgba(59,130,246,0.12)', color: '#60a5fa', fontSize: 12, fontWeight: 600 }}><EmojiIcon glyph="🔒" /> HIPAA Protected</span>
+              <span style={{ padding: '6px 12px', borderRadius: 'var(--r-md)', background: 'rgba(59,130,246,0.12)', color: 'var(--info-text)', fontSize: 12, fontWeight: 600 }}><EmojiIcon glyph="🔒" /> HIPAA Protected</span>
               <button className="btn btn-primary" onClick={() => comingSoon('New Cohort')}>+ New Cohort</button>
             </div>
           </div>
@@ -262,13 +262,13 @@ export default function ClinicalResearchHubPage() {
                       <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 4 }}>{c.name}</div>
                       <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                         {c.disease} · IRB: {c.irbRef}
-                        {c.biobank && <span style={{ marginLeft: 8, padding: '2px 8px', borderRadius: 20, background: 'rgba(99,102,241,0.15)', color: '#818cf8', fontSize: 11 }}><EmojiIcon glyph="🧊" /> Biobank Linked</span>}
+                        {c.biobank && <span style={{ marginLeft: 8, padding: '2px 8px', borderRadius: 20, background: 'color-mix(in srgb, var(--accent) 15%, transparent)', color: 'var(--accent)', fontSize: 11 }}><EmojiIcon glyph="🧊" /> Biobank Linked</span>}
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: 20, fontSize: 13 }}>
-                      <div style={{ textAlign: 'center' }}><div style={{ fontSize: 22, fontWeight: 700, color: '#60a5fa' }}>{c.enrolled}</div><div style={{ color: 'var(--text-muted)' }}>Enrolled</div></div>
+                      <div style={{ textAlign: 'center' }}><div style={{ fontSize: 22, fontWeight: 700, color: 'var(--info-text)' }}>{c.enrolled}</div><div style={{ color: 'var(--text-muted)' }}>Enrolled</div></div>
                       <div style={{ textAlign: 'center' }}><div style={{ fontSize: 22, fontWeight: 700 }}>{c.n}</div><div style={{ color: 'var(--text-muted)' }}>Target</div></div>
-                      <div style={{ textAlign: 'center' }}><div style={{ fontSize: 22, fontWeight: 700, color: '#4ade80' }}>{c.consentRate}%</div><div style={{ color: 'var(--text-muted)' }}>Consent Rate</div></div>
+                      <div style={{ textAlign: 'center' }}><div style={{ fontSize: 22, fontWeight: 700, color: 'var(--ok-text)' }}>{c.consentRate}%</div><div style={{ color: 'var(--text-muted)' }}>Consent Rate</div></div>
                     </div>
                   </div>
 
@@ -276,26 +276,26 @@ export default function ClinicalResearchHubPage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>
                       <span>Enrollment Progress</span><span>{enrollPct}%</span>
                     </div>
-                    <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 4 }}>
-                      <div style={{ height: '100%', width: `${enrollPct}%`, background: enrollPct >= 80 ? '#4ade80' : enrollPct >= 50 ? '#60a5fa' : '#fbbf24', borderRadius: 4 }} />
+                    <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)' }}>
+                      <div style={{ height: '100%', width: `${enrollPct}%`, background: enrollPct >= 80 ? '#4ade80' : enrollPct >= 50 ? '#60a5fa' : '#fbbf24', borderRadius: 'var(--r-xs)' }} />
                     </div>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                    <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 12 }}>
+                    <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 12 }}>
                       <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Inclusion Criteria</div>
                       <div style={{ fontSize: 12, lineHeight: 1.6 }}>{c.inclusionCriteria}</div>
                     </div>
-                    <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 12 }}>
+                    <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 12 }}>
                       <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Exclusion Criteria</div>
                       <div style={{ fontSize: 12, lineHeight: 1.6 }}>{c.exclusionCriteria}</div>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>View Participants</button>
-                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Biobank Inventory</button>
-                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Export De-identified</button>
+                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>View Participants</button>
+                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Biobank Inventory</button>
+                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Export De-identified</button>
                   </div>
                 </div>
               );
@@ -321,16 +321,16 @@ export default function ClinicalResearchHubPage() {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4, flexWrap: 'wrap' }}>
                         <span style={{ fontWeight: 600, fontSize: 15 }}>{trial.title}</span>
-                        <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>Phase {trial.phase}</span>
-                        <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, background: trial.status.includes('Recruiting') ? 'rgba(34,197,94,0.15)' : 'rgba(59,130,246,0.15)', color: trial.status.includes('Recruiting') ? '#4ade80' : '#60a5fa' }}>{trial.status}</span>
+                        <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: 'color-mix(in srgb, var(--accent) 15%, transparent)', color: 'var(--accent)' }}>Phase {trial.phase}</span>
+                        <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, background: trial.status.includes('Recruiting') ? 'rgba(34,197,94,0.15)' : 'rgba(59,130,246,0.15)', color: trial.status.includes('Recruiting') ? 'var(--ok-text)' : 'var(--info-text)' }}>{trial.status}</span>
                       </div>
                       <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                        <a href={`https://clinicaltrials.gov/study/${trial.nctId}`} target="_blank" rel="noreferrer" style={{ color: '#60a5fa' }}>{trial.nctId}</a>
+                        <a href={`https://clinicaltrials.gov/study/${trial.nctId}`} target="_blank" rel="noreferrer" style={{ color: 'var(--info-text)' }}>{trial.nctId}</a>
                         {' '}· PI: {trial.pi} · {trial.sites} site{trial.sites > 1 ? 's' : ''} · Started {trial.startDate}
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: 16, fontSize: 13 }}>
-                      <div style={{ textAlign: 'center' }}><div style={{ fontSize: 22, fontWeight: 700, color: '#60a5fa' }}>{trial.enrolled}</div><div style={{ color: 'var(--text-muted)' }}>Enrolled</div></div>
+                      <div style={{ textAlign: 'center' }}><div style={{ fontSize: 22, fontWeight: 700, color: 'var(--info-text)' }}>{trial.enrolled}</div><div style={{ color: 'var(--text-muted)' }}>Enrolled</div></div>
                       <div style={{ textAlign: 'center' }}><div style={{ fontSize: 22, fontWeight: 700 }}>{trial.targetEnrollment}</div><div style={{ color: 'var(--text-muted)' }}>Target</div></div>
                     </div>
                   </div>
@@ -339,13 +339,13 @@ export default function ClinicalResearchHubPage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>
                       <span>Enrollment</span><span>{pct}% · Primary completion: {trial.primaryCompletion}</span>
                     </div>
-                    <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 4 }}>
-                      <div style={{ height: '100%', width: `${pct}%`, background: '#4ade80', borderRadius: 4 }} />
+                    <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)' }}>
+                      <div style={{ height: '100%', width: `${pct}%`, background: '#4ade80', borderRadius: 'var(--r-xs)' }} />
                     </div>
                   </div>
 
                   {/* CONSORT-style enrollment funnel */}
-                  <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 12, marginBottom: 12 }}>
+                  <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 12, marginBottom: 12 }}>
                     <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 10 }}>Enrollment Funnel (CONSORT)</div>
                     <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-end', gap: 8 }}>
                       {[
@@ -364,9 +364,9 @@ export default function ClinicalResearchHubPage() {
                   </div>
 
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Participant List</button>
-                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Protocol Documents</button>
-                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 6, background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Safety Report</button>
+                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Participant List</button>
+                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Protocol Documents</button>
+                    <button style={{ padding: '5px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>Safety Report</button>
                   </div>
                 </div>
               );
@@ -397,7 +397,7 @@ export default function ClinicalResearchHubPage() {
                 </select>
               </div>
               <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                <button onClick={() => setShowNewAE(false)} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>Cancel</button>
+                <button onClick={() => setShowNewAE(false)} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>Cancel</button>
                 <button onClick={submitAE} className="btn btn-primary">Submit AE Report</button>
               </div>
             </div>
@@ -416,10 +416,10 @@ export default function ClinicalResearchHubPage() {
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
-                    {ae.reported && <span style={{ fontSize: 11, color: '#60a5fa' }}>✓ Reported</span>}
-                    {ae.resolved ? <span style={{ fontSize: 11, color: '#4ade80' }}>✓ Resolved</span> : <span style={{ fontSize: 11, color: '#fbbf24' }}>Unresolved</span>}
-                    {!ae.reported && <button onClick={() => setEvents(p => p.map(e => e.id === ae.id ? { ...e, reported: true } : e))} style={{ padding: '4px 10px', fontSize: 12, border: '1px solid #60a5fa', borderRadius: 6, background: 'none', cursor: 'pointer', color: '#60a5fa' }}>Mark Reported</button>}
-                    {!ae.resolved && <button onClick={() => setEvents(p => p.map(e => e.id === ae.id ? { ...e, resolved: true } : e))} style={{ padding: '4px 10px', fontSize: 12, border: '1px solid #4ade80', borderRadius: 6, background: 'none', cursor: 'pointer', color: '#4ade80' }}>Mark Resolved</button>}
+                    {ae.reported && <span style={{ fontSize: 11, color: 'var(--info-text)' }}>✓ Reported</span>}
+                    {ae.resolved ? <span style={{ fontSize: 11, color: 'var(--ok-text)' }}>✓ Resolved</span> : <span style={{ fontSize: 11, color: 'var(--warn-text)' }}>Unresolved</span>}
+                    {!ae.reported && <button onClick={() => setEvents(p => p.map(e => e.id === ae.id ? { ...e, reported: true } : e))} style={{ padding: '4px 10px', fontSize: 12, border: '1px solid #60a5fa', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--info-text)' }}>Mark Reported</button>}
+                    {!ae.resolved && <button onClick={() => setEvents(p => p.map(e => e.id === ae.id ? { ...e, resolved: true } : e))} style={{ padding: '4px 10px', fontSize: 12, border: '1px solid #4ade80', borderRadius: 'var(--r-sm)', background: 'none', cursor: 'pointer', color: 'var(--ok-text)' }}>Mark Resolved</button>}
                   </div>
                 </div>
               );

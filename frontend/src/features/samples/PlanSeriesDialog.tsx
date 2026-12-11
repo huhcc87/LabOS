@@ -107,7 +107,7 @@ export default function PlanSeriesDialog({ projects, existingIds, defaultProject
       <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '14px 0 6px' }}>
         Check the list. You can change any ID, date or time below before creating.
       </p>
-      <div style={{ maxHeight: 260, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 8 }}>
+      <div style={{ maxHeight: 260, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 'var(--r-md)' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead><tr style={{ background: 'var(--surface2)', textAlign: 'left' }}><th style={{ padding: 6 }}>#</th><th>Sample ID</th><th>Date</th><th>Time</th></tr></thead>
           <tbody>

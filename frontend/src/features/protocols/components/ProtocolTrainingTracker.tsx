@@ -73,7 +73,7 @@ export default function ProtocolTrainingTracker({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 16, textAlign: 'center',
         }}>
           <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--accent)' }}>
             {teamMembers.length}
@@ -84,9 +84,9 @@ export default function ProtocolTrainingTracker({
         </div>
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 16, textAlign: 'center',
         }}>
-          <div style={{ fontSize: 28, fontWeight: 700, color: '#10b981' }}>
+          <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--ok-text)' }}>
             {certifiedCount}
           </div>
           <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 4 }}>
@@ -95,9 +95,9 @@ export default function ProtocolTrainingTracker({
         </div>
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 16, textAlign: 'center',
         }}>
-          <div style={{ fontSize: 28, fontWeight: 700, color: '#3b82f6' }}>
+          <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--info-text)' }}>
             {inProgressCount}
           </div>
           <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 4 }}>
@@ -107,9 +107,9 @@ export default function ProtocolTrainingTracker({
         <div style={{
           background: expiredCount > 0 ? '#7f1d1d22' : 'var(--surface)',
           border: `1px solid ${expiredCount > 0 ? '#ef4444' : 'var(--border)'}`,
-          borderRadius: 12, padding: 16, textAlign: 'center',
+          borderRadius: 'var(--r-xl)', padding: 16, textAlign: 'center',
         }}>
-          <div style={{ fontSize: 28, fontWeight: 700, color: expiredCount > 0 ? '#ef4444' : 'var(--text-muted)' }}>
+          <div style={{ fontSize: 28, fontWeight: 700, color: expiredCount > 0 ? 'var(--bad-text)' : 'var(--text-muted)' }}>
             {expiredCount}
           </div>
           <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 4 }}>
@@ -120,14 +120,14 @@ export default function ProtocolTrainingTracker({
 
       {/* Tabs and Actions */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: 4, background: 'var(--surface)', borderRadius: 8, padding: 4 }}>
+        <div style={{ display: 'flex', gap: 4, background: 'var(--surface)', borderRadius: 'var(--r-md)', padding: 4 }}>
           {(['all', 'certified', 'in_progress', 'not_started'] as const).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               style={{
-                background: activeTab === tab ? 'var(--accent)' : 'transparent',
-                border: 'none', borderRadius: 6, color: activeTab === tab ? '#fff' : 'var(--text-muted)',
+                background: activeTab === tab ? 'var(--accent-fill)' : 'transparent',
+                border: 'none', borderRadius: 'var(--r-sm)', color: activeTab === tab ? '#fff' : 'var(--text-muted)',
                 padding: '8px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 500,
               }}
             >
@@ -139,7 +139,7 @@ export default function ProtocolTrainingTracker({
           <button
             onClick={() => setShowAssignModal(true)}
             style={{
-              background: 'var(--accent)', border: 'none', borderRadius: 8,
+              background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)',
               color: '#fff', padding: '10px 20px', cursor: 'pointer',
               fontSize: 14, fontWeight: 600,
             }}
@@ -152,7 +152,7 @@ export default function ProtocolTrainingTracker({
       {/* Training Records List */}
       <div style={{
         background: 'var(--surface)', border: '1px solid var(--border)',
-        borderRadius: 12, overflow: 'hidden',
+        borderRadius: 'var(--r-xl)', overflow: 'hidden',
       }}>
         {filteredRecords.length === 0 ? (
           <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
@@ -200,7 +200,7 @@ export default function ProtocolTrainingTracker({
 
                 {/* Status Badge */}
                 <span style={{
-                  fontSize: 11, padding: '6px 12px', borderRadius: 6, fontWeight: 600,
+                  fontSize: 11, padding: '6px 12px', borderRadius: 'var(--r-sm)', fontWeight: 600,
                   background: expired ? '#7f1d1d' : expiringSoon ? '#78350f' : record.status === 'completed' ? '#065f46' : record.status === 'in_progress' ? '#1e3a8a' : 'var(--surface-hover)',
                   color: expired ? '#fca5a5' : expiringSoon ? '#fcd34d' : record.status === 'completed' ? '#6ee7b7' : record.status === 'in_progress' ? '#93c5fd' : 'var(--text-muted)',
                 }}>
@@ -214,7 +214,7 @@ export default function ProtocolTrainingTracker({
                       <button
                         onClick={() => onCompleteTraining(record.userId, 100)}
                         style={{
-                          background: '#10b981', border: 'none', borderRadius: 6,
+                          background: '#10b981', border: 'none', borderRadius: 'var(--r-sm)',
                           color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 12,
                         }}
                       >
@@ -225,7 +225,7 @@ export default function ProtocolTrainingTracker({
                       <button
                         onClick={() => setShowCertifyModal(record.userId)}
                         style={{
-                          background: '#8b5cf6', border: 'none', borderRadius: 6,
+                          background: '#8b5cf6', border: 'none', borderRadius: 'var(--r-sm)',
                           color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 12,
                         }}
                       >
@@ -237,7 +237,7 @@ export default function ProtocolTrainingTracker({
                         onClick={() => onRevokeCertification(record.userId)}
                         style={{
                           background: 'transparent', border: '1px solid #ef4444',
-                          borderRadius: 6, color: '#ef4444', padding: '6px 12px',
+                          borderRadius: 'var(--r-sm)', color: 'var(--bad-text)', padding: '6px 12px',
                           cursor: 'pointer', fontSize: 12,
                         }}
                       >
@@ -256,19 +256,19 @@ export default function ProtocolTrainingTracker({
       {untrainedUsers.length > 0 && (
         <div style={{
           background: '#3b82f622', border: '1px solid #3b82f6',
-          borderRadius: 12, padding: 16,
+          borderRadius: 'var(--r-xl)', padding: 16,
         }}>
-          <div style={{ color: '#60a5fa', fontWeight: 600, fontSize: 14, marginBottom: 8 }}>
+          <div style={{ color: 'var(--info-text)', fontWeight: 600, fontSize: 14, marginBottom: 8 }}>
             {untrainedUsers.length} team member{untrainedUsers.length !== 1 ? 's' : ''} not yet trained
           </div>
-          <div style={{ color: '#93c5fd', fontSize: 13, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <div style={{ color: 'var(--info-text)', fontSize: 13, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {untrainedUsers.slice(0, 5).map(user => (
-              <span key={user.id} style={{ background: '#1e3a8a', padding: '4px 10px', borderRadius: 4 }}>
+              <span key={user.id} style={{ background: '#1e3a8a', padding: '4px 10px', borderRadius: 'var(--r-xs)' }}>
                 {user.name}
               </span>
             ))}
             {untrainedUsers.length > 5 && (
-              <span style={{ color: '#60a5fa' }}>+{untrainedUsers.length - 5} more</span>
+              <span style={{ color: 'var(--info-text)' }}>+{untrainedUsers.length - 5} more</span>
             )}
           </div>
         </div>
@@ -283,7 +283,7 @@ export default function ProtocolTrainingTracker({
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-2xl)',
             width: 450, maxHeight: '70vh', overflow: 'auto', zIndex: 301,
           }}>
             <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
@@ -302,7 +302,7 @@ export default function ProtocolTrainingTracker({
                       display: 'flex', alignItems: 'center', gap: 12, padding: 12,
                       background: selectedUsers.includes(user.id) ? 'var(--accent-light)' : 'var(--bg)',
                       border: `1px solid ${selectedUsers.includes(user.id) ? 'var(--accent)' : 'var(--border)'}`,
-                      borderRadius: 8, cursor: 'pointer', marginBottom: 8,
+                      borderRadius: 'var(--r-md)', cursor: 'pointer', marginBottom: 8,
                     }}
                   >
                     <input
@@ -330,7 +330,7 @@ export default function ProtocolTrainingTracker({
                 onClick={() => setShowAssignModal(false)}
                 style={{
                   background: 'transparent', border: '1px solid var(--border)',
-                  borderRadius: 6, color: 'var(--text-muted)', padding: '10px 20px',
+                  borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '10px 20px',
                   cursor: 'pointer', fontSize: 14,
                 }}
               >
@@ -340,8 +340,8 @@ export default function ProtocolTrainingTracker({
                 onClick={handleAssign}
                 disabled={selectedUsers.length === 0}
                 style={{
-                  background: selectedUsers.length > 0 ? 'var(--accent)' : 'var(--surface)',
-                  border: 'none', borderRadius: 6, color: '#fff',
+                  background: selectedUsers.length > 0 ? 'var(--accent-fill)' : 'var(--surface)',
+                  border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
                   padding: '10px 24px', cursor: selectedUsers.length > 0 ? 'pointer' : 'not-allowed',
                   fontSize: 14, fontWeight: 600, opacity: selectedUsers.length > 0 ? 1 : 0.5,
                 }}
@@ -362,10 +362,10 @@ export default function ProtocolTrainingTracker({
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-2xl)',
             padding: 24, width: 400, zIndex: 301,
           }}>
-            <h3 style={{ margin: '0 0 16px', color: '#8b5cf6', fontSize: 18 }}>
+            <h3 style={{ margin: '0 0 16px', color: 'var(--purple-text)', fontSize: 18 }}>
               Certify User
             </h3>
             <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '0 0 16px' }}>
@@ -381,7 +381,7 @@ export default function ProtocolTrainingTracker({
                 onChange={e => setCertifyExpiry(e.target.value)}
                 style={{
                   width: '100%', padding: 10, background: 'var(--bg)',
-                  border: '1px solid var(--border)', borderRadius: 6,
+                  border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                   color: 'var(--text)', fontSize: 14, outline: 'none', boxSizing: 'border-box',
                 }}
               />
@@ -391,7 +391,7 @@ export default function ProtocolTrainingTracker({
                 onClick={() => setShowCertifyModal(null)}
                 style={{
                   background: 'transparent', border: '1px solid var(--border)',
-                  borderRadius: 6, color: 'var(--text-muted)', padding: '10px 20px',
+                  borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '10px 20px',
                   cursor: 'pointer', fontSize: 14,
                 }}
               >
@@ -400,7 +400,7 @@ export default function ProtocolTrainingTracker({
               <button
                 onClick={() => handleCertify(showCertifyModal)}
                 style={{
-                  background: '#8b5cf6', border: 'none', borderRadius: 6,
+                  background: '#8b5cf6', border: 'none', borderRadius: 'var(--r-sm)',
                   color: '#fff', padding: '10px 24px', cursor: 'pointer',
                   fontSize: 14, fontWeight: 600,
                 }}

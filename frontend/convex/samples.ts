@@ -2,6 +2,7 @@ import { query, mutation } from "./tenant";
 import type { MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { hubGuard, assertWithinLimit } from "./authHelper";
+import { customFieldArgs } from "./customFields";
 // Students only reach this module if their PI allowed this hub.
 const { requireAuth, requireRole } = hubGuard("Sample Hub");
 
@@ -79,17 +80,20 @@ export const create = mutation({
     description: v.optional(v.string()),
     barcode: v.optional(v.string()),
     metadata: v.optional(v.string()),
+    expires_at: v.optional(v.union(v.number(), v.null())),
+    custom_fields: customFieldArgs,
   },
   handler: async (ctx, args) => {
     const uid = await requireAuth(ctx, args.token);
     await assertWithinLimit(ctx, (await ctx.db.get(uid))!, "samples");
-    const { token: _, ...fields } = args;
+    const { token: _, expires_at, ...fields } = args;
     fields.sample_id = fields.sample_id.trim();
     const clash = await ctx.db.query("samples").withIndex("by_sample_id", (q) => q.eq("sample_id", fields.sample_id)).first();
     if (clash) throw new Error(`Sample ID ${fields.sample_id} is already used.`);
     const now = Date.now();
     return await ctx.db.insert("samples", {
       ...fields,
+      expires_at: expires_at ?? undefined,
       created_at: now,
       updated_at: now,
     });
@@ -110,6 +114,8 @@ export const update = mutation({
     description: v.optional(v.string()),
     barcode: v.optional(v.string()),
     metadata: v.optional(v.string()),
+    expires_at: v.optional(v.union(v.number(), v.null())), // null clears it
+    custom_fields: customFieldArgs,
   },
   handler: async (ctx, args) => {
     await requireAuth(ctx, args.token);
@@ -122,7 +128,7 @@ export const update = mutation({
     }
     const patch: Record<string, unknown> = { updated_at: Date.now() };
     for (const [key, value] of Object.entries(fields)) {
-      if (value !== undefined) patch[key] = value;
+      if (value !== undefined) patch[key] = value ?? undefined;
     }
     const before = await ctx.db.get(id);
     await ctx.db.patch(id, patch);
@@ -139,7 +145,7 @@ export const update = mutation({
 });
 
 /** Empty any freezer position holding this sample and detach its label, so the freezer map stays true. */
-async function freeFreezerSlots(ctx: MutationCtx, sampleCode: string) {
+export async function freeFreezerSlots(ctx: MutationCtx, sampleCode: string) {
   const slots = await ctx.db.query("freezer_slots").filter((q) => q.eq(q.field("sample_id"), sampleCode)).collect();
   for (const slot of slots) {
     if (slot.label_code) {
@@ -243,7 +249,7 @@ export const listAll = query({
   args: { token: v.optional(v.string()) },
   handler: async (ctx, { token }) => {
     await requireAuth(ctx, token);
-    return await ctx.db.query("samples").order("desc").take(2000);
+    return await ctx.db.query("samples").order("desc").take(8000); // ponytail: one query, page on the server past this
   },
 });
 

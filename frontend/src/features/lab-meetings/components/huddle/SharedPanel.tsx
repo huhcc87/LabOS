@@ -18,9 +18,9 @@ export default function SharedPanel({ roomId, name }: { roomId: string; name: st
       <div style={{ ...muted, marginBottom: 6 }}>Shown to everyone in the call</div>
       {shared.length === 0 && <p style={muted}>Nothing shared yet.</p>}
       {shared.map((s) => (
-        <div key={s.id} style={{ background: '#020617', border: '1px solid #334155', borderRadius: 8, padding: 10, marginBottom: 8 }}>
+        <div key={s.id} style={{ background: '#020617', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 10, marginBottom: 8 }}>
           <div><span aria-hidden>{ICON[s.kind] ?? '📄'}</span> <strong>{s.title}</strong></div>
-          <div style={{ fontSize: 13, color: '#cbd5e1', marginTop: 2, overflowWrap: 'anywhere' }}>{s.detail}</div>
+          <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2, overflowWrap: 'anywhere' }}>{s.detail}</div>
           <div style={{ ...muted, marginTop: 4 }}>shared by {s.name}</div>
         </div>
       ))}

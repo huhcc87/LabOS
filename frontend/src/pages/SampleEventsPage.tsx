@@ -79,19 +79,19 @@ export default function SampleEventsPage() {
     catch { toast.error('Delete failed'); } finally { setSaving(false); }
   }
 
-  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
+  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
   const lbl = { color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 as const, display: 'block' as const, marginBottom: 4 };
 
   const columns: Column<SampleEvent>[] = [
     { key: 'sample_record_id', header: 'Sample', render: (r) => <span style={{ fontWeight: 600, color: 'var(--text)' }}>#{r.sample_record_id}</span> },
     { key: 'event_type', header: 'Event Type', render: (r) => {
       const color = getEventColor(r.event_type);
-      return <span style={{ background: color + '22', color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4, textTransform: 'capitalize' }}>{r.event_type}</span>;
+      return <span style={{ background: color + '22', color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)', textTransform: 'capitalize' }}>{r.event_type}</span>;
     }},
     { key: 'location', header: 'Location', render: (r) => r.location ? <span style={{ color: 'var(--text-soft)', fontSize: 12 }}><EmojiIcon glyph="📍" /> {r.location}</span> : <span style={{ color: 'var(--text-muted)' }}>—</span> },
     { key: 'status', header: 'Status', render: (r) => {
       const m = STATUS_META[r.status] || STATUS_META.logged;
-      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4 }}>{r.status?.replace('_', ' ')}</span>;
+      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}>{r.status?.replace('_', ' ')}</span>;
     }},
     { key: 'performer_name', header: 'Performed By', render: (r) => <span style={{ color: 'var(--text-muted)' }}>{r.performer_name || '—'}</span> },
     { key: 'timestamp', header: 'Timestamp', render: (r) => <span style={{ fontSize: 12, color: 'var(--text-soft)' }}>{formatDateTime(r.timestamp)}</span> },
@@ -107,14 +107,14 @@ export default function SampleEventsPage() {
             <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '4px 0 0' }}>{total} events · {eventTypes.length} event types</p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <div style={{ display: 'flex', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+            <div style={{ display: 'flex', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', overflow: 'hidden' }}>
               {(['timeline', 'table'] as const).map(m => (
-                <button key={m} onClick={() => setViewMode(m)} style={{ background: viewMode === m ? 'var(--accent)' : 'transparent', border: 'none', color: viewMode === m ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: viewMode === m ? 700 : 400, textTransform: 'capitalize' }}>
+                <button key={m} onClick={() => setViewMode(m)} style={{ background: viewMode === m ? 'var(--accent-fill)' : 'transparent', border: 'none', color: viewMode === m ? '#fff' : 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 12, fontWeight: viewMode === m ? 700 : 400, textTransform: 'capitalize' }}>
                   {m === 'timeline' ? <><EmojiIcon glyph="⏱" />{" Timeline"}</> : '☰ Table'}
                 </button>
               ))}
             </div>
-            {canEdit && <button onClick={openCreate} style={{ background: 'var(--accent)', border: 'none', borderRadius: 8, color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New Event</button>}
+            {canEdit && <button onClick={openCreate} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New Event</button>}
           </div>
         </div>
       </div>
@@ -129,7 +129,7 @@ export default function SampleEventsPage() {
               return (
                 <div key={t} onClick={() => setEventTypeFilter(active ? '' : t)} style={{
                   background: active ? color + '22' : 'var(--surface)', border: `1px solid ${active ? color : 'var(--border)'}`,
-                  borderLeft: `4px solid ${color}`, borderRadius: 8, padding: '10px 12px', cursor: 'pointer', transition: 'all 0.15s',
+                  borderLeft: `4px solid ${color}`, borderRadius: 'var(--r-md)', padding: '10px 12px', cursor: 'pointer', transition: 'all 0.15s',
                 }}>
                   <div style={{ fontSize: 18, fontWeight: 900, color }}>{eventTypeCounts[t] || 0}</div>
                   <div style={{ color: 'var(--text-muted)', fontSize: 11, marginTop: 2, textTransform: 'capitalize' }}>{t}</div>
@@ -142,8 +142,8 @@ export default function SampleEventsPage() {
         {/* Search */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search events..."
-            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
-          {eventTypeFilter && <button onClick={() => setEventTypeFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear filter ✕</button>}
+            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
+          {eventTypeFilter && <button onClick={() => setEventTypeFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear filter ✕</button>}
         </div>
 
         {viewMode === 'table' ? (
@@ -169,11 +169,11 @@ export default function SampleEventsPage() {
                           <div style={{ width: 14, height: 14, borderRadius: '50%', background: color, border: '2px solid var(--surface)', zIndex: 1, boxShadow: `0 0 0 2px ${color}44` }} />
                         </div>
                         {/* Card */}
-                        <div style={{ flex: 1, background: 'var(--surface)', border: `1px solid var(--border)`, borderLeft: `3px solid ${color}`, borderRadius: 8, padding: '12px 14px' }}>
+                        <div style={{ flex: 1, background: 'var(--surface)', border: `1px solid var(--border)`, borderLeft: `3px solid ${color}`, borderRadius: 'var(--r-md)', padding: '12px 14px' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6, flexWrap: 'wrap', gap: 6 }}>
                             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                              <span style={{ background: color + '22', color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4, textTransform: 'capitalize' }}>{ev.event_type}</span>
-                              <span style={{ background: sm.bg, color: sm.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4 }}>{ev.status?.replace('_', ' ')}</span>
+                              <span style={{ background: color + '22', color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)', textTransform: 'capitalize' }}>{ev.event_type}</span>
+                              <span style={{ background: sm.bg, color: sm.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}>{ev.status?.replace('_', ' ')}</span>
                               <span style={{ color: 'var(--text-soft)', fontWeight: 600, fontSize: 13 }}>Sample #{ev.sample_record_id}</span>
                             </div>
                             <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>{formatDateTime(ev.timestamp)}</span>
@@ -185,8 +185,8 @@ export default function SampleEventsPage() {
                           </div>
                           {canEdit && (
                             <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-                              <button onClick={() => openEdit(ev)} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '4px 12px', cursor: 'pointer', fontSize: 12 }}>Edit</button>
-                              <button onClick={() => setDeleting(ev)} style={{ background: '#fee2e2', border: 'none', borderRadius: 6, color: '#dc2626', padding: '4px 10px', cursor: 'pointer', fontSize: 12 }}>Delete</button>
+                              <button onClick={() => openEdit(ev)} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '4px 12px', cursor: 'pointer', fontSize: 12 }}>Edit</button>
+                              <button onClick={() => setDeleting(ev)} style={{ background: 'var(--bad-bg)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--bad-text)', padding: '4px 10px', cursor: 'pointer', fontSize: 12 }}>Delete</button>
                             </div>
                           )}
                         </div>

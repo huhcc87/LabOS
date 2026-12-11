@@ -48,14 +48,14 @@ export default function BoardOverlay({ roomId, onClose }: { roomId: string; onCl
     <div style={{ position: 'absolute', inset: 0, zIndex: 5, background: '#0b1220', display: 'flex', flexDirection: 'column', padding: 10, gap: 8 }}>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <strong>Whiteboard</strong>
-        {COLORS.map((c) => <button key={c} aria-label={`Pen colour ${c}`} onClick={() => setColor(c)} style={{ width: 24, height: 24, borderRadius: 12, background: c, border: color === c ? '3px solid #60a5fa' : '1px solid #475569', cursor: 'pointer' }} />)}
+        {COLORS.map((c) => <button key={c} aria-label={`Pen colour ${c}`} onClick={() => setColor(c)} style={{ width: 24, height: 24, borderRadius: 'var(--r-xl)', background: c, border: color === c ? '3px solid #60a5fa' : '1px solid #475569', cursor: 'pointer' }} />)}
         <label style={{ fontSize: 12 }}>Pen <input type="range" min={1} max={12} value={width} onChange={(e) => setWidth(Number(e.target.value))} /></label>
         <button style={smallBtn} onClick={() => clear({ ...huddleAuth(), room_id: roomId })}>Clear for everyone</button>
         <button style={{ ...smallBtn, marginLeft: 'auto' }} onClick={onClose}>Close board</button>
       </div>
       <div style={{ flex: 1, minHeight: 0, display: 'grid', placeItems: 'center' }}>
         <canvas ref={canvas} width={1280} height={720} aria-label="Shared whiteboard"
-          style={{ maxWidth: '100%', maxHeight: '100%', aspectRatio: '16 / 9', background: '#020617', border: '1px solid #334155', borderRadius: 8, touchAction: 'none', cursor: 'crosshair' }}
+          style={{ maxWidth: '100%', maxHeight: '100%', aspectRatio: '16 / 9', background: '#020617', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', touchAction: 'none', cursor: 'crosshair' }}
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drawing.current = [at(e)]; paint() }}
           onPointerMove={(e) => { if (drawing.current) { drawing.current.push(at(e)); paint() } }}
           onPointerUp={end} onPointerCancel={end} />

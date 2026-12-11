@@ -254,7 +254,7 @@ export function SampleDialog({ position, existing, defaultOwner, initial, waitin
     <Modal title={`${existing ? 'Sample' : 'Add sample'} · ${position}`} onClose={onClose} width={500}>
       <form onSubmit={save.run}>
         {showPicker && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: 10, marginBottom: 12, borderRadius: 8, background: 'var(--surface2)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: 10, marginBottom: 12, borderRadius: 'var(--r-md)', background: 'var(--surface2)' }}>
             <div style={field}><label style={label} htmlFor="s-proj">Project</label>
               <select id="s-proj" className="form-select" style={{ width: '100%' }} value={project} onChange={e => {
                 setProject(e.target.value);

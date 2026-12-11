@@ -110,20 +110,20 @@ export default function ActivityPage() {
       <div style={{ padding: '20px 24px', flex: 1, overflowY: 'auto' }}>
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginBottom: 20 }}>
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 20px' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '16px 20px' }}>
             <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--accent)' }}>{stats.total}</div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Total Events</div>
           </div>
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 20px' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '16px 20px' }}>
             <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--success)' }}>{stats.today}</div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Today</div>
           </div>
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 20px' }}>
-            <div style={{ fontSize: 28, fontWeight: 700, color: '#22c55e' }}>{stats.creates}</div>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '16px 20px' }}>
+            <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--ok-text)' }}>{stats.creates}</div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Created</div>
           </div>
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 20px' }}>
-            <div style={{ fontSize: 28, fontWeight: 700, color: '#6366f1' }}>{stats.updates}</div>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '16px 20px' }}>
+            <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--accent)' }}>{stats.updates}</div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Updated</div>
           </div>
         </div>
@@ -136,7 +136,7 @@ export default function ActivityPage() {
             style={{
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,
@@ -154,7 +154,7 @@ export default function ActivityPage() {
             style={{
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,
@@ -229,7 +229,7 @@ export default function ActivityPage() {
                         <div style={{
                           background: 'var(--surface)',
                           border: '1px solid var(--border)',
-                          borderRadius: 10,
+                          borderRadius: 'var(--r-lg)',
                           padding: 16,
                         }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
@@ -238,7 +238,7 @@ export default function ActivityPage() {
                                 width: 32,
                                 height: 32,
                                 borderRadius: '50%',
-                                background: 'var(--accent)',
+                                background: 'var(--accent-fill)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -255,7 +255,7 @@ export default function ActivityPage() {
                             </div>
                             <span style={{
                               padding: '3px 10px',
-                              borderRadius: 12,
+                              borderRadius: 'var(--r-xl)',
                               fontSize: 11,
                               fontWeight: 600,
                               background: `${config.color}20`,

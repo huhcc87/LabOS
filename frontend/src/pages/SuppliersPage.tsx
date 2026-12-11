@@ -231,7 +231,7 @@ export default function SuppliersPage() {
 
   const Badge = ({ label, colors }: { label: string; colors: { bg: string; text: string } }) => (
     <span style={{
-      padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600,
+      padding: '3px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 600,
       background: colors.bg, color: colors.text, textTransform: 'capitalize',
     }}>{label}</span>
   );
@@ -239,7 +239,7 @@ export default function SuppliersPage() {
   const Stars = ({ n }: { n: number }) => (
     <span style={{ fontSize: 12, letterSpacing: 1 }}>
       {[1,2,3,4,5].map(i => (
-        <span key={i} style={{ color: i <= n ? '#fbbf24' : 'var(--border)' }}>★</span>
+        <span key={i} style={{ color: i <= n ? 'var(--warn-text)' : 'var(--border)' }}>★</span>
       ))}
     </span>
   );
@@ -249,7 +249,7 @@ export default function SuppliersPage() {
     display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000,
   };
   const modalBox: React.CSSProperties = {
-    background: 'var(--surface)', borderRadius: 16, padding: 28,
+    background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: 28,
     width: 540, maxHeight: '90vh', overflow: 'auto',
     boxShadow: '0 20px 60px rgba(0,0,0,0.35)',
   };
@@ -360,13 +360,13 @@ export default function SuppliersPage() {
                       onClick={() => setSelectedSupplier(s)}>
                       <td style={{ padding: '12px 14px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <div style={{ width: 36, height: 36, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>
+                          <div style={{ width: 36, height: 36, borderRadius: 'var(--r-md)', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>
                             <EmojiIcon glyph="🏭" />
                           </div>
                           <div>
                             <div style={{ fontWeight: 600, fontSize: 13 }}>
                               {s.company}
-                              {s.is_preferred && <span style={{ marginLeft: 6, fontSize: 11, color: '#fbbf24' }}><EmojiIcon glyph="⭐" /></span>}
+                              {s.is_preferred && <span style={{ marginLeft: 6, fontSize: 11, color: 'var(--warn-text)' }}><EmojiIcon glyph="⭐" /></span>}
                             </div>
                             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.supplier_id}</div>
                           </div>
@@ -412,8 +412,8 @@ export default function SuppliersPage() {
               {PO_STATUSES.map(s => (
                 <button key={s} onClick={() => setOrderStatusFilter(s)} style={{
                   padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 500,
-                  border: orderStatusFilter === s ? '1.5px solid var(--accent)' : '1px solid var(--border)',
-                  background: orderStatusFilter === s ? 'var(--accent)' : 'var(--surface2)',
+                  border: orderStatusFilter === s ? '1.5px solid var(--accent-fill)' : '1px solid var(--border)',
+                  background: orderStatusFilter === s ? 'var(--accent-fill)' : 'var(--surface2)',
                   color: orderStatusFilter === s ? 'white' : 'var(--text-muted)',
                   cursor: 'pointer', textTransform: 'capitalize',
                 }}>
@@ -478,16 +478,16 @@ export default function SuppliersPage() {
                         <button className="btn btn-sm btn-primary" onClick={() => handleOrderAction(order, 'submit')}>Submit</button>
                       )}
                       {order.status === 'pending_approval' && (
-                        <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: '#4ade80', border: 'none' }} onClick={() => handleOrderAction(order, 'approve')}>✓ Approve</button>
+                        <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: 'var(--ok-text)', border: 'none' }} onClick={() => handleOrderAction(order, 'approve')}>✓ Approve</button>
                       )}
                       {order.status === 'approved' && (
                         <button className="btn btn-sm btn-primary" onClick={() => handleOrderAction(order, 'ordered')}>Mark Ordered</button>
                       )}
                       {['ordered', 'shipped'].includes(order.status) && (
-                        <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: '#4ade80', border: 'none' }} onClick={() => handleOrderAction(order, 'receive')}>✓ Received</button>
+                        <button className="btn btn-sm" style={{ background: 'rgba(34,197,94,0.15)', color: 'var(--ok-text)', border: 'none' }} onClick={() => handleOrderAction(order, 'receive')}>✓ Received</button>
                       )}
                       {!['received', 'cancelled'].includes(order.status) && (
-                        <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.1)', color: '#f87171', border: 'none' }} onClick={() => handleOrderAction(order, 'cancel')}>✕</button>
+                        <button className="btn btn-sm" style={{ background: 'rgba(239,68,68,0.1)', color: 'var(--bad-text)', border: 'none' }} onClick={() => handleOrderAction(order, 'cancel')}>✕</button>
                       )}
                     </div>
                   </div>
@@ -506,7 +506,7 @@ export default function SuppliersPage() {
               <div>
                 <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>
                   {selectedSupplier.company}
-                  {selectedSupplier.is_preferred && <span style={{ marginLeft: 8, color: '#fbbf24', fontSize: 18 }}><EmojiIcon glyph="⭐" /></span>}
+                  {selectedSupplier.is_preferred && <span style={{ marginLeft: 8, color: 'var(--warn-text)', fontSize: 18 }}><EmojiIcon glyph="⭐" /></span>}
                 </h2>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{selectedSupplier.supplier_id}</span>
               </div>
@@ -560,7 +560,7 @@ export default function SuppliersPage() {
                 setActiveTab('orders');
                 setShowNewOrder(true);
               }}><EmojiIcon glyph="📋" /> Create PO</button>
-              <button style={{ background: 'rgba(239,68,68,0.12)', color: '#f87171', border: 'none', borderRadius: 8, padding: '8px 14px', cursor: 'pointer', fontSize: 13 }}
+              <button style={{ background: 'rgba(239,68,68,0.12)', color: 'var(--bad-text)', border: 'none', borderRadius: 'var(--r-md)', padding: '8px 14px', cursor: 'pointer', fontSize: 13 }}
                 onClick={() => handleDeleteSupplier(selectedSupplier.id)}>
                 <EmojiIcon glyph="🗑️" />
               </button>

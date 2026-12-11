@@ -154,7 +154,7 @@ export function ExperimentResultsPanel({ results, onChange, readOnly = false }: 
   };
 
   return (
-    <div style={{ border: '1px solid var(--border, #e2e8f0)', borderRadius: 10, overflow: 'hidden' }}>
+    <div style={{ border: '1px solid var(--border, #e2e8f0)', borderRadius: 'var(--r-lg)', overflow: 'hidden' }}>
       {/* Header */}
       <div style={{ background: 'var(--surface-raised, #f8fafc)', borderBottom: '1px solid var(--border, #e2e8f0)', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
         <span style={{ fontSize: 14, fontWeight: 700, flex: 1 }}><EmojiIcon glyph="📊" /> Quantitative Data</span>
@@ -163,10 +163,10 @@ export function ExperimentResultsPanel({ results, onChange, readOnly = false }: 
             {(['bar', 'line'] as ChartType[]).map(ct => (
               <button key={ct} onClick={() => setChartType(ct)} style={{
                 padding: '3px 10px', fontSize: 12, fontWeight: 600,
-                border: `1px solid ${chartType === ct ? '#6366f1' : 'var(--border, #e2e8f0)'}`,
-                borderRadius: 6,
-                background: chartType === ct ? 'rgba(99,102,241,0.12)' : 'transparent',
-                color: chartType === ct ? '#6366f1' : 'var(--text-muted, #64748b)', cursor: 'pointer',
+                border: `1px solid ${chartType === ct ? 'var(--accent)' : 'var(--border, #e2e8f0)'}`,
+                borderRadius: 'var(--r-sm)',
+                background: chartType === ct ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'transparent',
+                color: chartType === ct ? 'var(--accent)' : 'var(--text-muted, #64748b)', cursor: 'pointer',
               }}>
                 {ct === 'bar' ? '▇ bar' : '〜 line'}
               </button>
@@ -174,7 +174,7 @@ export function ExperimentResultsPanel({ results, onChange, readOnly = false }: 
           </div>
         )}
         {!readOnly && !addingRow && (
-          <button onClick={() => setAddingRow(true)} style={{ padding: '4px 12px', fontSize: 12, fontWeight: 600, border: '1px solid #6366f1', borderRadius: 6, background: 'rgba(99,102,241,0.1)', color: '#6366f1', cursor: 'pointer' }}>
+          <button onClick={() => setAddingRow(true)} style={{ padding: '4px 12px', fontSize: 12, fontWeight: 600, border: '1px solid var(--accent)', borderRadius: 'var(--r-sm)', background: 'color-mix(in srgb, var(--accent) 10%, transparent)', color: 'var(--accent)', cursor: 'pointer' }}>
             + Add Row
           </button>
         )}
@@ -209,7 +209,7 @@ export function ExperimentResultsPanel({ results, onChange, readOnly = false }: 
                   {allSeries.length > 1 && <td style={{ ...TD, color: 'var(--text-muted, #64748b)' }}>{r.series || '—'}</td>}
                   {!readOnly && (
                     <td style={{ ...TD, textAlign: 'right' }}>
-                      <button onClick={() => onChange?.(results.filter((_, j) => j !== i))} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: 16, padding: '0 4px' }}>×</button>
+                      <button onClick={() => onChange?.(results.filter((_, j) => j !== i))} style={{ background: 'none', border: 'none', color: 'var(--bad-text)', cursor: 'pointer', fontSize: 16, padding: '0 4px' }}>×</button>
                     </td>
                   )}
                 </tr>
@@ -227,7 +227,7 @@ export function ExperimentResultsPanel({ results, onChange, readOnly = false }: 
 
       {/* Add row form */}
       {!readOnly && addingRow && (
-        <div style={{ padding: '12px 14px', background: 'rgba(99,102,241,0.04)', borderTop: '1px solid var(--border, #e2e8f0)', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <div style={{ padding: '12px 14px', background: 'color-mix(in srgb, var(--accent) 4%, transparent)', borderTop: '1px solid var(--border, #e2e8f0)', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           {([
             { key: 'label', label: 'Label *', placeholder: 'e.g. Sample A', type: 'text', flex: '2 1 120px' },
             { key: 'value', label: 'Value *', placeholder: '0.00', type: 'number', flex: '1 1 80px' },
@@ -253,8 +253,8 @@ export function ExperimentResultsPanel({ results, onChange, readOnly = false }: 
 const TH: React.CSSProperties = { padding: '8px 12px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: 'var(--text-muted, #64748b)', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' };
 const TD: React.CSSProperties = { padding: '8px 12px', color: 'var(--text, #1e293b)' };
 const LBL: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: 'var(--text-muted, #64748b)', textTransform: 'uppercase' };
-const FINP: React.CSSProperties = { padding: '6px 10px', border: '1px solid var(--border, #e2e8f0)', borderRadius: 6, fontSize: 13, background: 'var(--bg, #fff)', color: 'var(--text, #1e293b)', width: '100%', boxSizing: 'border-box' };
-const ADDBTN: React.CSSProperties = { padding: '7px 16px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: 7, fontWeight: 600, fontSize: 13, cursor: 'pointer' };
+const FINP: React.CSSProperties = { padding: '6px 10px', border: '1px solid var(--border, #e2e8f0)', borderRadius: 'var(--r-sm)', fontSize: 13, background: 'var(--bg, #fff)', color: 'var(--text, #1e293b)', width: '100%', boxSizing: 'border-box' };
+const ADDBTN: React.CSSProperties = { padding: '7px 16px', background: 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 7, fontWeight: 600, fontSize: 13, cursor: 'pointer' };
 const CANCELBTN: React.CSSProperties = { padding: '7px 12px', background: 'none', color: 'var(--text-muted, #64748b)', border: '1px solid var(--border, #e2e8f0)', borderRadius: 7, fontSize: 13, cursor: 'pointer' };
 
 export default ExperimentResultsPanel;

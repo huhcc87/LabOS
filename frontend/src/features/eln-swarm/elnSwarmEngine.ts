@@ -16,7 +16,8 @@ import { ELN_AGENT_DEFINITIONS } from './elnSwarmTypes'
 const uid = () => `eln-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 const now = () => new Date().toISOString()
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms))
-const score = (min: number, max: number) => Math.round(min + Math.random() * (max - min))
+/** Percent of checks that passed. Scores only ever come from what is written in the entry. */
+const pct = (checks: boolean[]) => Math.round((checks.filter(Boolean).length / checks.length) * 100)
 
 // ── Entry context type (matches ELNPage ExperimentEntry shape) ────────
 export interface EntryContext {
@@ -39,6 +40,8 @@ function generateScientificReviewerOutput(entry: EntryContext): ELNAgentOutput {
   const hasReplicates = Object.values(entry.data).some(v =>
     v.toLowerCase().includes('replicate') || v.toLowerCase().includes('triplicate') || v.toLowerCase().includes('n='))
   const hasResults = Object.values(entry.data).some(v => v.toLowerCase().includes('result') && v.length > 20)
+
+  const checks = [entry.title.length > 10, hasControls, hasReplicates, hasResults, entry.notes.length > 50]
 
   const strengths: string[] = []
   const weaknesses: string[] = []
@@ -75,12 +78,8 @@ function generateScientificReviewerOutput(entry: EntryContext): ELNAgentOutput {
   return {
     agentId: 'scientific-reviewer', status: 'complete', title: def.name, icon: def.icon, color: def.color,
     summary: `Scientific review complete: ${strengths.length} strengths, ${weaknesses.length} areas for improvement identified.`,
-    sections, timestamp: now(), durationMs: score(800, 2400),
-    scores: [
-      { value: score(hasControls ? 75 : 55, hasControls ? 95 : 70), label: 'Scientific Rigor', details: 'Overall experimental design quality' },
-      { value: score(hasReplicates ? 70 : 45, hasReplicates ? 90 : 65), label: 'Controls & Replicates', details: 'Adequate controls and statistical power' },
-      { value: score(60, 92), label: 'Methodology', details: 'Adherence to best practices' },
-    ],
+    sections, timestamp: now(),
+    scores: [{ value: pct(checks), label: 'Design checks', details: `${checks.filter(Boolean).length} of ${checks.length} passed: title, controls, replicates, results, notes` }],
     warnings: weaknesses.length > 2 ? ['Multiple methodology concerns detected — review before proceeding'] : [],
     recommendations: [
       !hasControls ? 'Add appropriate positive and negative controls' : 'Controls are documented — verify they are appropriate for this assay',
@@ -133,11 +132,8 @@ function generateProtocolComplianceOutput(entry: EntryContext): ELNAgentOutput {
       { heading: 'Missing Steps', content: missingSteps.length > 0 ? 'The following required SOP steps are not documented:' : 'All critical protocol steps are documented.', items: missingSteps, severity: missingSteps.length > 0 ? 'warning' : 'info' },
       { heading: 'Deviations', content: deviations.length > 0 ? 'Protocol deviations detected:' : 'No major deviations from standard protocol detected.', items: deviations, severity: deviations.length > 0 ? 'warning' : 'info' },
     ],
-    timestamp: now(), durationMs: score(600, 1800),
-    scores: [
-      { value: Math.min(completionPct + score(0, 10), 100), label: 'Compliance Score', details: 'Adherence to standard operating procedure' },
-      { value: score(missingSteps.length === 0 ? 80 : 50, missingSteps.length === 0 ? 98 : 75), label: 'Documentation', details: 'Required fields completeness' },
-    ],
+    timestamp: now(),
+    scores: totalFields > 0 ? [{ value: completionPct, label: 'Fields filled', details: `${filledFields} of ${totalFields} template fields` }] : [],
     warnings: missingSteps.length > 3 ? ['Critical: Multiple SOP steps missing — experiment may not be reproducible'] : [],
     recommendations: missingSteps.length > 0
       ? ['Complete all missing SOP fields before submission', ...missingSteps.slice(0, 3)]
@@ -158,11 +154,8 @@ function generateStatisticsOutput(entry: EntryContext): ELNAgentOutput {
       { heading: 'Sample Size & Replicates', content: statsAdvice.sampleSizeNote, items: [`Minimum biological replicates: ${statsAdvice.minReplicates}`, `Recommended technical replicates: ${statsAdvice.techReplicates}`, `Power analysis: 80% power at α=0.05 typically requires n≥${statsAdvice.minN}`] },
       { heading: 'Common Statistical Pitfalls', content: 'Avoid these statistical errors:', items: statsAdvice.pitfalls },
     ],
-    timestamp: now(), durationMs: score(500, 1500),
-    scores: [
-      { value: score(65, 90), label: 'Statistical Rigor', details: 'Adequate statistical planning' },
-      { value: score(60, 85), label: 'Power Assessment', details: 'Sufficient sample size for conclusions' },
-    ],
+    timestamp: now(),
+    scores: [],
     warnings: [],
     recommendations: [
       `Use ${statsAdvice.recommendedTest} for primary analysis`,
@@ -186,11 +179,8 @@ function generateBiosafetyOutput(entry: EntryContext): ELNAgentOutput {
       { heading: 'Waste Disposal', content: 'Proper waste disposal procedures:', items: risks.waste },
       { heading: 'Emergency Procedures', content: 'Know the location of:', items: ['Emergency eyewash station', 'Safety shower', 'Spill kit', 'Fire extinguisher', 'First aid kit', 'Emergency contact numbers'] },
     ],
-    timestamp: now(), durationMs: score(500, 1400),
-    scores: [
-      { value: score(risks.level === 'low' ? 85 : 60, risks.level === 'low' ? 98 : 80), label: 'Safety Score', details: 'Overall biosafety compliance' },
-      { value: score(70, 95), label: 'PPE Compliance', details: 'Adequate protective equipment' },
-    ],
+    timestamp: now(),
+    scores: [],
     warnings: risks.level === 'high' ? ['High biosafety risk — ensure BSL-2+ containment procedures are followed'] : [],
     recommendations: [
       'Review SDS for all chemicals before starting',
@@ -212,11 +202,8 @@ function generateLiteratureOutput(entry: EntryContext): ELNAgentOutput {
       { heading: 'Key Methodological References', content: `Standard methodology references for ${entry.template}:`, items: getMethodReferences(entry.template) },
       { heading: 'Recent Advances', content: 'Consider incorporating these recent methodological improvements:', items: getRecentAdvances(entry.template) },
     ],
-    timestamp: now(), durationMs: score(800, 2000),
-    scores: [
-      { value: score(70, 92), label: 'Literature Support', details: 'Method supported by published evidence' },
-      { value: score(65, 88), label: 'Currency', details: 'Using up-to-date methodology' },
-    ],
+    timestamp: now(),
+    scores: [],
     warnings: [],
     recommendations: [
       'Cite methodological references in your lab notebook',
@@ -242,17 +229,14 @@ function generateReproducibilityOutput(entry: EntryContext): ELNAgentOutput {
 
   return {
     agentId: 'reproducibility', status: 'complete', title: def.name, icon: def.icon, color: def.color,
-    summary: `Reproducibility score: ${Math.min(detailScore + score(0, 15), 100)}/100. ${missingMetadata.length} metadata gaps found.`,
+    summary: `Reproducibility score: ${detailScore}/100. ${missingMetadata.length} metadata gaps found.`,
     sections: [
       { heading: 'Metadata Completeness', content: `FAIR data assessment: ${filledFields}/${totalFields} fields documented.`, items: [`Tags: ${entry.tags.length > 0 ? entry.tags.join(', ') : 'None'}`, `Notes length: ${entry.notes.length} characters`, `Template completeness: ${Math.round((filledFields / Math.max(totalFields, 1)) * 100)}%`] },
       { heading: 'Missing Metadata', content: missingMetadata.length > 0 ? 'Required metadata not recorded:' : 'All critical metadata captured.', items: missingMetadata, severity: missingMetadata.length > 2 ? 'warning' : 'info' },
       { heading: 'FAIR Principles Assessment', content: 'Assessment against FAIR data principles:', items: ['Findable: ' + (entry.tags.length > 0 ? '✓ Tagged and searchable' : '✗ Add tags'), 'Accessible: ✓ Stored in ELN system', 'Interoperable: ' + (entry.template !== 'custom' ? '✓ Structured template' : '⚠ Custom format — consider structured template'), 'Reusable: ' + (hasNotes ? '✓ Sufficient documentation' : '✗ Add detailed notes')] },
     ],
-    timestamp: now(), durationMs: score(500, 1500),
-    scores: [
-      { value: Math.min(detailScore + score(0, 15), 100), label: 'Reproducibility', details: 'Can another researcher reproduce this?' },
-      { value: score(hasFAIR ? 70 : 40, hasFAIR ? 95 : 60), label: 'FAIR Compliance', details: 'Findable, Accessible, Interoperable, Reusable' },
-    ],
+    timestamp: now(),
+    scores: [{ value: detailScore, label: 'Record completeness', details: 'Fields filled (50), notes (30), tags (20)' }],
     warnings: detailScore < 40 ? ['Low reproducibility score — significant metadata gaps'] : [],
     recommendations: missingMetadata.length > 0
       ? ['Complete all missing metadata fields', ...missingMetadata.slice(0, 2)]
@@ -273,11 +257,8 @@ function generateOptimizationOutput(entry: EntryContext): ELNAgentOutput {
       { heading: 'Quality Improvements', content: 'Suggested quality improvements:', items: opts.quality },
       { heading: 'Alternative Methods', content: 'Consider these alternative approaches:', items: opts.alternatives },
     ],
-    timestamp: now(), durationMs: score(500, 1400),
-    scores: [
-      { value: score(60, 85), label: 'Optimization Potential', details: 'Room for protocol improvement' },
-      { value: score(65, 90), label: 'Efficiency', details: 'Current workflow efficiency' },
-    ],
+    timestamp: now(),
+    scores: [],
     warnings: [],
     recommendations: opts.suggestions.slice(0, 4),
   }
@@ -288,17 +269,14 @@ function generateResearchMemoryOutput(entry: EntryContext): ELNAgentOutput {
 
   return {
     agentId: 'research-memory', status: 'complete', title: def.name, icon: def.icon, color: def.color,
-    summary: `Research memory analysis: compared against historical experiments in ${entry.template} category.`,
+    summary: `Common problems seen in ${entry.template} work. Your past entries were not searched.`,
     sections: [
-      { heading: 'Related Historical Experiments', content: `Searching lab history for experiments similar to "${entry.title}":`, items: [`Similar ${entry.template} experiments found in lab records`, 'Cross-referencing with project-level experiment history', 'Checking for previously optimized conditions'] },
+      { heading: 'Your lab history', content: 'Past entries were not searched. Use notebook search to find similar experiments.' },
       { heading: 'Common Failure Patterns', content: `Typical issues observed in ${entry.template} experiments:`, items: getCommonFailures(entry.template) },
-      { heading: 'Lessons Learned', content: 'Key insights from previous experiments:', items: ['Always verify reagent lot consistency between experiments', 'Document environmental conditions (temperature, humidity)', 'Note any equipment maintenance or calibration changes', 'Record operator experience level for training purposes'] },
+      { heading: 'Lessons Learned', content: 'General good practice:', items: ['Always verify reagent lot consistency between experiments', 'Document environmental conditions (temperature, humidity)', 'Note any equipment maintenance or calibration changes', 'Record operator experience level for training purposes'] },
     ],
-    timestamp: now(), durationMs: score(600, 1600),
-    scores: [
-      { value: score(65, 88), label: 'Similarity Match', details: 'Relevance to historical experiments' },
-      { value: score(60, 85), label: 'Learning Extraction', details: 'Actionable insights from history' },
-    ],
+    timestamp: now(),
+    scores: [],
     warnings: [],
     recommendations: [
       'Compare results with previous experiments using the same conditions',
@@ -373,38 +351,22 @@ export async function runELNSwarmReview(
 }
 
 function emptyConsensus(): ELNConsensus {
-  return { overallScore: 0, scientificScore: 0, complianceScore: 0, safetyScore: 0, reproducibilityScore: 0, optimizationScore: 0, confidenceScore: 0, riskLevel: 'low', agentAgreement: 0, topFindings: [], criticalIssues: [] }
+  return { overallScore: null, scientificScore: null, complianceScore: null, reproducibilityScore: null, riskLevel: 'low', topFindings: [], criticalIssues: [] }
 }
 
 function computeELNConsensus(agents: ELNAgentOutput[]): ELNConsensus {
-  const allScores = agents.flatMap(a => a.scores.map(s => s.value))
-  const avg = allScores.length > 0 ? Math.round(allScores.reduce((a, b) => a + b, 0) / allScores.length) : 70
-
-  const findScore = (id: ELNAgentId, idx = 0) => agents.find(a => a.agentId === id)?.scores[idx]?.value ?? 75
-
-  const scientificScore = findScore('scientific-reviewer', 0)
-  const complianceScore = findScore('protocol-compliance', 0)
-  const safetyScore = findScore('biosafety', 0)
-  const reproducibilityScore = findScore('reproducibility', 0)
-  const optimizationScore = findScore('optimization', 0)
-
-  const allRecs = agents.flatMap(a => a.recommendations)
-  const allWarnings = agents.flatMap(a => a.warnings)
-
-  const riskLevel: ELNConsensus['riskLevel'] = safetyScore < 60 ? 'critical' : safetyScore < 75 ? 'high' : safetyScore < 85 ? 'medium' : 'low'
+  const all = agents.flatMap(a => a.scores.map(s => s.value))
+  const first = (id: ELNAgentId) => agents.find(a => a.agentId === id)?.scores[0]?.value ?? null
+  const severity = agents.find(a => a.agentId === 'biosafety')?.sections[0]?.severity
 
   return {
-    overallScore: avg,
-    scientificScore,
-    complianceScore,
-    safetyScore,
-    reproducibilityScore,
-    optimizationScore,
-    confidenceScore: score(68, 92),
-    riskLevel,
-    agentAgreement: score(76, 96),
-    topFindings: allRecs.slice(0, 6),
-    criticalIssues: allWarnings,
+    overallScore: all.length ? Math.round(all.reduce((a, b) => a + b, 0) / all.length) : null,
+    scientificScore: first('scientific-reviewer'),
+    complianceScore: first('protocol-compliance'),
+    reproducibilityScore: first('reproducibility'),
+    riskLevel: severity === 'critical' ? 'high' : severity === 'warning' ? 'medium' : 'low',
+    topFindings: agents.flatMap(a => a.recommendations).slice(0, 6),
+    criticalIssues: agents.flatMap(a => a.warnings),
   }
 }
 

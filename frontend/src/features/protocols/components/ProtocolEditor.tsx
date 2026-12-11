@@ -78,7 +78,7 @@ function ToolbarBtn({ onClick, active, title, children }: { onClick: () => void;
       title={title}
       style={{
         padding: '5px 8px', border: 'none', borderRadius: 5,
-        background: active ? 'var(--accent)' : 'transparent',
+        background: active ? 'var(--accent-fill)' : 'transparent',
         color: active ? '#fff' : 'var(--text)', cursor: 'pointer', fontSize: 13,
       }}
     >
@@ -141,7 +141,7 @@ export default function ProtocolEditor({ protocol, onSave, onCancel }: Props) {
 
   const fieldStyle: React.CSSProperties = {
     padding: '9px 12px', background: 'var(--surface2)', border: '1px solid var(--border)',
-    borderRadius: 8, color: 'var(--text)', fontSize: 14, width: '100%', boxSizing: 'border-box',
+    borderRadius: 'var(--r-md)', color: 'var(--text)', fontSize: 14, width: '100%', boxSizing: 'border-box',
   }
 
   return (
@@ -239,13 +239,13 @@ export default function ProtocolEditor({ protocol, onSave, onCancel }: Props) {
 
       {/* Footer actions */}
       <div style={{ padding: '14px 20px', borderTop: '1px solid var(--border)', display: 'flex', gap: 10, justifyContent: 'flex-end', background: 'var(--surface)' }}>
-        <button onClick={onCancel} style={{ padding: '9px 18px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', cursor: 'pointer', fontSize: 14 }}>
+        <button onClick={onCancel} style={{ padding: '9px 18px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', cursor: 'pointer', fontSize: 14 }}>
           Cancel
         </button>
-        <button onClick={() => handleSave(false)} disabled={saving} style={{ padding: '9px 18px', background: '#6b7280', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 14, fontWeight: 500 }}>
+        <button onClick={() => handleSave(false)} disabled={saving} style={{ padding: '9px 18px', background: '#6b7280', color: '#fff', border: 'none', borderRadius: 'var(--r-md)', cursor: 'pointer', fontSize: 14, fontWeight: 500 }}>
           {saving ? 'Saving...' : <><EmojiIcon glyph="💾" />{" Save Draft"}</>}
         </button>
-        <button onClick={() => handleSave(true)} disabled={saving} style={{ padding: '9px 18px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
+        <button onClick={() => handleSave(true)} disabled={saving} style={{ padding: '9px 18px', background: 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 'var(--r-md)', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
           {saving ? 'Submitting...' : '✓ Submit for Review'}
         </button>
       </div>

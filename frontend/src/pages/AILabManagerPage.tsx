@@ -283,7 +283,7 @@ export default function AILabManagerPage() {
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <button onClick={buildBriefing} disabled={loading}
-            style={{ padding: '8px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer' }}>
+            style={{ padding: '8px 16px', borderRadius: 'var(--r-md)', fontSize: 13, fontWeight: 600, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer' }}>
             {loading ? '⟳ Scanning…' : '↻ Re-scan now'}
           </button>
         </div>
@@ -291,16 +291,16 @@ export default function AILabManagerPage() {
 
       {/* AI summary banner */}
       {summary && (
-        <div className="card" style={{ marginBottom: 20, padding: 20, background: 'linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.05))', borderColor: 'rgba(99,102,241,0.3)' }}>
+        <div className="card" style={{ marginBottom: 20, padding: 20, background: 'linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, transparent), rgba(139,92,246,0.05))', borderColor: 'color-mix(in srgb, var(--accent) 30%, transparent)' }}>
           <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
             <div style={{
-              width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-              background: 'var(--accent)',
+              width: 44, height: 44, borderRadius: 'var(--r-xl)', flexShrink: 0,
+              background: 'var(--accent-fill)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 22, color: '#fff',
             }}><EmojiIcon glyph="🤖" /></div>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#818cf8', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 }}>
                 LabOS AI Manager — Daily briefing
               </div>
               <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55 }}>{summary}</p>
@@ -329,7 +329,7 @@ export default function AILabManagerPage() {
             </button>
             <div>
               <div style={{ fontSize: 14, fontWeight: 700 }}>
-                Autopilot mode {autopilot.enabled && <span style={{ marginLeft: 6, padding: '2px 8px', borderRadius: 8, background: '#22c55e22', color: '#22c55e', fontSize: 11 }}>ACTIVE</span>}
+                Autopilot mode {autopilot.enabled && <span style={{ marginLeft: 6, padding: '2px 8px', borderRadius: 'var(--r-md)', background: '#22c55e22', color: '#22c55e', fontSize: 11 }}>ACTIVE</span>}
               </div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                 Auto-send this briefing via your configured notification channels (email, SMS, push)
@@ -338,7 +338,7 @@ export default function AILabManagerPage() {
           </div>
           {autopilot.enabled && (
             <select value={autopilot.schedule} onChange={e => saveAutopilot({ ...autopilot, schedule: e.target.value as any })}
-              style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }}>
+              style={{ padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }}>
               <option value="daily">Once daily (08:00)</option>
               <option value="twice">Twice daily (08:00 + 17:00)</option>
               <option value="realtime">Real-time (critical only)</option>
@@ -390,8 +390,8 @@ export default function AILabManagerPage() {
                 display: 'flex', alignItems: 'flex-start', gap: 14, flexWrap: 'wrap',
               }}>
                 <div style={{
-                  width: 44, height: 44, borderRadius: 10, flexShrink: 0,
-                  background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  width: 44, height: 44, borderRadius: 'var(--r-lg)', flexShrink: 0,
+                  background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 22, boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
                 }}>
                   <EmojiIcon glyph={item.icon} />
@@ -399,7 +399,7 @@ export default function AILabManagerPage() {
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
                     <span style={{
-                      fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 4,
+                      fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)',
                       background: meta.color, color: '#fff', letterSpacing: 0.5,
                     }}>
                       {meta.label}
@@ -412,7 +412,7 @@ export default function AILabManagerPage() {
                 {item.action && (
                   <button onClick={() => goToPage(item.action!.page)}
                     style={{
-                      padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 600,
+                      padding: '8px 14px', borderRadius: 'var(--r-md)', fontSize: 13, fontWeight: 600,
                       border: `1px solid ${meta.color}`, background: meta.color, color: '#fff',
                       cursor: 'pointer', whiteSpace: 'nowrap',
                     }}>
@@ -426,7 +426,7 @@ export default function AILabManagerPage() {
       </div>
 
       {/* Footer note */}
-      <div style={{ marginTop: 24, padding: 14, background: 'rgba(99,102,241,0.05)', borderRadius: 10, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+      <div style={{ marginTop: 24, padding: 14, background: 'color-mix(in srgb, var(--accent) 5%, transparent)', borderRadius: 'var(--r-lg)', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
         <EmojiIcon glyph="💡" /> <strong>How this works:</strong> the AI Lab Manager polls every subsystem on this page load
         (tasks, inventory, reagents, IoT sensors, equipment, ELN) and ranks issues by severity.
         Enable Autopilot to receive the same briefing via your <a href="#" onClick={e => { e.preventDefault(); goToPage('email-settings'); }} style={{ color: 'var(--accent, #6366f1)', textDecoration: 'underline' }}>configured notification channels</a>.

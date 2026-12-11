@@ -74,7 +74,7 @@ export default function OutcomePanel(p: Props) {
         <select aria-label="Summary language" style={{ ...field, width: 'auto' }} value={p.language} onChange={(e) => p.setLanguage(e.target.value)}>
           {LANGUAGES.map((l) => <option key={l}>{l}</option>)}
         </select>
-        <button style={{ ...btn(), borderRadius: 8, background: '#2563eb', flex: 1 }} disabled={p.summarising} onClick={p.onWrite}>
+        <button style={{ ...btn(), borderRadius: 'var(--r-md)', background: '#2563eb', flex: 1 }} disabled={p.summarising} onClick={p.onWrite}>
           {p.summarising ? 'Writing…' : p.summary ? 'Write it again' : 'Write AI summary'}
         </button>
       </div>
@@ -84,9 +84,9 @@ export default function OutcomePanel(p: Props) {
         : <p style={muted}>Uses the transcript and the shared notes. Turn on the transcript or write notes first.</p>}
 
       <hr style={{ border: 0, borderTop: '1px solid #1e293b', margin: '12px 0' }} />
-      <button style={{ ...btn(), borderRadius: 8, width: '100%' }} disabled={finding} onClick={find}>{finding ? 'Reading…' : 'Find action items'}</button>
+      <button style={{ ...btn(), borderRadius: 'var(--r-md)', width: '100%' }} disabled={finding} onClick={find}>{finding ? 'Reading…' : 'Find action items'}</button>
       {acts && acts.map((a, i) => (
-        <div key={i} style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 6, marginTop: 8, background: '#020617', border: '1px solid #334155', borderRadius: 8, padding: 8 }}>
+        <div key={i} style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 6, marginTop: 8, background: '#020617', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 8 }}>
           <input type="checkbox" aria-label="Include" checked={a.on} onChange={(e) => edit(i, { on: e.target.checked })} />
           <input aria-label="Task" style={field} value={a.title} onChange={(e) => edit(i, { title: e.target.value })} />
           <span />
@@ -103,13 +103,13 @@ export default function OutcomePanel(p: Props) {
           <label><input type="checkbox" checked={toTasks} onChange={(e) => setToTasks(e.target.checked)} /> Create tasks for the action items</label>
           {p.meetingId && <label><input type="checkbox" checked={toMeeting} onChange={(e) => setToMeeting(e.target.checked)} /> Add summary to the meeting minutes and action items</label>}
           <label><input type="checkbox" checked={toKnowledge} onChange={(e) => setToKnowledge(e.target.checked)} /> Save summary to the knowledge base</label>
-          <button style={{ ...btn(), borderRadius: 8, background: '#16a34a', marginTop: 4 }} disabled={saving} onClick={saveAll}>{saving ? 'Saving…' : 'Save to LabOS'}</button>
+          <button style={{ ...btn(), borderRadius: 'var(--r-md)', background: '#16a34a', marginTop: 4 }} disabled={saving} onClick={saveAll}>{saving ? 'Saving…' : 'Save to LabOS'}</button>
         </div>
       )}
 
       <hr style={{ border: 0, borderTop: '1px solid #1e293b', margin: '12px 0' }} />
       <div style={{ ...muted, marginBottom: 6 }}>RECORDINGS KEPT IN LABOS</div>
-      {p.recordingFile && <button style={{ ...btn(), borderRadius: 8, width: '100%', marginBottom: 8 }} disabled={uploading} onClick={upload}>{uploading ? 'Uploading…' : `Save my recording to LabOS (${(p.recordingFile.size / 1048576).toFixed(1)} MB)`}</button>}
+      {p.recordingFile && <button style={{ ...btn(), borderRadius: 'var(--r-md)', width: '100%', marginBottom: 8 }} disabled={uploading} onClick={upload}>{uploading ? 'Uploading…' : `Save my recording to LabOS (${(p.recordingFile.size / 1048576).toFixed(1)} MB)`}</button>}
       {recordings.length === 0 && <p style={muted}>None saved for this call.</p>}
       {recordings.map((r) => (
         <div key={r.id} style={{ display: 'flex', gap: 6, alignItems: 'center', padding: '4px 0', fontSize: 13 }}>

@@ -53,7 +53,7 @@ export default function SwarmChat({ messages, onSend, isRunning }: Props) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: 520, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: 520, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', overflow: 'hidden' }}>
       {/* Header */}
       <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', background: 'var(--surface2)' }}>
         <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}><EmojiIcon glyph="💬" /> Protocol Intelligence Chat</div>
@@ -74,7 +74,7 @@ export default function SwarmChat({ messages, onSend, isRunning }: Props) {
               {SUGGESTIONS.slice(0, 4).map(s => (
                 <button key={s} onClick={() => { setInput(s) }} style={{
                   padding: '6px 12px', background: 'var(--surface2)', border: '1px solid var(--border)',
-                  borderRadius: 16, cursor: 'pointer', fontSize: 11, color: 'var(--text)',
+                  borderRadius: 'var(--r-2xl)', cursor: 'pointer', fontSize: 11, color: 'var(--text)',
                   maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                 }}>
                   {s}
@@ -90,7 +90,7 @@ export default function SwarmChat({ messages, onSend, isRunning }: Props) {
 
         {isSending && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px' }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)', animation: 'pulse 1s infinite' }} />
+            <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent-fill)', animation: 'pulse 1s infinite' }} />
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Agents are thinking...</span>
           </div>
         )}
@@ -109,15 +109,15 @@ export default function SwarmChat({ messages, onSend, isRunning }: Props) {
             rows={1}
             style={{
               flex: 1, padding: '10px 14px', background: 'var(--surface)',
-              border: '1px solid var(--border)', borderRadius: 8,
+              border: '1px solid var(--border)', borderRadius: 'var(--r-md)',
               color: 'var(--text)', fontSize: 13, resize: 'none', outline: 'none',
               minHeight: 40, maxHeight: 100,
             }}
           />
           <button onClick={handleSend} disabled={!input.trim() || isSending} style={{
-            padding: '10px 18px', background: input.trim() ? 'var(--accent)' : 'var(--surface)',
-            border: `1px solid ${input.trim() ? 'var(--accent)' : 'var(--border)'}`,
-            borderRadius: 8, color: input.trim() ? '#fff' : 'var(--text-muted)',
+            padding: '10px 18px', background: input.trim() ? 'var(--accent-fill)' : 'var(--surface)',
+            border: `1px solid ${input.trim() ? 'var(--accent-fill)' : 'var(--border)'}`,
+            borderRadius: 'var(--r-md)', color: input.trim() ? '#fff' : 'var(--text-muted)',
             cursor: input.trim() ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 600,
           }}>
             Send
@@ -139,8 +139,8 @@ function ChatBubble({ message }: { message: SwarmChatMessage }) {
       <div style={{
         width: 30, height: 30, borderRadius: '50%', display: 'flex',
         alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-        background: isUser ? 'var(--accent)' : (agent?.color || '#6366f1') + '20',
-        border: `1px solid ${isUser ? 'var(--accent)' : (agent?.color || 'var(--border)')}`,
+        background: isUser ? 'var(--accent-fill)' : (agent?.color || '#6366f1') + '20',
+        border: `1px solid ${isUser ? 'var(--accent-fill)' : (agent?.color || 'var(--border)')}`,
         fontSize: 14,
       }}>
         {isUser ? <><EmojiIcon glyph="👤" /></> : (agent?.icon || <><EmojiIcon glyph="🧬" /></>)}
@@ -149,7 +149,7 @@ function ChatBubble({ message }: { message: SwarmChatMessage }) {
       {/* Message */}
       <div style={{
         maxWidth: '75%', padding: '10px 14px',
-        background: isUser ? 'var(--accent)' : 'var(--surface2)',
+        background: isUser ? 'var(--accent-fill)' : 'var(--surface2)',
         borderRadius: isUser ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
         border: isUser ? 'none' : '1px solid var(--border)',
       }}>

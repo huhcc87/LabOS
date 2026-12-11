@@ -49,12 +49,12 @@ export default function ActionItemForm({ meetings, people, currentUserName, edit
     })
   }
 
-  const inp: React.CSSProperties = { background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 6, color: '#1e293b', padding: '7px 9px', fontSize: 13, width: '100%', boxSizing: 'border-box' }
-  const lbl: React.CSSProperties = { color: '#475569', fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 3 }
+  const inp: React.CSSProperties = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '7px 9px', fontSize: 13, width: '100%', boxSizing: 'border-box' }
+  const lbl: React.CSSProperties = { color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 3 }
 
   return (
-    <div style={{ background: '#fff', border: '1px solid #c7d2fe', borderRadius: 10, padding: 14, marginBottom: 14, display: 'grid', gap: 10 }}>
-      <div style={{ fontWeight: 700, color: '#1e293b', fontSize: 14 }}>{editItem ? 'Edit action item' : 'New action item'}</div>
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--accent-light)', borderRadius: 'var(--r-lg)', padding: 14, marginBottom: 14, display: 'grid', gap: 10 }}>
+      <div style={{ fontWeight: 700, color: 'var(--text)', fontSize: 14 }}>{editItem ? 'Edit action item' : 'New action item'}</div>
       <div><label style={lbl} htmlFor="ai-title">Title *</label><input id="ai-title" style={inp} value={form.title} onChange={e => set('title', e.target.value)} autoFocus /></div>
       <div><label style={lbl} htmlFor="ai-desc">Details</label><textarea id="ai-desc" style={{ ...inp, resize: 'vertical' }} rows={2} value={form.description} onChange={e => set('description', e.target.value)} /></div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
@@ -79,10 +79,10 @@ export default function ActionItemForm({ meetings, people, currentUserName, edit
         )}
       </div>
       <div><label style={lbl} htmlFor="ai-notes">Notes</label><input id="ai-notes" style={inp} value={form.notes} onChange={e => set('notes', e.target.value)} /></div>
-      {error && <div style={{ color: '#dc2626', fontSize: 12 }}>{error}</div>}
+      {error && <div style={{ color: 'var(--bad-text)', fontSize: 12 }}>{error}</div>}
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-        <button type="button" onClick={onCancel} style={{ background: '#f1f5f9', border: 'none', borderRadius: 6, color: '#64748b', padding: '7px 14px', cursor: 'pointer', fontSize: 13 }}>Cancel</button>
-        <button type="button" onClick={save} style={{ background: '#6366f1', border: 'none', borderRadius: 6, color: '#fff', padding: '7px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>{editItem ? 'Save changes' : 'Add action item'}</button>
+        <button type="button" onClick={onCancel} style={{ background: 'var(--surface2)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '7px 14px', cursor: 'pointer', fontSize: 13 }}>Cancel</button>
+        <button type="button" onClick={save} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)', color: '#fff', padding: '7px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>{editItem ? 'Save changes' : 'Add action item'}</button>
       </div>
     </div>
   )

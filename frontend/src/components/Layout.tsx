@@ -1,12 +1,16 @@
 import { initials } from '../lib/initials';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useQuery } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
+import type { Id } from '../../convex/_generated/dataModel';
+import { pageFor } from '../features/alerts/inbox';
+import { openRecord } from '../lib/find';
 import { useAuth } from '../context/AuthContext';
 import type { UserRole } from '../lib/types';
 import { RoleBadge } from './RoleBadge';
 import { AIChatPanel } from './AIChatPanel';
 import { OnboardingWizard } from './OnboardingWizard';
+import TransferOffer from '../features/transfer/TransferOffer';
 import { PWAInstallPrompt } from './PWAInstallPrompt';
 import { ErrorBoundary } from './ErrorBoundary';
 import EmojiIcon from './EmojiIcon';
@@ -32,6 +36,10 @@ interface SearchResult {
 
 interface AppNotification {
   id: string;
+  /** Set for a message saved for this person; dismissing it marks it read. */
+  saved?: Id<'notifications'>;
+  /** The record to open on that page. */
+  record?: string;
   type: 'danger' | 'warning' | 'info' | 'success';
   icon: string;
   title: string;
@@ -78,6 +86,7 @@ const NAV_CATEGORIES: NavCategory[] = [
     description: 'Protocols, instruments & scheduling',
     items: [
       { key: 'lab-hub', label: 'Lab Hub', icon: '🔬', minRole: 'trainee' },
+      { key: 'core-billing', label: 'Instrument Billing', icon: '🧾', minRole: 'manager' },
     ]
   },
   {
@@ -136,6 +145,8 @@ const NAV_CATEGORIES: NavCategory[] = [
     color: '#64748b',
     description: 'Users, audit & settings',
     items: [
+      { key: 'data-transfer', label: 'Move Data In', icon: '📥', minRole: 'manager' },
+      { key: 'alert-rules', label: 'Alerts', icon: '🔔', minRole: 'manager' },
       { key: 'users', label: 'Users', icon: '👥', minRole: 'admin' },
       { key: 'subscriptions', label: 'Subscriptions', icon: '💳', minRole: 'superadmin' },
       { key: 'your-plan', label: 'Your Plan', icon: '🪪', minRole: 'admin' },
@@ -195,6 +206,8 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
   // ── Convex: live summary for notifications ────────────────────────────
   const summary = useQuery(api.dashboard.summary, token ? { token } : 'skip');
+  const inbox = useQuery(api.notifications.mine, token ? { token } : 'skip');
+  const markRead = useMutation(api.notifications.markRead);
 
   // ── Convex: search (debounced) ────────────────────────────────────────
   const searchResults = useQuery(
@@ -210,8 +223,12 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
   // ── Derive notifications from live summary ─────────────────────────────
   const notifications = useMemo<AppNotification[]>(() => {
     if (!summary) return [];
-    const built: AppNotification[] = [];
     const now = Date.now();
+    // Messages written for this person come first: bookings, alerts, samples due back, approvals.
+    const built: AppNotification[] = (inbox ?? []).map(n => {
+      const page = pageFor(n);
+      return { id: n._id, saved: n._id, type: /^(Act now|Booking released)/.test(n.title) ? 'danger' : 'info', icon: '🔔', title: n.title, detail: n.message, action: page ? 'Open →' : '', page, record: n.entity_type === 'request' ? n.entity_id : undefined, ts: n.created_at };
+    });
     const overdue = (summary as any).overdue_reminders ?? 0;
     const pending = (summary as any).reminders_pending ?? 0;
     const quarantine = (summary as any).quarantine_samples ?? 0;
@@ -232,7 +249,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
     if (built.length === 0) built.push({ id: 'all-clear', type: 'success', icon: '✅', title: 'All clear', detail: 'No pending issues', action: '', page: '', ts: now });
     return built;
-  }, [summary]);
+  }, [summary, inbox]);
 
   const FAB_ACTIONS = [
     { icon: '🧪', label: 'New Sample', page: 'samples', color: '#6366f1' },
@@ -246,6 +263,8 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
   const visibleNotifications = notifications.filter(n => !dismissedIds.has(n.id));
 
   const dismissNotification = (id: string) => {
+    const saved = notifications.find(n => n.id === id)?.saved;
+    if (saved) { markRead({ token: token ?? undefined, id: saved }).catch(() => undefined); return; } // stays in the list if it could not be saved
     setDismissedIds(prev => {
       const next = new Set(prev);
       next.add(id);
@@ -592,7 +611,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                   <div className="notifications-header">
                     <span className="notifications-title">
                       Notifications
-                      {unreadCount > 0 && <span style={{ marginLeft: 6, background: '#ef4444', color: 'white', borderRadius: 10, padding: '1px 7px', fontSize: 11, fontWeight: 700 }}>{unreadCount}</span>}
+                      {unreadCount > 0 && <span style={{ marginLeft: 6, background: '#ef4444', color: 'white', borderRadius: 'var(--r-lg)', padding: '1px 7px', fontSize: 11, fontWeight: 700 }}>{unreadCount}</span>}
                     </span>
                     <button className="mark-all-read" onClick={() => {
                       notifications.forEach(n => { if (n.id !== 'all-clear') dismissNotification(n.id); });
@@ -611,11 +630,11 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                           <div className="notification-time">{notif.detail}</div>
                           {notif.action && notif.page && (
                             <button
-                              onClick={() => { onNavigate(notif.page); setNotificationsOpen(false); }}
+                              onClick={() => { if (notif.saved) dismissNotification(notif.id); if (notif.record) openRecord(onNavigate, notif.page, notif.record); else onNavigate(notif.page); setNotificationsOpen(false); }}
                               style={{
                                 marginTop: 6, padding: '3px 10px', fontSize: 11, fontWeight: 600,
-                                border: 'none', borderRadius: 6, cursor: 'pointer',
-                                background: notif.type === 'danger' ? 'rgba(239,68,68,0.15)' : notif.type === 'warning' ? 'rgba(245,158,11,0.15)' : 'rgba(99,102,241,0.15)',
+                                border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer',
+                                background: notif.type === 'danger' ? 'rgba(239,68,68,0.15)' : notif.type === 'warning' ? 'rgba(245,158,11,0.15)' : 'color-mix(in srgb, var(--accent) 15%, transparent)',
                                 color: notif.type === 'danger' ? '#f87171' : notif.type === 'warning' ? '#fbbf24' : '#818cf8',
                               }}
                             >
@@ -674,7 +693,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                     display: 'flex', alignItems: 'center', gap: 10,
                     background: 'var(--surface)',
                     border: `1px solid ${action.color}50`,
-                    borderRadius: 10,
+                    borderRadius: 'var(--r-lg)',
                     padding: '9px 14px',
                     cursor: 'pointer',
                     boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
@@ -688,7 +707,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                   onMouseLeave={e => (e.currentTarget.style.transform = 'none')}
                 >
                   <span style={{
-                    width: 30, height: 30, borderRadius: 8,
+                    width: 30, height: 30, borderRadius: 'var(--r-md)',
                     background: `${action.color}20`,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: 16, flexShrink: 0,
@@ -703,7 +722,7 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
             style={{
               width: 52, height: 52,
               borderRadius: '50%',
-              background: fabOpen ? '#ef4444' : 'var(--accent)',
+              background: fabOpen ? '#ef4444' : 'var(--accent-fill)',
               border: 'none',
               color: '#fff',
               fontSize: fabOpen ? 22 : 28,
@@ -730,6 +749,8 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
             setShowOnboarding(false);
           }} />
         )}
+
+        {!showOnboarding && <TransferOffer />}
 
         {/* Professional NIH-Style Footer */}
         <footer className="app-footer">
@@ -853,15 +874,15 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
                         width: '100%', textAlign: 'left',
                         display: 'flex', alignItems: 'center', gap: 12,
                         padding: '10px 20px',
-                        background: activePage === item.key ? 'rgba(99,102,241,0.12)' : 'transparent',
-                        color: activePage === item.key ? '#6366f1' : 'var(--text)',
+                        background: activePage === item.key ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'transparent',
+                        color: activePage === item.key ? 'var(--accent)' : 'var(--text)',
                         border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: activePage === item.key ? 700 : 400,
                       }}
                     >
                       <span style={{ fontSize: 18, width: 28, textAlign: 'center' }}><EmojiIcon glyph={item.icon} /></span>
                       <span>{item.label}</span>
                       {activePage === item.key && (
-                        <span style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: '#6366f1', display: 'inline-block' }} />
+                        <span style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: 'var(--accent-fill)', display: 'inline-block' }} />
                       )}
                     </button>
                   ))}

@@ -73,21 +73,21 @@ export default function NotificationsPage() {
     } catch { toast.error('Failed to update'); }
   }
 
-  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
+  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
   const lbl = { color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 as const, display: 'block' as const, marginBottom: 4 };
 
   const columns: Column<NotificationRule>[] = [
     { key: 'title', header: 'Title', render: (r) => <span style={{ fontWeight: 600, color: 'var(--text)' }}>{r.title}</span> },
-    { key: 'trigger_event', header: 'Trigger', render: (r) => <span style={{ color: 'var(--text-soft)', fontSize: 12, fontFamily: 'monospace', background: 'var(--surface2)', padding: '2px 6px', borderRadius: 4 }}>{r.trigger_event}</span> },
+    { key: 'trigger_event', header: 'Trigger', render: (r) => <span style={{ color: 'var(--text-soft)', fontSize: 12, fontFamily: 'monospace', background: 'var(--surface2)', padding: '2px 6px', borderRadius: 'var(--r-xs)' }}>{r.trigger_event}</span> },
     { key: 'channel', header: 'Channel', render: (r) => {
       const m = CHANNEL_META[r.channel] || { color: '#94a3b8', bg: '#f1f5f9', icon: '?' };
-      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4 }}><EmojiIcon glyph={m.icon} /> {r.channel}</span>;
+      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}><EmojiIcon glyph={m.icon} /> {r.channel}</span>;
     }},
     { key: 'recipient_role', header: 'Role', render: (r) => <span style={{ color: 'var(--text-muted)', fontSize: 12, textTransform: 'capitalize' }}>{r.recipient_role}</span> },
     { key: 'lead_time_hours', header: 'Lead Time', width: '100px', render: (r) => <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{r.lead_time_hours}h</span> },
     { key: 'is_active', header: 'Status', render: (r) => (
       <button onClick={(e) => { e.stopPropagation(); toggleActive(r); }} style={{
-        background: r.is_active ? '#dcfce7' : '#fee2e2', border: 'none', borderRadius: 4, color: r.is_active ? '#16a34a' : '#dc2626',
+        background: r.is_active ? 'var(--ok-bg)' : 'var(--bad-bg)', border: 'none', borderRadius: 'var(--r-xs)', color: r.is_active ? 'var(--ok-text)' : 'var(--bad-text)',
         fontSize: 11, fontWeight: 700, padding: '3px 10px', cursor: 'pointer',
       }}>
         {r.is_active ? '● Active' : '○ Inactive'}
@@ -104,7 +104,7 @@ export default function NotificationsPage() {
             <h1 style={{ color: 'var(--text)', fontSize: 22, fontWeight: 800, margin: 0 }}>Notification Rules</h1>
             <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '4px 0 0' }}>{total} rules · {activeCount} active</p>
           </div>
-          <button onClick={openCreate} style={{ background: 'var(--accent)', border: 'none', borderRadius: 8, color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New Rule</button>
+          <button onClick={openCreate} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New Rule</button>
         </div>
       </div>
 
@@ -117,7 +117,7 @@ export default function NotificationsPage() {
             return (
               <div key={c} onClick={() => setChannelFilter(active ? '' : c)} style={{
                 background: active ? m.bg : 'var(--surface)', border: `1px solid ${active ? m.color : 'var(--border)'}`,
-                borderLeft: `4px solid ${m.color}`, borderRadius: 10, padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
+                borderLeft: `4px solid ${m.color}`, borderRadius: 'var(--r-lg)', padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 20 }}><EmojiIcon glyph={m.icon} /></span>
@@ -134,11 +134,11 @@ export default function NotificationsPage() {
         {/* Active/inactive filter + search */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search rules..."
-            style={{ flex: 1, minWidth: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
+            style={{ flex: 1, minWidth: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
           {(['all', 'active', 'inactive'] as const).map(f => (
             <button key={f} onClick={() => setActiveFilter(f)} style={{
-              background: activeFilter === f ? 'var(--accent)' : 'var(--surface2)', border: `1px solid ${activeFilter === f ? 'var(--accent)' : 'var(--border)'}`,
-              borderRadius: 8, color: activeFilter === f ? '#fff' : 'var(--text-muted)', padding: '8px 14px', cursor: 'pointer', fontSize: 12, fontWeight: activeFilter === f ? 700 : 400, textTransform: 'capitalize',
+              background: activeFilter === f ? 'var(--accent-fill)' : 'var(--surface2)', border: `1px solid ${activeFilter === f ? 'var(--accent-fill)' : 'var(--border)'}`,
+              borderRadius: 'var(--r-md)', color: activeFilter === f ? '#fff' : 'var(--text-muted)', padding: '8px 14px', cursor: 'pointer', fontSize: 12, fontWeight: activeFilter === f ? 700 : 400, textTransform: 'capitalize',
             }}>{f}</button>
           ))}
         </div>

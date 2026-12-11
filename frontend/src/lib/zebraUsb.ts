@@ -8,7 +8,8 @@ export const ZEBRA_VENDOR_ID = 0x0a5f;
 export type Dpi = 203 | 300;
 
 export interface ZplLabel {
-  code: string;                              // what the QR / barcode holds (the label's ID)
+  code: string;                              // the label's ID: the barcode holds it, and the QR too unless qr is set
+  qr?: string;                               // what the QR holds instead (a link a phone camera opens)
   lines: string[];                           // text lines, already "Label: value"
 }
 export interface ZplOptions {
@@ -37,7 +38,7 @@ export function labelsToZpl(labels: ZplLabel[], o: ZplOptions): string {
     const text = [...(o.brand ? [o.brand] : []), ...l.lines].map(clean).filter(Boolean).slice(0, maxLines);
     return [
       '^XA', '^CI28', `^PW${W}`, `^LL${H}`, '^LH0,0',
-      ...(o.qr ? [`^FO${pad},${pad}^BQN,2,${mag}^FDQA,${clean(l.code)}^FS`] : []),
+      ...(o.qr ? [`^FO${pad},${pad}^BQN,2,${mag}^FD${l.qr ? 'LA' : 'QA'},${clean(l.qr ?? l.code)}^FS`] : []),
       ...text.map((t, i) => `^FO${textX},${pad + i * (lineH + 2)}^A0N,${lineH},${lineH}^FB${textW},1,0,L,0^FD${t}^FS`),
       ...(o.barcode ? [`^BY2,3,${barH}`, `^FO${pad},${H - pad - barH}^BCN,${barH},N,N,N^FD${clean(l.code)}^FS`] : []),
       '^PQ1', '^XZ',
@@ -62,6 +63,14 @@ export async function requestZebra(): Promise<any> {
   const usb = usbApi();
   if (!usb) throw new Error('USB printing needs Chrome or Edge.');
   return usb.requestDevice({ filters: [{ vendorId: ZEBRA_VENDOR_ID }] });
+}
+
+/** Why pairing failed, in words a lab user can act on. Null when they simply closed the picker. */
+export function pairErrorMessage(e: unknown): string | null {
+  const name = (e as { name?: string } | null | undefined)?.name;
+  if (name === 'NotFoundError') return null;
+  if (name === 'SecurityError') return 'The browser blocked USB access. Use Chrome or Edge on localhost or https.';
+  return 'Could not open the printer. Switch it off and on, then try again. If a print job is stuck on your computer, cancel it first.';
 }
 
 /** Sends ZPL to the printer's bulk-out endpoint. */

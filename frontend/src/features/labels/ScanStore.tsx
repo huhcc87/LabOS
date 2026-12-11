@@ -7,6 +7,7 @@ import { errText } from '../../lib/errors';
 import { parseScan } from './scanCode';
 import { StatusChip } from '../../lib/sampleStatus';
 import { LocationPicker, type Location } from './LocationPicker';
+import { CheckoutCard } from '../samples/Checkout';
 import { StockResult, type StockHits } from './StockResult';
 
 /** Label fields that map onto the sample record; everything else is kept under "details". */
@@ -43,7 +44,7 @@ export default function ScanStore({ initialCode }: { initialCode?: string }) {
   return (
     <div style={{ maxWidth: 760 }}>
       {done && (
-        <div role="status" style={{ padding: 14, borderRadius: 8, background: 'var(--ok-bg)', color: 'var(--ok-text)', marginBottom: 16, fontWeight: 700 }}>
+        <div role="status" style={{ padding: 14, borderRadius: 'var(--r-md)', background: 'var(--ok-bg)', color: 'var(--ok-text)', marginBottom: 16, fontWeight: 700 }}>
           Stored: {done}
           <button className="btn btn-sm btn-secondary" style={{ marginLeft: 12 }} onClick={reset}>Scan next</button>
         </div>
@@ -70,9 +71,10 @@ export default function ScanStore({ initialCode }: { initialCode?: string }) {
             <button className="btn btn-sm btn-secondary" onClick={reset}>Scan another</button>
           </div>
           {result.known && result.sample && <SampleSummary sample={result.sample} onCollect={result.sample.status === 'not collected' ? async () => { try { await markCollected({ token: t, code }); toast.success('Marked collected'); } catch (e) { toast.error(errText(e)); } } : undefined} />}
+          {result.known && result.sample && !moving && <div style={{ marginBottom: 12 }}><CheckoutCard key={result.sample.sample_id} sampleId={result.sample.sample_id} status={result.sample.status} onDone={reset} /></div>}
           {result.known && result.stored && !moving ? (
             <>
-              <p style={{ margin: '12px 0', fontSize: 14 }}>Already stored at <strong>{result.stored.path}</strong>.</p>
+              <p style={{ margin: '12px 0', fontSize: 14 }}>{result.sample?.status === 'checked out' ? 'Its place is' : 'Already stored at'} <strong>{result.stored.path}</strong>.</p>
               <Details details={result.known ? result.details : {}} />
               <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
                 <button className="btn btn-secondary" onClick={() => setMoving(true)}>Move to another position</button>
@@ -125,7 +127,7 @@ function SampleSummary({ sample, onCollect }: { sample: { sample_id: string; sta
   const due = sample.freeze_by && sample.status !== 'stored' && !['shipped', 'disposed', 'consumed', 'not collected'].includes(sample.status)
     ? new Date(sample.freeze_by) : null;
   return (
-    <div style={{ margin: '12px 0', padding: 12, borderRadius: 8, background: 'var(--surface2)', fontSize: 14, display: 'grid', gap: 6 }}>
+    <div style={{ margin: '12px 0', padding: 12, borderRadius: 'var(--r-md)', background: 'var(--surface2)', fontSize: 14, display: 'grid', gap: 6 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <StatusChip status={sample.status} />
         <span style={{ color: 'var(--text-muted)' }}>Sample {sample.sample_id}</span>
@@ -144,12 +146,16 @@ function SampleSummary({ sample, onCollect }: { sample: { sample_id: string; sta
   );
 }
 
+/** Readable names for the keys a printed label saves. */
+const DETAIL_NAMES: Record<string, string> = { date: 'Prep date', expiry: 'Expires', lot: 'Lot #', stamped: 'Printed', storage: 'Storage' };
+
 function Details({ details }: { details: Record<string, string> }) {
-  const entries = Object.entries(details);
+  // Saved details come back in alphabetical order; the name reads best first.
+  const entries = Object.entries(details).sort(([a], [b]) => Number(b === 'name') - Number(a === 'name'));
   if (!entries.length) return null;
   return (
     <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 14px', margin: 0, fontSize: 14 }}>
-      {entries.map(([k, v]) => (<div key={k} style={{ display: 'contents' }}><dt style={{ color: 'var(--text-muted)', textTransform: 'capitalize' }}>{k}</dt><dd style={{ margin: 0 }}>{v}</dd></div>))}
+      {entries.map(([k, v]) => (<div key={k} style={{ display: 'contents' }}><dt style={{ color: 'var(--text-muted)', textTransform: 'capitalize' }}>{DETAIL_NAMES[k] ?? k}</dt><dd style={{ margin: 0 }}>{v}</dd></div>))}
     </dl>
   );
 }
@@ -179,10 +185,8 @@ function StoreForm({ code, token, defaultOwner, details, known, onSave }: {
   return (
     <form onSubmit={submit} style={{ marginTop: 14 }}>
       {!known && <p className="auth-note warn">This isn't a LabOS label (it may come from a supplier or another system), so there are no saved details yet. Fill them in and it is stored the same way.</p>}
-      {known && form.name.trim() && (
-        <p style={{ margin: '0 0 12px', fontSize: 15 }}>
-          <strong>{form.name}</strong>{[form.type, form.owner, form.volume].filter(Boolean).map(v => ` · ${v}`).join('')}
-        </p>
+      {known && Object.keys(details).length > 0 && (
+        <div style={{ margin: '0 0 14px', padding: 12, borderRadius: 'var(--r-md)', background: 'var(--surface2)' }}><Details details={details} /></div>
       )}
       <h3 style={{ fontSize: 15, margin: '0 0 10px' }}>Where to store it</h3>
       <LocationPicker token={token} onChange={onLoc} />
@@ -200,7 +204,6 @@ function StoreForm({ code, token, defaultOwner, details, known, onSave }: {
         <div><label style={lbl} htmlFor="ss-vol">Volume</label><input id="ss-vol" className="form-input" style={{ width: '100%' }} value={form.volume} onChange={set('volume')} /></div>
         <div><label style={lbl} htmlFor="ss-exp">Expiry</label><input id="ss-exp" type="date" className="form-input" style={{ width: '100%' }} value={form.expiry} onChange={set('expiry')} /></div>
       </div>
-      {Object.keys(extra).length > 0 && (<div style={{ marginBottom: 12 }}><div style={{ ...lbl, color: 'var(--text-muted)', fontWeight: 400 }}>Also from the label (saved with the sample)</div><Details details={extra} /></div>)}
       <div style={{ marginBottom: 12 }}><label style={lbl} htmlFor="ss-notes">Notes</label><textarea id="ss-notes" className="form-input" style={{ width: '100%', resize: 'vertical' }} rows={2} value={form.notes} onChange={set('notes')} /></div>
       </details>
     </form>
@@ -235,7 +238,7 @@ function Camera({ onCode }: { onCode: (text: string) => boolean }) {
 
   return (
     <div>
-      {on && <video ref={video} muted playsInline style={{ width: '100%', maxWidth: 420, borderRadius: 8, background: '#000', display: 'block', marginBottom: 10 }} aria-label="Camera preview" />}
+      {on && <video ref={video} muted playsInline style={{ width: '100%', maxWidth: 420, borderRadius: 'var(--r-md)', background: '#000', display: 'block', marginBottom: 10 }} aria-label="Camera preview" />}
       {on ? <button className="btn btn-secondary" onClick={halt}>Stop camera</button>
         : <button className="btn btn-primary" onClick={start}>Scan with camera</button>}
       {error && <p role="alert" style={{ color: 'var(--bad-text)', fontSize: 13, margin: '8px 0 0' }}>{error}</p>}

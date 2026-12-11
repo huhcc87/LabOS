@@ -42,7 +42,7 @@ export default function CommunityCatalog() {
         <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Reagents captured by LabOS users with the browser extension. Prices are on the vendor's site.</span>
       </div>
       <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the community catalog" placeholder="Search by name, vendor, catalog # or CAS"
-        style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, marginBottom: 12 }} />
+        style={{ width: '100%', padding: '10px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, marginBottom: 12 }} />
       {rows === undefined && <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>Loading…</p>}
       {rows && rows.length === 0 && (
         <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: 0 }}>
@@ -51,10 +51,10 @@ export default function CommunityCatalog() {
       )}
       <div style={{ display: 'grid', gap: 8 }}>
         {rows?.map((r) => (
-          <div key={r.id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface)' }}>
+          <div key={r.id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'var(--surface)' }}>
             {r.image_url
-              ? <img src={r.image_url} alt="" width={44} height={44} loading="lazy" referrerPolicy="no-referrer" style={{ objectFit: 'contain', borderRadius: 6, background: '#fff', flex: 'none' }} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
-              : <span aria-hidden style={{ width: 44, height: 44, borderRadius: 6, background: 'var(--surface2)', display: 'grid', placeItems: 'center', flex: 'none' }}>🧪</span>}
+              ? <img src={r.image_url} alt="" width={44} height={44} loading="lazy" referrerPolicy="no-referrer" style={{ objectFit: 'contain', borderRadius: 'var(--r-sm)', background: 'var(--surface)', flex: 'none' }} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+              : <span aria-hidden style={{ width: 44, height: 44, borderRadius: 'var(--r-sm)', background: 'var(--surface2)', display: 'grid', placeItems: 'center', flex: 'none' }}>🧪</span>}
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: 600, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.name}>{r.name}</div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', gap: 8, flexWrap: 'wrap' }}>

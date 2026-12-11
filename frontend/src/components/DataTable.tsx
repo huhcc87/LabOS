@@ -23,7 +23,7 @@ interface DataTableProps<TData> {
 
 const btn: React.CSSProperties = {
   padding: '5px 12px',
-  borderRadius: 6,
+  borderRadius: 'var(--r-sm)',
   border: '1px solid #2a4a67',
   background: '#13293d',
   color: '#c8d9ea',
@@ -77,7 +77,7 @@ export function DataTable<TData extends Record<string, unknown>>({
             onChange={(e) => setGlobalFilter(e.target.value)}
             placeholder="Search…"
             style={{
-              flex: 1, minWidth: 200, padding: '6px 12px', borderRadius: 8,
+              flex: 1, minWidth: 200, padding: '6px 12px', borderRadius: 'var(--r-md)',
               border: '1px solid #2a4a67', background: '#0d1b2a',
               color: '#e8eef4', fontSize: 13, outline: 'none',
             }}
@@ -91,7 +91,7 @@ export function DataTable<TData extends Record<string, unknown>>({
             <div style={{
               position: 'absolute', top: '110%', right: 0, zIndex: 50,
               background: '#13293d', border: '1px solid #2a4a67',
-              borderRadius: 8, padding: 8, minWidth: 160,
+              borderRadius: 'var(--r-md)', padding: 8, minWidth: 160,
               display: 'flex', flexDirection: 'column', gap: 4,
             }}>
               {table.getAllLeafColumns().map((col) => (
@@ -116,7 +116,7 @@ export function DataTable<TData extends Record<string, unknown>>({
       </div>
 
       {/* Table */}
-      <div style={{ overflowX: 'auto', borderRadius: 10, border: '1px solid #1e3a54' }}>
+      <div style={{ overflowX: 'auto', borderRadius: 'var(--r-lg)', border: '1px solid #1e3a54' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
             {table.getHeaderGroups().map((hg) => (
@@ -184,7 +184,7 @@ export function DataTable<TData extends Record<string, unknown>>({
           >
             ‹ Prev
           </button>
-          <span style={{ color: '#8fa3b8', fontSize: 12 }}>
+          <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>
             Page {table.getState().pagination.pageIndex + 1} / {table.getPageCount() || 1}
           </span>
           <button

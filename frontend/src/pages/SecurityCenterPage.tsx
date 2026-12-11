@@ -13,7 +13,7 @@ import LabBanner from '../components/LabBanner';
 type Tab = 'overview' | 'twofactor' | 'sessions' | 'password' | 'privacy' | 'admin' | 'how';
 
 const when = (ms: number) => new Date(ms).toLocaleString();
-const card: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 18, marginBottom: 14 };
+const card: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: 18, marginBottom: 14 };
 const h2: React.CSSProperties = { fontSize: 16, margin: '0 0 10px' };
 const muted: React.CSSProperties = { color: 'var(--text-muted)', fontSize: 13 };
 const ACTION_LABEL: Record<string, string> = {
@@ -123,7 +123,7 @@ function TwoFactor({ status }: { status: Status }) {
             <p style={muted}>Each code works once if you lose your phone. {status.recovery_left} unused now. Making new codes cancels the old ones.</p>
             {codes ? (
               <>
-                <pre style={{ background: 'var(--surface2)', padding: 12, borderRadius: 8, fontSize: 15, letterSpacing: 1 }}>{text}</pre>
+                <pre style={{ background: 'var(--surface2)', padding: 12, borderRadius: 'var(--r-md)', fontSize: 15, letterSpacing: 1 }}>{text}</pre>
                 <p style={{ ...muted, color: 'var(--bad-text, #dc2626)' }}>Save these now. They are not shown again.</p>
                 <button className="btn btn-sm btn-secondary" onClick={() => navigator.clipboard.writeText(text).then(() => toast.success('Copied'))}>Copy</button>{' '}
                 <button className="btn btn-sm btn-secondary" onClick={() => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`LabOS recovery codes\n${text}\n`], { type: 'text/plain' })); a.download = 'labos-recovery-codes.txt'; a.click(); }}>Download</button>{' '}

@@ -81,28 +81,28 @@ export default function GrantCalendarPage() {
       <div className="metrics-grid">
         <div className="metric-card" style={{ borderLeftColor: '#ef4444' }}>
           <span className="metric-label">Upcoming Deadlines</span>
-          <div className="metric-value" style={{ color: '#ef4444' }}>
+          <div className="metric-value" style={{ color: 'var(--bad-text)' }}>
             {upcomingEvents.filter(e => e.type === 'deadline').length}
           </div>
           <div className="metric-sub">Next 90 days</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">This Week</span>
-          <div className="metric-value" style={{ color: '#f59e0b' }}>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>
             {upcomingEvents.filter(e => getDaysUntil(e.date) <= 7).length}
           </div>
           <div className="metric-sub">Events coming up</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#a855f7' }}>
           <span className="metric-label">Meetings</span>
-          <div className="metric-value" style={{ color: '#a855f7' }}>
+          <div className="metric-value" style={{ color: 'var(--purple-text)' }}>
             {events.filter(e => e.type === 'meeting').length}
           </div>
           <div className="metric-sub">Scheduled</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#22c55e' }}>
           <span className="metric-label">Milestones</span>
-          <div className="metric-value" style={{ color: '#22c55e' }}>
+          <div className="metric-value" style={{ color: 'var(--ok-text)' }}>
             {events.filter(e => e.type === 'milestone').length}
           </div>
           <div className="metric-sub">Tracked</div>
@@ -119,7 +119,7 @@ export default function GrantCalendarPage() {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
           {NIH_DEADLINES.map(cycle => (
-            <div key={cycle.cycle} style={{ padding: 12, background: 'var(--surface2)', borderRadius: 8 }}>
+            <div key={cycle.cycle} style={{ padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>
               <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8 }}>{cycle.cycle}</div>
               <div style={{ fontSize: 13, color: 'var(--accent)', fontWeight: 600, marginBottom: 4 }}>
                 {cycle.dates.join(' | ')}
@@ -166,7 +166,7 @@ export default function GrantCalendarPage() {
           {view === 'month' ? (
             /* Calendar Grid */
             <div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1, background: 'var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1, background: 'var(--border)', borderRadius: 'var(--r-md)', overflow: 'hidden' }}>
                 {/* Day Headers */}
                 {dayNames.map(day => (
                   <div key={day} style={{ padding: 10, background: 'var(--surface2)', textAlign: 'center', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>
@@ -207,7 +207,7 @@ export default function GrantCalendarPage() {
                             onClick={() => setSelectedEvent(event)}
                             style={{
                               padding: '2px 4px',
-                              borderRadius: 4,
+                              borderRadius: 'var(--r-xs)',
                               fontSize: 10,
                               background: EVENT_COLORS[event.type].bg,
                               borderLeft: `2px solid ${EVENT_COLORS[event.type].border}`,
@@ -239,7 +239,7 @@ export default function GrantCalendarPage() {
                     onClick={() => setSelectedEvent(event)}
                     style={{
                       padding: 16,
-                      borderRadius: 10,
+                      borderRadius: 'var(--r-lg)',
                       border: '1px solid var(--border)',
                       borderLeft: `4px solid ${EVENT_COLORS[event.type].border}`,
                       cursor: 'pointer',
@@ -252,7 +252,7 @@ export default function GrantCalendarPage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                         <span style={{
                           padding: '2px 8px',
-                          borderRadius: 4,
+                          borderRadius: 'var(--r-xs)',
                           fontSize: 10,
                           fontWeight: 600,
                           background: EVENT_COLORS[event.type].bg,
@@ -273,7 +273,7 @@ export default function GrantCalendarPage() {
                       <div style={{
                         fontSize: 20,
                         fontWeight: 700,
-                        color: daysUntil <= 7 ? '#ef4444' : daysUntil <= 30 ? '#f59e0b' : 'var(--text-soft)',
+                        color: daysUntil <= 7 ? 'var(--bad-text)' : daysUntil <= 30 ? 'var(--warn-text)' : 'var(--text-soft)',
                       }}>
                         {daysUntil}
                       </div>
@@ -294,7 +294,7 @@ export default function GrantCalendarPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                 <span style={{
                   padding: '4px 10px',
-                  borderRadius: 6,
+                  borderRadius: 'var(--r-sm)',
                   fontSize: 11,
                   fontWeight: 600,
                   background: EVENT_COLORS[selectedEvent.type].bg,
@@ -321,7 +321,7 @@ export default function GrantCalendarPage() {
 
           {/* Urgent Deadlines */}
           <div className="card" style={{ background: 'rgba(239, 68, 68, 0.05)', borderColor: 'rgba(239, 68, 68, 0.2)' }}>
-            <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: '#ef4444' }}><EmojiIcon glyph="🔴" /> Urgent Deadlines</h4>
+            <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: 'var(--bad-text)' }}><EmojiIcon glyph="🔴" /> Urgent Deadlines</h4>
             {upcomingEvents.filter(e => e.type === 'deadline' && getDaysUntil(e.date) <= 30).length === 0 ? (
               <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>No urgent deadlines</p>
             ) : (
@@ -329,7 +329,7 @@ export default function GrantCalendarPage() {
                 {upcomingEvents.filter(e => e.type === 'deadline' && getDaysUntil(e.date) <= 30).map(event => (
                   <div key={event.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
                     <span style={{ color: 'var(--text-soft)' }}>{event.title}</span>
-                    <span style={{ fontWeight: 600, color: getDaysUntil(event.date) <= 7 ? '#ef4444' : '#f59e0b' }}>
+                    <span style={{ fontWeight: 600, color: getDaysUntil(event.date) <= 7 ? 'var(--bad-text)' : 'var(--warn-text)' }}>
                       {getDaysUntil(event.date)}d
                     </span>
                   </div>

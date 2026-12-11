@@ -211,7 +211,7 @@ export function BatchImport({ config, onImport, onClose }: BatchImportProps) {
   };
 
   return (
-    <div style={{ background: 'var(--surface)', borderRadius: 16, padding: 24, border: '1px solid var(--border)' }}>
+    <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: 24, border: '1px solid var(--border)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', margin: 0 }}>
@@ -244,7 +244,7 @@ export function BatchImport({ config, onImport, onClose }: BatchImportProps) {
                 width: 28,
                 height: 28,
                 borderRadius: '50%',
-                background: isCompleted ? '#10b981' : isActive ? 'var(--accent)' : 'var(--surface2)',
+                background: isCompleted ? '#10b981' : isActive ? 'var(--accent-fill)' : 'var(--surface2)',
                 color: isCompleted || isActive ? '#fff' : 'var(--text-muted)',
                 display: 'flex',
                 alignItems: 'center',
@@ -267,7 +267,7 @@ export function BatchImport({ config, onImport, onClose }: BatchImportProps) {
           <div
             style={{
               border: '2px dashed var(--border)',
-              borderRadius: 12,
+              borderRadius: 'var(--r-xl)',
               padding: 48,
               textAlign: 'center',
               cursor: 'pointer',
@@ -310,11 +310,11 @@ export function BatchImport({ config, onImport, onClose }: BatchImportProps) {
             </button>
           </div>
 
-          <div style={{ background: 'var(--surface2)', borderRadius: 8, padding: 16, marginTop: 20 }}>
+          <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: 16, marginTop: 20 }}>
             <h4 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)', margin: '0 0 12px' }}>Required Fields</h4>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {config.requiredFields.map(field => (
-                <span key={field} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--accent)', color: '#fff', fontSize: 12 }}>
+                <span key={field} style={{ padding: '4px 10px', borderRadius: 'var(--r-sm)', background: 'var(--accent-fill)', color: '#fff', fontSize: 12 }}>
                   {field}
                 </span>
               ))}
@@ -324,7 +324,7 @@ export function BatchImport({ config, onImport, onClose }: BatchImportProps) {
                 <h4 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)', margin: '16px 0 12px' }}>Optional Fields</h4>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {config.optionalFields.map(field => (
-                    <span key={field} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--border)', color: 'var(--text-muted)', fontSize: 12 }}>
+                    <span key={field} style={{ padding: '4px 10px', borderRadius: 'var(--r-sm)', background: 'var(--border)', color: 'var(--text-muted)', fontSize: 12 }}>
                       {field}
                     </span>
                   ))}
@@ -347,7 +347,7 @@ export function BatchImport({ config, onImport, onClose }: BatchImportProps) {
       {status === 'preview' && parsedData && (
         <div>
           {/* Column Mappings */}
-          <div style={{ background: 'var(--surface2)', borderRadius: 10, padding: 16, marginBottom: 20 }}>
+          <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-lg)', padding: 16, marginBottom: 20 }}>
             <h4 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)', margin: '0 0 16px' }}>Column Mappings</h4>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12 }}>
               {columnMappings.map(mapping => (
@@ -367,7 +367,7 @@ export function BatchImport({ config, onImport, onClose }: BatchImportProps) {
                     style={{
                       flex: 1,
                       padding: '8px 10px',
-                      borderRadius: 6,
+                      borderRadius: 'var(--r-sm)',
                       border: `1px solid ${mapping.required && !mapping.sourceColumn ? '#ef4444' : 'var(--border)'}`,
                       background: 'var(--surface)',
                       color: 'var(--text)',
@@ -394,7 +394,7 @@ export function BatchImport({ config, onImport, onClose }: BatchImportProps) {
                 {selectedRows.size === parsedData.rows.length ? 'Deselect All' : 'Select All'}
               </button>
             </div>
-            <div style={{ background: 'var(--surface2)', borderRadius: 10, overflow: 'hidden', maxHeight: 300, overflowY: 'auto' }}>
+            <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-lg)', overflow: 'hidden', maxHeight: 300, overflowY: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                 <thead>
                   <tr style={{ background: 'var(--surface)', position: 'sticky', top: 0 }}>
@@ -470,7 +470,7 @@ export function BatchImport({ config, onImport, onClose }: BatchImportProps) {
       {/* Complete Status */}
       {status === 'complete' && importResult && (
         <div>
-          <div style={{ textAlign: 'center', padding: 32, background: importResult.failed === 0 ? '#16653420' : '#92400e20', borderRadius: 12, marginBottom: 20 }}>
+          <div style={{ textAlign: 'center', padding: 32, background: importResult.failed === 0 ? '#16653420' : '#92400e20', borderRadius: 'var(--r-xl)', marginBottom: 20 }}>
             <div style={{ fontSize: 48, marginBottom: 16 }}>{importResult.failed === 0 ? '**' : '!'}</div>
             <h3 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text)', margin: 0, marginBottom: 8 }}>
               Import {importResult.failed === 0 ? 'Complete' : 'Finished with Errors'}
@@ -482,8 +482,8 @@ export function BatchImport({ config, onImport, onClose }: BatchImportProps) {
           </div>
 
           {importResult.errors.length > 0 && (
-            <div style={{ background: '#991b1b20', borderRadius: 10, padding: 16, marginBottom: 20 }}>
-              <h4 style={{ fontSize: 14, fontWeight: 600, color: '#fca5a5', margin: '0 0 12px' }}>Errors</h4>
+            <div style={{ background: '#991b1b20', borderRadius: 'var(--r-lg)', padding: 16, marginBottom: 20 }}>
+              <h4 style={{ fontSize: 14, fontWeight: 600, color: 'var(--bad-text)', margin: '0 0 12px' }}>Errors</h4>
               <ul style={{ margin: 0, paddingLeft: 20, color: 'var(--text-muted)', fontSize: 13 }}>
                 {importResult.errors.slice(0, 5).map((error, i) => (
                   <li key={i}>{error}</li>
@@ -511,7 +511,7 @@ export function BatchImport({ config, onImport, onClose }: BatchImportProps) {
       {/* Error Status */}
       {status === 'error' && (
         <div style={{ textAlign: 'center', padding: 48 }}>
-          <div style={{ fontSize: 48, color: '#ef4444', marginBottom: 16 }}>!</div>
+          <div style={{ fontSize: 48, color: 'var(--bad-text)', marginBottom: 16 }}>!</div>
           <h3 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text)', margin: 0, marginBottom: 8 }}>
             Import Failed
           </h3>

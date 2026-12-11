@@ -760,7 +760,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
   };
 
   const modalContentStyle: React.CSSProperties = {
-    background: 'var(--surface)', borderRadius: 16, padding: 28,
+    background: 'var(--surface)', borderRadius: 'var(--r-2xl)', padding: 28,
     width: 520, maxHeight: '85vh', overflow: 'auto',
     border: '1px solid var(--border)', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
   };
@@ -777,7 +777,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
           top: 20,
           right: 20,
           padding: '12px 20px',
-          borderRadius: 8,
+          borderRadius: 'var(--r-md)',
           background: toast.type === 'success' ? 'rgba(34,197,94,0.95)' : 'rgba(239,68,68,0.95)',
           color: 'white',
           fontWeight: 500,
@@ -820,7 +820,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
 
       {/* Open instrument problems, from the Maintenance reports */}
       {mf && mf.open > 0 && (
-        <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', marginBottom: 16, borderRadius: 10, background: 'var(--bad-bg)', border: '1px solid var(--border)' }}>
+        <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', marginBottom: 16, borderRadius: 'var(--r-lg)', background: 'var(--bad-bg)', border: '1px solid var(--border)' }}>
           <Icon name="alert" style={{ color: 'var(--bad-text)' }} />
           <span style={{ color: 'var(--bad-text)', fontWeight: 700, fontSize: 13 }}>{mf.open} open instrument problem{mf.open > 1 ? 's' : ''}:</span>
           <span style={{ color: 'var(--text)', fontSize: 13 }}>{[...new Set(mf.issues.filter(i => i.status !== 'completed').map(i => i.instrument_name))].join(', ')}</span>
@@ -846,9 +846,9 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
             <span>{tab.label}</span>
             {tab.count > 0 && (
               <span style={{
-                background: activeTab === tab.key ? 'var(--accent)' : 'var(--surface2)',
+                background: activeTab === tab.key ? 'var(--accent-fill)' : 'var(--surface2)',
                 color: activeTab === tab.key ? 'white' : 'var(--text-muted)',
-                padding: '2px 8px', borderRadius: 10, fontSize: 11
+                padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11
               }}>
                 {tab.count}
               </span>
@@ -996,7 +996,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   onClick={() => generateAIProtocol(newProtocol.name)}
                   disabled={!newProtocol.name || aiGenerating}
                   style={{
-                    background: 'var(--accent)',
+                    background: 'var(--accent-fill)',
                     color: 'white',
                     border: 'none',
                     fontSize: 11,
@@ -1124,7 +1124,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   onClick={() => generateAISOP(newSOP.title)}
                   disabled={!newSOP.title || aiGenerating}
                   style={{
-                    background: 'var(--accent)',
+                    background: 'var(--accent-fill)',
                     color: 'white',
                     border: 'none',
                     fontSize: 11,
@@ -1456,8 +1456,8 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
             {/* AI Suggestions */}
             {aiSuggestions.length > 0 && (
               <div style={{
-                background: 'var(--accent-light)', border: '1px solid rgba(99,102,241,0.2)',
-                borderRadius: 8, padding: 12, marginBottom: 16
+                background: 'var(--accent-light)', border: '1px solid color-mix(in srgb, var(--accent) 20%, transparent)',
+                borderRadius: 'var(--r-md)', padding: 12, marginBottom: 16
               }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--accent)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
                   <EmojiIcon glyph="✨" /> AI Suggestions
@@ -1550,7 +1550,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   </h3>
                   {viewProtocol.status && (
                     <span style={{
-                      padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 500,
+                      padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 500,
                       background: statusColor(viewProtocol.status).bg,
                       color: statusColor(viewProtocol.status).text
                     }}>
@@ -1630,7 +1630,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
               </>
             ) : (
               <>
-                <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 20, marginBottom: 20 }}>
+                <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-xl)', padding: 20, marginBottom: 20 }}>
                   <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>{viewProtocol.name}</h2>
                   <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, color: 'var(--text-muted)' }}>
                     <span><EmojiIcon glyph="📁" /> {viewProtocol.category || 'General'}</span>
@@ -1644,7 +1644,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   <div style={{
                     background: 'var(--surface)',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     padding: 16,
                     fontSize: 14,
                     lineHeight: 1.7,
@@ -1659,7 +1659,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                 {([['Materials', viewProtocol.materials], ['Steps', viewProtocol.steps], ['Safety notes', viewProtocol.safety]] as const).map(([title, body]) => body?.trim() && (
                   <div key={title} style={{ marginBottom: 20 }}>
                     <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: 'var(--text-soft)' }}>{title}</h4>
-                    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: 16, fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{body}</div>
+                    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 16, fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{body}</div>
                   </div>
                 ))}
                 {viewProtocol.duration && <div style={{ marginBottom: 20, fontSize: 13, color: 'var(--text-muted)' }}><EmojiIcon glyph="⏱" /> Duration: {viewProtocol.duration}</div>}
@@ -1668,7 +1668,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   const b = approvalBadge(viewProtocol.approval)!;
                   const mayDecide = canDecide(viewProtocol.approval, user);
                   return (
-                    <div style={{ marginBottom: 20, padding: 14, borderRadius: 10, background: b.bg, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                    <div style={{ marginBottom: 20, padding: 14, borderRadius: 'var(--r-lg)', background: b.bg, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                       <div style={{ flex: 1, minWidth: 160 }}>
                         <div style={{ fontSize: 13, fontWeight: 700, color: b.color }}>{b.text}</div>
                         <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
@@ -1701,7 +1701,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                       ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 180, overflowY: 'auto' }}>
                           {protocolVersions.map((v: any) => (
-                            <div key={v.id} style={{ background: 'var(--surface2)', borderRadius: 8, padding: '8px 12px', border: '1px solid var(--border)' }}>
+                            <div key={v.id} style={{ background: 'var(--surface2)', borderRadius: 'var(--r-md)', padding: '8px 12px', border: '1px solid var(--border)' }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--accent)' }}>v{v.version}</span>
                                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{new Date(v.created_at).toLocaleDateString()} by {v.created_by}</span>
@@ -1716,13 +1716,13 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                           placeholder={`Next version (current: v${viewProtocol.version})`}
                           value={newVersionNum}
                           onChange={e => setNewVersionNum(e.target.value)}
-                          style={{ flex: 1, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 10px', fontSize: 12, color: 'var(--text)', outline: 'none' }}
+                          style={{ flex: 1, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', padding: '6px 10px', fontSize: 12, color: 'var(--text)', outline: 'none' }}
                         />
                         <input
                           placeholder="Change notes..."
                           value={newVersionNote}
                           onChange={e => setNewVersionNote(e.target.value)}
-                          style={{ flex: 2, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 10px', fontSize: 12, color: 'var(--text)', outline: 'none' }}
+                          style={{ flex: 2, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', padding: '6px 10px', fontSize: 12, color: 'var(--text)', outline: 'none' }}
                         />
                         <button
                           className="btn btn-sm btn-secondary"
@@ -1752,7 +1752,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   </button>
                   <button
                     className="btn btn-primary"
-                    style={{ flex: 1, background: 'var(--accent)' }}
+                    style={{ flex: 1, background: 'var(--accent-fill)' }}
                     onClick={() => runProtocol(viewProtocol)}
                   >
                     <EmojiIcon glyph="▶" /> Execute
@@ -1780,7 +1780,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                     {editMode ? 'Edit SOP' : 'SOP Details'}
                   </h3>
                   <span style={{
-                    padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 500,
+                    padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 500,
                     background: viewSOP.category === 'Safety' ? 'var(--bad-bg)' : viewSOP.category === 'Quality' ? 'var(--info-bg)' : 'var(--ok-bg)',
                     color: viewSOP.category === 'Safety' ? 'var(--bad-text)' : viewSOP.category === 'Quality' ? 'var(--info-text)' : 'var(--ok-text)',
                   }}>
@@ -1849,7 +1849,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
               </>
             ) : (
               <>
-                <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 20, marginBottom: 20 }}>
+                <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-xl)', padding: 20, marginBottom: 20 }}>
                   <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>{viewSOP.title}</h2>
                   <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, color: 'var(--text-muted)' }}>
                     <span><EmojiIcon glyph="📁" /> {viewSOP.category}</span>
@@ -1862,7 +1862,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   <div style={{
                     background: 'var(--surface)',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     padding: 16,
                     fontSize: 14,
                     lineHeight: 1.7,
@@ -1933,16 +1933,16 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
             <div style={{ fontSize: 48, marginBottom: 16 }}><EmojiIcon glyph="🗑️" /></div>
             <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Bulk Delete Confirmation</h3>
             <p style={{ color: 'var(--text-muted)', marginBottom: 16 }}>
-              You are about to delete <strong style={{ color: '#ef4444' }}>{bulkDeleteConfirm.count}</strong> {bulkDeleteConfirm.type}(s).
+              You are about to delete <strong style={{ color: 'var(--bad-text)' }}>{bulkDeleteConfirm.count}</strong> {bulkDeleteConfirm.type}(s).
             </p>
             <div style={{
               background: 'rgba(239,68,68,0.1)',
               border: '1px solid rgba(239,68,68,0.3)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               padding: 12,
               marginBottom: 24,
             }}>
-              <p style={{ fontSize: 13, color: '#ef4444', margin: 0 }}>
+              <p style={{ fontSize: 13, color: 'var(--bad-text)', margin: 0 }}>
                 This action cannot be undone. All selected items will be permanently removed.
               </p>
             </div>
@@ -1984,8 +1984,8 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
             </div>
 
             {/* Quick Start */}
-            <div style={{ background: 'linear-gradient(135deg, rgba(34,197,94,0.1), rgba(16,185,129,0.1))', borderRadius: 12, padding: 20, marginBottom: 20 }}>
-              <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12, color: '#22c55e' }}>Quick Start Guide</h3>
+            <div style={{ background: 'linear-gradient(135deg, rgba(34,197,94,0.1), rgba(16,185,129,0.1))', borderRadius: 'var(--r-xl)', padding: 20, marginBottom: 20 }}>
+              <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12, color: 'var(--ok-text)' }}>Quick Start Guide</h3>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div>
                   <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Add New Protocol</h4>
@@ -2012,7 +2012,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
 
             {/* Features Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 20 }}>
-              <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 16 }}>
+              <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-xl)', padding: 16 }}>
                 <div style={{ fontSize: 24, marginBottom: 8 }}><EmojiIcon glyph="📋" /></div>
                 <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Protocols</h4>
                 <ul style={{ fontSize: 12, color: 'var(--text-muted)', paddingLeft: 16, margin: 0 }}>
@@ -2022,7 +2022,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   <li>Duplicate existing protocols</li>
                 </ul>
               </div>
-              <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 16 }}>
+              <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-xl)', padding: 16 }}>
                 <div style={{ fontSize: 24, marginBottom: 8 }}><EmojiIcon glyph="📚" /></div>
                 <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>SOPs</h4>
                 <ul style={{ fontSize: 12, color: 'var(--text-muted)', paddingLeft: 16, margin: 0 }}>
@@ -2032,7 +2032,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   <li>Quick duplicate feature</li>
                 </ul>
               </div>
-              <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 16 }}>
+              <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-xl)', padding: 16 }}>
                 <div style={{ fontSize: 24, marginBottom: 8 }}><EmojiIcon glyph="🔬" /></div>
                 <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Instruments</h4>
                 <ul style={{ fontSize: 12, color: 'var(--text-muted)', paddingLeft: 16, margin: 0 }}>
@@ -2042,7 +2042,7 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
                   <li>Maintenance tracking</li>
                 </ul>
               </div>
-              <div style={{ background: 'var(--surface2)', borderRadius: 12, padding: 16 }}>
+              <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-xl)', padding: 16 }}>
                 <div style={{ fontSize: 24, marginBottom: 8 }}><EmojiIcon glyph="📅" /></div>
                 <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Bookings</h4>
                 <ul style={{ fontSize: 12, color: 'var(--text-muted)', paddingLeft: 16, margin: 0 }}>
@@ -2055,18 +2055,18 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
             </div>
 
             {/* Bulk Actions */}
-            <div style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.1))', borderRadius: 12, padding: 20, marginBottom: 20 }}>
+            <div style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), rgba(139,92,246,0.1))', borderRadius: 'var(--r-xl)', padding: 20, marginBottom: 20 }}>
               <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12, color: 'var(--accent)' }}>Bulk Actions</h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
-                <div style={{ background: 'white', borderRadius: 8, padding: 12, textAlign: 'center' }}>
+                <div style={{ background: 'white', borderRadius: 'var(--r-md)', padding: 12, textAlign: 'center' }}>
                   <div style={{ fontWeight: 600, marginBottom: 4 }}>Select All</div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Select all items in tab</div>
                 </div>
-                <div style={{ background: 'white', borderRadius: 8, padding: 12, textAlign: 'center' }}>
+                <div style={{ background: 'white', borderRadius: 'var(--r-md)', padding: 12, textAlign: 'center' }}>
                   <div style={{ fontWeight: 600, marginBottom: 4 }}>Change Status</div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Update multiple items</div>
                 </div>
-                <div style={{ background: 'white', borderRadius: 8, padding: 12, textAlign: 'center' }}>
+                <div style={{ background: 'white', borderRadius: 'var(--r-md)', padding: 12, textAlign: 'center' }}>
                   <div style={{ fontWeight: 600, marginBottom: 4 }}>Delete Selected</div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Remove multiple items</div>
                 </div>
@@ -2074,8 +2074,8 @@ export default function LabHubPage({ initialTab = 'protocols' }: { initialTab?: 
             </div>
 
             {/* Tips */}
-            <div style={{ background: 'rgba(234,179,8,0.1)', borderRadius: 12, padding: 16 }}>
-              <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: '#ca8a04' }}>Pro Tips</h4>
+            <div style={{ background: 'rgba(234,179,8,0.1)', borderRadius: 'var(--r-xl)', padding: 16 }}>
+              <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: 'var(--warn-text)' }}>Pro Tips</h4>
               <ul style={{ fontSize: 13, color: 'var(--text-muted)', paddingLeft: 16, margin: 0 }}>
                 <li>Use the search bar to quickly find items across all data</li>
                 <li>Export data to CSV for reports and analysis</li>

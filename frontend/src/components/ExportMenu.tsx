@@ -81,7 +81,7 @@ export function ExportMenu<T extends Record<string, unknown>>({
             marginTop: 4,
             background: 'var(--surface)',
             border: '1px solid var(--border)',
-            borderRadius: 10,
+            borderRadius: 'var(--r-lg)',
             boxShadow: '0 8px 32px rgba(0, 0, 0, 0.2)',
             minWidth: 180,
             zIndex: 100,
@@ -116,7 +116,7 @@ export function ExportMenu<T extends Record<string, unknown>>({
                 style={{
                   width: 32,
                   height: 24,
-                  borderRadius: 4,
+                  borderRadius: 'var(--r-xs)',
                   background: 'var(--surface2)',
                   display: 'flex',
                   alignItems: 'center',

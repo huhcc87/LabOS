@@ -253,7 +253,7 @@ export default function IntegrationsPage() {
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={() => setApiKeyModalOpen(true)} style={{
             padding: '7px 16px',
-            borderRadius: 8,
+            borderRadius: 'var(--r-md)',
             background: 'var(--surface2)',
             color: 'var(--text)',
             border: '1px solid var(--border)',
@@ -265,8 +265,8 @@ export default function IntegrationsPage() {
           </button>
           <button onClick={openCreate} style={{
             padding: '7px 16px',
-            borderRadius: 8,
-            background: 'var(--accent)',
+            borderRadius: 'var(--r-md)',
+            background: 'var(--accent-fill)',
             color: '#fff',
             border: 'none',
             cursor: 'pointer',
@@ -287,7 +287,7 @@ export default function IntegrationsPage() {
               padding: '8px 16px',
               borderRadius: 20,
               border: '1px solid var(--border)',
-              background: categoryFilter === '' ? 'var(--accent)' : 'var(--surface)',
+              background: categoryFilter === '' ? 'var(--accent-fill)' : 'var(--surface)',
               color: categoryFilter === '' ? '#fff' : 'var(--text-muted)',
               cursor: 'pointer',
               fontSize: 13,
@@ -304,7 +304,7 @@ export default function IntegrationsPage() {
                 padding: '8px 16px',
                 borderRadius: 20,
                 border: '1px solid var(--border)',
-                background: categoryFilter === key ? 'var(--accent)' : 'var(--surface)',
+                background: categoryFilter === key ? 'var(--accent-fill)' : 'var(--surface)',
                 color: categoryFilter === key ? '#fff' : 'var(--text-muted)',
                 cursor: 'pointer',
                 fontSize: 13,
@@ -321,14 +321,14 @@ export default function IntegrationsPage() {
             <h2 style={{ fontSize: 15, margin: '0 0 10px' }}>Add popular lab tools</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 12 }}>
               {CATALOG.filter(t => !integrations.some(i => i.name.toLowerCase() === t.name.toLowerCase())).map(tool => (
-                <div key={tool.name} style={{ background: 'var(--surface)', border: '1px dashed var(--border)', borderRadius: 12, padding: 16 }}>
+                <div key={tool.name} style={{ background: 'var(--surface)', border: '1px dashed var(--border)', borderRadius: 'var(--r-xl)', padding: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                     <span style={{ fontSize: 24 }} aria-hidden="true"><EmojiIcon glyph={tool.icon} /></span>
                     <strong>{tool.name}</strong>
                   </div>
                   <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--text-muted)' }}>{tool.description}</p>
                   <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--text-soft)' }}><strong>How to use:</strong> {tool.howTo}</p>
-                  <button onClick={() => openPreset(tool)} style={{ padding: '7px 14px', borderRadius: 6, background: 'var(--accent)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>
+                  <button onClick={() => openPreset(tool)} style={{ padding: '7px 14px', borderRadius: 'var(--r-sm)', background: 'var(--accent-fill)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>
                     + Add {tool.name}
                   </button>
                 </div>
@@ -350,7 +350,7 @@ export default function IntegrationsPage() {
               <div key={integration.id} style={{
                 background: 'var(--surface)',
                 border: '1px solid var(--border)',
-                borderRadius: 12,
+                borderRadius: 'var(--r-xl)',
                 padding: 20,
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
@@ -358,7 +358,7 @@ export default function IntegrationsPage() {
                     <div style={{
                       width: 48,
                       height: 48,
-                      borderRadius: 12,
+                      borderRadius: 'var(--r-xl)',
                       background: 'var(--surface2)',
                       display: 'flex',
                       alignItems: 'center',
@@ -372,7 +372,7 @@ export default function IntegrationsPage() {
                       <span style={{
                         fontSize: 11,
                         fontWeight: 600,
-                        color: CATEGORY_CONFIG[integration.integration_type]?.color || '#64748b',
+                        color: CATEGORY_CONFIG[integration.integration_type]?.color || 'var(--text-muted)',
                         textTransform: 'uppercase',
                         letterSpacing: '0.5px',
                       }}>
@@ -382,7 +382,7 @@ export default function IntegrationsPage() {
                   </div>
                   <span style={{
                     padding: '4px 10px',
-                    borderRadius: 12,
+                    borderRadius: 'var(--r-xl)',
                     fontSize: 12,
                     fontWeight: 600,
                     ...STATUS_CONFIG[integration.status],
@@ -414,8 +414,8 @@ export default function IntegrationsPage() {
                       <button onClick={() => handleSync(integration)} style={{
                         flex: 1,
                         padding: '8px 12px',
-                        borderRadius: 6,
-                        background: 'var(--accent)',
+                        borderRadius: 'var(--r-sm)',
+                        background: 'var(--accent-fill)',
                         color: '#fff',
                         border: 'none',
                         cursor: 'pointer',
@@ -426,7 +426,7 @@ export default function IntegrationsPage() {
                       </button>
                       <button onClick={() => openEdit(integration)} style={{
                         padding: '8px 12px',
-                        borderRadius: 6,
+                        borderRadius: 'var(--r-sm)',
                         background: 'var(--surface2)',
                         color: 'var(--text)',
                         border: '1px solid var(--border)',
@@ -437,9 +437,9 @@ export default function IntegrationsPage() {
                       </button>
                       <button onClick={() => toggleStatus(integration)} style={{
                         padding: '8px 12px',
-                        borderRadius: 6,
+                        borderRadius: 'var(--r-sm)',
                         background: 'rgba(239, 68, 68, 0.1)',
-                        color: '#ef4444',
+                        color: 'var(--bad-text)',
                         border: '1px solid rgba(239, 68, 68, 0.3)',
                         cursor: 'pointer',
                         fontSize: 13,
@@ -452,7 +452,7 @@ export default function IntegrationsPage() {
                       <button onClick={() => handleTest(integration)} style={{
                         flex: 1,
                         padding: '8px 12px',
-                        borderRadius: 6,
+                        borderRadius: 'var(--r-sm)',
                         background: 'var(--surface2)',
                         color: 'var(--text)',
                         border: '1px solid var(--border)',
@@ -464,8 +464,8 @@ export default function IntegrationsPage() {
                       <button onClick={() => toggleStatus(integration)} style={{
                         flex: 1,
                         padding: '8px 12px',
-                        borderRadius: 6,
-                        background: 'var(--accent)',
+                        borderRadius: 'var(--r-sm)',
+                        background: 'var(--accent-fill)',
                         color: '#fff',
                         border: 'none',
                         cursor: 'pointer',
@@ -476,7 +476,7 @@ export default function IntegrationsPage() {
                       </button>
                       <button onClick={() => openEdit(integration)} style={{
                         padding: '8px 12px',
-                        borderRadius: 6,
+                        borderRadius: 'var(--r-sm)',
                         background: 'var(--surface2)',
                         color: 'var(--text)',
                         border: '1px solid var(--border)',
@@ -487,9 +487,9 @@ export default function IntegrationsPage() {
                       </button>
                       <button onClick={() => setDeleting(integration)} style={{
                         padding: '8px 12px',
-                        borderRadius: 6,
+                        borderRadius: 'var(--r-sm)',
                         background: 'rgba(239, 68, 68, 0.1)',
-                        color: '#ef4444',
+                        color: 'var(--bad-text)',
                         border: '1px solid rgba(239, 68, 68, 0.3)',
                         cursor: 'pointer',
                         fontSize: 13,
@@ -511,8 +511,8 @@ export default function IntegrationsPage() {
             <button onClick={openCreate} style={{
               marginTop: 16,
               padding: '10px 20px',
-              borderRadius: 8,
-              background: 'var(--accent)',
+              borderRadius: 'var(--r-md)',
+              background: 'var(--accent-fill)',
               color: '#fff',
               border: 'none',
               cursor: 'pointer',
@@ -576,13 +576,13 @@ export default function IntegrationsPage() {
           <p style={{ margin: '0 0 16px', fontSize: 13, color: 'var(--text-muted)' }}>
             Use these API keys to integrate external services with LabOS.
           </p>
-          <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 8, marginBottom: 16 }}>
+          <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-md)', marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <span style={{ fontSize: 13, fontWeight: 500 }}>Primary API Key</span>
               <button onClick={() => { navigator.clipboard.writeText('labos_pk_xxxxx'); toast.success('Copied!'); }} style={{
                 padding: '4px 8px',
-                borderRadius: 4,
-                background: 'var(--accent)',
+                borderRadius: 'var(--r-xs)',
+                background: 'var(--accent-fill)',
                 color: '#fff',
                 border: 'none',
                 cursor: 'pointer',
@@ -593,13 +593,13 @@ export default function IntegrationsPage() {
             </div>
             <code style={{ fontFamily: 'monospace', fontSize: 13, color: 'var(--text-soft)' }}>labos_pk_****</code>
           </div>
-          <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 8 }}>
+          <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-md)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <span style={{ fontSize: 13, fontWeight: 500 }}>Webhook Secret</span>
               <button onClick={() => { navigator.clipboard.writeText('whsec_xxxxx'); toast.success('Copied!'); }} style={{
                 padding: '4px 8px',
-                borderRadius: 4,
-                background: 'var(--accent)',
+                borderRadius: 'var(--r-xs)',
+                background: 'var(--accent-fill)',
                 color: '#fff',
                 border: 'none',
                 cursor: 'pointer',

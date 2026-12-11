@@ -11,9 +11,9 @@ interface Props {
 
 const sel = (label: string, value: string, options: { value: string; label: string }[], onChange: (v: string) => void) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-    <label style={{ color: '#94a3b8', fontSize: 11 }}>{label}</label>
+    <label style={{ color: 'var(--text-muted)', fontSize: 11 }}>{label}</label>
     <select value={value} onChange={e => onChange(e.target.value)} style={{
-      background: '#1a1d27', border: '1px solid #2a2d3e', borderRadius: 6, color: '#e2e8f0',
+      background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)',
       padding: '5px 8px', fontSize: 12, outline: 'none',
     }}>
       <option value="">All</option>
@@ -23,8 +23,8 @@ const sel = (label: string, value: string, options: { value: string; label: stri
 )
 
 const chk = (label: string, value: boolean, onChange: (v: boolean) => void) => (
-  <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', color: '#94a3b8', fontSize: 12 }}>
-    <input type="checkbox" checked={value} onChange={e => onChange(e.target.checked)} style={{ accentColor: '#6366f1' }} />
+  <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', color: 'var(--text-muted)', fontSize: 12 }}>
+    <input type="checkbox" checked={value} onChange={e => onChange(e.target.checked)} style={{ accentColor: 'var(--accent)' }} />
     {label}
   </label>
 )
@@ -34,7 +34,7 @@ export default function ProtocolFiltersBar({ filters, onChange, activeCategory, 
   const activeCount = countActiveFilters({ ...filters, category: activeCategory || filters.category })
 
   return (
-    <div style={{ background: '#1a1d27', border: '1px solid #2a2d3e', borderRadius: 8, padding: 12, marginBottom: 0 }}>
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 12, marginBottom: 0 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
         {!activeCategory && sel('Source', filters.sourceType, [
           { value: 'pubmed', label: 'PubMed' }, { value: 'protocols_io', label: 'protocols.io' },
@@ -65,7 +65,7 @@ export default function ProtocolFiltersBar({ filters, onChange, activeCategory, 
         </div>
         {activeCount > 0 && (
           <button onClick={() => onChange(DEFAULT_FILTERS)} style={{
-            background: '#ef444422', border: '1px solid #ef4444', borderRadius: 6, color: '#ef4444',
+            background: '#ef444422', border: '1px solid #ef4444', borderRadius: 'var(--r-sm)', color: '#ef4444',
             padding: '5px 10px', fontSize: 11, cursor: 'pointer', fontWeight: 600,
           }}>
             Clear {activeCount} filter{activeCount > 1 ? 's' : ''}

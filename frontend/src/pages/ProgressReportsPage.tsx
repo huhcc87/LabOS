@@ -93,21 +93,21 @@ export default function ProgressReportsPage() {
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">Due This Month</span>
-          <div className="metric-value" style={{ color: '#f59e0b' }}>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>
             {reports.filter(r => getDaysUntilDue(r.dueDate) <= 30 && r.status !== 'submitted').length}
           </div>
           <div className="metric-sub">Urgent</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#22c55e' }}>
           <span className="metric-label">Submitted</span>
-          <div className="metric-value" style={{ color: '#22c55e' }}>
+          <div className="metric-value" style={{ color: 'var(--ok-text)' }}>
             {reports.filter(r => r.status === 'submitted' || r.status === 'approved').length}
           </div>
           <div className="metric-sub">Completed</div>
         </div>
-        <div className="metric-card" style={{ borderLeftColor: '#6366f1' }}>
+        <div className="metric-card" style={{ borderLeftColor: 'var(--accent)' }}>
           <span className="metric-label">Active Grants</span>
-          <div className="metric-value" style={{ color: '#6366f1' }}>{reports.length}</div>
+          <div className="metric-value" style={{ color: 'var(--accent)' }}>{reports.length}</div>
           <div className="metric-sub">Requiring reports</div>
         </div>
       </div>
@@ -134,7 +134,7 @@ export default function ProgressReportsPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                     <span style={{
                       padding: '3px 8px',
-                      borderRadius: 6,
+                      borderRadius: 'var(--r-sm)',
                       fontSize: 10,
                       fontWeight: 600,
                       background: `${getStatusColor(report.status)}20`,
@@ -145,11 +145,11 @@ export default function ProgressReportsPage() {
                     </span>
                     <span style={{
                       padding: '3px 8px',
-                      borderRadius: 6,
+                      borderRadius: 'var(--r-sm)',
                       fontSize: 10,
                       fontWeight: 600,
                       background: report.reportType === 'final' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(59, 130, 246, 0.15)',
-                      color: report.reportType === 'final' ? '#ef4444' : '#3b82f6',
+                      color: report.reportType === 'final' ? 'var(--bad-text)' : 'var(--info-text)',
                       textTransform: 'uppercase',
                     }}>
                       {report.reportType}
@@ -175,7 +175,7 @@ export default function ProgressReportsPage() {
                       <div style={{
                         height: '100%',
                         width: `${report.progress}%`,
-                        background: report.progress === 100 ? '#22c55e' : 'var(--accent)',
+                        background: report.progress === 100 ? '#22c55e' : 'var(--accent-fill)',
                         borderRadius: 3,
                       }} />
                     </div>
@@ -183,7 +183,7 @@ export default function ProgressReportsPage() {
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11 }}>
                     <span style={{ color: 'var(--text-muted)' }}>Due: {new Date(report.dueDate).toLocaleDateString()}</span>
-                    <span style={{ fontWeight: 600, color: isUrgent ? '#ef4444' : 'var(--text-soft)' }}>
+                    <span style={{ fontWeight: 600, color: isUrgent ? 'var(--bad-text)' : 'var(--text-soft)' }}>
                       {daysLeft} days left
                     </span>
                   </div>
@@ -228,7 +228,7 @@ export default function ProgressReportsPage() {
                       width: '100%',
                       padding: '10px 12px',
                       marginBottom: 4,
-                      borderRadius: 8,
+                      borderRadius: 'var(--r-md)',
                       border: 'none',
                       background: activeSection === section.key ? 'var(--accent-light)' : 'transparent',
                       color: activeSection === section.key ? 'var(--accent)' : 'var(--text-soft)',
@@ -244,7 +244,7 @@ export default function ProgressReportsPage() {
                       height: 8,
                       borderRadius: '50%',
                       background: section.status === 'complete' ? '#22c55e' :
-                                 section.status === 'draft' ? '#f59e0b' : '#e2e8f0',
+                                 section.status === 'draft' ? '#f59e0b' : 'var(--surface3)',
                     }} />
                   </button>
                 ))}
@@ -260,7 +260,7 @@ export default function ProgressReportsPage() {
                         {currentSection.description}
                       </p>
                       {currentSection.required && (
-                        <span style={{ fontSize: 11, color: '#ef4444', fontWeight: 600 }}>* Required</span>
+                        <span style={{ fontSize: 11, color: 'var(--bad-text)', fontWeight: 600 }}>* Required</span>
                       )}
                     </div>
 

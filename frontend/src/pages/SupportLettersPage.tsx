@@ -149,21 +149,21 @@ export default function SupportLettersPage() {
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#22c55e' }}>
           <span className="metric-label">Signed</span>
-          <div className="metric-value" style={{ color: '#22c55e' }}>
+          <div className="metric-value" style={{ color: 'var(--ok-text)' }}>
             {savedLetters.filter(l => l.status === 'signed').length}
           </div>
           <div className="metric-sub">Ready to submit</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">Pending Signature</span>
-          <div className="metric-value" style={{ color: '#f59e0b' }}>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>
             {savedLetters.filter(l => l.status === 'pending_signature').length}
           </div>
           <div className="metric-sub">Awaiting</div>
         </div>
-        <div className="metric-card" style={{ borderLeftColor: '#6366f1' }}>
+        <div className="metric-card" style={{ borderLeftColor: 'var(--accent)' }}>
           <span className="metric-label">Templates</span>
-          <div className="metric-value" style={{ color: '#6366f1' }}>{templates.length}</div>
+          <div className="metric-value" style={{ color: 'var(--accent)' }}>{templates.length}</div>
           <div className="metric-sub">Available</div>
         </div>
       </div>
@@ -208,7 +208,7 @@ export default function SupportLettersPage() {
                   {template.sections.slice(0, 4).map(section => (
                     <span key={section} style={{
                       padding: '3px 8px',
-                      borderRadius: 4,
+                      borderRadius: 'var(--r-xs)',
                       fontSize: 10,
                       background: 'var(--surface2)',
                       color: 'var(--text-soft)',
@@ -265,7 +265,7 @@ export default function SupportLettersPage() {
                       <td>
                         <span style={{
                           padding: '4px 10px',
-                          borderRadius: 6,
+                          borderRadius: 'var(--r-sm)',
                           fontSize: 11,
                           fontWeight: 600,
                           background: `${getStatusColor(letter.status)}20`,

@@ -2,15 +2,18 @@ import { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import Barcode from '../components/Barcode';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from 'convex/react';
+import { createPortal } from 'react-dom';
 import { api } from '../../convex/_generated/api';
 import { useAuth } from '../context/AuthContext';
 import { errText } from '../lib/errors';
 import EmojiIcon from '../components/EmojiIcon';
 import Fold from '../components/Fold';
 import { SelectOrCustom } from '../components/SelectOrCustom';
-import { INST_PREFIX, qrValueFor } from '../features/instruments/instrumentQr';
+import { INST_PREFIX, qrValueFor, isPublicAppBase } from '../features/instruments/instrumentQr';
+import { labelQrText } from '../features/labels/scanCode';
+import { qrSide, printedLines, labelsToSave, type LabelField, type LabelLayout } from '../features/labels/labelLayout';
 import { PRESETS, OTHER } from '../features/instruments/InstrumentBooking';
-import { ZEBRA_VENDOR_ID, labelsToZpl, sendZpl, type Dpi } from '../lib/zebraUsb';
+import { ZEBRA_VENDOR_ID, labelsToZpl, pairErrorMessage, sendZpl, type Dpi } from '../lib/zebraUsb';
 
 // ─── Label presets (mm) ───────────────────────────────────────────────────────
 interface LabelSize {
@@ -37,15 +40,10 @@ const LABEL_SIZES: LabelSize[] = [
   { id: 'avery5160', name: 'Avery 5160 (Letter sheet)', description: '67.7 × 25.4 mm — 30 per page', widthMm: 67.7, heightMm: 25.4, layout: 'sheet', cols: 3, rows: 10, sheetMarginX: 4.7, sheetMarginY: 12.7, gutterX: 3.2, gutterY: 0 },
   { id: 'avery5163', name: 'Avery 5163 (Letter sheet)', description: '101.6 × 50.8 mm — 10 per page', widthMm: 101.6, heightMm: 50.8, layout: 'sheet', cols: 2, rows: 5, sheetMarginX: 4, sheetMarginY: 12.7, gutterX: 4.7, gutterY: 0 },
   { id: 'generic50', name: 'Generic 50 × 30 mm', description: 'Standard small label', widthMm: 50, heightMm: 30, layout: 'roll' },
+  { id: 'zebra4x6', name: 'Zebra 4 × 6 in (shipping)', description: '101.6 × 152.4 mm — Zebra GX430t roll', widthMm: 101.6, heightMm: 152.4, layout: 'roll' },
 ];
 
 // ─── Custom field types ───────────────────────────────────────────────────────
-interface LabelField {
-  key: string;
-  label: string;
-  value: string;
-  show: boolean;
-}
 
 const DEFAULT_FIELDS: LabelField[] = [
   { key: 'name', label: 'Name', value: '', show: true },
@@ -196,6 +194,7 @@ interface Typography {
   borderStyle: 'dashed' | 'solid' | 'none';
   radius: number;              // px
   spacing: number;             // % of the automatic padding and gaps
+  layout: LabelLayout;         // minimal: code, name and ID only, fits every label size
 }
 
 const DEFAULT_TYPOGRAPHY: Typography = {
@@ -212,7 +211,7 @@ const DEFAULT_TYPOGRAPHY: Typography = {
   lineHeight: 1.12, letterSpacing: 0,
   align: 'left', qrSide: 'left',
   showHeader: true, showFieldLabels: true, upperLabels: false,
-  borderStyle: 'dashed', radius: 0, spacing: 100,
+  borderStyle: 'dashed', radius: 0, spacing: 100, layout: 'full',
 };
 /** Older saved labels and templates lack the newer options, so fill them from the defaults. */
 const withTypoDefaults = (t?: Partial<Typography>): Typography => ({ ...DEFAULT_TYPOGRAPHY, ...(t ?? {}) });
@@ -235,6 +234,7 @@ interface LabelTemplate {
   customW?: string;
   customH?: string;
   codeType?: 'qrcode' | 'datamatrix';
+  qrLink?: boolean;
   showQr: boolean;
   showBarcode: boolean;
   brand: string;
@@ -244,10 +244,15 @@ interface LabelTemplate {
 }
 
 const MIN_FIT = 0.3;
+/** Text shrunk below this share of its normal size is too small to read on a printed label. */
+const SMALL_FIT = 0.8;
+// Label details are saved this long after the last change; big serial runs are saved when printed instead.
+const AUTOSAVE_MS = 800;
+const AUTOSAVE_MAX = 100;
 
 // The label you were working on is remembered in this browser, so it is still there next visit.
 const DRAFT_KEY = 'labos_label_draft';
-type LabelDraft = Partial<Pick<LabelTemplate, 'entityType' | 'sizeId' | 'customW' | 'customH' | 'codeType' | 'showQr' | 'showBarcode' | 'brand' | 'fields' | 'copies' | 'typo'>>;
+type LabelDraft = Partial<Pick<LabelTemplate, 'entityType' | 'sizeId' | 'customW' | 'customH' | 'codeType' | 'qrLink' | 'showQr' | 'showBarcode' | 'brand' | 'fields' | 'copies' | 'typo'>>;
 const readDraft = (): LabelDraft => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') ?? {}; } catch { return {}; } };
 
 // ─── Single-label preview (used both on-screen and in print) ──────────────────
@@ -255,12 +260,12 @@ type LabelCardProps = React.ComponentProps<typeof LabelInner>;
 
 /** Remounts the label whenever its content or size changes, so the auto-fit below starts again from full size. */
 function LabelCard(props: LabelCardProps) {
-  const sig = JSON.stringify([props.size.widthMm, props.size.heightMm, props.fields, props.uid, props.serial, props.stamp, props.codeType, props.showQr, props.showBarcode, props.brand, props.typo]);
+  const sig = JSON.stringify([props.qrLink, props.size.widthMm, props.size.heightMm, props.fields, props.uid, props.serial, props.stamp, props.codeType, props.showQr, props.showBarcode, props.brand, props.typo]);
   return <LabelInner key={sig} {...props} />;
 }
 
 function LabelInner({
-  size, fields, uid, codeType, showQr, showBarcode, brand, typo, serial, stamp,
+  size, fields, uid, codeType, showQr, showBarcode, brand, typo, serial, stamp, onClip, qrLink,
 }: {
   size: LabelSize;
   fields: LabelField[];
@@ -272,6 +277,8 @@ function LabelInner({
   showBarcode: boolean;
   brand: string;
   typo: Typography;
+  qrLink?: boolean; // the QR holds a LabOS link (phone cameras open it) instead of the bare code
+  onClip?: (clipped: boolean) => void; // told once the fit settles: is some text still cut off?
 }) {
   const pxPerMm = 3.78;
   // Auto-fit: shrink text (and the code a little) in small steps until everything fits the label.
@@ -285,24 +292,29 @@ function LabelInner({
     const clipped = (e: HTMLElement | null) => !!e && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1);
     const over = clipped(el) || clipped(colRef.current);
     if (over && fit > MIN_FIT) setFit(+(fit - 0.05).toFixed(2));
+    else onClip?.(over || fit < SMALL_FIT); // cut off, or shrunk too small to read
   }, [fit]);
   const w = size.widthMm * pxPerMm;
   const h = size.heightMm * pxPerMm;
 
   const isTiny = size.heightMm < 14;
   const visibleFields = fields.filter(f => f.show && f.value.trim());
+  const minimal = typo.layout === 'minimal';
 
   // Everything scales with the label: 50 × 30 mm is the reference, so big labels get bigger text and small ones smaller.
   const base = Math.min(2.4, Math.max(0.55, Math.min(w / 189, h / 113)));
   const pad = Math.max(2, Math.round(Math.min(w, h) * 0.05 * (typo.spacing / 100)));
-  const showHeader = typo.showHeader && !isTiny;
+  const showHeader = typo.showHeader && !isTiny && !minimal;
   const hasCode = showQr || showBarcode;
   const barcodeOnly = showBarcode && !showQr;
   const stripH = Math.max(10, h * 0.13);
 
   // QR: as tall as the label allows (leaving room for the header/strip), never more than ~42% of the width.
-  const roomH = h - 2 - pad * 2 - (showHeader ? base * typo.uidPt * 2.6 : 0) - (showQr && showBarcode && !isTiny ? stripH + 3 : 0);
-  const qrSize = Math.max(8, Math.min(roomH * (typo.qrPct / 60), w * 0.42)) * Math.max(fit, 0.4);
+  // Minimal shows the 2D code alone; its barcode strip appears only when there is no 2D code.
+  const showStrip = showBarcode && hasCode && !isTiny && (!minimal || barcodeOnly);
+  const roomH = h - 2 - pad * 2 - (showHeader ? base * typo.uidPt * 2.6 : 0) - (showQr && showStrip ? stripH + 3 : 0);
+  const qrSize = qrSide({ w, roomH, qrPct: typo.qrPct, minimal });
+  const quiet = Math.max(1, Math.round(qrSize * 0.06)); // white margin scanners need round the code
 
   const baseFf = FONT_FAMILIES[typo.fontFamily]?.css ?? FONT_FAMILIES.system.css;
   const custom = typo.fontCustom.replace(/["';{}\\]/g, '').trim();
@@ -310,7 +322,7 @@ function LabelInner({
   const sz = (pt: number) => `${(pt * base * fit).toFixed(2)}pt`;
   const rule = `${Math.max(1, Math.round(base))}px solid ${typo.fieldLabelColor}55`;
 
-  const rest = visibleFields.slice(1);
+  const rest = minimal ? [] : visibleFields.filter(f => f !== fields[0]);
 
   return (
     <div
@@ -339,21 +351,24 @@ function LabelInner({
       )}
 
       {/* Body: code on the left, details on the right */}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: typo.qrSide === 'right' ? 'row-reverse' : 'row', alignItems: 'center', gap: Math.max(3, pad) }}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: typo.qrSide === 'right' ? 'row-reverse' : 'row', alignItems: 'center', gap: Math.max(3, pad), overflow: 'hidden' }}>
         {showQr && (
-          <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
-            {/* ponytail: QR holds just the code — smaller QR reads more easily on small labels and with any scanner keyboard layout */}
-            <Barcode value={qrValueFor(uid)} type={codeType} width={qrSize} height={qrSize} />
+          <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', background: '#fff', padding: quiet }}>
+            {/* White behind the code keeps it readable on any label colour. Instrument codes always hold their booking link. */}
+            <Barcode value={uid.startsWith(INST_PREFIX) ? qrValueFor(uid) : labelQrText(uid, !!qrLink)} type={codeType} width={qrSize - quiet * 2} height={qrSize - quiet * 2} />
           </div>
         )}
-        <div ref={colRef} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: Math.max(1, Math.round(pad * 0.35)), overflow: 'hidden', textAlign: typo.align }}>
-          {isTiny && (
+        <div ref={colRef} style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', display: 'flex', flexDirection: 'column', justifyContent: 'safe center', gap: Math.max(1, Math.round(pad * 0.35)), overflow: 'hidden', textAlign: typo.align }}>
+          {isTiny && !minimal && (
             <div style={{ fontSize: sz(typo.uidPt), lineHeight: 1.05, color: typo.fieldLabelColor, wordBreak: 'break-all' }}>{brand} · {uid.split('-').slice(-1)[0]}</div>
           )}
           {fields[0]?.show && fields[0]?.value && (
             <div style={{ fontSize: sz(typo.namePt), fontWeight: typo.nameWeight, fontStyle: typo.italicName ? 'italic' : 'normal', lineHeight: typo.lineHeight, color: typo.nameColor, overflowWrap: 'break-word' }}>
               {fields[0].value}
             </div>
+          )}
+          {minimal && (
+            <div style={{ fontSize: sz(typo.fieldPt), fontFamily: FONT_FAMILIES.mono.css, lineHeight: 1.1, color: typo.fieldColor, wordBreak: 'break-all' }}>{uid}</div>
           )}
           <div style={isTiny ? { display: 'flex', flexWrap: 'wrap', columnGap: 5, rowGap: 0, justifyContent: typo.align === 'center' ? 'center' : typo.align === 'right' ? 'flex-end' : 'flex-start' } : { display: 'contents' }}>
           {rest.map(f => (
@@ -371,7 +386,7 @@ function LabelInner({
       </div>
 
       {/* Barcode strip along the bottom (when on) */}
-      {showBarcode && hasCode && !isTiny && (
+      {showStrip && (
         <div style={{ flexShrink: 0, display: 'flex', justifyContent: 'center' }}>
           <Barcode value={uid} type="barcode" width={w - pad * 2} height={barcodeOnly ? stripH * 1.6 : stripH} showText={barcodeOnly} textSize={typo.uidPt * base} />
         </div>
@@ -427,6 +442,10 @@ export default function LabelPrinterPage() {
   const [codeType, setCodeType] = useState<'qrcode' | 'datamatrix'>(draft.codeType ?? 'qrcode');
   const [showQr, setShowQr] = useState(draft.showQr ?? true);
   const [showBarcode, setShowBarcode] = useState(draft.showBarcode ?? false);
+  // The QR holds a LabOS link so any phone camera opens the sample. Phones can't reach localhost, so only on a public address.
+  const [qrLink, setQrLink] = useState(draft.qrLink ?? true);
+  const canLink = isPublicAppBase();
+  const qrOpensApp = qrLink && canLink;
   const [brand, setBrand] = useState(draft.brand ?? 'LabOS');
   const [fields, setFields] = useState<LabelField[]>(draft.fields ?? DEFAULT_FIELDS);
   const [uid, setUid] = useState(generateLabId());
@@ -469,8 +488,8 @@ export default function LabelPrinterPage() {
   const [serialStep, setSerialStep] = useState('0');
   const [typo, setTypo] = useState<Typography>(withTypoDefaults(draft.typo));
   useEffect(() => {
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ entityType, sizeId, customW, customH, codeType, showQr, showBarcode, brand, fields, copies, typo })); } catch { /* storage full or blocked */ }
-  }, [entityType, sizeId, customW, customH, codeType, showQr, showBarcode, brand, fields, copies, typo]);
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ entityType, sizeId, customW, customH, codeType, qrLink, showQr, showBarcode, brand, fields, copies, typo })); } catch { /* storage full or blocked */ }
+  }, [entityType, sizeId, customW, customH, codeType, qrLink, showQr, showBarcode, brand, fields, copies, typo]);
   const [printerStatus, setPrinterStatus] = useState<'unknown' | 'browser' | 'connected'>('unknown');
   const [connectedPrinterName, setConnectedPrinterName] = useState<string | null>(null);
   const [showPrinterModal, setShowPrinterModal] = useState(false);
@@ -527,6 +546,7 @@ export default function LabelPrinterPage() {
     toast.success(`Style "${name}" saved`);
   };
   const updateTypo = (patch: Partial<Typography>) => setTypo(prev => ({ ...prev, ...patch }));
+  const [clipped, setClipped] = useState(false);
 
   // "Custom" lets the user type any size in mm (kept between 5 and 300 so a typo can't break the page).
   const clampMm = (s: string, fallback: number) => { const n = Number(s); return Number.isFinite(n) ? Math.min(300, Math.max(5, n)) : fallback; };
@@ -563,16 +583,16 @@ export default function LabelPrinterPage() {
     if (!zebra) return;
     setUsbBusy(true);
     try {
-      await registerLabels({
-        token: token ?? undefined,
-        labels: labelsToPrint.filter(l => !l.uid.startsWith(INST_PREFIX)).map(l => ({ code: l.uid, details: detailsFor(l) })),
-      }).catch((e) => toast.error(`Printing anyway, but these labels can't be matched when scanned: ${errText(e)}`));
+      await registerLabels({ token: token ?? undefined, labels: labelsToSave(labelsToPrint, INST_PREFIX) })
+        .catch((e) => toast.error(`Printing anyway, but these labels can't be matched when scanned: ${errText(e)}`));
+      const minimal = typo.layout === 'minimal';
       const zpl = labelsToZpl(
-        labelsToPrint.map(l => ({ code: l.uid, lines: [
-          ...l.fields.filter(f => f.show && f.value.trim()).map(f => (f.key === 'name' ? f.value.trim() : `${f.label}: ${f.value.trim()}`)),
-          ...(l.serial ? [`${l.serial}${l.stamp ? ` ${l.stamp}` : ''}`] : []),
-        ] })),
-        { widthMm: size.widthMm, heightMm: size.heightMm, dpi, qr: showQr, barcode: showBarcode, brand: brand.trim() || undefined },
+        labelsToPrint.map(l => ({
+          code: l.uid,
+          qr: l.uid.startsWith(INST_PREFIX) ? qrValueFor(l.uid) : qrOpensApp ? labelQrText(l.uid, true) : undefined,
+          lines: printedLines(l.fields, l.uid, typo.layout, l.serial, l.stamp),
+        })),
+        { widthMm: size.widthMm, heightMm: size.heightMm, dpi, qr: showQr, barcode: showBarcode && (!minimal || !showQr), brand: minimal ? undefined : brand.trim() || undefined },
       );
       await sendZpl(zebra, zpl);
       toast.success(`Sent ${labelsToPrint.length} label${labelsToPrint.length === 1 ? '' : 's'} to the Zebra`);
@@ -586,7 +606,7 @@ export default function LabelPrinterPage() {
       await registerLabels({
         token: token ?? undefined,
         // Instrument labels open the instrument itself, so they aren't saved as sample labels.
-        labels: labelsToPrint.filter(l => !l.uid.startsWith(INST_PREFIX)).map(l => ({ code: l.uid, details: detailsFor(l) })),
+        labels: labelsToSave(labelsToPrint, INST_PREFIX),
       });
     } catch (e) {
       toast.error(`Printing anyway, but these labels can't be matched when scanned: ${errText(e)}`);
@@ -608,7 +628,7 @@ export default function LabelPrinterPage() {
       if (savedTemplates.some(t => t.id !== editingId && t.name.toLowerCase() === name.toLowerCase())) { toast.error(`A template called "${name}" already exists`); return; }
       persistTemplates(savedTemplates.map(t => t.id !== editingId ? t : {
         ...t, name,
-        ...(replaceSettings ? { entityType, sizeId, customW, customH, codeType, showQr, showBarcode, brand, fields, copies, typo } : {}),
+        ...(replaceSettings ? { entityType, sizeId, customW, customH, codeType, qrLink, showQr, showBarcode, brand, fields, copies, typo } : {}),
       }));
       setEditingId(null); setReplaceSettings(false); setTemplateName(''); setShowSaveModal(false);
       toast.success(`Template "${name}" updated`);
@@ -618,7 +638,7 @@ export default function LabelPrinterPage() {
       id: Date.now().toString(),
       name,
       createdAt: new Date().toISOString(),
-      entityType, sizeId, customW, customH, codeType, showQr, showBarcode, brand, fields, copies, typo,
+      entityType, sizeId, customW, customH, codeType, qrLink, showQr, showBarcode, brand, fields, copies, typo,
     };
     persistTemplates([...savedTemplates, tpl]);
     setTemplateName('');
@@ -632,6 +652,7 @@ export default function LabelPrinterPage() {
     if (tpl.customW) setCustomW(tpl.customW);
     if (tpl.customH) setCustomH(tpl.customH);
     setCodeType(tpl.codeType ?? 'qrcode');
+    setQrLink(tpl.qrLink ?? true);
     setShowQr(tpl.showQr);
     setShowBarcode(tpl.showBarcode);
     setBrand(tpl.brand);
@@ -669,8 +690,10 @@ export default function LabelPrinterPage() {
       setZebra(device.vendorId === ZEBRA_VENDOR_ID ? device : null);
       setConnectedPrinterName(printerLabel(device));
       setPrinterStatus('connected');
-    } catch {
+    } catch (e) {
       setPrinterStatus('browser');
+      const why = pairErrorMessage(e);
+      if (why) toast.error(why);
     }
   };
 
@@ -705,12 +728,22 @@ export default function LabelPrinterPage() {
         fields,
         ...serialInfo(i, copies),
       }));
-  /** What a label's saved record holds: the printed fields plus its serial number and stamp. */
-  const detailsFor = (l: { fields: LabelField[]; serial?: string; stamp?: string }) => ({
-    ...Object.fromEntries(l.fields.filter(f => f.show && f.value.trim()).map(f => [f.key, f.value.trim()])),
-    ...(l.serial ? { serial: l.serial } : {}),
-    ...(l.stamp ? { stamped: l.stamp } : {}),
-  });
+  // Save each label's details as they are typed, so scanning its code finds them even before it is printed.
+  const toSave = labelsToSave(labelsToPrint, INST_PREFIX);
+  const saveKey = token && toSave.length > 0 && toSave.length <= AUTOSAVE_MAX ? JSON.stringify(toSave) : '';
+  const [saved, setSaved] = useState<{ key: string; error?: string }>({ key: '' });
+  useEffect(() => {
+    if (!saveKey) return;
+    const timer = setTimeout(() => {
+      registerLabels({ token: token ?? undefined, labels: JSON.parse(saveKey) })
+        .then(() => setSaved({ key: saveKey }), (e) => setSaved({ key: saveKey, error: errText(e) }));
+    }, AUTOSAVE_MS);
+    return () => clearTimeout(timer);
+  }, [saveKey, token, registerLabels]);
+  const saveStatus = !saveKey ? (toSave.length > AUTOSAVE_MAX ? 'These labels are saved for scanning when you print them.' : '')
+    : saved.key !== saveKey ? 'Saving the details…'
+    : saved.error ? `Could not save the details, so a scan won't find them yet: ${saved.error}`
+    : `Saved. Scanning ${toSave.length === 1 ? 'this code' : 'these codes'} shows every detail, even ones that don't fit on the label.`;
 
   // Sheet grid layout (for Avery-style sheets)
   let printGridStyle: React.CSSProperties = {};
@@ -730,10 +763,10 @@ export default function LabelPrinterPage() {
       <style>{`
         .label-print-area { position: absolute; left: -10000px; top: 0; }
         @media print {
-          body * { visibility: hidden; }
-          .label-print-area, .label-print-area * { visibility: visible; }
+          /* Only the labels print. display:none, not visibility, so the hidden app takes no room: no blank pages. */
+          body > *:not(.label-print-area) { display: none !important; }
           html, body { margin: 0 !important; padding: 0 !important; }
-          .label-print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
+          .label-print-area { position: static; width: 100%; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
           .label-print-area .label-card { border: 0 !important; }
           @page {
             size: ${asSheet ? '8.5in 11in' : `${size.widthMm}mm ${size.heightMm}mm`};
@@ -995,6 +1028,12 @@ export default function LabelPrinterPage() {
               </div>
             )}
             <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '6px 0 0' }}>{size.description}</p>
+            <div style={{ marginTop: 12 }}>
+              <StyleChips label="What prints on the label" value={typo.layout} options={[['full', 'All details'], ['minimal', 'Minimal: code, name and ID']]} onChange={v => updateTypo({ layout: v })} />
+              <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '6px 0 0' }}>
+                Minimal fits every size, even cryo vials. Every detail is still saved and shows when the code is scanned.
+              </p>
+            </div>
           </div>
 
           {/* Label Style Customisation */}
@@ -1174,6 +1213,17 @@ export default function LabelPrinterPage() {
                 Code128 barcode
               </label>
             </div>
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: 6, fontSize: 13, cursor: canLink ? 'pointer' : 'default', marginBottom: 10 }}>
+              <input type="checkbox" checked={qrOpensApp} disabled={!canLink || !showQr} onChange={e => setQrLink(e.target.checked)} style={{ marginTop: 2 }} />
+              <span>
+                Phone camera opens the sample in LabOS
+                <span style={{ display: 'block', fontSize: 11, color: 'var(--text-muted)' }}>
+                  {canLink
+                    ? 'The QR holds a LabOS link. Turn off to hold only the short code: the smallest QR, best for tiny labels read by a USB scanner.'
+                    : "Needs LabOS's web address: a phone can't open this computer (localhost). It is on automatically in your online LabOS."}
+                </span>
+              </span>
+            </label>
             <div style={{ display: 'flex', gap: 6 }}>
               <input value={uid} onChange={e => setUid(e.target.value.toUpperCase())}
                 style={{ flex: 1, padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 12, fontFamily: 'ui-monospace, monospace' }} />
@@ -1183,7 +1233,7 @@ export default function LabelPrinterPage() {
               </button>
             </div>
             <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '6px 0 0' }}>
-              The ID is encoded in the QR/barcode. Scanning it pulls up this entity in LabOS.
+              Every detail is saved in LabOS under this ID. A scan opens Freezer / Biobank → Store scanned sample with all of them: use a USB scanner on any LabOS page, the camera under Labels → Scan & Store, or (with the link on) any phone camera.
             </p>
           </div>
 
@@ -1324,9 +1374,16 @@ export default function LabelPrinterPage() {
           {/* Single big preview */}
           <div className="card" style={{ display: 'flex', justifyContent: 'center', padding: 30, background: 'var(--surface2)' }}>
             <div style={{ transform: size.widthMm < 30 ? 'scale(2.5)' : size.widthMm < 60 ? 'scale(1.6)' : 'scale(1)', transformOrigin: 'center' }}>
-              <LabelCard size={size} fields={labelsToPrint[0].fields} uid={labelsToPrint[0].uid} serial={labelsToPrint[0].serial} stamp={labelsToPrint[0].stamp}codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
+              <LabelCard onClip={setClipped} size={size} fields={labelsToPrint[0].fields} uid={labelsToPrint[0].uid} serial={labelsToPrint[0].serial} stamp={labelsToPrint[0].stamp}codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} qrLink={qrOpensApp} />
             </div>
           </div>
+          {clipped && typo.layout === 'full' && (
+            <div role="status" className="card" style={{ background: 'var(--warn-bg)', color: 'var(--warn-text)', display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', fontSize: 13 }}>
+              <span>Not every detail fits on this label size: some text is cut off or too small to read. Every detail is still saved and shows when the code is scanned.</span>
+              <button type="button" className="btn btn-sm btn-secondary" onClick={() => updateTypo({ layout: 'minimal' })}>Use Minimal</button>
+            </div>
+          )}
+          {saveStatus && <p aria-live="polite" style={{ fontSize: 12, margin: 0, color: saved.error && saved.key === saveKey ? 'var(--bad-text)' : 'var(--text-muted)' }}>{saveStatus}</p>}
 
           {/* Every label that will print, each with its own serial and code, at real size. */}
           {labelsToPrint.length > 1 && (
@@ -1338,7 +1395,7 @@ export default function LabelPrinterPage() {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, maxHeight: 640, overflowY: 'auto', padding: 4 }}>
                 {labelsToPrint.map((l, j) => (
                   <figure key={l.uid} style={{ margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                    <LabelCard size={size} fields={l.fields} uid={l.uid} serial={l.serial} stamp={l.stamp} codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
+                    <LabelCard size={size} fields={l.fields} uid={l.uid} serial={l.serial} stamp={l.stamp} codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} qrLink={qrOpensApp} />
                     <figcaption style={{ fontSize: 10, color: 'var(--text-muted)' }}>{j + 1}. {l.uid}</figcaption>
                   </figure>
                 ))}
@@ -1346,8 +1403,8 @@ export default function LabelPrinterPage() {
             </div>
           )}
 
-          {/* Print-only area */}
-          <div ref={printAreaRef} className="label-print-area" style={{
+          {/* Print-only area, placed straight in <body> so printing can drop the rest of the app entirely */}
+          {createPortal(<div ref={printAreaRef} className="label-print-area" style={{
             background: '#ffffff', padding: asSheet ? 0 : 4,
             borderRadius: 8, border: '1px solid var(--border)',
           }}>
@@ -1359,7 +1416,7 @@ export default function LabelPrinterPage() {
                 return (
                   <div key={pageIdx} style={printGridStyle} className={pageIdx < Math.ceil(labelsToPrint.length / ((size.cols || 1) * (size.rows || 1))) - 1 ? 'page-break' : ''}>
                     {labelsToPrint.slice(start, end).map((l, j) => (
-                      <LabelCard key={j} size={size} fields={l.fields} uid={l.uid} serial={l.serial} stamp={l.stamp}codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
+                      <LabelCard key={j} size={size} fields={l.fields} uid={l.uid} serial={l.serial} stamp={l.stamp}codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} qrLink={qrOpensApp} />
                     ))}
                   </div>
                 );
@@ -1368,12 +1425,12 @@ export default function LabelPrinterPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {labelsToPrint.map((l, j) => (
                   <div key={j} className={j < labelsToPrint.length - 1 ? 'page-break' : ''}>
-                    <LabelCard size={size} fields={l.fields} uid={l.uid} serial={l.serial} stamp={l.stamp}codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} />
+                    <LabelCard size={size} fields={l.fields} uid={l.uid} serial={l.serial} stamp={l.stamp}codeType={codeType} showQr={showQr} showBarcode={showBarcode} brand={brand} typo={typo} qrLink={qrOpensApp} />
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </div>, document.body)}
         </div>
       </div>
     </div>

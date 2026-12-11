@@ -37,7 +37,7 @@ export function MarkdownRenderer({ content, className = '', renderMermaid = fals
                   background: '#0d1b2a',
                   color: '#a8d5ff',
                   padding: '2px 6px',
-                  borderRadius: 4,
+                  borderRadius: 'var(--r-xs)',
                   fontSize: 13,
                 }}
                 {...props}
@@ -51,7 +51,7 @@ export function MarkdownRenderer({ content, className = '', renderMermaid = fals
               <pre style={{
                 background: '#0d1b2a',
                 border: '1px solid #2a4a67',
-                borderRadius: 8,
+                borderRadius: 'var(--r-md)',
                 padding: '12px 16px',
                 overflowX: 'auto',
                 fontSize: 13,
@@ -104,7 +104,7 @@ export function MarkdownRenderer({ content, className = '', renderMermaid = fals
                 borderLeft: '3px solid #2a6496',
                 paddingLeft: 12,
                 margin: '8px 0',
-                color: '#8fa3b8',
+                color: 'var(--text-muted)',
                 fontStyle: 'italic',
               }}>
                 {children}

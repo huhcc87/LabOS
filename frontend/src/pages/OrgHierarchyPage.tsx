@@ -102,15 +102,15 @@ export default function OrgHierarchyPage() {
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={() => { setLabForm({ ...emptyLab }); setModal('lab'); }}
-            style={{ padding: '7px 14px', borderRadius: 6, border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 13 }}>
+            style={{ padding: '7px 14px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 13 }}>
             + Lab Unit
           </button>
           <button onClick={() => { setSiteForm({ ...emptySite }); setModal('site'); }}
-            style={{ padding: '7px 14px', borderRadius: 6, border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 13 }}>
+            style={{ padding: '7px 14px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 13 }}>
             + Site
           </button>
           <button onClick={() => { setOrgForm({ ...emptyOrg }); setModal('org'); }}
-            style={{ padding: '7px 14px', borderRadius: 6, border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+            style={{ padding: '7px 14px', borderRadius: 'var(--r-sm)', border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
             + Organization
           </button>
         </div>
@@ -126,7 +126,7 @@ export default function OrgHierarchyPage() {
             Create your first organization to start building your multi-site hierarchy.
           </div>
           <button onClick={() => setModal('org')}
-            style={{ padding: '8px 20px', borderRadius: 6, border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>
+            style={{ padding: '8px 20px', borderRadius: 'var(--r-sm)', border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>
             Create Organization
           </button>
         </div>
@@ -140,12 +140,12 @@ export default function OrgHierarchyPage() {
                 <span style={{ fontSize: 20 }}><EmojiIcon glyph="🏢" /></span>
                 <div style={{ flex: 1 }}>
                   <span style={{ fontWeight: 700, fontSize: 16 }}>{org.name}</span>
-                  {org.short_code && <span style={{ marginLeft: 8, fontSize: 11, color: 'var(--text-muted)', background: 'var(--bg-surface)', padding: '2px 6px', borderRadius: 4 }}>{org.short_code}</span>}
+                  {org.short_code && <span style={{ marginLeft: 8, fontSize: 11, color: 'var(--text-muted)', background: 'var(--bg-surface)', padding: '2px 6px', borderRadius: 'var(--r-xs)' }}>{org.short_code}</span>}
                   {(org.city || org.country) && <span style={{ marginLeft: 8, fontSize: 12, color: 'var(--text-muted)' }}>{[org.city, org.country].filter(Boolean).join(', ')}</span>}
                 </div>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{org.sites.length} site{org.sites.length !== 1 ? 's' : ''}</span>
                 <button onClick={e => { e.stopPropagation(); deleteOrg(org.id); }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', fontSize: 14, padding: '2px 6px' }}><EmojiIcon glyph="🗑" /></button>
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--bad-text)', fontSize: 14, padding: '2px 6px' }}><EmojiIcon glyph="🗑" /></button>
                 <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>{expanded.has(`org-${org.id}`) ? '▾' : '▸'}</span>
               </div>
 
@@ -155,12 +155,12 @@ export default function OrgHierarchyPage() {
                   {org.sites.length === 0 ? (
                     <div style={{ padding: '16px 0', color: 'var(--text-muted)', fontSize: 13 }}>
                       No sites yet. <button onClick={() => { setSiteForm({ ...emptySite, organization_id: org.id }); setModal('site'); }}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6366f1', textDecoration: 'underline', fontSize: 13, padding: 0 }}>Add a site</button>
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--accent)', textDecoration: 'underline', fontSize: 13, padding: 0 }}>Add a site</button>
                     </div>
                   ) : (
                     org.sites.map(site => (
                       <div key={site.id} style={{ marginTop: 10 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 8, background: 'var(--bg-surface, rgba(0,0,0,.04))', cursor: 'pointer' }}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 'var(--r-md)', background: 'var(--bg-surface, rgba(0,0,0,.04))', cursor: 'pointer' }}
                           onClick={() => toggle(`site-${site.id}`)}>
                           <span>{TYPE_ICONS[site.site_type] ?? <><EmojiIcon glyph="📍" /></>}</span>
                           <div style={{ flex: 1 }}>
@@ -171,7 +171,7 @@ export default function OrgHierarchyPage() {
                           </div>
                           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{site.labs.length} lab{site.labs.length !== 1 ? 's' : ''}</span>
                           <button onClick={e => { e.stopPropagation(); deleteSite(site.id); }}
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', fontSize: 13 }}><EmojiIcon glyph="🗑" /></button>
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--bad-text)', fontSize: 13 }}><EmojiIcon glyph="🗑" /></button>
                           <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{expanded.has(`site-${site.id}`) ? '▾' : '▸'}</span>
                         </div>
 
@@ -180,11 +180,11 @@ export default function OrgHierarchyPage() {
                             {site.labs.length === 0 ? (
                               <div style={{ color: 'var(--text-muted)', fontSize: 13, padding: '8px 0' }}>
                                 No lab units yet. <button onClick={() => { setLabForm({ ...emptyLab, site_id: site.id }); setModal('lab'); }}
-                                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6366f1', textDecoration: 'underline', fontSize: 13, padding: 0 }}>Add lab unit</button>
+                                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--accent)', textDecoration: 'underline', fontSize: 13, padding: 0 }}>Add lab unit</button>
                               </div>
                             ) : (
                               site.labs.map(lab => (
-                                <div key={lab.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 6, marginBottom: 4, background: 'var(--bg-card)' }}>
+                                <div key={lab.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 'var(--r-sm)', marginBottom: 4, background: 'var(--bg-card)' }}>
                                   <span style={{ fontSize: 14 }}>{TYPE_ICONS[lab.lab_type] ?? <><EmojiIcon glyph="🔬" /></>}</span>
                                   <div style={{ flex: 1 }}>
                                     <span style={{ fontWeight: 500, fontSize: 13 }}>{lab.name}</span>
@@ -193,7 +193,7 @@ export default function OrgHierarchyPage() {
                                     {lab.capacity_persons > 0 && <span style={{ marginLeft: 8, fontSize: 11, color: 'var(--text-muted)' }}>· {lab.capacity_persons} persons</span>}
                                   </div>
                                   <button onClick={() => deleteLab(lab.id)}
-                                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', fontSize: 13 }}><EmojiIcon glyph="🗑" /></button>
+                                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--bad-text)', fontSize: 13 }}><EmojiIcon glyph="🗑" /></button>
                                 </div>
                               ))
                             )}
@@ -213,7 +213,7 @@ export default function OrgHierarchyPage() {
       {modal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           onClick={() => setModal(null)}>
-          <div style={{ background: 'var(--bg-card)', borderRadius: 12, padding: 28, width: 520, maxHeight: '90vh', overflow: 'auto', boxShadow: '0 24px 80px rgba(0,0,0,.4)' }}
+          <div style={{ background: 'var(--bg-card)', borderRadius: 'var(--r-xl)', padding: 28, width: 520, maxHeight: '90vh', overflow: 'auto', boxShadow: '0 24px 80px rgba(0,0,0,.4)' }}
             onClick={e => e.stopPropagation()}>
             <h3 style={{ margin: '0 0 20px', fontSize: 18 }}>
               {modal === 'org' ? '+ New Organization' : modal === 'site' ? '+ New Site' : '+ New Lab Unit'}
@@ -225,7 +225,7 @@ export default function OrgHierarchyPage() {
                   <div key={k} style={{ gridColumn: k === 'name' || k === 'description' ? '1 / -1' : undefined }}>
                     <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>{l}</label>
                     <input value={(orgForm as any)[k]} onChange={e => setOrgForm(f => ({ ...f, [k]: e.target.value }))}
-                      style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
+                      style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
                   </div>
                 ))}
               </div>
@@ -236,7 +236,7 @@ export default function OrgHierarchyPage() {
                 <div style={{ gridColumn: '1 / -1' }}>
                   <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Organization *</label>
                   <select value={siteForm.organization_id} onChange={e => setSiteForm(f => ({ ...f, organization_id: Number(e.target.value) }))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
                     <option value={0}>— select —</option>
                     {tree.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
                   </select>
@@ -245,13 +245,13 @@ export default function OrgHierarchyPage() {
                   <div key={k}>
                     <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>{l}</label>
                     <input value={(siteForm as any)[k]} onChange={e => setSiteForm(f => ({ ...f, [k]: e.target.value }))}
-                      style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
+                      style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
                   </div>
                 ))}
                 <div>
                   <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Site Type</label>
                   <select value={siteForm.site_type} onChange={e => setSiteForm(f => ({ ...f, site_type: e.target.value }))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
                     {SITE_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
@@ -263,7 +263,7 @@ export default function OrgHierarchyPage() {
                 <div style={{ gridColumn: '1 / -1' }}>
                   <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Site *</label>
                   <select value={labForm.site_id} onChange={e => setLabForm(f => ({ ...f, site_id: Number(e.target.value) }))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
                     <option value={0}>— select —</option>
                     {tree.flatMap(o => o.sites.map(s => <option key={s.id} value={s.id}>{o.name} → {s.name}</option>))}
                   </select>
@@ -272,29 +272,29 @@ export default function OrgHierarchyPage() {
                   <div key={k}>
                     <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>{l}</label>
                     <input type={type ?? 'text'} value={(labForm as any)[k]} onChange={e => setLabForm(f => ({ ...f, [k]: type === 'number' ? Number(e.target.value) : e.target.value }))}
-                      style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
+                      style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
                   </div>
                 ))}
                 <div>
                   <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Lab Type</label>
                   <select value={labForm.lab_type} onChange={e => setLabForm(f => ({ ...f, lab_type: e.target.value }))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
                     {LAB_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 <div style={{ gridColumn: '1 / -1' }}>
                   <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Notes</label>
                   <textarea value={labForm.notes} onChange={e => setLabForm(f => ({ ...f, notes: e.target.value }))} rows={2}
-                    style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', resize: 'vertical' }} />
+                    style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', resize: 'vertical' }} />
                 </div>
               </div>
             )}
 
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 20 }}>
               <button onClick={() => setModal(null)}
-                style={{ padding: '8px 20px', borderRadius: 6, border: '1px solid var(--border)', background: 'none', color: 'var(--text)', cursor: 'pointer' }}>Cancel</button>
+                style={{ padding: '8px 20px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'none', color: 'var(--text)', cursor: 'pointer' }}>Cancel</button>
               <button onClick={modal === 'org' ? createOrg : modal === 'site' ? createSite : createLab} disabled={saving}
-                style={{ padding: '8px 20px', borderRadius: 6, border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600, opacity: saving ? 0.6 : 1 }}>
+                style={{ padding: '8px 20px', borderRadius: 'var(--r-sm)', border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontWeight: 600, opacity: saving ? 0.6 : 1 }}>
                 {saving ? 'Saving…' : 'Create'}
               </button>
             </div>

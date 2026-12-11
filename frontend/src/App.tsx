@@ -19,6 +19,8 @@ import DashboardPage from './pages/DashboardPage';
 // All other pages — lazy loaded on first navigation (splits main bundle)
 const LabHubPage             = lazy(() => import('./pages/LabHubPage'));
 const SampleHubPage          = lazy(() => import('./pages/SampleHubPage'));
+const DataTransferPage       = lazy(() => import('./pages/DataTransferPage'));
+const AlertRulesPage         = lazy(() => import('./pages/AlertRulesPage'));
 const ResourcesHubPage       = lazy(() => import('./pages/ResourcesHubPage'));
 const GrantHubPage           = lazy(() => import('./pages/GrantHubPage'));
 const SafetyHubPage          = lazy(() => import('./pages/SafetyHubPage'));
@@ -49,6 +51,8 @@ const LabMembersPage         = lazy(() => import('./pages/LabMembersPage'));
 const MyStudentsPage         = lazy(() => import('./pages/MyStudentsPage'));
 const AcceptInvitePage       = lazy(() => import('./pages/AcceptInvitePage'));
 const GuestJoinPage          = lazy(() => import('./pages/GuestJoinPage'));
+const OutsideBookingPage     = lazy(() => import('./pages/OutsideBookingPage'));
+const CoreBillingPage        = lazy(() => import('./pages/CoreBillingPage'));
 const FreezerBiobankPage     = lazy(() => import('./pages/FreezerBiobankPage'));
 const VendorIntelligencePage = lazy(() => import('./pages/VendorIntelligencePage'));
 const SecurityCenterPage      = lazy(() => import('./pages/SecurityCenterPage'));
@@ -102,6 +106,7 @@ function AppInner() {
   // Invite links look like /?invite=<token>
   const [invite, setInvite] = useState(() => new URLSearchParams(window.location.search).get('invite'));
   const [guestCode] = useState(() => new URLSearchParams(window.location.search).get('guest'));
+  const [bookLink] = useState(() => new URLSearchParams(window.location.search).get('book'));
   // Someone scanned a label QR code with their phone camera: open the Freezer page on it once signed in
   useEffect(() => { if (user && new URLSearchParams(window.location.search).get('label')) setPage('freezer-biobank'); }, [user]);
   // The browser extension opens /?page=reagent-cart (or shop): go to that page once signed in.
@@ -141,6 +146,9 @@ function AppInner() {
       </Suspense>
     );
   }
+
+  // Booking links for people outside the lab look like /?book=<secret>: no account needed either.
+  if (bookLink) return <Suspense fallback={null}><OutsideBookingPage link={bookLink} /></Suspense>;
 
   if (invite) {
     const leaveInvite = () => {
@@ -202,6 +210,9 @@ function AppInner() {
       case 'feedback': return <CollaborationHubPage />;
       case 'activity': return <CollaborationHubPage />;
       // Admin Hub
+      case 'data-transfer': return <DataTransferPage />;
+      case 'alert-rules': return <AlertRulesPage />;
+      case 'core-billing': return <CoreBillingPage />;
       case 'users': return <AdminHubPage />;
       case 'subscriptions': return <SubscriptionsPage />;
       case 'your-plan': return <YourPlanPage />;
@@ -309,7 +320,7 @@ export default function App() {
             background: '#13293d',
             color: '#e8eef4',
             border: '1px solid #2a4a67',
-            borderRadius: 10,
+            borderRadius: 'var(--r-lg)',
             fontSize: 14,
             boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)',
           },

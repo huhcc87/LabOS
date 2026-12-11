@@ -66,7 +66,7 @@ export default function RemindersPage() {
     catch { toast.error('Delete failed'); } finally { setSaving(false); }
   }
 
-  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
+  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
   const lbl = { color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 as const, display: 'block' as const, marginBottom: 4 };
 
   const columns: Column<ReminderQueue>[] = [
@@ -75,7 +75,7 @@ export default function RemindersPage() {
     { key: 'due_at', header: 'Due At', render: (r) => {
       const d = new Date(r.due_at);
       const isOverdue = d < now && r.status === 'pending';
-      return <span style={{ color: isOverdue ? '#ef4444' : 'var(--text-soft)', fontWeight: isOverdue ? 700 : 400, fontSize: 13 }}>{formatDateTime(r.due_at)}{isOverdue ? <>{" "}<EmojiIcon glyph="⚠" />{" Overdue"}</> : ''}</span>;
+      return <span style={{ color: isOverdue ? 'var(--bad-text)' : 'var(--text-soft)', fontWeight: isOverdue ? 700 : 400, fontSize: 13 }}>{formatDateTime(r.due_at)}{isOverdue ? <>{" "}<EmojiIcon glyph="⚠" />{" Overdue"}</> : ''}</span>;
     }},
     { key: 'channel', header: 'Channel', render: (r) => {
       const c = CHANNEL_META[r.channel] || { color: '#94a3b8', icon: '?'};
@@ -84,7 +84,7 @@ export default function RemindersPage() {
     { key: 'recipient_role', header: 'Role', render: (r) => <span style={{ color: 'var(--text-muted)', fontSize: 12, textTransform: 'capitalize' }}>{r.recipient_role}</span> },
     { key: 'status', header: 'Status', render: (r) => {
       const m = STATUS_META[r.status] || STATUS_META.pending;
-      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4 }}><EmojiIcon glyph={m.icon} /> {r.status}</span>;
+      return <span style={{ background: m.bg, color: m.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}><EmojiIcon glyph={m.icon} /> {r.status}</span>;
     }},
   ];
 
@@ -97,16 +97,16 @@ export default function RemindersPage() {
             <h1 style={{ color: 'var(--text)', fontSize: 22, fontWeight: 800, margin: 0 }}>Reminders</h1>
             <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '4px 0 0' }}>{total} total · {statusCounts.pending || 0} pending</p>
           </div>
-          <button onClick={openCreate} style={{ background: 'var(--accent)', border: 'none', borderRadius: 8, color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New Reminder</button>
+          <button onClick={openCreate} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New Reminder</button>
         </div>
       </div>
 
       <div style={{ padding: '0 24px 24px' }}>
         {/* Overdue alert */}
         {overdue.length > 0 && (
-          <div style={{ background: '#fee2e2', border: '1px solid #fecaca', borderRadius: 8, padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 12, alignItems: 'center' }}>
+          <div style={{ background: 'var(--bad-bg)', border: '1px solid #fecaca', borderRadius: 'var(--r-md)', padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 12, alignItems: 'center' }}>
             <span style={{ fontSize: 18 }}><EmojiIcon glyph="⚠" /></span>
-            <div style={{ color: '#991b1b', fontSize: 13 }}>
+            <div style={{ color: 'var(--bad-text)', fontSize: 13 }}>
               <strong>{overdue.length} overdue reminder{overdue.length > 1 ? 's' : ''} not yet sent:</strong>{' '}
               {overdue.map(r => r.title).join(', ')}
             </div>
@@ -121,7 +121,7 @@ export default function RemindersPage() {
             return (
               <div key={s} onClick={() => setStatusFilter(active ? '' : s)} style={{
                 background: active ? m.bg : 'var(--surface)', border: `1px solid ${active ? m.color : 'var(--border)'}`,
-                borderLeft: `4px solid ${m.color}`, borderRadius: 10, padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
+                borderLeft: `4px solid ${m.color}`, borderRadius: 'var(--r-lg)', padding: '14px 16px', cursor: 'pointer', transition: 'all 0.15s',
               }}>
                 <div style={{ fontSize: 24, fontWeight: 900, color: m.color }}>{statusCounts[s] || 0}</div>
                 <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2, textTransform: 'capitalize' }}>{s}</div>
@@ -133,8 +133,8 @@ export default function RemindersPage() {
         {/* Search */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search reminders..."
-            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
-          {statusFilter && <button onClick={() => setStatusFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear filter ✕</button>}
+            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none' }} />
+          {statusFilter && <button onClick={() => setStatusFilter('')} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>Clear filter ✕</button>}
         </div>
 
         <Table columns={columns} data={filtered} loading={loading} rowKey={(r) => r.id} onEdit={openEdit} onDelete={(r) => setDeleting(r)} />

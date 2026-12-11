@@ -61,14 +61,14 @@ export default function CompliancePage() {
     catch { toast.error('Delete failed'); } finally { setSaving(false); }
   }
 
-  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
+  const inp = { background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' as const };
   const lbl = { color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 as const, display: 'block' as const, marginBottom: 4 };
 
   const columns: Column<ComplianceLog>[] = [
     { key: 'title', header: 'Title', render: (r) => <span style={{ fontWeight: 600, color: 'var(--text)' }}>{r.title}</span> },
     { key: 'category', header: 'Category', render: (r) => {
       const c = getCategoryColor(r.category);
-      return <span style={{ background: c + '22', color: c, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4 }}>{r.category}</span>;
+      return <span style={{ background: c + '22', color: c, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}>{r.category}</span>;
     }},
     { key: 'logger_name', header: 'Logged By', render: (r) => <span style={{ color: 'var(--text-muted)' }}>{r.logger_name || '—'}</span> },
     { key: 'details', header: 'Details', render: (r) => <span style={{ color: 'var(--text-soft)', fontSize: 12 }}>{r.details?.slice(0, 80)}{r.details?.length > 80 ? '…' : ''}</span> },
@@ -84,7 +84,7 @@ export default function CompliancePage() {
             <h1 style={{ color: 'var(--text)', fontSize: 22, fontWeight: 800, margin: 0 }}>Compliance Logs</h1>
             <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '4px 0 0' }}>{total} entries · {categories.length} categories</p>
           </div>
-          {canEdit && <button onClick={openCreate} style={{ background: 'var(--accent)', border: 'none', borderRadius: 8, color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New Log</button>}
+          {canEdit && <button onClick={openCreate} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>+ New Log</button>}
         </div>
       </div>
 
@@ -98,7 +98,7 @@ export default function CompliancePage() {
               return (
                 <div key={cat} onClick={() => setCategoryFilter(active ? '' : cat)} style={{
                   background: active ? color + '22' : 'var(--surface)', border: `1px solid ${active ? color : 'var(--border)'}`,
-                  borderLeft: `4px solid ${color}`, borderRadius: 10, padding: '12px 14px', cursor: 'pointer', transition: 'all 0.15s',
+                  borderLeft: `4px solid ${color}`, borderRadius: 'var(--r-lg)', padding: '12px 14px', cursor: 'pointer', transition: 'all 0.15s',
                 }}>
                   <div style={{ fontSize: 18, fontWeight: 900, color }}>{categoryCounts[cat] || 0}</div>
                   <div style={{ color: 'var(--text-muted)', fontSize: 11, marginTop: 2 }}>{cat}</div>
@@ -112,7 +112,7 @@ export default function CompliancePage() {
         {categories.length > 0 && (
           <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
             <button onClick={() => setCategoryFilter('')} style={{
-              background: !categoryFilter ? 'var(--accent)' : 'var(--surface2)', border: `1px solid ${!categoryFilter ? 'var(--accent)' : 'var(--border)'}`,
+              background: !categoryFilter ? 'var(--accent-fill)' : 'var(--surface2)', border: `1px solid ${!categoryFilter ? 'var(--accent-fill)' : 'var(--border)'}`,
               borderRadius: 20, color: !categoryFilter ? '#fff' : 'var(--text-muted)', padding: '4px 12px', cursor: 'pointer', fontSize: 12, fontWeight: !categoryFilter ? 700 : 400,
             }}>All</button>
             {categories.map(cat => {
@@ -131,7 +131,7 @@ export default function CompliancePage() {
         {/* Search */}
         <div style={{ marginBottom: 16 }}>
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search compliance logs..."
-            style={{ width: '100%', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none', boxSizing: 'border-box' }} />
+            style={{ width: '100%', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '8px 12px', fontSize: 13, outline: 'none', boxSizing: 'border-box' }} />
         </div>
 
         <Table columns={columns} data={filtered} loading={loading} rowKey={(r) => r.id}

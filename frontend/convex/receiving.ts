@@ -2,6 +2,8 @@
  * Receiving: book a delivery into inventory with its lot number and expiry date.
  * Scan a catalog number or barcode, find the open order or the stock item, record the lot.
  */
+import { reorderIfLow } from "./reorder";
+import { tell } from "./requestRules";
 import { query, mutation } from "./tenant";
 import { v, ConvexError } from "convex/values";
 import { hubGuard } from "./authHelper";
@@ -75,6 +77,7 @@ export const consume = mutation({
       user_id: userId, action: "consume", entity_type: "inventory", entity_id: item._id,
       details: JSON.stringify({ lot: lot.lot_number, quantity, reason }), created_at: now,
     });
+    await reorderIfLow(ctx, userId, item._id);
     return { lot_remaining: lot.quantity_remaining - quantity, item_quantity: Math.max(0, item.quantity - quantity) };
   },
 });
@@ -144,6 +147,7 @@ export const receive = mutation({
       if (!name) throw new ConvexError("Say which item this is.");
       itemId = await ctx.db.insert("inventory", {
         name,
+        category: cart?.type,
         catalog_number: cart?.catalog_number ?? args.catalog_number,
         supplier: cart?.supplier ?? args.supplier,
         unit: cart?.unit ?? args.unit,
@@ -202,7 +206,8 @@ export const receive = mutation({
     if (cart) {
       const got = (cart.received_quantity ?? 0) + args.quantity;
       orderDone = got >= cart.quantity;
-      await ctx.db.patch(cart._id, { received_quantity: got, ...(orderDone ? { status: "received", received_at: now } : {}) });
+      await ctx.db.patch(cart._id, { received_quantity: got, ...(orderDone ? { status: "received", received_at: now, is_backordered: false } : {}) });
+      await tell(ctx, [cart.user_id], userId, cart._id, orderDone ? "Your order arrived" : "Part of your order arrived", `${cart.name}: ${got} of ${cart.quantity}${location ? `, stored in ${location}` : ""}.`);
     }
 
     await ctx.db.insert("audit_logs", {

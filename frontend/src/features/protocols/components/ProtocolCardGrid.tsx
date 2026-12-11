@@ -16,7 +16,7 @@ export default function ProtocolCardGrid({ protocols, onView, onDelete }: Props)
       {protocols.map(p => (
         <div key={p.id} onClick={() => onView(p)}
           style={{
-            background: '#1a1d27', border: '1px solid #2a2d3e', borderRadius: 10, padding: 16,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16,
             cursor: 'pointer', transition: 'all 0.2s', display: 'flex', flexDirection: 'column', gap: 10,
           }}
           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)'; (e.currentTarget as HTMLElement).style.borderColor = '#6366f1' }}
@@ -29,8 +29,8 @@ export default function ProtocolCardGrid({ protocols, onView, onDelete }: Props)
               </span>
               <ApprovalBadge status={p.approvalStatus} />
             </div>
-            <h3 style={{ color: '#e2e8f0', fontSize: 14, fontWeight: 600, margin: 0, lineHeight: 1.4 }}>{p.title}</h3>
-            <p style={{ color: '#94a3b8', fontSize: 12, margin: '6px 0 0', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+            <h3 style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600, margin: 0, lineHeight: 1.4 }}>{p.title}</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: 12, margin: '6px 0 0', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
               {p.summary}
             </p>
           </div>
@@ -41,18 +41,18 @@ export default function ProtocolCardGrid({ protocols, onView, onDelete }: Props)
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
             {p.tags.slice(0, 3).map(t => (
-              <span key={t} style={{ background: '#242838', color: '#94a3b8', fontSize: 10, padding: '2px 6px', borderRadius: 4, border: '1px solid #2a2d3e' }}>{t}</span>
+              <span key={t} style={{ background: 'var(--surface2)', color: 'var(--text-muted)', fontSize: 10, padding: '2px 6px', borderRadius: 'var(--r-xs)', border: '1px solid var(--border)' }}>{t}</span>
             ))}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #2a2d3e', paddingTop: 10 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border)', paddingTop: 10 }}>
             <div style={{ display: 'flex', gap: 12 }}>
-              <span style={{ color: '#64748b', fontSize: 11 }}><EmojiIcon glyph="📋" /> {p.steps.length} steps</span>
-              {p.publicationYear && <span style={{ color: '#64748b', fontSize: 11 }}><EmojiIcon glyph="📅" /> {p.publicationYear}</span>}
-              <span style={{ color: '#64748b', fontSize: 11 }}>v{p.version}</span>
+              <span style={{ color: 'var(--text-muted)', fontSize: 11 }}><EmojiIcon glyph="📋" /> {p.steps.length} steps</span>
+              {p.publicationYear && <span style={{ color: 'var(--text-muted)', fontSize: 11 }}><EmojiIcon glyph="📅" /> {p.publicationYear}</span>}
+              <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>v{p.version}</span>
             </div>
             <div style={{ display: 'flex', gap: 4 }} onClick={e => e.stopPropagation()}>
-              <button onClick={() => onView(p)} style={{ background: '#6366f122', border: '1px solid #6366f1', borderRadius: 4, color: '#6366f1', padding: '3px 8px', fontSize: 11, cursor: 'pointer' }}>View</button>
-              <button onClick={() => onDelete(p.id)} style={{ background: '#ef444422', border: '1px solid #ef4444', borderRadius: 4, color: '#ef4444', padding: '3px 8px', fontSize: 11, cursor: 'pointer' }}><EmojiIcon glyph="🗑" /></button>
+              <button onClick={() => onView(p)} style={{ background: 'color-mix(in srgb, var(--accent) 13%, transparent)', border: '1px solid var(--accent)', borderRadius: 'var(--r-xs)', color: '#6366f1', padding: '3px 8px', fontSize: 11, cursor: 'pointer' }}>View</button>
+              <button onClick={() => onDelete(p.id)} style={{ background: '#ef444422', border: '1px solid #ef4444', borderRadius: 'var(--r-xs)', color: '#ef4444', padding: '3px 8px', fontSize: 11, cursor: 'pointer' }}><EmojiIcon glyph="🗑" /></button>
             </div>
           </div>
         </div>

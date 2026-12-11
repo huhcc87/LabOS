@@ -196,17 +196,17 @@ export default function ReferenceManagerPage() {
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#f59e0b' }}>
           <span className="metric-label">Favorites</span>
-          <div className="metric-value" style={{ color: '#f59e0b' }}>{stats.favorites}</div>
+          <div className="metric-value" style={{ color: 'var(--warn-text)' }}>{stats.favorites}</div>
           <div className="metric-sub">Starred items</div>
         </div>
-        <div className="metric-card" style={{ borderLeftColor: '#6366f1' }}>
+        <div className="metric-card" style={{ borderLeftColor: 'var(--accent)' }}>
           <span className="metric-label">Folders</span>
-          <div className="metric-value" style={{ color: '#6366f1' }}>{stats.folders}</div>
+          <div className="metric-value" style={{ color: 'var(--accent)' }}>{stats.folders}</div>
           <div className="metric-sub">Organization</div>
         </div>
         <div className="metric-card" style={{ borderLeftColor: '#22c55e' }}>
           <span className="metric-label">Added This Month</span>
-          <div className="metric-value" style={{ color: '#22c55e' }}>{stats.thisMonth}</div>
+          <div className="metric-value" style={{ color: 'var(--ok-text)' }}>{stats.thisMonth}</div>
           <div className="metric-sub">Recent additions</div>
         </div>
       </div>
@@ -221,7 +221,7 @@ export default function ReferenceManagerPage() {
             {folders.map(f => (
               <button key={f} onClick={() => setFolder(f)} style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                padding: '10px 12px', borderRadius: 8, border: 'none',
+                padding: '10px 12px', borderRadius: 'var(--r-md)', border: 'none',
                 background: folder === f ? 'var(--accent-light)' : 'transparent',
                 color: folder === f ? 'var(--accent)' : 'var(--text-soft)',
                 fontSize: 13, fontWeight: folder === f ? 600 : 400, cursor: 'pointer', textAlign: 'left',
@@ -241,7 +241,7 @@ export default function ReferenceManagerPage() {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {Array.from(new Set(references.flatMap(r => r.tags))).slice(0, 8).map(tag => (
                 <button key={tag} onClick={() => setSearch(tag)} style={{
-                  padding: '4px 8px', borderRadius: 4, border: 'none',
+                  padding: '4px 8px', borderRadius: 'var(--r-xs)', border: 'none',
                   background: 'var(--surface2)', color: 'var(--text-soft)', fontSize: 10, cursor: 'pointer',
                 }}>{tag}</button>
               ))}
@@ -299,7 +299,7 @@ export default function ReferenceManagerPage() {
                       </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                         {ref.tags.map(tag => (
-                          <span key={tag} style={{ padding: '3px 8px', borderRadius: 4, fontSize: 10, background: 'var(--accent-light)', color: 'var(--accent)' }}>{tag}</span>
+                          <span key={tag} style={{ padding: '3px 8px', borderRadius: 'var(--r-xs)', fontSize: 10, background: 'var(--accent-light)', color: 'var(--accent)' }}>{tag}</span>
                         ))}
                       </div>
                     </div>
@@ -311,7 +311,7 @@ export default function ReferenceManagerPage() {
                         </div>
                       )}
                       <button onClick={e => { e.stopPropagation(); deleteRef(ref.id); }}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', fontSize: 14 }} title="Remove"><EmojiIcon glyph="🗑" /></button>
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--bad-text)', fontSize: 14 }} title="Remove"><EmojiIcon glyph="🗑" /></button>
                     </div>
                   </div>
                 </div>
@@ -328,8 +328,8 @@ export default function ReferenceManagerPage() {
           <div className="card" style={{ width: 700, maxWidth: '90%', maxHeight: '85vh', overflow: 'auto' }} onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
               <div style={{ display: 'flex', gap: 8 }}>
-                {selectedRef.pmid && <span style={{ padding: '4px 8px', borderRadius: 4, fontSize: 10, background: 'var(--surface2)' }}>PMID: {selectedRef.pmid}</span>}
-                <span style={{ padding: '4px 8px', borderRadius: 4, fontSize: 10, background: 'var(--accent-light)', color: 'var(--accent)' }}>{selectedRef.folder}</span>
+                {selectedRef.pmid && <span style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', fontSize: 10, background: 'var(--surface2)' }}>PMID: {selectedRef.pmid}</span>}
+                <span style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', fontSize: 10, background: 'var(--accent-light)', color: 'var(--accent)' }}>{selectedRef.folder}</span>
               </div>
               <button onClick={() => setSelectedRef(null)} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer' }}>×</button>
             </div>
@@ -343,13 +343,13 @@ export default function ReferenceManagerPage() {
             {(selectedRef.citations > 0 || selectedRef.doi) && (
               <div style={{ display: 'flex', gap: 16, marginBottom: 20 }}>
                 {selectedRef.citations > 0 && (
-                  <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 8, textAlign: 'center' }}>
+                  <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)', textAlign: 'center' }}>
                     <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--accent)' }}>{selectedRef.citations}</div>
                     <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Citations</div>
                   </div>
                 )}
                 {selectedRef.doi && (
-                  <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 8, flex: 1 }}>
+                  <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)', flex: 1 }}>
                     <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>DOI</div>
                     <a href={`https://doi.org/${selectedRef.doi}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--accent)' }}>{selectedRef.doi}</a>
                   </div>
@@ -369,7 +369,7 @@ export default function ReferenceManagerPage() {
                 <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8 }}>Tags</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {selectedRef.tags.map(tag => (
-                    <span key={tag} style={{ padding: '4px 10px', borderRadius: 6, fontSize: 11, background: 'var(--accent-light)', color: 'var(--accent)' }}>{tag}</span>
+                    <span key={tag} style={{ padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 11, background: 'var(--accent-light)', color: 'var(--accent)' }}>{tag}</span>
                   ))}
                 </div>
               </div>
@@ -377,7 +377,7 @@ export default function ReferenceManagerPage() {
 
             <div style={{ marginBottom: 20 }}>
               <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8 }}>Formatted Citation</div>
-              <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 8, fontSize: 12, lineHeight: 1.6, fontFamily: 'serif' }}>
+              <div style={{ padding: 12, background: 'var(--surface2)', borderRadius: 'var(--r-md)', fontSize: 12, lineHeight: 1.6, fontFamily: 'serif' }}>
                 {getCitationFormatted(selectedRef)}
               </div>
             </div>
@@ -394,7 +394,7 @@ export default function ReferenceManagerPage() {
               <button className="btn btn-secondary" onClick={() => toggleFavorite(selectedRef)}>
                 {selectedRef.is_favorite ? <><EmojiIcon glyph="⭐" />{" Unfavorite"}</> : '☆ Favorite'}
               </button>
-              <button className="btn btn-secondary" style={{ marginLeft: 'auto', color: '#ef4444' }} onClick={() => deleteRef(selectedRef.id)}><EmojiIcon glyph="🗑" /> Remove</button>
+              <button className="btn btn-secondary" style={{ marginLeft: 'auto', color: 'var(--bad-text)' }} onClick={() => deleteRef(selectedRef.id)}><EmojiIcon glyph="🗑" /> Remove</button>
             </div>
           </div>
         </div>
@@ -410,7 +410,7 @@ export default function ReferenceManagerPage() {
               <div style={{ gridColumn: '1 / -1' }}>
                 <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Title *</label>
                 <input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
+                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
               </div>
               {[
                 { key: 'pmid', label: 'PMID' }, { key: 'doi', label: 'DOI' },
@@ -420,7 +420,7 @@ export default function ReferenceManagerPage() {
                 <div key={key}>
                   <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>{label}</label>
                   <input type={type ?? 'text'} value={(form as any)[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
-                    style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
+                    style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
                 </div>
               ))}
               {[
@@ -430,32 +430,32 @@ export default function ReferenceManagerPage() {
                 <div key={key} style={{ gridColumn: '1 / -1' }}>
                   <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>{label}</label>
                   <input value={(form as any)[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
-                    style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
+                    style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
                 </div>
               ))}
               <div style={{ gridColumn: '1 / -1' }}>
                 <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Abstract</label>
                 <textarea value={form.abstract} onChange={e => setForm(f => ({ ...f, abstract: e.target.value }))} rows={4}
-                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', resize: 'vertical' }} />
+                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)', resize: 'vertical' }} />
               </div>
               <div>
                 <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Folder</label>
                 <select value={form.folder} onChange={e => setForm(f => ({ ...f, folder: e.target.value }))}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }}>
                   {folders.filter(f => f !== 'All').map(f => <option key={f} value={f}>{f}</option>)}
                 </select>
               </div>
               <div>
                 <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Notes</label>
                 <input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
-                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
+                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)', color: 'var(--text)' }} />
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 20 }}>
               <button onClick={() => setShowAddForm(false)}
-                style={{ padding: '8px 20px', borderRadius: 6, border: '1px solid var(--border)', background: 'none', color: 'var(--text)', cursor: 'pointer' }}>Cancel</button>
+                style={{ padding: '8px 20px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'none', color: 'var(--text)', cursor: 'pointer' }}>Cancel</button>
               <button onClick={() => addReference(form)} disabled={saving || !form.title}
-                style={{ padding: '8px 20px', borderRadius: 6, border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600, opacity: saving || !form.title ? 0.6 : 1 }}>
+                style={{ padding: '8px 20px', borderRadius: 'var(--r-sm)', border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontWeight: 600, opacity: saving || !form.title ? 0.6 : 1 }}>
                 {saving ? 'Saving…' : 'Add to Library'}
               </button>
             </div>
@@ -484,7 +484,7 @@ export default function ReferenceManagerPage() {
             {pubmedResults.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {pubmedResults.map((result, i) => (
-                  <div key={i} style={{ padding: 16, background: 'var(--surface2)', borderRadius: 10 }}>
+                  <div key={i} style={{ padding: 16, background: 'var(--surface2)', borderRadius: 'var(--r-lg)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>PMID: {result.pmid}</div>

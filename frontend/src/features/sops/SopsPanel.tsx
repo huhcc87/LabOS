@@ -60,7 +60,7 @@ export default function SopsPanel() {
     act(() => decide({ token: token!, id, decision: 'reject', note }), 'Rejected');
   };
 
-  const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
+  const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 };
 
   return (
     <div>
@@ -99,7 +99,7 @@ export default function SopsPanel() {
         const pending = sops.filter((s) => s.status === 'pending');
         if (pending.length === 0) return null;
         return (
-          <div role="status" style={{ padding: '10px 14px', marginBottom: 14, borderRadius: 8, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.35)', fontSize: 13 }}>
+          <div role="status" style={{ padding: '10px 14px', marginBottom: 14, borderRadius: 'var(--r-md)', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.35)', fontSize: 13 }}>
             {data?.can_approve ? (
               <><strong>{pending.length} SOP{pending.length > 1 ? 's' : ''} waiting for your approval.</strong> Use <strong>✓ Approve</strong> or <strong>✕ Reject</strong> on the row below. Approved SOPs count as current for the whole lab.</>
             ) : (
@@ -128,7 +128,7 @@ export default function SopsPanel() {
                   </div>
                   {s.decision_note && <div style={{ fontSize: 12, fontStyle: 'italic', color: 'var(--text-muted)' }}>“{s.decision_note}”</div>}
                 </div>
-                <span style={{ padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 700, color: st.color, background: st.bg }}>{st.text}</span>
+                <span style={{ padding: '3px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 700, color: st.color, background: st.bg }}>{st.text}</span>
                 {s.url && <a className="btn btn-secondary btn-sm" href={s.url} target="_blank" rel="noreferrer">Open</a>}
                 {data.can_approve && s.status === 'pending' && (
                   <>

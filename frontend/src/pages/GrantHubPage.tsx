@@ -251,11 +251,11 @@ export default function GrantHubPage() {
       <LabBanner art="lab" title="Grant Hub" subtitle="Research, write, manage and export grant applications" />
 
       {/* ── NIH Deadlines (compact) ────────────────────────────────────── */}
-      <div style={{ marginBottom: 16, padding: '10px 16px', background: 'rgba(0,113,188,0.06)', border: '1px solid rgba(0,113,188,0.15)', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#60a5fa', whiteSpace: 'nowrap' }}><EmojiIcon glyph="📅" /> NIH Deadlines</span>
+      <div style={{ marginBottom: 16, padding: '10px 16px', background: 'rgba(0,113,188,0.06)', border: '1px solid rgba(0,113,188,0.15)', borderRadius: 'var(--r-lg)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--info-text)', whiteSpace: 'nowrap' }}><EmojiIcon glyph="📅" /> NIH Deadlines</span>
         {NIH_DEADLINES.map(d => (
           <span key={d.mech} style={{
-            padding: '4px 10px', borderRadius: 6, fontSize: 11,
+            padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 11,
             background: d.days <= 14 ? 'rgba(239,68,68,0.12)' : d.days <= 30 ? 'rgba(245,158,11,0.1)' : 'rgba(255,255,255,0.04)',
             color: d.days <= 14 ? '#f87171' : d.days <= 30 ? '#fbbf24' : 'var(--text-muted)',
           }}>
@@ -274,15 +274,15 @@ export default function GrantHubPage() {
               padding: '12px 20px', border: 'none', cursor: 'pointer', fontSize: 14,
               display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap',
               borderBottom: activeTab === tab.key ? '2px solid var(--accent)' : '2px solid transparent',
-              background: tab.highlight && activeTab !== tab.key ? 'rgba(99,102,241,0.08)' : 'none',
-              color: activeTab === tab.key ? 'var(--accent)' : tab.highlight ? '#818cf8' : 'var(--text-muted)',
+              background: tab.highlight && activeTab !== tab.key ? 'color-mix(in srgb, var(--accent) 8%, transparent)' : 'none',
+              color: activeTab === tab.key ? 'var(--accent)' : tab.highlight ? 'var(--accent)' : 'var(--text-muted)',
               fontWeight: activeTab === tab.key ? 600 : 400,
               marginBottom: -1,
             }}
           >
             <EmojiIcon glyph={tab.icon} /> {tab.label}
             {tab.highlight && activeTab !== tab.key && (
-              <span style={{ background: '#6366f1', color: 'white', padding: '1px 6px', borderRadius: 8, fontSize: 9, fontWeight: 700 }}>NEW</span>
+              <span style={{ background: 'var(--accent-fill)', color: 'white', padding: '1px 6px', borderRadius: 'var(--r-md)', fontSize: 9, fontWeight: 700 }}>NEW</span>
             )}
           </button>
         ))}
@@ -334,12 +334,12 @@ export default function GrantHubPage() {
                 return (
                   <button key={s.key} onClick={() => setActiveSection(s.key)} style={{
                     display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', width: '100%',
-                    border: 'none', borderRadius: 6, marginBottom: 2, cursor: 'pointer', textAlign: 'left', fontSize: 12,
-                    background: active ? 'var(--accent)' : 'transparent', color: active ? 'white' : 'var(--text)',
+                    border: 'none', borderRadius: 'var(--r-sm)', marginBottom: 2, cursor: 'pointer', textAlign: 'left', fontSize: 12,
+                    background: active ? 'var(--accent-fill)' : 'transparent', color: active ? 'white' : 'var(--text)',
                   }}>
                     <span><EmojiIcon glyph={s.icon} /></span>
                     <span style={{ flex: 1 }}>{s.label}</span>
-                    {w > 0 && <span style={{ fontSize: 9, padding: '1px 5px', borderRadius: 6, background: active ? 'rgba(255,255,255,0.2)' : done ? '#22c55e' : 'var(--surface2)', color: active ? 'white' : done ? 'white' : 'var(--text-muted)' }}>{w}</span>}
+                    {w > 0 && <span style={{ fontSize: 9, padding: '1px 5px', borderRadius: 'var(--r-sm)', background: active ? 'rgba(255,255,255,0.2)' : done ? '#22c55e' : 'var(--surface2)', color: active ? 'white' : done ? 'white' : 'var(--text-muted)' }}>{w}</span>}
                   </button>
                 );
               })}
@@ -364,10 +364,10 @@ export default function GrantHubPage() {
               </div>
             </div>
             <div style={{ height: 3, background: 'var(--surface2)', borderRadius: 2, marginBottom: 10 }}>
-              <div style={{ height: '100%', width: `${progress}%`, background: progress >= 80 ? '#22c55e' : 'var(--accent)', borderRadius: 2, transition: 'width 0.3s' }} />
+              <div style={{ height: '100%', width: `${progress}%`, background: progress >= 80 ? '#22c55e' : 'var(--accent-fill)', borderRadius: 2, transition: 'width 0.3s' }} />
             </div>
             <textarea
-              style={{ flex: 1, minHeight: 380, resize: 'none', fontSize: 14, lineHeight: 1.8, border: '1px solid var(--border)', borderRadius: 8, padding: 14, background: 'var(--surface)', color: 'var(--text)' }}
+              style={{ flex: 1, minHeight: 380, resize: 'none', fontSize: 14, lineHeight: 1.8, border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 14, background: 'var(--surface)', color: 'var(--text)' }}
               placeholder={`Start writing your ${currentSection?.label.toLowerCase()}…\nClick "AI Draft" to generate a starting point.`}
               value={currentContent}
               onChange={e => setSections(prev => ({ ...prev, [activeSection]: e.target.value }))}
@@ -398,7 +398,7 @@ export default function GrantHubPage() {
                 return (
                   <div key={g.id} className="card" style={{ padding: 16 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-                      <span style={{ padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 600, background: sc.bg, color: sc.text }}>{sc.label}</span>
+                      <span style={{ padding: '3px 8px', borderRadius: 'var(--r-sm)', fontSize: 11, fontWeight: 600, background: sc.bg, color: sc.text }}>{sc.label}</span>
                       <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{g.type}</span>
                     </div>
                     <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>{g.title}</h3>

@@ -200,7 +200,7 @@ export function ProtocolExecutionModal({ protocolTitle, protocolContent, subtitl
             <h2 style={{ fontSize: 18, fontWeight: 800 }}>{protocolTitle}</h2>
           </div>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color: progress === 100 ? '#22c55e' : 'var(--accent)' }}>{progress}%</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: progress === 100 ? 'var(--ok-text)' : 'var(--accent)' }}>{progress}%</div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{completed}/{steps.length} steps</div>
           </div>
           {!done && !editing && <button className="btn btn-sm btn-secondary" onClick={startEdit} title="Edit steps"><EmojiIcon glyph="✏️" /> Edit</button>}
@@ -213,7 +213,7 @@ export function ProtocolExecutionModal({ protocolTitle, protocolContent, subtitl
 
         {/* Progress bar */}
         <div style={{ height: 4, background: 'var(--surface2)' }}>
-          <div style={{ height: '100%', background: progress === 100 ? '#22c55e' : 'var(--accent)', width: `${progress}%`, transition: 'width 0.3s ease' }} />
+          <div style={{ height: '100%', background: progress === 100 ? '#22c55e' : 'var(--accent-fill)', width: `${progress}%`, transition: 'width 0.3s ease' }} />
         </div>
 
         {editing ? (
@@ -223,7 +223,7 @@ export function ProtocolExecutionModal({ protocolTitle, protocolContent, subtitl
               value={draft}
               onChange={e => setDraft(e.target.value)}
               rows={isFull ? undefined : 14}
-              style={{ width: '100%', flex: isFull ? 1 : undefined, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px', fontSize: isFull ? 15 : 13, color: 'var(--text)', outline: 'none', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.6 }}
+              style={{ width: '100%', flex: isFull ? 1 : undefined, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: '10px 12px', fontSize: isFull ? 15 : 13, color: 'var(--text)', outline: 'none', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.6 }}
             />
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <button className="btn btn-secondary" onClick={() => setEditing(false)}>Cancel</button>
@@ -233,10 +233,10 @@ export function ProtocolExecutionModal({ protocolTitle, protocolContent, subtitl
         ) : done ? (
           <div style={{ padding: 40, textAlign: 'center', ...fillBody }}>
             <div style={{ fontSize: 56, marginBottom: 12 }}><EmojiIcon glyph="✅" /></div>
-            <h3 style={{ fontSize: 20, fontWeight: 800, marginBottom: 8, color: '#22c55e' }}>Protocol Completed!</h3>
+            <h3 style={{ fontSize: 20, fontWeight: 800, marginBottom: 8, color: 'var(--ok-text)' }}>Protocol Completed!</h3>
             <p style={{ color: 'var(--text-muted)', marginBottom: 20 }}>Finished at {finishedAt}</p>
             {executionNote && (
-              <div style={{ background: 'var(--surface2)', borderRadius: 10, padding: 16, textAlign: 'left', marginBottom: 20 }}>
+              <div style={{ background: 'var(--surface2)', borderRadius: 'var(--r-lg)', padding: 16, textAlign: 'left', marginBottom: 20 }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 6 }}>EXECUTION NOTES</div>
                 <div style={{ fontSize: 14, color: 'var(--text)' }}>{executionNote}</div>
               </div>
@@ -250,13 +250,13 @@ export function ProtocolExecutionModal({ protocolTitle, protocolContent, subtitl
           <div style={{ padding: 24, ...fillBody }}>
             {/* Active Timer Banner */}
             {activeTimer && (
-              <div style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 10, padding: '12px 16px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ background: 'color-mix(in srgb, var(--accent) 12%, transparent)', border: '1px solid color-mix(in srgb, var(--accent) 30%, transparent)', borderRadius: 'var(--r-lg)', padding: '12px 16px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
                 <span style={{ fontSize: 22 }}><EmojiIcon glyph="⏱" /></span>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>TIMER RUNNING — Step {activeTimer.stepIndex + 1}</div>
                   <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--accent)', fontFamily: 'monospace' }}>{fmt(activeTimer.timeLeft)}</div>
                 </div>
-                <button onClick={stopTimer} style={{ background: '#ef444420', color: '#ef4444', border: '1px solid #ef444440', borderRadius: 8, padding: '6px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Stop</button>
+                <button onClick={stopTimer} style={{ background: '#ef444420', color: '#ef4444', border: '1px solid #ef444440', borderRadius: 'var(--r-md)', padding: '6px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Stop</button>
               </div>
             )}
 
@@ -274,7 +274,7 @@ export function ProtocolExecutionModal({ protocolTitle, protocolContent, subtitl
                   <div key={step.index} style={{
                     border: `1px solid ${step.done ? '#22c55e40' : 'var(--border)'}`,
                     borderLeft: `4px solid ${step.done ? '#22c55e' : i === steps.findIndex(s => !s.done) ? 'var(--accent)' : 'var(--border)'}`,
-                    borderRadius: 10,
+                    borderRadius: 'var(--r-lg)',
                     padding: '12px 14px',
                     background: step.done ? 'rgba(34,197,94,0.05)' : 'var(--surface2)',
                     opacity: step.done ? 0.75 : 1,
@@ -284,7 +284,7 @@ export function ProtocolExecutionModal({ protocolTitle, protocolContent, subtitl
                       <button
                         onClick={() => toggleStep(step.index)}
                         style={{
-                          width: 28, height: 28, borderRadius: 8, flexShrink: 0, marginTop: 1,
+                          width: 28, height: 28, borderRadius: 'var(--r-md)', flexShrink: 0, marginTop: 1,
                           background: step.done ? '#22c55e' : 'var(--surface)',
                           border: `2px solid ${step.done ? '#22c55e' : 'var(--border)'}`,
                           color: '#fff', fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -302,10 +302,10 @@ export function ProtocolExecutionModal({ protocolTitle, protocolContent, subtitl
                             <button
                               onClick={() => isTimerActive ? stopTimer() : startTimer(step)}
                               style={{
-                                flexShrink: 0, fontSize: 12, padding: '4px 10px', borderRadius: 6, cursor: 'pointer', fontWeight: 600,
-                                background: isTimerActive ? '#ef444420' : 'rgba(99,102,241,0.15)',
+                                flexShrink: 0, fontSize: 12, padding: '4px 10px', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontWeight: 600,
+                                background: isTimerActive ? '#ef444420' : 'color-mix(in srgb, var(--accent) 15%, transparent)',
                                 color: isTimerActive ? '#ef4444' : '#6366f1',
-                                border: `1px solid ${isTimerActive ? '#ef444440' : 'rgba(99,102,241,0.3)'}`,
+                                border: `1px solid ${isTimerActive ? '#ef444440' : 'color-mix(in srgb, var(--accent) 30%, transparent)'}`,
                               }}
                             >
                               {isTimerActive ? <><EmojiIcon glyph="⏹" />{" Stop"}</> : `⏱ ${fmt(step.timerSeconds)}`}
@@ -317,7 +317,7 @@ export function ProtocolExecutionModal({ protocolTitle, protocolContent, subtitl
                             value={step.note}
                             onChange={e => updateNote(step.index, e.target.value)}
                             placeholder="Add observation note..."
-                            style={{ marginTop: 6, width: '100%', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 10px', fontSize: 12, color: 'var(--text)', outline: 'none' }}
+                            style={{ marginTop: 6, width: '100%', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', padding: '4px 10px', fontSize: 12, color: 'var(--text)', outline: 'none' }}
                           />
                         )}
                       </div>
@@ -335,7 +335,7 @@ export function ProtocolExecutionModal({ protocolTitle, protocolContent, subtitl
                 onChange={e => setExecutionNote(e.target.value)}
                 placeholder="Any deviations, observations, or issues during this run..."
                 rows={3}
-                style={{ width: '100%', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px', fontSize: 13, color: 'var(--text)', outline: 'none', resize: 'vertical', fontFamily: 'inherit' }}
+                style={{ width: '100%', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: '10px 12px', fontSize: 13, color: 'var(--text)', outline: 'none', resize: 'vertical', fontFamily: 'inherit' }}
               />
             </div>
 
@@ -345,8 +345,8 @@ export function ProtocolExecutionModal({ protocolTitle, protocolContent, subtitl
                 onClick={handleFinish}
                 disabled={completed === 0}
                 style={{
-                  background: progress === 100 ? '#22c55e' : 'var(--accent)',
-                  color: '#fff', border: 'none', borderRadius: 8, padding: '10px 24px',
+                  background: progress === 100 ? '#22c55e' : 'var(--accent-fill)',
+                  color: '#fff', border: 'none', borderRadius: 'var(--r-md)', padding: '10px 24px',
                   cursor: completed > 0 ? 'pointer' : 'not-allowed',
                   fontSize: 14, fontWeight: 700, opacity: completed === 0 ? 0.5 : 1,
                 }}

@@ -249,20 +249,20 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
         <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
           {/* Stats Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginBottom: 24 }}>
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 20, textAlign: 'center' }}>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: 20, textAlign: 'center' }}>
               <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--accent)' }}>{formatTime(totalTime)}</div>
               <div style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>Total Time</div>
             </div>
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: 32, fontWeight: 700, color: '#10b981' }}>{successSteps}</div>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: 20, textAlign: 'center' }}>
+              <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--ok-text)' }}>{successSteps}</div>
               <div style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>Successful Steps</div>
             </div>
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: 32, fontWeight: 700, color: '#ef4444' }}>{failedSteps}</div>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: 20, textAlign: 'center' }}>
+              <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--bad-text)' }}>{failedSteps}</div>
               <div style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>Failed Steps</div>
             </div>
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: 32, fontWeight: 700, color: '#f59e0b' }}>{skippedSteps}</div>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-xl)', padding: 20, textAlign: 'center' }}>
+              <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--warn-text)' }}>{skippedSteps}</div>
               <div style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>Skipped Steps</div>
             </div>
           </div>
@@ -273,7 +273,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
             {session.steps.map((s, i) => (
               <div key={i} style={{
                 background: 'var(--surface)', border: '1px solid var(--border)',
-                borderRadius: 8, padding: 16, display: 'flex', alignItems: 'flex-start', gap: 16,
+                borderRadius: 'var(--r-md)', padding: 16, display: 'flex', alignItems: 'flex-start', gap: 16,
               }}>
                 <div style={{
                   width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
@@ -297,7 +297,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
                     </div>
                   )}
                   {s.deviation && (
-                    <div style={{ color: '#f59e0b', fontSize: 13, marginTop: 4 }}>
+                    <div style={{ color: 'var(--warn-text)', fontSize: 13, marginTop: 4 }}>
                       Deviation: {s.deviation}
                     </div>
                   )}
@@ -316,7 +316,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
               rows={4}
               style={{
                 width: '100%', padding: 12, background: 'var(--surface)',
-                border: '1px solid var(--border)', borderRadius: 8,
+                border: '1px solid var(--border)', borderRadius: 'var(--r-md)',
                 color: 'var(--text)', fontSize: 14, resize: 'vertical',
                 fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
               }}
@@ -333,7 +333,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
             onClick={() => setShowSummary(false)}
             style={{
               background: 'transparent', border: '1px solid var(--border)',
-              borderRadius: 8, color: 'var(--text)', padding: '10px 20px',
+              borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '10px 20px',
               cursor: 'pointer', fontSize: 14, fontWeight: 500,
             }}
           >
@@ -344,7 +344,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
               onClick={onClose}
               style={{
                 background: 'transparent', border: '1px solid var(--border)',
-                borderRadius: 8, color: 'var(--text-muted)', padding: '10px 20px',
+                borderRadius: 'var(--r-md)', color: 'var(--text-muted)', padding: '10px 20px',
                 cursor: 'pointer', fontSize: 14, fontWeight: 500,
               }}
             >
@@ -353,7 +353,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
             <button
               onClick={finishExecution}
               style={{
-                background: '#10b981', border: 'none', borderRadius: 8,
+                background: '#10b981', border: 'none', borderRadius: 'var(--r-md)',
                 color: '#fff', padding: '10px 24px', cursor: 'pointer',
                 fontSize: 14, fontWeight: 600,
               }}
@@ -397,7 +397,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
             onClick={() => setConfirmAbort(true)}
             style={{
               background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.3)',
-              borderRadius: 8, color: '#fff', padding: '8px 16px', cursor: 'pointer',
+              borderRadius: 'var(--r-md)', color: '#fff', padding: '8px 16px', cursor: 'pointer',
               fontSize: 13, fontWeight: 500,
             }}
           >
@@ -433,14 +433,14 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
                 onClick={() => setCurrentStep(i)}
                 style={{
                   width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12,
-                  padding: '12px', marginBottom: 4, borderRadius: 8, cursor: 'pointer',
+                  padding: '12px', marginBottom: 4, borderRadius: 'var(--r-md)', cursor: 'pointer',
                   background: isCurrent ? 'var(--accent-light)' : 'transparent',
                   border: isCurrent ? '1px solid var(--accent)' : '1px solid transparent',
                 }}
               >
                 <div style={{
                   width: 28, height: 28, borderRadius: '50%', flexShrink: 0,
-                  background: exec.status === 'completed' ? '#10b981' : exec.status === 'skipped' ? '#f59e0b' : exec.status === 'in_progress' ? 'var(--accent)' : 'var(--border)',
+                  background: exec.status === 'completed' ? '#10b981' : exec.status === 'skipped' ? '#f59e0b' : exec.status === 'in_progress' ? 'var(--accent-fill)' : 'var(--border)',
                   color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 12, fontWeight: 700,
                 }}>
@@ -479,7 +479,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
               {step.qcPoint && (
                 <span style={{
                   display: 'inline-block', background: '#065f46', color: '#6ee7b7',
-                  fontSize: 11, padding: '4px 10px', borderRadius: 4, fontWeight: 600, marginTop: 8,
+                  fontSize: 11, padding: '4px 10px', borderRadius: 'var(--r-xs)', fontWeight: 600, marginTop: 8,
                 }}>
                   QC CHECKPOINT
                 </span>
@@ -489,11 +489,11 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
             {/* Timer */}
             <div style={{
               background: 'var(--surface)', border: '1px solid var(--border)',
-              borderRadius: 12, padding: 20, minWidth: 180, textAlign: 'center',
+              borderRadius: 'var(--r-xl)', padding: 20, minWidth: 180, textAlign: 'center',
             }}>
               <div style={{
                 fontSize: 36, fontWeight: 700, fontFamily: 'monospace',
-                color: timerMode === 'countdown' && timer < 60 ? '#ef4444' : 'var(--text)',
+                color: timerMode === 'countdown' && timer < 60 ? 'var(--bad-text)' : 'var(--text)',
               }}>
                 {formatTime(timer)}
               </div>
@@ -506,7 +506,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
                   onClick={() => setIsTimerRunning(!isTimerRunning)}
                   style={{
                     background: isTimerRunning ? '#f59e0b' : '#10b981',
-                    border: 'none', borderRadius: 6, color: '#fff',
+                    border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
                     padding: '8px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 600,
                   }}
                 >
@@ -519,7 +519,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
                   }}
                   style={{
                     background: 'var(--surface-hover)', border: '1px solid var(--border)',
-                    borderRadius: 6, color: 'var(--text)', padding: '8px 12px',
+                    borderRadius: 'var(--r-sm)', color: 'var(--text)', padding: '8px 12px',
                     cursor: 'pointer', fontSize: 13,
                   }}
                 >
@@ -532,7 +532,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
           {/* Instructions */}
           <div style={{
             background: 'var(--surface)', border: '1px solid var(--border)',
-            borderRadius: 12, padding: 24, marginBottom: 20,
+            borderRadius: 'var(--r-xl)', padding: 24, marginBottom: 20,
           }}>
             <p style={{ color: 'var(--text)', fontSize: 16, lineHeight: 1.8, margin: 0 }}>
               {step.instruction}
@@ -543,19 +543,19 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
           {(step.duration || step.temperature || step.rpm) && (
             <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
               {step.duration && (
-                <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 16px' }}>
+                <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: '12px 16px' }}>
                   <div style={{ color: 'var(--text-muted)', fontSize: 11, marginBottom: 4 }}>Duration</div>
                   <div style={{ color: 'var(--text)', fontSize: 15, fontWeight: 600 }}><EmojiIcon glyph="⏱" /> {step.duration}</div>
                 </div>
               )}
               {step.temperature && (
-                <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 16px' }}>
+                <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: '12px 16px' }}>
                   <div style={{ color: 'var(--text-muted)', fontSize: 11, marginBottom: 4 }}>Temperature</div>
                   <div style={{ color: 'var(--text)', fontSize: 15, fontWeight: 600 }}><EmojiIcon glyph="🌡" /> {step.temperature}</div>
                 </div>
               )}
               {step.rpm && (
-                <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 16px' }}>
+                <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: '12px 16px' }}>
                   <div style={{ color: 'var(--text-muted)', fontSize: 11, marginBottom: 4 }}>RPM</div>
                   <div style={{ color: 'var(--text)', fontSize: 15, fontWeight: 600 }}><EmojiIcon glyph="🔄" /> {step.rpm}</div>
                 </div>
@@ -567,10 +567,10 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
           {step.caution && (
             <div style={{
               background: '#7f1d1d22', border: '1px solid #ef4444',
-              borderRadius: 12, padding: 16, marginBottom: 20,
+              borderRadius: 'var(--r-xl)', padding: 16, marginBottom: 20,
             }}>
-              <div style={{ color: '#ef4444', fontWeight: 600, fontSize: 14, marginBottom: 8 }}><EmojiIcon glyph="⚠️" /> CAUTION</div>
-              <div style={{ color: '#fca5a5', fontSize: 15 }}>{step.caution}</div>
+              <div style={{ color: 'var(--bad-text)', fontWeight: 600, fontSize: 14, marginBottom: 8 }}><EmojiIcon glyph="⚠️" /> CAUTION</div>
+              <div style={{ color: 'var(--bad-text)', fontSize: 15 }}>{step.caution}</div>
             </div>
           )}
 
@@ -578,17 +578,17 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
           {step.expectedOutput && (
             <div style={{
               background: '#065f4622', border: '1px solid #10b981',
-              borderRadius: 12, padding: 16, marginBottom: 20,
+              borderRadius: 'var(--r-xl)', padding: 16, marginBottom: 20,
             }}>
-              <div style={{ color: '#10b981', fontWeight: 600, fontSize: 14, marginBottom: 8 }}>✓ Expected Outcome</div>
-              <div style={{ color: '#6ee7b7', fontSize: 15 }}>{step.expectedOutput}</div>
+              <div style={{ color: 'var(--ok-text)', fontWeight: 600, fontSize: 14, marginBottom: 8 }}>✓ Expected Outcome</div>
+              <div style={{ color: 'var(--ok-text)', fontSize: 15 }}>{step.expectedOutput}</div>
             </div>
           )}
 
           {/* Notes Section */}
           <div style={{
             background: 'var(--surface)', border: '1px solid var(--border)',
-            borderRadius: 12, padding: 20, marginBottom: 20,
+            borderRadius: 'var(--r-xl)', padding: 20, marginBottom: 20,
           }}>
             <div style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -610,13 +610,13 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
                   rows={3}
                   style={{
                     width: '100%', padding: 12, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 8,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-md)',
                     color: 'var(--text)', fontSize: 14, resize: 'vertical',
                     fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
                   }}
                 />
                 <div>
-                  <label style={{ color: '#f59e0b', fontSize: 13, fontWeight: 600 }}>Deviation from Protocol:</label>
+                  <label style={{ color: 'var(--warn-text)', fontSize: 13, fontWeight: 600 }}>Deviation from Protocol:</label>
                   <textarea
                     value={stepExecution.deviation}
                     onChange={e => updateStepExecution({ deviation: e.target.value })}
@@ -624,7 +624,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
                     rows={2}
                     style={{
                       width: '100%', marginTop: 8, padding: 12, background: '#78350f22',
-                      border: '1px solid #f59e0b44', borderRadius: 8,
+                      border: '1px solid #f59e0b44', borderRadius: 'var(--r-md)',
                       color: '#fbbf24', fontSize: 14, resize: 'vertical',
                       fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
                     }}
@@ -638,7 +638,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
           {step.troubleshootingTip && (
             <div style={{
               background: 'var(--surface)', border: '1px solid var(--accent)',
-              borderRadius: 12, padding: 16, marginBottom: 20,
+              borderRadius: 'var(--r-xl)', padding: 16, marginBottom: 20,
             }}>
               <div style={{ color: 'var(--accent)', fontWeight: 600, fontSize: 14, marginBottom: 8 }}><EmojiIcon glyph="💡" /> Troubleshooting Tip</div>
               <div style={{ color: 'var(--text)', fontSize: 14 }}>{step.troubleshootingTip}</div>
@@ -658,7 +658,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
           disabled={currentStep === 0}
           style={{
             background: 'transparent', border: '1px solid var(--border)',
-            borderRadius: 8, color: currentStep === 0 ? 'var(--text-muted)' : 'var(--text)',
+            borderRadius: 'var(--r-md)', color: currentStep === 0 ? 'var(--text-muted)' : 'var(--text)',
             padding: '12px 20px', cursor: currentStep === 0 ? 'not-allowed' : 'pointer',
             fontSize: 14, fontWeight: 500, opacity: currentStep === 0 ? 0.5 : 1,
           }}
@@ -671,7 +671,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
             onClick={skipStep}
             style={{
               background: 'transparent', border: '1px solid #f59e0b',
-              borderRadius: 8, color: '#f59e0b', padding: '12px 20px',
+              borderRadius: 'var(--r-md)', color: 'var(--warn-text)', padding: '12px 20px',
               cursor: 'pointer', fontSize: 14, fontWeight: 500,
             }}
           >
@@ -680,7 +680,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
           <button
             onClick={() => completeStep('partial')}
             style={{
-              background: '#f59e0b', border: 'none', borderRadius: 8,
+              background: '#f59e0b', border: 'none', borderRadius: 'var(--r-md)',
               color: '#fff', padding: '12px 20px', cursor: 'pointer',
               fontSize: 14, fontWeight: 600,
             }}
@@ -690,7 +690,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
           <button
             onClick={() => completeStep('failed')}
             style={{
-              background: '#ef4444', border: 'none', borderRadius: 8,
+              background: '#ef4444', border: 'none', borderRadius: 'var(--r-md)',
               color: '#fff', padding: '12px 20px', cursor: 'pointer',
               fontSize: 14, fontWeight: 600,
             }}
@@ -700,7 +700,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
           <button
             onClick={() => completeStep('success')}
             style={{
-              background: '#10b981', border: 'none', borderRadius: 8,
+              background: '#10b981', border: 'none', borderRadius: 'var(--r-md)',
               color: '#fff', padding: '12px 24px', cursor: 'pointer',
               fontSize: 14, fontWeight: 600,
             }}
@@ -719,7 +719,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-2xl)',
             padding: 24, width: 400, zIndex: 301,
           }}>
             <h3 style={{ color: 'var(--text)', margin: '0 0 12px', fontSize: 18 }}>Exit Protocol Execution?</h3>
@@ -732,7 +732,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
                 onClick={() => setConfirmAbort(false)}
                 style={{
                   background: 'transparent', border: '1px solid var(--border)',
-                  borderRadius: 8, color: 'var(--text)', padding: '10px 20px',
+                  borderRadius: 'var(--r-md)', color: 'var(--text)', padding: '10px 20px',
                   cursor: 'pointer', fontSize: 14,
                 }}
               >
@@ -741,7 +741,7 @@ export default function ProtocolExecutionMode({ protocol, onClose, onComplete }:
               <button
                 onClick={abortExecution}
                 style={{
-                  background: '#ef4444', border: 'none', borderRadius: 8,
+                  background: '#ef4444', border: 'none', borderRadius: 'var(--r-md)',
                   color: '#fff', padding: '10px 20px', cursor: 'pointer',
                   fontSize: 14, fontWeight: 600,
                 }}

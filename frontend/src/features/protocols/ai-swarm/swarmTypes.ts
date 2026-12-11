@@ -34,7 +34,6 @@ export interface AgentOutput {
   warnings: string[]
   recommendations: string[]
   timestamp: string
-  durationMs: number
 }
 
 export interface AgentSection {
@@ -58,14 +57,9 @@ export interface SwarmSession {
 }
 
 export interface SwarmConsensus {
-  overallScore: number
-  scientificValidity: number
-  safetyCompliance: number
-  reproducibility: number
-  optimizationPotential: number
+  /** Percent of the form filled in. null = not measured. */
+  overallScore: number | null
   riskLevel: 'low' | 'medium' | 'high' | 'critical'
-  confidenceScore: number
-  agentAgreement: number // 0-100 how much agents agree
   topRecommendations: string[]
   conflicts: SwarmConflict[]
 }

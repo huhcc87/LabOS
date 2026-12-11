@@ -29,7 +29,7 @@ export default function SOPViewer({ sop }: Props) {
       {/* SOP Header */}
       <div style={{
         background: 'var(--surface)', border: '1px solid var(--border)',
-        borderRadius: 12, padding: 20, marginBottom: 16,
+        borderRadius: 'var(--r-xl)', padding: 20, marginBottom: 16,
       }}>
         <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>
           Generated Standard Operating Procedure
@@ -44,7 +44,7 @@ export default function SOPViewer({ sop }: Props) {
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {sop.responsibilities.map((r, i) => (
               <span key={i} style={{
-                padding: '3px 10px', background: 'var(--surface2)', borderRadius: 12,
+                padding: '3px 10px', background: 'var(--surface2)', borderRadius: 'var(--r-xl)',
                 fontSize: 11, color: 'var(--text)',
               }}>{r}</span>
             ))}
@@ -96,7 +96,7 @@ function ProcedureTab({ steps, expectedResults }: { steps: SOPStep[]; expectedRe
         {steps.map(step => (
           <div key={step.number} style={{
             background: 'var(--surface)', border: `1px solid ${step.qcPoint ? '#f59e0b40' : 'var(--border)'}`,
-            borderRadius: 10, overflow: 'hidden',
+            borderRadius: 'var(--r-lg)', overflow: 'hidden',
             borderLeft: step.qcPoint ? '3px solid #f59e0b' : '3px solid var(--accent)',
           }}>
             <button onClick={() => toggleStep(step.number)} style={{
@@ -106,12 +106,12 @@ function ProcedureTab({ steps, expectedResults }: { steps: SOPStep[]; expectedRe
             }}>
               <span style={{
                 width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: step.qcPoint ? '#f59e0b' : 'var(--accent)', color: '#fff',
+                background: step.qcPoint ? '#f59e0b' : 'var(--accent-fill)', color: '#fff',
                 borderRadius: '50%', fontSize: 12, fontWeight: 700, flexShrink: 0,
               }}>{step.number}</span>
               <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', flex: 1 }}>{step.title}</span>
               {step.duration && <span style={{ fontSize: 11, color: 'var(--text-muted)' }}><EmojiIcon glyph="⏱" /> {step.duration}</span>}
-              {step.qcPoint && <span style={{ fontSize: 10, background: '#f59e0b20', color: '#f59e0b', padding: '2px 8px', borderRadius: 10, fontWeight: 600 }}>QC</span>}
+              {step.qcPoint && <span style={{ fontSize: 10, background: '#f59e0b20', color: '#f59e0b', padding: '2px 8px', borderRadius: 'var(--r-lg)', fontWeight: 600 }}>QC</span>}
             </button>
 
             {expandedSteps.has(step.number) && (
@@ -126,20 +126,20 @@ function ProcedureTab({ steps, expectedResults }: { steps: SOPStep[]; expectedRe
                 </div>
 
                 {step.criticalParams && step.criticalParams.length > 0 && (
-                  <div style={{ marginTop: 8, padding: '6px 10px', background: '#ef444410', borderRadius: 6, border: '1px solid #ef444420' }}>
-                    <span style={{ fontSize: 10, fontWeight: 600, color: '#ef4444' }}>Critical Parameters: </span>
+                  <div style={{ marginTop: 8, padding: '6px 10px', background: '#ef444410', borderRadius: 'var(--r-sm)', border: '1px solid #ef444420' }}>
+                    <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--bad-text)' }}>Critical Parameters: </span>
                     <span style={{ fontSize: 11, color: 'var(--text)' }}>{step.criticalParams.join(', ')}</span>
                   </div>
                 )}
 
                 {step.safetyNote && (
-                  <div style={{ marginTop: 6, fontSize: 11, color: '#f59e0b', display: 'flex', gap: 4 }}>
+                  <div style={{ marginTop: 6, fontSize: 11, color: 'var(--warn-text)', display: 'flex', gap: 4 }}>
                     <span><EmojiIcon glyph="⚠️" /></span><span>{step.safetyNote}</span>
                   </div>
                 )}
 
                 {step.tip && (
-                  <div style={{ marginTop: 6, fontSize: 11, color: '#10b981', display: 'flex', gap: 4 }}>
+                  <div style={{ marginTop: 6, fontSize: 11, color: 'var(--ok-text)', display: 'flex', gap: 4 }}>
                     <span><EmojiIcon glyph="💡" /></span><span>{step.tip}</span>
                   </div>
                 )}
@@ -156,8 +156,8 @@ function ProcedureTab({ steps, expectedResults }: { steps: SOPStep[]; expectedRe
       </div>
 
       {expectedResults && (
-        <div style={{ marginTop: 16, padding: 16, background: '#10b98110', border: '1px solid #10b98130', borderRadius: 10 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#10b981', marginBottom: 6 }}><EmojiIcon glyph="📊" /> Expected Results</div>
+        <div style={{ marginTop: 16, padding: 16, background: '#10b98110', border: '1px solid #10b98130', borderRadius: 'var(--r-lg)' }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ok-text)', marginBottom: 6 }}><EmojiIcon glyph="📊" /> Expected Results</div>
           <div style={{ fontSize: 12, color: 'var(--text)', lineHeight: 1.6 }}>{expectedResults}</div>
         </div>
       )}
@@ -171,7 +171,7 @@ function MaterialsTab({ sop }: { sop: GeneratedSOP }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* Materials */}
       {sop.materials.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', overflow: 'hidden' }}>
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
             <EmojiIcon glyph="📦" /> Materials
           </div>
@@ -196,7 +196,7 @@ function MaterialsTab({ sop }: { sop: GeneratedSOP }) {
 
       {/* Reagents */}
       {sop.reagents.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', overflow: 'hidden' }}>
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
             <EmojiIcon glyph="🧪" /> Reagents
           </div>
@@ -208,7 +208,7 @@ function MaterialsTab({ sop }: { sop: GeneratedSOP }) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--text)' }}>{r.name}</div>
                   {r.hazardClass && (
-                    <span style={{ fontSize: 10, padding: '2px 8px', background: '#ef444415', color: '#ef4444', borderRadius: 10, fontWeight: 500 }}>
+                    <span style={{ fontSize: 10, padding: '2px 8px', background: '#ef444415', color: '#ef4444', borderRadius: 'var(--r-lg)', fontWeight: 500 }}>
                       {r.hazardClass}
                     </span>
                   )}
@@ -231,7 +231,7 @@ function MaterialsTab({ sop }: { sop: GeneratedSOP }) {
 
       {/* Equipment */}
       {sop.equipment.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', overflow: 'hidden' }}>
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
             <EmojiIcon glyph="⚙️" /> Equipment
           </div>
@@ -263,7 +263,7 @@ function SafetyTab({ sop }: { sop: GeneratedSOP }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* Risk Assessment */}
       {sop.riskAssessment.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', overflow: 'hidden' }}>
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
             <EmojiIcon glyph="⚠️" /> Risk Assessment
           </div>
@@ -276,7 +276,7 @@ function SafetyTab({ sop }: { sop: GeneratedSOP }) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                   <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{r.hazard}</div>
                   <span style={{
-                    fontSize: 10, padding: '2px 10px', borderRadius: 10, fontWeight: 600,
+                    fontSize: 10, padding: '2px 10px', borderRadius: 'var(--r-lg)', fontWeight: 600,
                     background: (riskColors[r.risk] || '#6b7280') + '15',
                     color: riskColors[r.risk] || '#6b7280',
                     textTransform: 'uppercase',
@@ -285,7 +285,7 @@ function SafetyTab({ sop }: { sop: GeneratedSOP }) {
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Control: {r.control}</div>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                   {r.ppe.map((p, j) => (
-                    <span key={j} style={{ fontSize: 10, padding: '2px 8px', background: 'var(--surface2)', borderRadius: 8, color: 'var(--text)' }}>{p}</span>
+                    <span key={j} style={{ fontSize: 10, padding: '2px 8px', background: 'var(--surface2)', borderRadius: 'var(--r-md)', color: 'var(--text)' }}>{p}</span>
                   ))}
                 </div>
               </div>
@@ -296,11 +296,11 @@ function SafetyTab({ sop }: { sop: GeneratedSOP }) {
 
       {/* Safety Notes */}
       {sop.safetyNotes.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 16 }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 10 }}><EmojiIcon glyph="🛡️" /> Safety Notes</div>
           {sop.safetyNotes.map((n, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, padding: '6px 0', fontSize: 12, color: 'var(--text)', lineHeight: 1.5 }}>
-              <span style={{ color: '#ef4444' }}>•</span><span>{n}</span>
+              <span style={{ color: 'var(--bad-text)' }}>•</span><span>{n}</span>
             </div>
           ))}
         </div>
@@ -308,7 +308,7 @@ function SafetyTab({ sop }: { sop: GeneratedSOP }) {
 
       {/* Waste Disposal */}
       {sop.wasteDisposal.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 16 }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 10 }}><EmojiIcon glyph="🗑️" /> Waste Disposal</div>
           {sop.wasteDisposal.map((w, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, padding: '6px 0', fontSize: 12, color: 'var(--text)', lineHeight: 1.5 }}>
@@ -320,7 +320,7 @@ function SafetyTab({ sop }: { sop: GeneratedSOP }) {
 
       {/* Compliance */}
       {sop.complianceNotes.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 16 }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 10 }}><EmojiIcon glyph="📜" /> Compliance Notes</div>
           {sop.complianceNotes.map((c, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, padding: '6px 0', fontSize: 12, color: 'var(--text)', lineHeight: 1.5 }}>
@@ -343,7 +343,7 @@ function QCTab({ checkpoints }: { checkpoints: SOPCheckpoint[] }) {
         </div>
       ) : checkpoints.map((cp, i) => (
         <div key={i} style={{
-          background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10,
+          background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)',
           padding: '14px 16px', borderLeft: '3px solid #f59e0b',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
@@ -356,7 +356,7 @@ function QCTab({ checkpoints }: { checkpoints: SOPCheckpoint[] }) {
           <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4, paddingLeft: 30 }}>
             <strong>Acceptance Criteria:</strong> {cp.acceptanceCriteria}
           </div>
-          <div style={{ fontSize: 12, color: '#10b981', paddingLeft: 30 }}>
+          <div style={{ fontSize: 12, color: 'var(--ok-text)', paddingLeft: 30 }}>
             <strong>Action if Failed:</strong> {cp.action}
           </div>
         </div>
@@ -376,7 +376,7 @@ function TroubleshootingTab({ items }: { items: SOPTroubleshooting[] }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {items.map((item, i) => (
         <div key={i} style={{
-          background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden',
+          background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', overflow: 'hidden',
         }}>
           <button onClick={() => toggle(i)} style={{
             display: 'flex', alignItems: 'center', gap: 10, width: '100%',
@@ -398,10 +398,10 @@ function TroubleshootingTab({ items }: { items: SOPTroubleshooting[] }) {
                 ))}
               </div>
               <div style={{ marginBottom: 8 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: '#10b981', marginBottom: 4 }}>Solutions:</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ok-text)', marginBottom: 4 }}>Solutions:</div>
                 {item.solutions.map((s, j) => (
                   <div key={j} style={{ fontSize: 12, color: 'var(--text)', padding: '2px 0', paddingLeft: 12, position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: 0, color: '#10b981' }}>›</span>{s}
+                    <span style={{ position: 'absolute', left: 0, color: 'var(--ok-text)' }}>›</span>{s}
                   </div>
                 ))}
               </div>
@@ -421,29 +421,29 @@ function TrainingTab({ sop }: { sop: GeneratedSOP }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {sop.trainingRequirements.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 16 }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 10 }}><EmojiIcon glyph="🎓" /> Training Requirements</div>
           {sop.trainingRequirements.map((t, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, padding: '6px 0', fontSize: 12, color: 'var(--text)', lineHeight: 1.5 }}>
-              <span style={{ color: '#a855f7' }}>•</span><span>{t}</span>
+              <span style={{ color: 'var(--purple-text)' }}>•</span><span>{t}</span>
             </div>
           ))}
         </div>
       )}
 
       {sop.approvalRequirements.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 16 }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 10 }}><EmojiIcon glyph="✍️" /> Approval Requirements</div>
           {sop.approvalRequirements.map((a, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, padding: '6px 0', fontSize: 12, color: 'var(--text)', lineHeight: 1.5 }}>
-              <span style={{ color: '#6366f1' }}>•</span><span>{a}</span>
+              <span style={{ color: 'var(--accent)' }}>•</span><span>{a}</span>
             </div>
           ))}
         </div>
       )}
 
       {sop.references.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 16 }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 10 }}><EmojiIcon glyph="📚" /> References</div>
           {sop.references.map((r, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, padding: '6px 0', fontSize: 12, color: 'var(--text)', lineHeight: 1.5 }}>
@@ -454,7 +454,7 @@ function TrainingTab({ sop }: { sop: GeneratedSOP }) {
       )}
 
       {sop.optimizationNotes.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 16 }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 10 }}><EmojiIcon glyph="⚡" /> Optimization Notes</div>
           {sop.optimizationNotes.map((o, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, padding: '6px 0', fontSize: 12, color: 'var(--text)', lineHeight: 1.5 }}>
@@ -466,7 +466,7 @@ function TrainingTab({ sop }: { sop: GeneratedSOP }) {
 
       {/* Revision History */}
       {sop.revisionHistory.length > 0 && (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', overflow: 'hidden' }}>
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
             <EmojiIcon glyph="📝" /> Revision History
           </div>

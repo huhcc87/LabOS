@@ -82,7 +82,7 @@ export default function GrantBudgetPage() {
               <div style={{
                 height: '100%',
                 width: `${((grant.total - grant.remaining) / grant.total) * 100}%`,
-                background: 'var(--accent)',
+                background: 'var(--accent-fill)',
                 borderRadius: 2,
               }} />
             </div>
@@ -116,7 +116,7 @@ export default function GrantBudgetPage() {
             const percent = (budget.spent / budget.allocated) * 100;
             const isOverBudget = percent > 90;
             return (
-              <div key={budget.id} style={{ padding: 16, background: 'var(--surface2)', borderRadius: 10 }}>
+              <div key={budget.id} style={{ padding: 16, background: 'var(--surface2)', borderRadius: 'var(--r-lg)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                   <span style={{ fontSize: 20 }}><EmojiIcon glyph={budget.icon} /></span>
                   <div>
@@ -126,12 +126,12 @@ export default function GrantBudgetPage() {
                     </div>
                   </div>
                 </div>
-                <div style={{ height: 8, background: 'var(--bg)', borderRadius: 4 }}>
+                <div style={{ height: 8, background: 'var(--bg)', borderRadius: 'var(--r-xs)' }}>
                   <div style={{
                     height: '100%',
                     width: `${Math.min(percent, 100)}%`,
-                    background: isOverBudget ? 'var(--warning)' : 'var(--accent)',
-                    borderRadius: 4,
+                    background: isOverBudget ? 'var(--warning)' : 'var(--accent-fill)',
+                    borderRadius: 'var(--r-xs)',
                   }} />
                 </div>
                 <div style={{ fontSize: 11, color: isOverBudget ? 'var(--warning)' : 'var(--text-muted)', marginTop: 6, textAlign: 'right' }}>
@@ -181,7 +181,7 @@ export default function GrantBudgetPage() {
                   <td>
                     <span style={{
                       padding: '4px 10px',
-                      borderRadius: 6,
+                      borderRadius: 'var(--r-sm)',
                       fontSize: 11,
                       fontWeight: 600,
                       background: tx.status === 'approved' ? 'rgba(34, 197, 94, 0.15)' :
@@ -213,14 +213,14 @@ export default function GrantBudgetPage() {
             padding: '12px 16px',
             background: 'rgba(234, 179, 8, 0.1)',
             border: '1px solid rgba(234, 179, 8, 0.3)',
-            borderRadius: 10,
+            borderRadius: 'var(--r-lg)',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
           }}>
             <span style={{ fontSize: 20 }}><EmojiIcon glyph="⚠️" /></span>
             <div>
-              <div style={{ fontWeight: 600, color: '#fbbf24', fontSize: 13 }}>Travel Budget Nearly Exhausted</div>
+              <div style={{ fontWeight: 600, color: 'var(--warn-text)', fontSize: 13 }}>Travel Budget Nearly Exhausted</div>
               <div style={{ fontSize: 12, color: 'var(--text-soft)' }}>Travel category is at 92% utilization. Consider reallocating funds.</div>
             </div>
           </div>
@@ -228,14 +228,14 @@ export default function GrantBudgetPage() {
             padding: '12px 16px',
             background: 'rgba(59, 130, 246, 0.1)',
             border: '1px solid rgba(59, 130, 246, 0.3)',
-            borderRadius: 10,
+            borderRadius: 'var(--r-lg)',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
           }}>
             <span style={{ fontSize: 20 }}><EmojiIcon glyph="📅" /></span>
             <div>
-              <div style={{ fontWeight: 600, color: '#60a5fa', fontSize: 13 }}>Q2 Report Due</div>
+              <div style={{ fontWeight: 600, color: 'var(--info-text)', fontSize: 13 }}>Q2 Report Due</div>
               <div style={{ fontSize: 12, color: 'var(--text-soft)' }}>Quarterly financial report due in 15 days.</div>
             </div>
           </div>

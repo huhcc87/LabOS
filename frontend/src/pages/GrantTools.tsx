@@ -20,7 +20,7 @@ function SectionHeader({ title, subtitle, onBack }: { title: string; subtitle?: 
         <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>{title}</h2>
         {subtitle && <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>{subtitle}</p>}
       </div>
-      <button onClick={onBack} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}>
+      <button onClick={onBack} style={{ padding: '6px 14px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}>
         ← Back to Tools
       </button>
     </div>
@@ -37,7 +37,7 @@ function FieldRow({ label, children }: { label: string; children: React.ReactNod
 }
 
 const INPUT_STYLE: React.CSSProperties = {
-  padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 8,
+  padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)',
   background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box',
 };
 
@@ -179,7 +179,7 @@ export function BudgetCalculator({ onBack }: { onBack: () => void }) {
       <Card style={{ marginBottom: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <h3 style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)', margin: 0 }}><EmojiIcon glyph="👥" /> Personnel</h3>
-          <button onClick={addPersonnel} style={{ padding: '5px 12px', background: 'var(--accent)', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12 }}>+ Add Person</button>
+          <button onClick={addPersonnel} style={{ padding: '5px 12px', background: 'var(--accent-fill)', color: 'white', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontSize: 12 }}>+ Add Person</button>
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
@@ -214,7 +214,7 @@ export function BudgetCalculator({ onBack }: { onBack: () => void }) {
                     </td>
                     <td style={{ padding: '6px 10px', fontWeight: 600, color: 'var(--accent)', whiteSpace: 'nowrap' }}>{fmt(yr1)}</td>
                     <td style={{ padding: '6px 10px' }}>
-                      <button onClick={() => setPersonnel(p2 => p2.filter(r => r.id !== p.id))} style={{ padding: '2px 8px', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 4, background: 'rgba(239,68,68,0.1)', color: '#f87171', cursor: 'pointer', fontSize: 12 }}>✕</button>
+                      <button onClick={() => setPersonnel(p2 => p2.filter(r => r.id !== p.id))} style={{ padding: '2px 8px', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 'var(--r-xs)', background: 'rgba(239,68,68,0.1)', color: 'var(--bad-text)', cursor: 'pointer', fontSize: 12 }}>✕</button>
                     </td>
                   </tr>
                 );
@@ -277,7 +277,7 @@ export function BudgetCalculator({ onBack }: { onBack: () => void }) {
           </table>
         </div>
         {mode === 'modular' && (
-          <div style={{ marginTop: 12, padding: '10px 16px', background: 'rgba(251,191,36,0.1)', borderRadius: 8, border: '1px solid rgba(251,191,36,0.3)', fontSize: 13, color: '#fbbf24' }}>
+          <div style={{ marginTop: 12, padding: '10px 16px', background: 'rgba(251,191,36,0.1)', borderRadius: 'var(--r-md)', border: '1px solid rgba(251,191,36,0.3)', fontSize: 13, color: 'var(--warn-text)' }}>
             <EmojiIcon glyph="⚠️" /> Modular budget: Direct costs rounded to nearest $25,000 module.
             Year 1 modular units: {Math.ceil(yearData[0].totalDirect / 25000)} × $25K = {fmt(Math.ceil(yearData[0].totalDirect / 25000) * 25000)}
           </div>
@@ -285,10 +285,10 @@ export function BudgetCalculator({ onBack }: { onBack: () => void }) {
       </Card>
 
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-        <div style={{ padding: '8px 20px', background: 'rgba(0,113,188,0.1)', border: '1px solid rgba(0,113,188,0.3)', borderRadius: 8, fontWeight: 700, fontSize: 14, color: 'var(--accent)' }}>
+        <div style={{ padding: '8px 20px', background: 'rgba(0,113,188,0.1)', border: '1px solid rgba(0,113,188,0.3)', borderRadius: 'var(--r-md)', fontWeight: 700, fontSize: 14, color: 'var(--accent)' }}>
           {years}-Year Total: {fmt(totalAll)}
         </div>
-        <button onClick={exportTxt} style={{ padding: '8px 18px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 8, background: 'rgba(34,197,94,0.1)', color: '#4ade80', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Export .txt</button>
+        <button onClick={exportTxt} style={{ padding: '8px 18px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 'var(--r-md)', background: 'rgba(34,197,94,0.1)', color: 'var(--ok-text)', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Export .txt</button>
         <button onClick={async () => {
           const { exportGrantDocx } = await import('../lib/exportDocx');
           let txt = `NIH GRANT BUDGET\n\nMode: ${mode === 'modular' ? 'Modular' : 'Detailed'}\nYears: ${years} | F&A Rate: ${faRate}%\n\nPERSONNEL\n`;
@@ -297,7 +297,7 @@ export function BudgetCalculator({ onBack }: { onBack: () => void }) {
           yearData.forEach((y, i) => { txt += `Year ${i+1}: Direct ${fmt(y.totalDirect)} | F&A ${fmt(y.fa)} | Total ${fmt(y.totalCosts)}\n`; });
           txt += `\nGRAND TOTAL: ${fmt(totalAll)}`;
           await exportGrantDocx({ title: 'NIH Grant Budget', grantType: mode === 'modular' ? 'Modular' : 'Detailed', disease: '', sections: { 'Budget Summary': txt }, sectionDefs: [{ key: 'Budget Summary', label: 'Budget Summary', icon: '💰' }] });
-        }} style={{ padding: '8px 18px', border: '1px solid rgba(99,102,241,0.4)', borderRadius: 8, background: 'rgba(99,102,241,0.12)', color: '#818cf8', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Word (.docx)</button>
+        }} style={{ padding: '8px 18px', border: '1px solid color-mix(in srgb, var(--accent) 40%, transparent)', borderRadius: 'var(--r-md)', background: 'color-mix(in srgb, var(--accent) 12%, transparent)', color: 'var(--accent)', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Word (.docx)</button>
       </div>
     </div>
   );
@@ -357,7 +357,7 @@ export function BiosketschGenerator({ onBack }: { onBack: () => void }) {
   };
 
   const AIBtn = ({ section, label }: { section: string; label?: string }) => (
-    <button onClick={() => aiDraft(section)} disabled={aiLoading !== null} style={{ padding: '4px 10px', border: '1px solid rgba(99,102,241,0.4)', borderRadius: 6, background: 'rgba(99,102,241,0.1)', color: '#818cf8', cursor: 'pointer', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
+    <button onClick={() => aiDraft(section)} disabled={aiLoading !== null} style={{ padding: '4px 10px', border: '1px solid color-mix(in srgb, var(--accent) 40%, transparent)', borderRadius: 'var(--r-sm)', background: 'color-mix(in srgb, var(--accent) 10%, transparent)', color: 'var(--accent)', cursor: 'pointer', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
       {aiLoading === section ? <><EmojiIcon glyph="⏳" />{" Generating…"}</> : `✨ ${label || 'AI Draft'}`}
     </button>
   );
@@ -410,14 +410,14 @@ export function BiosketschGenerator({ onBack }: { onBack: () => void }) {
           <h3 style={{ fontWeight: 700, fontSize: 14, color: 'var(--text)', margin: 0 }}>C. Contributions to Science</h3>
           <div style={{ display: 'flex', gap: 8 }}>
             <AIBtn section="contributions" label="AI Draft All" />
-            <button onClick={() => setContributions(c => [...c, { title: '', narrative: '', citations: '' }])} style={{ padding: '4px 10px', border: '1px solid var(--border)', borderRadius: 6, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11 }}>+ Add</button>
+            <button onClick={() => setContributions(c => [...c, { title: '', narrative: '', citations: '' }])} style={{ padding: '4px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11 }}>+ Add</button>
           </div>
         </div>
         {contributions.map((c, i) => (
-          <div key={i} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 16, marginBottom: 14 }}>
+          <div key={i} style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 16, marginBottom: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
               <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--text)' }}>Contribution {i + 1}</span>
-              {contributions.length > 1 && <button onClick={() => setContributions(cs => cs.filter((_, j) => j !== i))} style={{ padding: '2px 8px', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 4, background: 'rgba(239,68,68,0.1)', color: '#f87171', cursor: 'pointer', fontSize: 11 }}>Remove</button>}
+              {contributions.length > 1 && <button onClick={() => setContributions(cs => cs.filter((_, j) => j !== i))} style={{ padding: '2px 8px', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 'var(--r-xs)', background: 'rgba(239,68,68,0.1)', color: 'var(--bad-text)', cursor: 'pointer', fontSize: 11 }}>Remove</button>}
             </div>
             <FieldRow label="Title"><input value={c.title} onChange={e => setContributions(cs => cs.map((x, j) => j === i ? { ...x, title: e.target.value } : x))} style={{ ...INPUT_STYLE, marginBottom: 10 }} placeholder="e.g. Development of immunotherapy biomarkers" /></FieldRow>
             <FieldRow label="Narrative (describe significance)"><textarea value={c.narrative} onChange={e => setContributions(cs => cs.map((x, j) => j === i ? { ...x, narrative: e.target.value } : x))} style={{ ...TEXTAREA_STYLE, minHeight: 80, marginBottom: 10 }} /></FieldRow>
@@ -436,7 +436,7 @@ export function BiosketschGenerator({ onBack }: { onBack: () => void }) {
       </Card>
 
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-        <button onClick={exportTxt} style={{ padding: '8px 18px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 8, background: 'rgba(34,197,94,0.1)', color: '#4ade80', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Export .txt</button>
+        <button onClick={exportTxt} style={{ padding: '8px 18px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 'var(--r-md)', background: 'rgba(34,197,94,0.1)', color: 'var(--ok-text)', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Export .txt</button>
         <button onClick={async () => {
           const { exportGrantDocx } = await import('../lib/exportDocx');
           await exportGrantDocx({
@@ -456,7 +456,7 @@ export function BiosketschGenerator({ onBack }: { onBack: () => void }) {
               { key: 'D — Research Support', label: 'D — Research Support', icon: '💼' },
             ],
           });
-        }} style={{ padding: '8px 18px', border: '1px solid rgba(99,102,241,0.4)', borderRadius: 8, background: 'rgba(99,102,241,0.12)', color: '#818cf8', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Word (.docx)</button>
+        }} style={{ padding: '8px 18px', border: '1px solid color-mix(in srgb, var(--accent) 40%, transparent)', borderRadius: 'var(--r-md)', background: 'color-mix(in srgb, var(--accent) 12%, transparent)', color: 'var(--accent)', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Word (.docx)</button>
       </div>
     </div>
   );
@@ -527,7 +527,7 @@ ${l.email}`;
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)', margin: 0 }}>Letter Template — {template.name}</h3>
-            <button onClick={() => setTemplate(null)} style={{ padding: '5px 12px', border: '1px solid var(--border)', borderRadius: 6, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 12 }}>← Back</button>
+            <button onClick={() => setTemplate(null)} style={{ padding: '5px 12px', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 12 }}>← Back</button>
           </div>
           <Card style={{ marginBottom: 16 }}>
             <FieldRow label="Grant Title (for template)"><input value={grantTitle} onChange={e => setGrantTitle(e.target.value)} style={INPUT_STYLE} placeholder="Enter grant title" /></FieldRow>
@@ -536,8 +536,8 @@ ${l.email}`;
             <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 13, lineHeight: 1.8, color: 'var(--text)', margin: 0 }}>{genTemplate(template)}</pre>
           </Card>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
-            <button onClick={() => navigator.clipboard.writeText(genTemplate(template))} style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}><EmojiIcon glyph="📋" /> Copy</button>
-            <button onClick={() => downloadTxt(genTemplate(template), `support_letter_${template.name.replace(/\s/g, '_')}.txt`)} style={{ padding: '8px 16px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 8, background: 'rgba(34,197,94,0.1)', color: '#4ade80', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Download</button>
+            <button onClick={() => navigator.clipboard.writeText(genTemplate(template))} style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}><EmojiIcon glyph="📋" /> Copy</button>
+            <button onClick={() => downloadTxt(genTemplate(template), `support_letter_${template.name.replace(/\s/g, '_')}.txt`)} style={{ padding: '8px 16px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 'var(--r-md)', background: 'rgba(34,197,94,0.1)', color: 'var(--ok-text)', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Download</button>
           </div>
         </div>
       ) : (
@@ -581,8 +581,8 @@ ${l.email}`;
               </div>
               <FieldRow label="Notes"><textarea value={form.notes || ''} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} style={{ ...TEXTAREA_STYLE, minHeight: 60, marginTop: 12 }} /></FieldRow>
               <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-                <button onClick={save} style={{ padding: '8px 20px', background: 'var(--accent)', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 700 }}>Save</button>
-                <button onClick={() => setShowAdd(false)} style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>Cancel</button>
+                <button onClick={save} style={{ padding: '8px 20px', background: 'var(--accent-fill)', color: 'white', border: 'none', borderRadius: 'var(--r-md)', cursor: 'pointer', fontWeight: 700 }}>Save</button>
+                <button onClick={() => setShowAdd(false)} style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>Cancel</button>
               </div>
             </Card>
           )}
@@ -590,7 +590,7 @@ ${l.email}`;
           {/* Letters list */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)', margin: 0 }}>Letter Requests</h3>
-            <button onClick={() => setShowAdd(true)} style={{ padding: '7px 16px', background: 'var(--accent)', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: 13 }}>+ Add Letter</button>
+            <button onClick={() => setShowAdd(true)} style={{ padding: '7px 16px', background: 'var(--accent-fill)', color: 'white', border: 'none', borderRadius: 'var(--r-md)', cursor: 'pointer', fontWeight: 700, fontSize: 13 }}>+ Add Letter</button>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {letters.map(l => (
@@ -599,10 +599,10 @@ ${l.email}`;
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, flexWrap: 'wrap' }}>
                     <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text)' }}>{l.name}</span>
                     <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{l.title} · {l.institution}</span>
-                    <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 700, background: LETTER_STATUS_COLORS[l.status].bg, color: LETTER_STATUS_COLORS[l.status].color }}>
+                    <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11, fontWeight: 700, background: LETTER_STATUS_COLORS[l.status].bg, color: LETTER_STATUS_COLORS[l.status].color }}>
                       {l.status.charAt(0).toUpperCase() + l.status.slice(1)}
                     </span>
-                    <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 11, background: 'rgba(107,114,128,0.15)', color: '#9ca3af' }}>{l.type}</span>
+                    <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11, background: 'rgba(107,114,128,0.15)', color: 'var(--text-muted)' }}>{l.type}</span>
                   </div>
                   {l.notes && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>{l.notes}</div>}
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
@@ -616,8 +616,8 @@ ${l.email}`;
                     <option value="received">Received</option>
                     <option value="uploaded">Uploaded</option>
                   </select>
-                  <button onClick={() => setTemplate(l)} style={{ padding: '5px 10px', border: '1px solid rgba(99,102,241,0.4)', borderRadius: 6, background: 'rgba(99,102,241,0.1)', color: '#818cf8', cursor: 'pointer', fontSize: 11, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📝" /> Template</button>
-                  <button onClick={() => setLetters(ls => ls.filter(x => x.id !== l.id))} style={{ padding: '5px 8px', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 6, background: 'rgba(239,68,68,0.1)', color: '#f87171', cursor: 'pointer', fontSize: 11 }}>✕</button>
+                  <button onClick={() => setTemplate(l)} style={{ padding: '5px 10px', border: '1px solid color-mix(in srgb, var(--accent) 40%, transparent)', borderRadius: 'var(--r-sm)', background: 'color-mix(in srgb, var(--accent) 10%, transparent)', color: 'var(--accent)', cursor: 'pointer', fontSize: 11, whiteSpace: 'nowrap' }}><EmojiIcon glyph="📝" /> Template</button>
+                  <button onClick={() => setLetters(ls => ls.filter(x => x.id !== l.id))} style={{ padding: '5px 8px', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 'var(--r-sm)', background: 'rgba(239,68,68,0.1)', color: 'var(--bad-text)', cursor: 'pointer', fontSize: 11 }}>✕</button>
                 </div>
               </Card>
             ))}
@@ -773,16 +773,16 @@ export function TemplatesLibrary({ onBack, onLoadToComposer }: { onBack: () => v
               <h3 style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)', margin: 0 }}>{preview.label}</h3>
               <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '4px 0 0' }}>{preview.grantType} · {preview.section}</p>
             </div>
-            <button onClick={() => setPreview(null)} style={{ padding: '5px 12px', border: '1px solid var(--border)', borderRadius: 6, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 12 }}>← Back</button>
+            <button onClick={() => setPreview(null)} style={{ padding: '5px 12px', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 12 }}>← Back</button>
           </div>
           <Card style={{ marginBottom: 16 }}>
             <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 13, lineHeight: 1.8, color: 'var(--text)', margin: 0 }}>{preview.content}</pre>
           </Card>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-            <button onClick={() => navigator.clipboard.writeText(preview.content)} style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}><EmojiIcon glyph="📋" /> Copy</button>
-            <button onClick={() => downloadTxt(preview.content, `template_${preview.id}.txt`)} style={{ padding: '8px 16px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 8, background: 'rgba(34,197,94,0.1)', color: '#4ade80', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}><EmojiIcon glyph="⬇" /> .txt</button>
+            <button onClick={() => navigator.clipboard.writeText(preview.content)} style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}><EmojiIcon glyph="📋" /> Copy</button>
+            <button onClick={() => downloadTxt(preview.content, `template_${preview.id}.txt`)} style={{ padding: '8px 16px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 'var(--r-md)', background: 'rgba(34,197,94,0.1)', color: 'var(--ok-text)', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}><EmojiIcon glyph="⬇" /> .txt</button>
             {onLoadToComposer && (
-              <button onClick={() => { onLoadToComposer(preview.section, preview.content); onBack(); }} style={{ padding: '8px 20px', background: 'var(--accent)', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: 13 }}>
+              <button onClick={() => { onLoadToComposer(preview.section, preview.content); onBack(); }} style={{ padding: '8px 20px', background: 'var(--accent-fill)', color: 'white', border: 'none', borderRadius: 'var(--r-md)', cursor: 'pointer', fontWeight: 700, fontSize: 13 }}>
                 <EmojiIcon glyph="📝" /> Load into Composer
               </button>
             )}
@@ -801,14 +801,14 @@ export function TemplatesLibrary({ onBack, onLoadToComposer }: { onBack: () => v
             {filtered.map(t => (
               <div key={t.id} className="card" style={{ cursor: 'pointer', border: '1px solid var(--border)', transition: 'border-color 0.15s' }} onClick={() => setPreview(t)}>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                  <div style={{ padding: '4px 10px', background: 'rgba(0,113,188,0.1)', borderRadius: 6, fontSize: 11, color: 'var(--accent)', fontWeight: 700, whiteSpace: 'nowrap' }}>{t.grantType}</div>
-                  <div style={{ padding: '4px 10px', background: 'rgba(107,114,128,0.12)', borderRadius: 6, fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t.section}</div>
+                  <div style={{ padding: '4px 10px', background: 'rgba(0,113,188,0.1)', borderRadius: 'var(--r-sm)', fontSize: 11, color: 'var(--accent)', fontWeight: 700, whiteSpace: 'nowrap' }}>{t.grantType}</div>
+                  <div style={{ padding: '4px 10px', background: 'rgba(107,114,128,0.12)', borderRadius: 'var(--r-sm)', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t.section}</div>
                 </div>
                 <h4 style={{ fontWeight: 700, fontSize: 14, color: 'var(--text)', margin: '12px 0 6px' }}>{t.label}</h4>
                 <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>{t.preview}</p>
                 <div style={{ marginTop: 14, display: 'flex', gap: 6 }}>
-                  <button onClick={e => { e.stopPropagation(); setPreview(t); }} style={{ padding: '5px 12px', border: '1px solid var(--border)', borderRadius: 6, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11 }}>Preview</button>
-                  {onLoadToComposer && <button onClick={e => { e.stopPropagation(); onLoadToComposer(t.section, t.content); onBack(); }} style={{ padding: '5px 12px', border: 'none', borderRadius: 6, background: 'var(--accent)', color: 'white', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>Load →</button>}
+                  <button onClick={e => { e.stopPropagation(); setPreview(t); }} style={{ padding: '5px 12px', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11 }}>Preview</button>
+                  {onLoadToComposer && <button onClick={e => { e.stopPropagation(); onLoadToComposer(t.section, t.content); onBack(); }} style={{ padding: '5px 12px', border: 'none', borderRadius: 'var(--r-sm)', background: 'var(--accent-fill)', color: 'white', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>Load →</button>}
                 </div>
               </div>
             ))}
@@ -893,7 +893,7 @@ ${c.email}`;
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)', margin: 0 }}>Collaboration Letter — {letterTarget.name}</h3>
-            <button onClick={() => setLetterTarget(null)} style={{ padding: '5px 12px', border: '1px solid var(--border)', borderRadius: 6, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 12 }}>← Back</button>
+            <button onClick={() => setLetterTarget(null)} style={{ padding: '5px 12px', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 12 }}>← Back</button>
           </div>
           <Card style={{ marginBottom: 14 }}>
             <FieldRow label="Grant Title (for letter)"><input value={grantTitle} onChange={e => setGrantTitle(e.target.value)} style={INPUT_STYLE} placeholder="Enter full grant title" /></FieldRow>
@@ -902,8 +902,8 @@ ${c.email}`;
             <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 13, lineHeight: 1.8, color: 'var(--text)', margin: 0 }}>{collabLetter(letterTarget)}</pre>
           </Card>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
-            <button onClick={() => navigator.clipboard.writeText(collabLetter(letterTarget))} style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}><EmojiIcon glyph="📋" /> Copy</button>
-            <button onClick={() => downloadTxt(collabLetter(letterTarget), `collab_letter_${letterTarget.name.replace(/\s/g, '_')}.txt`)} style={{ padding: '8px 16px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 8, background: 'rgba(34,197,94,0.1)', color: '#4ade80', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}><EmojiIcon glyph="⬇" /> Download</button>
+            <button onClick={() => navigator.clipboard.writeText(collabLetter(letterTarget))} style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}><EmojiIcon glyph="📋" /> Copy</button>
+            <button onClick={() => downloadTxt(collabLetter(letterTarget), `collab_letter_${letterTarget.name.replace(/\s/g, '_')}.txt`)} style={{ padding: '8px 16px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 'var(--r-md)', background: 'rgba(34,197,94,0.1)', color: 'var(--ok-text)', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}><EmojiIcon glyph="⬇" /> Download</button>
           </div>
         </div>
       ) : (
@@ -947,8 +947,8 @@ ${c.email}`;
                 <FieldRow label="Contribution to Grant"><input value={form.contribution || ''} onChange={e => setForm(f => ({ ...f, contribution: e.target.value }))} style={INPUT_STYLE} placeholder="Brief description of role" /></FieldRow>
               </div>
               <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-                <button onClick={save} style={{ padding: '8px 20px', background: 'var(--accent)', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 700 }}>Save</button>
-                <button onClick={() => setShowAdd(false)} style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 8, background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>Cancel</button>
+                <button onClick={save} style={{ padding: '8px 20px', background: 'var(--accent-fill)', color: 'white', border: 'none', borderRadius: 'var(--r-md)', cursor: 'pointer', fontWeight: 700 }}>Save</button>
+                <button onClick={() => setShowAdd(false)} style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>Cancel</button>
               </div>
             </Card>
           )}
@@ -956,7 +956,7 @@ ${c.email}`;
           {/* List */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, gap: 12, flexWrap: 'wrap' }}>
             <input value={search} onChange={e => setSearch(e.target.value)} style={{ ...INPUT_STYLE, maxWidth: 260 }} placeholder="Search collaborators…" />
-            <button onClick={() => setShowAdd(true)} style={{ padding: '7px 16px', background: 'var(--accent)', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: 13 }}>+ Add Collaborator</button>
+            <button onClick={() => setShowAdd(true)} style={{ padding: '7px 16px', background: 'var(--accent-fill)', color: 'white', border: 'none', borderRadius: 'var(--r-md)', cursor: 'pointer', fontWeight: 700, fontSize: 13 }}>+ Add Collaborator</button>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
@@ -967,19 +967,19 @@ ${c.email}`;
                     <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text)' }}>{c.name}</div>
                     <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{c.title} · {c.institution}</div>
                   </div>
-                  <span style={{ padding: '3px 10px', borderRadius: 10, fontSize: 11, fontWeight: 700, background: ROLE_COLORS[c.role]?.bg, color: ROLE_COLORS[c.role]?.color, whiteSpace: 'nowrap' }}>{c.role}</span>
+                  <span style={{ padding: '3px 10px', borderRadius: 'var(--r-lg)', fontSize: 11, fontWeight: 700, background: ROLE_COLORS[c.role]?.bg, color: ROLE_COLORS[c.role]?.color, whiteSpace: 'nowrap' }}>{c.role}</span>
                 </div>
                 {c.expertise && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}><EmojiIcon glyph="🔬" /> {c.expertise}</div>}
                 {c.contribution && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}><EmojiIcon glyph="📋" /> {c.contribution}</div>}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    {c.budget > 0 && <span style={{ fontSize: 11, color: '#818cf8', fontWeight: 700 }}><EmojiIcon glyph="💰" /> ${c.budget.toLocaleString()}</span>}
-                    <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, background: c.status === 'active' ? 'rgba(34,197,94,0.15)' : 'rgba(107,114,128,0.15)', color: c.status === 'active' ? '#4ade80' : '#9ca3af' }}>{c.status}</span>
+                    {c.budget > 0 && <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 700 }}><EmojiIcon glyph="💰" /> ${c.budget.toLocaleString()}</span>}
+                    <span style={{ padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 10, background: c.status === 'active' ? 'rgba(34,197,94,0.15)' : 'rgba(107,114,128,0.15)', color: c.status === 'active' ? 'var(--ok-text)' : 'var(--text-muted)' }}>{c.status}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 5 }}>
-                    <button onClick={() => setLetterTarget(c)} style={{ padding: '4px 9px', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 5, background: 'rgba(99,102,241,0.08)', color: '#818cf8', cursor: 'pointer', fontSize: 11 }}><EmojiIcon glyph="📝" /> Letter</button>
+                    <button onClick={() => setLetterTarget(c)} style={{ padding: '4px 9px', border: '1px solid color-mix(in srgb, var(--accent) 30%, transparent)', borderRadius: 5, background: 'color-mix(in srgb, var(--accent) 8%, transparent)', color: 'var(--accent)', cursor: 'pointer', fontSize: 11 }}><EmojiIcon glyph="📝" /> Letter</button>
                     {c.email && <a href={`mailto:${c.email}`} style={{ padding: '4px 9px', border: '1px solid var(--border)', borderRadius: 5, background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11, textDecoration: 'none' }}><EmojiIcon glyph="✉️" /></a>}
-                    <button onClick={() => setCollaborators(cs => cs.filter(x => x.id !== c.id))} style={{ padding: '4px 8px', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 5, background: 'rgba(239,68,68,0.08)', color: '#f87171', cursor: 'pointer', fontSize: 11 }}>✕</button>
+                    <button onClick={() => setCollaborators(cs => cs.filter(x => x.id !== c.id))} style={{ padding: '4px 8px', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 5, background: 'rgba(239,68,68,0.08)', color: 'var(--bad-text)', cursor: 'pointer', fontSize: 11 }}>✕</button>
                   </div>
                 </div>
               </Card>
@@ -992,7 +992,7 @@ ${c.email}`;
                 collaborators.forEach(c => { txt += `${c.name} (${c.role})\n${c.title} | ${c.institution}\nEmail: ${c.email}\nExpertise: ${c.expertise}\nContribution: ${c.contribution}\nBudget: $${c.budget.toLocaleString()}\n\n`; });
                 txt += `Total Active Budget: $${totalBudget.toLocaleString()}`;
                 downloadTxt(txt, 'collaborators.txt');
-              }} style={{ padding: '8px 18px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 8, background: 'rgba(34,197,94,0.1)', color: '#4ade80', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Export All</button>
+              }} style={{ padding: '8px 18px', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 'var(--r-md)', background: 'rgba(34,197,94,0.1)', color: 'var(--ok-text)', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}><EmojiIcon glyph="⬇" /> Export All</button>
             </div>
           )}
         </>

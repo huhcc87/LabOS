@@ -261,7 +261,7 @@ export default function ProtocolComplianceAudit({
           <button
             onClick={onRunComplianceCheck}
             style={{
-              background: 'transparent', border: '1px solid var(--border)', borderRadius: 6,
+              background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
               color: 'var(--text)', padding: '8px 12px', cursor: 'pointer', fontSize: 12,
               display: 'flex', alignItems: 'center', gap: 6,
             }}
@@ -271,7 +271,7 @@ export default function ProtocolComplianceAudit({
           <div style={{ position: 'relative' }}>
             <button
               style={{
-                background: 'var(--accent)', border: 'none', borderRadius: 6,
+                background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)',
                 color: '#fff', padding: '8px 12px', cursor: 'pointer', fontSize: 12,
                 display: 'flex', alignItems: 'center', gap: 6,
               }}
@@ -287,7 +287,7 @@ export default function ProtocolComplianceAudit({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16,
+          borderRadius: 'var(--r-xl)', padding: 16,
         }}>
           <div style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 8 }}>
             Compliance Rate
@@ -295,7 +295,7 @@ export default function ProtocolComplianceAudit({
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{
               fontSize: 28, fontWeight: 700,
-              color: complianceStats.complianceRate >= 90 ? '#22c55e' : complianceStats.complianceRate >= 70 ? '#f59e0b' : '#ef4444',
+              color: complianceStats.complianceRate >= 90 ? 'var(--ok-text)' : complianceStats.complianceRate >= 70 ? 'var(--warn-text)' : 'var(--bad-text)',
             }}>
               {complianceStats.complianceRate}%
             </span>
@@ -307,7 +307,7 @@ export default function ProtocolComplianceAudit({
 
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16,
+          borderRadius: 'var(--r-xl)', padding: 16,
         }}>
           <div style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 8 }}>
             Open Deviations
@@ -315,14 +315,14 @@ export default function ProtocolComplianceAudit({
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{
               fontSize: 28, fontWeight: 700,
-              color: deviationStats.open + deviationStats.investigating > 0 ? '#f59e0b' : '#22c55e',
+              color: deviationStats.open + deviationStats.investigating > 0 ? 'var(--warn-text)' : 'var(--ok-text)',
             }}>
               {deviationStats.open + deviationStats.investigating}
             </span>
             {deviationStats.critical > 0 && (
               <span style={{
-                padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 600,
-                background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444',
+                padding: '2px 8px', borderRadius: 'var(--r-xs)', fontSize: 11, fontWeight: 600,
+                background: 'rgba(239, 68, 68, 0.15)', color: 'var(--bad-text)',
               }}>
                 {deviationStats.critical} Critical
               </span>
@@ -332,7 +332,7 @@ export default function ProtocolComplianceAudit({
 
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16,
+          borderRadius: 'var(--r-xl)', padding: 16,
         }}>
           <div style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 8 }}>
             Audit Events (30 days)
@@ -349,7 +349,7 @@ export default function ProtocolComplianceAudit({
 
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16,
+          borderRadius: 'var(--r-xl)', padding: 16,
         }}>
           <div style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 8 }}>
             Issues Requiring Action
@@ -357,7 +357,7 @@ export default function ProtocolComplianceAudit({
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{
               fontSize: 28, fontWeight: 700,
-              color: complianceStats.non_compliant + complianceStats.needs_review > 0 ? '#ef4444' : '#22c55e',
+              color: complianceStats.non_compliant + complianceStats.needs_review > 0 ? 'var(--bad-text)' : 'var(--ok-text)',
             }}>
               {complianceStats.non_compliant + complianceStats.needs_review}
             </span>
@@ -387,7 +387,7 @@ export default function ProtocolComplianceAudit({
           >
             {tab.label}
             <span style={{
-              padding: '2px 8px', borderRadius: 10, fontSize: 11,
+              padding: '2px 8px', borderRadius: 'var(--r-lg)', fontSize: 11,
               background: activeTab === tab.id ? 'var(--accent-light)' : 'var(--surface)',
               color: activeTab === tab.id ? 'var(--accent)' : 'var(--text-muted)',
             }}>
@@ -409,7 +409,7 @@ export default function ProtocolComplianceAudit({
               onChange={e => setSearchQuery(e.target.value)}
               style={{
                 flex: 1, padding: 10, background: 'var(--bg)',
-                border: '1px solid var(--border)', borderRadius: 6,
+                border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                 color: 'var(--text)', fontSize: 13,
               }}
             />
@@ -418,7 +418,7 @@ export default function ProtocolComplianceAudit({
               onChange={e => setAuditFilter(e.target.value)}
               style={{
                 padding: 10, background: 'var(--bg)',
-                border: '1px solid var(--border)', borderRadius: 6,
+                border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                 color: 'var(--text)', fontSize: 13, minWidth: 150,
               }}
             >
@@ -436,7 +436,7 @@ export default function ProtocolComplianceAudit({
           {/* Audit List */}
           <div style={{
             background: 'var(--surface)', border: '1px solid var(--border)',
-            borderRadius: 12, overflow: 'hidden',
+            borderRadius: 'var(--r-xl)', overflow: 'hidden',
           }}>
             {filteredAudit.length === 0 ? (
               <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
@@ -478,7 +478,7 @@ export default function ProtocolComplianceAudit({
                         </span>
                         {entry.sectionAffected && (
                           <span style={{
-                            padding: '2px 6px', borderRadius: 4, fontSize: 10,
+                            padding: '2px 6px', borderRadius: 'var(--r-xs)', fontSize: 10,
                             background: 'var(--bg)', color: 'var(--text-muted)',
                           }}>
                             {entry.sectionAffected}
@@ -491,15 +491,15 @@ export default function ProtocolComplianceAudit({
                       {(entry.oldValue || entry.newValue) && (
                         <div style={{
                           marginTop: 8, padding: 10, background: 'var(--bg)',
-                          borderRadius: 6, fontSize: 12,
+                          borderRadius: 'var(--r-sm)', fontSize: 12,
                         }}>
                           {entry.oldValue && (
-                            <div style={{ color: '#ef4444', fontFamily: 'monospace' }}>
+                            <div style={{ color: 'var(--bad-text)', fontFamily: 'monospace' }}>
                               - {entry.oldValue}
                             </div>
                           )}
                           {entry.newValue && (
-                            <div style={{ color: '#22c55e', fontFamily: 'monospace' }}>
+                            <div style={{ color: 'var(--ok-text)', fontFamily: 'monospace' }}>
                               + {entry.newValue}
                             </div>
                           )}
@@ -518,8 +518,8 @@ export default function ProtocolComplianceAudit({
                             <span
                               key={i}
                               style={{
-                                padding: '2px 8px', borderRadius: 4, fontSize: 10, fontWeight: 600,
-                                background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b',
+                                padding: '2px 8px', borderRadius: 'var(--r-xs)', fontSize: 10, fontWeight: 600,
+                                background: 'rgba(245, 158, 11, 0.15)', color: 'var(--warn-text)',
                               }}
                             >
                               {flag}
@@ -547,9 +547,9 @@ export default function ProtocolComplianceAudit({
                   key={status}
                   onClick={() => setDeviationFilter(status)}
                   style={{
-                    padding: '6px 12px', borderRadius: 6, cursor: 'pointer',
-                    background: deviationFilter === status ? 'var(--accent)' : 'var(--surface)',
-                    border: `1px solid ${deviationFilter === status ? 'var(--accent)' : 'var(--border)'}`,
+                    padding: '6px 12px', borderRadius: 'var(--r-sm)', cursor: 'pointer',
+                    background: deviationFilter === status ? 'var(--accent-fill)' : 'var(--surface)',
+                    border: `1px solid ${deviationFilter === status ? 'var(--accent-fill)' : 'var(--border)'}`,
                     color: deviationFilter === status ? '#fff' : 'var(--text-muted)',
                     fontSize: 12, textTransform: 'capitalize',
                   }}
@@ -561,7 +561,7 @@ export default function ProtocolComplianceAudit({
             <button
               onClick={() => setShowDeviationModal(true)}
               style={{
-                background: '#f59e0b', border: 'none', borderRadius: 6,
+                background: '#f59e0b', border: 'none', borderRadius: 'var(--r-sm)',
                 color: '#fff', padding: '8px 16px', cursor: 'pointer',
                 fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6,
               }}
@@ -575,7 +575,7 @@ export default function ProtocolComplianceAudit({
             {filteredDeviations.length === 0 ? (
               <div style={{
                 textAlign: 'center', padding: 60, color: 'var(--text-muted)',
-                background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)',
+                background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)',
               }}>
                 <div style={{ fontSize: 36, marginBottom: 12 }}>✓</div>
                 <div style={{ fontSize: 14 }}>No deviations reported</div>
@@ -590,7 +590,7 @@ export default function ProtocolComplianceAudit({
                   onClick={() => setSelectedDeviation(deviation)}
                   style={{
                     background: 'var(--surface)', border: '1px solid var(--border)',
-                    borderRadius: 12, padding: 16, cursor: 'pointer',
+                    borderRadius: 'var(--r-xl)', padding: 16, cursor: 'pointer',
                     borderLeft: `4px solid ${deviationTypeColors[deviation.type].text}`,
                   }}
                 >
@@ -598,7 +598,7 @@ export default function ProtocolComplianceAudit({
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{
-                          padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 600,
+                          padding: '2px 8px', borderRadius: 'var(--r-xs)', fontSize: 11, fontWeight: 600,
                           background: deviationTypeColors[deviation.type].bg,
                           color: deviationTypeColors[deviation.type].text,
                           textTransform: 'uppercase',
@@ -606,7 +606,7 @@ export default function ProtocolComplianceAudit({
                           {deviation.type}
                         </span>
                         <span style={{
-                          padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 600,
+                          padding: '2px 8px', borderRadius: 'var(--r-xs)', fontSize: 11, fontWeight: 600,
                           background: deviationStatusColors[deviation.status].bg,
                           color: deviationStatusColors[deviation.status].text,
                           textTransform: 'capitalize',
@@ -632,7 +632,7 @@ export default function ProtocolComplianceAudit({
                   </div>
                   {(deviation.rootCause || deviation.correctiveAction) && (
                     <div style={{
-                      marginTop: 12, padding: 12, background: 'var(--bg)', borderRadius: 8,
+                      marginTop: 12, padding: 12, background: 'var(--bg)', borderRadius: 'var(--r-md)',
                     }}>
                       {deviation.rootCause && (
                         <div style={{ marginBottom: deviation.correctiveAction ? 8 : 0 }}>
@@ -654,7 +654,7 @@ export default function ProtocolComplianceAudit({
                         <button
                           onClick={e => { e.stopPropagation(); onUpdateDeviation(deviation.id, { status: 'investigating' }) }}
                           style={{
-                            background: '#f59e0b', border: 'none', borderRadius: 4,
+                            background: '#f59e0b', border: 'none', borderRadius: 'var(--r-xs)',
                             color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 11, fontWeight: 600,
                           }}
                         >
@@ -665,7 +665,7 @@ export default function ProtocolComplianceAudit({
                         <button
                           onClick={e => { e.stopPropagation(); onUpdateDeviation(deviation.id, { status: 'resolved' }) }}
                           style={{
-                            background: '#3b82f6', border: 'none', borderRadius: 4,
+                            background: '#3b82f6', border: 'none', borderRadius: 'var(--r-xs)',
                             color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 11, fontWeight: 600,
                           }}
                         >
@@ -676,7 +676,7 @@ export default function ProtocolComplianceAudit({
                         <button
                           onClick={e => { e.stopPropagation(); onUpdateDeviation(deviation.id, { status: 'closed' }) }}
                           style={{
-                            background: '#22c55e', border: 'none', borderRadius: 4,
+                            background: '#22c55e', border: 'none', borderRadius: 'var(--r-xs)',
                             color: '#fff', padding: '6px 12px', cursor: 'pointer', fontSize: 11, fontWeight: 600,
                           }}
                         >
@@ -700,7 +700,7 @@ export default function ProtocolComplianceAudit({
               key={category}
               style={{
                 background: 'var(--surface)', border: '1px solid var(--border)',
-                borderRadius: 12, overflow: 'hidden',
+                borderRadius: 'var(--r-xl)', overflow: 'hidden',
               }}
             >
               <div style={{
@@ -739,7 +739,7 @@ export default function ProtocolComplianceAudit({
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 6 }}>
                         <span style={{
-                          padding: '2px 8px', borderRadius: 4, fontSize: 10,
+                          padding: '2px 8px', borderRadius: 'var(--r-xs)', fontSize: 10,
                           background: 'var(--bg)', color: 'var(--text-muted)',
                         }}>
                           {check.regulation}
@@ -756,14 +756,14 @@ export default function ProtocolComplianceAudit({
                       {check.notes && (
                         <div style={{
                           marginTop: 8, padding: 8, background: 'var(--bg)',
-                          borderRadius: 4, color: 'var(--text-soft)', fontSize: 12,
+                          borderRadius: 'var(--r-xs)', color: 'var(--text-soft)', fontSize: 12,
                         }}>
                           {check.notes}
                         </div>
                       )}
                     </div>
                     <span style={{
-                      padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 600,
+                      padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 11, fontWeight: 600,
                       background: complianceStatusColors[check.status].bg,
                       color: complianceStatusColors[check.status].text,
                       textTransform: 'capitalize', whiteSpace: 'nowrap',
@@ -787,7 +787,7 @@ export default function ProtocolComplianceAudit({
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', borderRadius: 12, padding: 24,
+            background: 'var(--surface)', borderRadius: 'var(--r-xl)', padding: 24,
             width: '90%', maxWidth: 500, maxHeight: '90vh', overflow: 'auto', zIndex: 201,
           }}>
             <h3 style={{ color: 'var(--text)', fontSize: 18, fontWeight: 600, margin: '0 0 20px' }}>
@@ -805,7 +805,7 @@ export default function ProtocolComplianceAudit({
                       key={type}
                       onClick={() => setNewDeviation(prev => ({ ...prev, type }))}
                       style={{
-                        flex: 1, padding: '10px', borderRadius: 6, cursor: 'pointer',
+                        flex: 1, padding: '10px', borderRadius: 'var(--r-sm)', cursor: 'pointer',
                         background: newDeviation.type === type ? deviationTypeColors[type].bg : 'var(--bg)',
                         border: `1px solid ${newDeviation.type === type ? deviationTypeColors[type].text : 'var(--border)'}`,
                         color: newDeviation.type === type ? deviationTypeColors[type].text : 'var(--text-muted)',
@@ -830,7 +830,7 @@ export default function ProtocolComplianceAudit({
                     placeholder="e.g., EXE-001"
                     style={{
                       width: '100%', padding: 10, background: 'var(--bg)',
-                      border: '1px solid var(--border)', borderRadius: 6,
+                      border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                       color: 'var(--text)', fontSize: 13, boxSizing: 'border-box',
                     }}
                   />
@@ -846,7 +846,7 @@ export default function ProtocolComplianceAudit({
                     onChange={e => setNewDeviation(prev => ({ ...prev, stepIndex: parseInt(e.target.value) - 1 || 0 }))}
                     style={{
                       width: '100%', padding: 10, background: 'var(--bg)',
-                      border: '1px solid var(--border)', borderRadius: 6,
+                      border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                       color: 'var(--text)', fontSize: 13, boxSizing: 'border-box',
                     }}
                   />
@@ -864,7 +864,7 @@ export default function ProtocolComplianceAudit({
                   rows={3}
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 13, resize: 'none',
                     fontFamily: 'inherit', boxSizing: 'border-box',
                   }}
@@ -882,7 +882,7 @@ export default function ProtocolComplianceAudit({
                   rows={2}
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 13, resize: 'none',
                     fontFamily: 'inherit', boxSizing: 'border-box',
                   }}
@@ -900,7 +900,7 @@ export default function ProtocolComplianceAudit({
                   rows={2}
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 13, resize: 'none',
                     fontFamily: 'inherit', boxSizing: 'border-box',
                   }}
@@ -918,7 +918,7 @@ export default function ProtocolComplianceAudit({
                   rows={2}
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 13, resize: 'none',
                     fontFamily: 'inherit', boxSizing: 'border-box',
                   }}
@@ -936,7 +936,7 @@ export default function ProtocolComplianceAudit({
                   placeholder="Your name"
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 13, boxSizing: 'border-box',
                   }}
                 />
@@ -947,7 +947,7 @@ export default function ProtocolComplianceAudit({
               <button
                 onClick={() => setShowDeviationModal(false)}
                 style={{
-                  background: 'transparent', border: '1px solid var(--border)', borderRadius: 6,
+                  background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                   color: 'var(--text)', padding: '10px 20px', cursor: 'pointer', fontSize: 13,
                 }}
               >
@@ -958,7 +958,7 @@ export default function ProtocolComplianceAudit({
                 disabled={!newDeviation.description.trim() || !newDeviation.reportedBy.trim()}
                 style={{
                   background: (newDeviation.description.trim() && newDeviation.reportedBy.trim()) ? '#f59e0b' : 'var(--surface)',
-                  border: 'none', borderRadius: 6, color: '#fff', padding: '10px 20px',
+                  border: 'none', borderRadius: 'var(--r-sm)', color: '#fff', padding: '10px 20px',
                   cursor: (newDeviation.description.trim() && newDeviation.reportedBy.trim()) ? 'pointer' : 'not-allowed',
                   fontSize: 13, fontWeight: 600,
                   opacity: (newDeviation.description.trim() && newDeviation.reportedBy.trim()) ? 1 : 0.5,
@@ -980,14 +980,14 @@ export default function ProtocolComplianceAudit({
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', borderRadius: 12, padding: 24,
+            background: 'var(--surface)', borderRadius: 'var(--r-xl)', padding: 24,
             width: '90%', maxWidth: 600, maxHeight: '90vh', overflow: 'auto', zIndex: 201,
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <span style={{
-                    padding: '4px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600,
+                    padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 12, fontWeight: 600,
                     background: deviationTypeColors[selectedDeviation.type].bg,
                     color: deviationTypeColors[selectedDeviation.type].text,
                     textTransform: 'uppercase',
@@ -995,7 +995,7 @@ export default function ProtocolComplianceAudit({
                     {selectedDeviation.type} Deviation
                   </span>
                   <span style={{
-                    padding: '4px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600,
+                    padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 12, fontWeight: 600,
                     background: deviationStatusColors[selectedDeviation.status].bg,
                     color: deviationStatusColors[selectedDeviation.status].text,
                     textTransform: 'capitalize',
@@ -1021,7 +1021,7 @@ export default function ProtocolComplianceAudit({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div style={{
                 display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12,
-                padding: 12, background: 'var(--bg)', borderRadius: 8,
+                padding: 12, background: 'var(--bg)', borderRadius: 'var(--r-md)',
               }}>
                 <div>
                   <div style={{ color: 'var(--text-muted)', fontSize: 11 }}>Execution ID</div>
@@ -1046,7 +1046,7 @@ export default function ProtocolComplianceAudit({
               <div>
                 <div style={{ color: 'var(--text-muted)', fontSize: 11, marginBottom: 4 }}>Description</div>
                 <div style={{
-                  padding: 12, background: 'var(--bg)', borderRadius: 8,
+                  padding: 12, background: 'var(--bg)', borderRadius: 'var(--r-md)',
                   color: 'var(--text)', fontSize: 14, lineHeight: 1.6,
                 }}>
                   {selectedDeviation.description}
@@ -1057,7 +1057,7 @@ export default function ProtocolComplianceAudit({
                 <div>
                   <div style={{ color: 'var(--text-muted)', fontSize: 11, marginBottom: 4 }}>Root Cause</div>
                   <div style={{
-                    padding: 12, background: 'var(--bg)', borderRadius: 8,
+                    padding: 12, background: 'var(--bg)', borderRadius: 'var(--r-md)',
                     color: 'var(--text-soft)', fontSize: 14, lineHeight: 1.6,
                   }}>
                     {selectedDeviation.rootCause}
@@ -1069,7 +1069,7 @@ export default function ProtocolComplianceAudit({
                 <div>
                   <div style={{ color: 'var(--text-muted)', fontSize: 11, marginBottom: 4 }}>Corrective Action</div>
                   <div style={{
-                    padding: 12, background: 'rgba(59, 130, 246, 0.1)', borderRadius: 8,
+                    padding: 12, background: 'rgba(59, 130, 246, 0.1)', borderRadius: 'var(--r-md)',
                     color: 'var(--text-soft)', fontSize: 14, lineHeight: 1.6,
                     border: '1px solid rgba(59, 130, 246, 0.2)',
                   }}>
@@ -1082,7 +1082,7 @@ export default function ProtocolComplianceAudit({
                 <div>
                   <div style={{ color: 'var(--text-muted)', fontSize: 11, marginBottom: 4 }}>Preventive Action</div>
                   <div style={{
-                    padding: 12, background: 'rgba(34, 197, 94, 0.1)', borderRadius: 8,
+                    padding: 12, background: 'rgba(34, 197, 94, 0.1)', borderRadius: 'var(--r-md)',
                     color: 'var(--text-soft)', fontSize: 14, lineHeight: 1.6,
                     border: '1px solid rgba(34, 197, 94, 0.2)',
                   }}>
@@ -1093,7 +1093,7 @@ export default function ProtocolComplianceAudit({
 
               <div style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                padding: 12, background: 'var(--bg)', borderRadius: 8,
+                padding: 12, background: 'var(--bg)', borderRadius: 'var(--r-md)',
               }}>
                 <div>
                   <div style={{ color: 'var(--text-muted)', fontSize: 11 }}>Reported By</div>
@@ -1121,7 +1121,7 @@ export default function ProtocolComplianceAudit({
               <button
                 onClick={() => setSelectedDeviation(null)}
                 style={{
-                  background: 'transparent', border: '1px solid var(--border)', borderRadius: 6,
+                  background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                   color: 'var(--text)', padding: '10px 20px', cursor: 'pointer', fontSize: 13,
                 }}
               >
@@ -1140,7 +1140,7 @@ export default function ProtocolComplianceAudit({
                     setSelectedDeviation(null)
                   }}
                   style={{
-                    background: 'var(--accent)', border: 'none', borderRadius: 6,
+                    background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)',
                     color: '#fff', padding: '10px 20px', cursor: 'pointer', fontSize: 13, fontWeight: 600,
                   }}
                 >

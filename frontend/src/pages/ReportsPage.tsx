@@ -217,7 +217,7 @@ export default function ReportsPage() {
   for (let d = rangeStart; d <= rangeEnd; d += 86400000) { const w = new Date(d).getDay(); if (w !== 0 && w !== 6) workdays++; }
   const workHours = Math.max(1, workdays * 8);
   const equipmentRows = (live?.instruments ?? []).map((i) => {
-    const ms = (live?.bookings ?? []).filter((b) => b.instrument_id === i.id && b.status !== 'cancelled')
+    const ms = (live?.bookings ?? []).filter((b) => b.instrument_id === i.id && b.status !== 'cancelled' && b.status !== 'no_show')
       .reduce((sum, b) => sum + Math.max(0, Math.min(b.end, rangeEnd) - Math.max(b.start, rangeStart)), 0);
     const hours = Math.round(ms / 360000) / 10;
     const daysLeft = i.next_calibration ? Math.ceil((i.next_calibration - Date.now()) / 86400000) : null;
@@ -311,7 +311,7 @@ export default function ReportsPage() {
   ];
 
   const chartTooltipStyle = {
-    contentStyle: { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8 },
+    contentStyle: { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)' },
     labelStyle: { color: 'var(--text)' },
   };
 
@@ -334,25 +334,25 @@ export default function ReportsPage() {
         </div>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           {/* Date Range Filter — wired to data */}
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', background: 'var(--surface)', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', background: 'var(--surface)', padding: '8px 12px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
             <label style={{ fontSize: 12, color: 'var(--text-muted)' }}>From:</label>
             <input
               type="date"
               value={dateRange.start}
               onChange={(e) => setDateRange((d) => ({ ...d, start: e.target.value }))}
-              style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13 }}
+              style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13 }}
             />
             <label style={{ fontSize: 12, color: 'var(--text-muted)' }}>To:</label>
             <input
               type="date"
               value={dateRange.end}
               onChange={(e) => setDateRange((d) => ({ ...d, end: e.target.value }))}
-              style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13 }}
+              style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13 }}
             />
           </div>
           <button
             onClick={handlePrint}
-            style={{ padding: '10px 16px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', cursor: 'pointer', fontSize: 13 }}
+            style={{ padding: '10px 16px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', cursor: 'pointer', fontSize: 13 }}
           >
             Print / PDF
           </button>
@@ -374,10 +374,10 @@ export default function ReportsPage() {
                 onClick={() => setActiveTab(tab.key)}
                 style={{
                   padding: '10px 20px',
-                  background: activeTab === tab.key ? 'var(--accent)' : 'transparent',
+                  background: activeTab === tab.key ? 'var(--accent-fill)' : 'transparent',
                   color: activeTab === tab.key ? '#fff' : 'var(--text-muted)',
                   border: 'none',
-                  borderRadius: 8,
+                  borderRadius: 'var(--r-md)',
                   cursor: 'pointer',
                   fontWeight: 600,
                   fontSize: 14,
@@ -394,7 +394,7 @@ export default function ReportsPage() {
               {/* Live metric cards */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16, marginBottom: 24 }}>
                 {metricCards.map((m, i) => (
-                  <div key={i} style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                  <div key={i} style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                     <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 8 }}>{m.label}</div>
                     <div style={{ fontSize: 32, fontWeight: 700, color: m.color }}>{m.value}</div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Live</div>
@@ -403,7 +403,7 @@ export default function ReportsPage() {
               </div>
 
               {/* KPI Goal Tracking */}
-              <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 24, marginBottom: 24 }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 24, marginBottom: 24 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', margin: 0 }}>KPI Goal Tracking</h3>
                   <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Click target to edit</span>
@@ -430,7 +430,7 @@ export default function ReportsPage() {
                               <input
                                 type="number"
                                 defaultValue={target}
-                                style={{ width: 60, padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13 }}
+                                style={{ width: 60, padding: '2px 6px', borderRadius: 'var(--r-xs)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13 }}
                                 autoFocus
                                 onBlur={(e) => {
                                   const val = parseInt(e.target.value);
@@ -449,8 +449,8 @@ export default function ReportsPage() {
                             )}
                           </div>
                         </div>
-                        <div style={{ height: 10, background: 'var(--border)', borderRadius: 6, overflow: 'hidden' }}>
-                          <div style={{ width: `${pct}%`, height: '100%', background: color, borderRadius: 6, transition: 'width 0.5s ease' }} />
+                        <div style={{ height: 10, background: 'var(--border)', borderRadius: 'var(--r-sm)', overflow: 'hidden' }}>
+                          <div style={{ width: `${pct}%`, height: '100%', background: color, borderRadius: 'var(--r-sm)', transition: 'width 0.5s ease' }} />
                         </div>
                       </div>
                     );
@@ -461,7 +461,7 @@ export default function ReportsPage() {
               {/* Charts row */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 24, marginBottom: 24 }}>
                 {/* Sample intake by week — live */}
-                <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>Sample Intake (Last 8 Weeks) — Live</h3>
                   <ResponsiveContainer width="100%" height={260}>
                     <AreaChart data={sampleIntakeData}>
@@ -475,21 +475,21 @@ export default function ReportsPage() {
                 </div>
 
                 {/* Tasks by status — live */}
-                <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>Tasks by Status — Live</h3>
                   <ResponsiveContainer width="100%" height={260}>
                     <PieChart>
                       <Pie data={taskStatusData} cx="50%" cy="50%" innerRadius={60} outerRadius={100} paddingAngle={3} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
                         {taskStatusData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
                       </Pie>
-                      <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8 }} />
+                      <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)' }} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
               {/* Comparative Period Panel */}
-              <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 24, marginBottom: 24 }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 24, marginBottom: 24 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', margin: 0 }}>This Period vs Previous Period</h3>
                   <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Based on selected date range</span>
@@ -512,9 +512,9 @@ export default function ReportsPage() {
                     const pct = row.previous > 0 ? Math.round((delta / row.previous) * 100) : null;
                     const isPositive = delta >= 0;
                     return (
-                      <div key={row.metric} style={{ background: 'var(--surface2)', padding: '8px 14px', borderRadius: 8, display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <div key={row.metric} style={{ background: 'var(--surface2)', padding: '8px 14px', borderRadius: 'var(--r-md)', display: 'flex', gap: 8, alignItems: 'center' }}>
                         <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{row.metric}:</span>
-                        <span style={{ fontWeight: 700, color: isPositive ? '#10b981' : '#ef4444', fontSize: 14 }}>
+                        <span style={{ fontWeight: 700, color: isPositive ? 'var(--ok-text)' : 'var(--bad-text)', fontSize: 14 }}>
                           {isPositive ? '+' : ''}{delta}
                         </span>
                         {pct !== null && <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>({pct}%)</span>}
@@ -538,7 +538,7 @@ export default function ReportsPage() {
                   { label: 'Overdue', value: filteredTasks.filter((t) => isOverdue(t)).length, color: '#ef4444' },
                   { label: 'High Priority', value: filteredTasks.filter((t) => t.priority === 'high').length, color: '#8b5cf6' },
                 ].map((c, i) => (
-                  <div key={i} style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                  <div key={i} style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                     <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>{c.label}</div>
                     <div style={{ fontSize: 32, fontWeight: 700, color: c.color }}>{c.value}</div>
                   </div>
@@ -547,7 +547,7 @@ export default function ReportsPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: 24, marginBottom: 24 }}>
                 {/* Tasks by priority */}
-                <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>Tasks by Priority</h3>
                   <ResponsiveContainer width="100%" height={240}>
                     <BarChart data={taskPriorityData}>
@@ -565,21 +565,21 @@ export default function ReportsPage() {
                 </div>
 
                 {/* Tasks by status pie */}
-                <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>Tasks by Status</h3>
                   <ResponsiveContainer width="100%" height={240}>
                     <PieChart>
                       <Pie data={taskStatusData} cx="50%" cy="50%" outerRadius={100} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
                         {taskStatusData.map((e, i) => <Cell key={i} fill={e.color} />)}
                       </Pie>
-                      <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8 }} />
+                      <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)' }} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
               {/* Completion rate bar per assignee */}
-              <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 24, marginBottom: 24 }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 24, marginBottom: 24 }}>
                 <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>Completion Rate by Assignee</h3>
                 {leaderboard.filter((u) => u.total > 0).length === 0 ? (
                   <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 20 }}>No assigned tasks in selected range.</p>
@@ -593,8 +593,8 @@ export default function ReportsPage() {
                             <span style={{ color: 'var(--text)', fontSize: 14 }}>{u.name}</span>
                             <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{u.completed}/{u.total} completed ({pct}%)</span>
                           </div>
-                          <div style={{ height: 8, background: 'var(--border)', borderRadius: 4, overflow: 'hidden' }}>
-                            <div style={{ width: `${pct}%`, height: '100%', background: kpiColor(pct), borderRadius: 4, transition: 'width 0.5s' }} />
+                          <div style={{ height: 8, background: 'var(--border)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
+                            <div style={{ width: `${pct}%`, height: '100%', background: kpiColor(pct), borderRadius: 'var(--r-xs)', transition: 'width 0.5s' }} />
                           </div>
                         </div>
                       );
@@ -604,7 +604,7 @@ export default function ReportsPage() {
               </div>
 
               {/* User Productivity Leaderboard */}
-              <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 24 }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 24 }}>
                 <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>User Productivity Leaderboard</h3>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
@@ -618,7 +618,7 @@ export default function ReportsPage() {
                     {leaderboard.map((u, i) => (
                       <tr key={u.id} style={{ borderBottom: '1px solid var(--border)' }}>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                          <span style={{ fontWeight: 700, color: i === 0 ? '#f59e0b' : i === 1 ? '#9ca3af' : i === 2 ? '#b45309' : 'var(--text-muted)' }}>
+                          <span style={{ fontWeight: 700, color: i === 0 ? 'var(--warn-text)' : i === 1 ? 'var(--text-muted)' : i === 2 ? 'var(--warn-text)' : 'var(--text-muted)' }}>
                             #{i + 1}
                           </span>
                         </td>
@@ -626,9 +626,9 @@ export default function ReportsPage() {
                         <td style={{ padding: '12px 14px' }}>
                           <span style={{ padding: '3px 8px', borderRadius: 5, fontSize: 11, background: 'var(--surface2)', color: 'var(--text-muted)' }}>{u.role}</span>
                         </td>
-                        <td style={{ padding: '12px 14px', color: '#10b981', fontWeight: 700 }}>{u.completed}</td>
-                        <td style={{ padding: '12px 14px', color: '#f59e0b', fontWeight: 600 }}>{u.inProgress}</td>
-                        <td style={{ padding: '12px 14px', color: '#ef4444', fontWeight: 600 }}>{u.overdue}</td>
+                        <td style={{ padding: '12px 14px', color: 'var(--ok-text)', fontWeight: 700 }}>{u.completed}</td>
+                        <td style={{ padding: '12px 14px', color: 'var(--warn-text)', fontWeight: 600 }}>{u.inProgress}</td>
+                        <td style={{ padding: '12px 14px', color: 'var(--bad-text)', fontWeight: 600 }}>{u.overdue}</td>
                         <td style={{ padding: '12px 14px', color: 'var(--text)' }}>{u.total}</td>
                       </tr>
                     ))}
@@ -642,7 +642,7 @@ export default function ReportsPage() {
           {activeTab === 'samples' && (
             <div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 24, marginBottom: 24 }}>
-                <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>Sample Intake by Week — Live</h3>
                   <ResponsiveContainer width="100%" height={280}>
                     <LineChart data={sampleIntakeData}>
@@ -655,24 +655,24 @@ export default function ReportsPage() {
                   </ResponsiveContainer>
                 </div>
 
-                <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>Sample Status Distribution — Live</h3>
                   <ResponsiveContainer width="100%" height={280}>
                     <PieChart>
                       <Pie data={sampleStatusData} cx="50%" cy="50%" outerRadius={110} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
                         {sampleStatusData.map((e, i) => <Cell key={i} fill={e.color} />)}
                       </Pie>
-                      <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8 }} />
+                      <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)' }} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
-              <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                 <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 16 }}>Live Sample Counts by Status</h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12 }}>
                   {sampleStatusData.map((s, i) => (
-                    <div key={i} style={{ background: 'var(--surface2)', padding: 16, borderRadius: 10, borderLeft: `4px solid ${s.color}` }}>
+                    <div key={i} style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-lg)', borderLeft: `4px solid ${s.color}` }}>
                       <div style={{ fontSize: 24, fontWeight: 700, color: s.color }}>{s.value}</div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{s.name}</div>
                     </div>
@@ -686,7 +686,7 @@ export default function ReportsPage() {
           {activeTab === 'equipment' && (
             <div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 24 }}>
-                <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>Equipment Utilization (booked hours ÷ working hours, selected dates)</h3>
                   {equipmentRows.length === 0 ? <p style={{ color: 'var(--text-muted)', fontSize: 14, margin: 0 }}>No instruments yet. Add them in Lab Hub → Equipment.</p> : (
                     <ResponsiveContainer width="100%" height={Math.max(220, equipmentRows.length * 44)}>
@@ -701,7 +701,7 @@ export default function ReportsPage() {
                   )}
                 </div>
 
-                <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>Calibration due within 30 days</h3>
                   {calibrationDue.length === 0 ? <p style={{ color: 'var(--text-muted)', fontSize: 14, margin: 0 }}>Nothing due or overdue.</p> : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -723,7 +723,7 @@ export default function ReportsPage() {
                       { label: 'Inventory items', count: summary?.inventory_items ?? 0 },
                       { label: 'Low stock', count: summary?.low_stock_items ?? 0 },
                     ].map((x) => (
-                      <div key={x.label} style={{ background: 'var(--surface2)', padding: 12, borderRadius: 10 }}>
+                      <div key={x.label} style={{ background: 'var(--surface2)', padding: 12, borderRadius: 'var(--r-lg)' }}>
                         <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)' }}>{x.count}</div>
                         <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{x.label}</div>
                       </div>
@@ -738,7 +738,7 @@ export default function ReportsPage() {
           {activeTab === 'safety' && (
             <div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 24, marginBottom: 24 }}>
-                <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>Incidents, last 6 months</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <LineChart data={safetyTrend}>
@@ -754,7 +754,7 @@ export default function ReportsPage() {
                   </ResponsiveContainer>
                 </div>
 
-                <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 20 }}>Compliance completion by regulation</h3>
                   {complianceByReg.length === 0 ? <p style={{ color: 'var(--text-muted)', fontSize: 14, margin: 0 }}>No compliance items yet. Add them in Compliance.</p> : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -766,8 +766,8 @@ export default function ReportsPage() {
                               <span style={{ color: 'var(--text)' }}>{item.standard} <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>({item.done}/{item.total})</span></span>
                               <span style={{ fontWeight: 600, color }}>{item.score}%</span>
                             </div>
-                            <div style={{ height: 8, background: 'var(--border)', borderRadius: 4, overflow: 'hidden' }}>
-                              <div style={{ width: `${item.score}%`, height: '100%', background: color, borderRadius: 4 }} />
+                            <div style={{ height: 8, background: 'var(--border)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
+                              <div style={{ width: `${item.score}%`, height: '100%', background: color, borderRadius: 'var(--r-xs)' }} />
                             </div>
                           </div>
                         );
@@ -777,17 +777,17 @@ export default function ReportsPage() {
                 </div>
               </div>
 
-              <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                 <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 16 }}>Incidents by severity</h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12 }}>
                   {Object.entries(summary?.incidents_by_severity ?? {}).map(([sev, count]) => (
-                    <div key={sev} style={{ background: 'var(--surface2)', padding: 20, borderRadius: 10, textAlign: 'center' }}>
-                      <div style={{ fontSize: 32, fontWeight: 700, color: sev === 'critical' ? '#ef4444' : sev === 'high' ? '#f59e0b' : '#10b981' }}>{count}</div>
+                    <div key={sev} style={{ background: 'var(--surface2)', padding: 20, borderRadius: 'var(--r-lg)', textAlign: 'center' }}>
+                      <div style={{ fontSize: 32, fontWeight: 700, color: sev === 'critical' ? 'var(--bad-text)' : sev === 'high' ? 'var(--warn-text)' : 'var(--ok-text)' }}>{count}</div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'capitalize', marginTop: 4 }}>{sev}</div>
                     </div>
                   ))}
-                  <div style={{ background: 'var(--surface2)', padding: 20, borderRadius: 10, textAlign: 'center' }}>
-                    <div style={{ fontSize: 32, fontWeight: 700, color: '#3b82f6' }}>{summary?.incident_reports ?? 0}</div>
+                  <div style={{ background: 'var(--surface2)', padding: 20, borderRadius: 'var(--r-lg)', textAlign: 'center' }}>
+                    <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--info-text)' }}>{summary?.incident_reports ?? 0}</div>
                     <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Total reports</div>
                   </div>
                 </div>
@@ -806,7 +806,7 @@ export default function ReportsPage() {
               {reports.length === 0 && <p style={{ color: 'var(--text-muted)', marginBottom: 24 }}>No saved reports yet. Create one, or start from a template below. Generate downloads an Excel file with the latest data.</p>}
               <div style={{ display: 'grid', gap: 16, marginBottom: 32 }}>
                 {reports.map((report) => (
-                  <div key={report._id} style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                  <div key={report._id} style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
                       <div style={{ flex: 1, minWidth: 220 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
@@ -834,7 +834,7 @@ export default function ReportsPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
                 {TEMPLATES.map((tpl) => (
                   <button key={tpl.name} type="button" onClick={() => addReport({ ...tpl })}
-                    style={{ textAlign: 'left', background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20, cursor: 'pointer' }}>
+                    style={{ textAlign: 'left', background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20, cursor: 'pointer' }}>
                     <h4 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)', margin: '0 0 6px' }}>{tpl.name}</h4>
                     <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>{tpl.description}</p>
                     <p style={{ fontSize: 12, color: 'var(--accent)', margin: '8px 0 0' }}>+ Save as a report</p>
@@ -849,34 +849,34 @@ export default function ReportsPage() {
       {/* ── Create Report Modal ──────────────────────────────────────────────── */}
       {showReportModal && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Create report" style={{ padding: 20 }}>
-          <div className="modal-panel" style={{ background: 'var(--surface)', borderRadius: 16, width: '100%', maxWidth: 500, padding: 24 }}>
+          <div className="modal-panel" style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', width: '100%', maxWidth: 500, padding: 24 }}>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', margin: '0 0 20px' }}>Create Report</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div>
                 <label htmlFor="rp-name" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Report name</label>
-                <input id="rp-name" type="text" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="e.g. Monthly lab summary" style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', boxSizing: 'border-box' }} />
+                <input id="rp-name" type="text" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="e.g. Monthly lab summary" style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', boxSizing: 'border-box' }} />
               </div>
               <div>
                 <label htmlFor="rp-desc" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Description</label>
-                <textarea id="rp-desc" rows={2} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', boxSizing: 'border-box' }} />
+                <textarea id="rp-desc" rows={2} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', boxSizing: 'border-box' }} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div>
                   <label htmlFor="rp-type" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Report type</label>
-                  <select id="rp-type" value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', boxSizing: 'border-box' }}>
+                  <select id="rp-type" value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', boxSizing: 'border-box' }}>
                     <option value="summary">Summary</option><option value="trend">Trend</option><option value="comparison">Comparison</option><option value="distribution">Distribution</option>
                   </select>
                 </div>
                 <div>
                   <label htmlFor="rp-sched" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Schedule</label>
-                  <select id="rp-sched" value={draft.schedule} onChange={(e) => setDraft({ ...draft, schedule: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', boxSizing: 'border-box' }}><option value="manual">Manual</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+                  <select id="rp-sched" value={draft.schedule} onChange={(e) => setDraft({ ...draft, schedule: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', boxSizing: 'border-box' }}><option value="manual">Manual</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
                 </div>
               </div>
               <div>
                 <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Include data from</span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {SOURCES.map((src) => (
-                    <label key={src} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 12px', background: 'var(--surface2)', borderRadius: 6, cursor: 'pointer' }}>
+                    <label key={src} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 12px', background: 'var(--surface2)', borderRadius: 'var(--r-sm)', cursor: 'pointer' }}>
                       <input type="checkbox" checked={draft.sources.includes(src)} onChange={() => setDraft({ ...draft, sources: draft.sources.includes(src) ? draft.sources.filter((x) => x !== src) : [...draft.sources, src] })} />
                       <span style={{ fontSize: 13, color: 'var(--text)' }}>{src}</span>
                     </label>
@@ -910,11 +910,11 @@ function ConfigureReport({ report, onClose, onSave }: {
   const [sources, setSources] = useState<string[]>(report.sources);
   const [enabled, setEnabled] = useState(report.enabled);
   const [recipients, setRecipients] = useState(report.recipients ?? '');
-  const inp: React.CSSProperties = { width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', boxSizing: 'border-box' };
+  const inp: React.CSSProperties = { width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', boxSizing: 'border-box' };
   const lbl: React.CSSProperties = { display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 };
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Configure report" style={{ padding: 20 }}>
-      <div className="modal-panel" style={{ background: 'var(--surface)', borderRadius: 16, width: '100%', maxWidth: 500, padding: 24 }}>
+      <div className="modal-panel" style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', width: '100%', maxWidth: 500, padding: 24 }}>
         <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', margin: '0 0 20px' }}>Configure: {report.name}</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -927,7 +927,7 @@ function ConfigureReport({ report, onClose, onSave }: {
             <span style={lbl}>Include data from</span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {SOURCES.map((src) => (
-                <label key={src} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 12px', background: 'var(--surface2)', borderRadius: 6, cursor: 'pointer' }}>
+                <label key={src} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 12px', background: 'var(--surface2)', borderRadius: 'var(--r-sm)', cursor: 'pointer' }}>
                   <input type="checkbox" checked={sources.includes(src)} onChange={() => setSources(sources.includes(src) ? sources.filter((x) => x !== src) : [...sources, src])} />
                   <span style={{ fontSize: 13, color: 'var(--text)' }}>{src}</span>
                 </label>

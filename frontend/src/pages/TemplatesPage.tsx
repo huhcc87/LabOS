@@ -159,7 +159,7 @@ export default function TemplatesPage() {
           <LabBanner art="inventory" title="Document Templates" subtitle="Reusable templates for protocols, reports, and forms" style={{ flex: 1, minWidth: 0 }} />
         </div>
         <button
-          style={{ padding: '7px 16px', borderRadius: 8, background: 'var(--accent)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
+          style={{ padding: '7px 16px', borderRadius: 'var(--r-md)', background: 'var(--accent-fill)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
           onClick={openCreate}
         >
           + New Template
@@ -174,7 +174,7 @@ export default function TemplatesPage() {
               flex: 1,
               background: 'var(--surface)',
               border: '1px solid var(--border)',
-              borderRadius: 10,
+              borderRadius: 'var(--r-lg)',
               padding: '12px 16px',
               display: 'flex',
               alignItems: 'center',
@@ -197,7 +197,7 @@ export default function TemplatesPage() {
               maxWidth: 300,
               padding: '8px 12px',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               background: 'var(--surface)',
               color: 'var(--text)',
               fontSize: 14,
@@ -213,7 +213,7 @@ export default function TemplatesPage() {
                 padding: '6px 14px',
                 borderRadius: 20,
                 border: '1px solid var(--border)',
-                background: categoryFilter === '' ? 'var(--accent)' : 'var(--surface)',
+                background: categoryFilter === '' ? 'var(--accent-fill)' : 'var(--surface)',
                 color: categoryFilter === '' ? '#fff' : 'var(--text-muted)',
                 cursor: 'pointer',
                 fontSize: 13,
@@ -229,7 +229,7 @@ export default function TemplatesPage() {
                   padding: '6px 14px',
                   borderRadius: 20,
                   border: '1px solid var(--border)',
-                  background: categoryFilter === cat ? 'var(--accent)' : 'var(--surface)',
+                  background: categoryFilter === cat ? 'var(--accent-fill)' : 'var(--surface)',
                   color: categoryFilter === cat ? '#fff' : 'var(--text-muted)',
                   cursor: 'pointer',
                   fontSize: 13,
@@ -256,7 +256,7 @@ export default function TemplatesPage() {
               <div key={t.id} style={{
                 background: 'var(--surface)',
                 border: '1px solid var(--border)',
-                borderRadius: 12,
+                borderRadius: 'var(--r-xl)',
                 padding: 20,
                 display: 'flex',
                 flexDirection: 'column',
@@ -267,7 +267,7 @@ export default function TemplatesPage() {
                     alignItems: 'center',
                     gap: 6,
                     padding: '4px 10px',
-                    borderRadius: 12,
+                    borderRadius: 'var(--r-xl)',
                     fontSize: 12,
                     fontWeight: 600,
                     ...CATEGORY_COLORS[t.category],
@@ -287,8 +287,8 @@ export default function TemplatesPage() {
                   <button onClick={() => setUseTemplate(t)} style={{
                     flex: 1,
                     padding: '8px 12px',
-                    borderRadius: 6,
-                    background: 'var(--accent)',
+                    borderRadius: 'var(--r-sm)',
+                    background: 'var(--accent-fill)',
                     color: '#fff',
                     border: 'none',
                     cursor: 'pointer',
@@ -299,7 +299,7 @@ export default function TemplatesPage() {
                   </button>
                   <button onClick={() => setPreviewTemplate(t)} style={{
                     padding: '8px 12px',
-                    borderRadius: 6,
+                    borderRadius: 'var(--r-sm)',
                     background: 'var(--surface2)',
                     color: 'var(--text)',
                     border: '1px solid var(--border)',
@@ -310,7 +310,7 @@ export default function TemplatesPage() {
                   </button>
                   <button onClick={() => openEdit(t)} style={{
                     padding: '8px 12px',
-                    borderRadius: 6,
+                    borderRadius: 'var(--r-sm)',
                     background: 'var(--surface2)',
                     color: 'var(--text)',
                     border: '1px solid var(--border)',
@@ -321,9 +321,9 @@ export default function TemplatesPage() {
                   </button>
                   <button onClick={() => setDeleting(t)} style={{
                     padding: '8px 12px',
-                    borderRadius: 6,
+                    borderRadius: 'var(--r-sm)',
                     background: 'rgba(239, 68, 68, 0.1)',
-                    color: '#ef4444',
+                    color: 'var(--bad-text)',
                     border: '1px solid rgba(239, 68, 68, 0.3)',
                     cursor: 'pointer',
                     fontSize: 13,
@@ -404,7 +404,7 @@ export default function TemplatesPage() {
       <Modal isOpen={!!previewTemplate} onClose={() => setPreviewTemplate(null)} title={previewTemplate?.name || ''} size="lg">
         {previewTemplate && (
           <div style={{ padding: 16 }}>
-            <div style={{ background: 'var(--surface2)', padding: 20, borderRadius: 8, whiteSpace: 'pre-wrap', fontFamily: 'monospace', fontSize: 13 }}>
+            <div style={{ background: 'var(--surface2)', padding: 20, borderRadius: 'var(--r-md)', whiteSpace: 'pre-wrap', fontFamily: 'monospace', fontSize: 13 }}>
               {previewTemplate.content}
             </div>
           </div>
@@ -454,7 +454,7 @@ function UseTemplateForm({ template, onSubmit }: { template: Template; onSubmit:
                     width: '100%',
                     padding: '8px 12px',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-md)',
                     background: 'var(--surface2)',
                     color: 'var(--text)',
                     fontSize: 14,
@@ -465,21 +465,21 @@ function UseTemplateForm({ template, onSubmit }: { template: Template; onSubmit:
           </div>
           <div style={{ marginBottom: 20 }}>
             <label style={{ display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 8, color: 'var(--text-muted)' }}>Preview</label>
-            <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 8, whiteSpace: 'pre-wrap', fontFamily: 'monospace', fontSize: 12, maxHeight: 200, overflowY: 'auto' }}>
+            <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-md)', whiteSpace: 'pre-wrap', fontFamily: 'monospace', fontSize: 12, maxHeight: 200, overflowY: 'auto' }}>
               {filledContent}
             </div>
           </div>
         </>
       ) : (
-        <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 8, whiteSpace: 'pre-wrap', fontFamily: 'monospace', fontSize: 13, marginBottom: 20 }}>
+        <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-md)', whiteSpace: 'pre-wrap', fontFamily: 'monospace', fontSize: 13, marginBottom: 20 }}>
           {template.content}
         </div>
       )}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
         <button type="submit" style={{
           padding: '10px 20px',
-          borderRadius: 8,
-          background: 'var(--accent)',
+          borderRadius: 'var(--r-md)',
+          background: 'var(--accent-fill)',
           color: '#fff',
           border: 'none',
           cursor: 'pointer',

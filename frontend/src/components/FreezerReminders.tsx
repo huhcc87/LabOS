@@ -14,7 +14,7 @@ export default function FreezerReminders({ samples, onOpen }: { samples: LabSamp
   const overdue = due.some(d => d.overdue);
   return (
     <div role="alert" style={{
-      marginBottom: 16, padding: '12px 16px', borderRadius: 10,
+      marginBottom: 16, padding: '12px 16px', borderRadius: 'var(--r-lg)',
       background: overdue ? 'var(--bad-bg)' : 'var(--warn-bg)', color: overdue ? 'var(--bad-text)' : 'var(--warn-text)',
       border: `1px solid ${overdue ? 'var(--bad-text)' : 'var(--warn-text)'}`,
     }}>

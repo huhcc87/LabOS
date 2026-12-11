@@ -1,160 +1,132 @@
-import { useState, useRef, useEffect } from 'react';
-import DOMPurify from 'dompurify';
-import { aiApi } from '../lib/api';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { useAction, useMutation, useQuery } from 'convex/react';
+import type { FunctionReturnType } from 'convex/server';
+import toast from 'react-hot-toast';
+import { api } from '../../convex/_generated/api';
+import { useAuth } from '../context/AuthContext';
+import { useNavigate } from '../context/NavigationContext';
+import { errText } from '../lib/errors';
+import { useDatePrefs } from '../lib/datePrefs';
+import { openRecord } from '../lib/find';
 import EmojiIcon from './EmojiIcon';
 
-type Msg = { role: 'user' | 'assistant'; text: string; suggestions?: string[]; source?: string };
+type Reply = FunctionReturnType<typeof api.assistant.ask>;
+type Msg = { role: 'user'; text: string } | ({ role: 'assistant' } & Partial<Reply> & { answer: string });
+type Decided = Record<string, { text: string; page?: string }>;
 
-const STARTER_QUESTIONS = [
-  'What items are low on stock?',
-  'How many samples do I have?',
-  'Show me overdue tasks',
-  'What can you help me with?',
-];
+const STARTERS = ['What is running low?', 'What expires in the next 30 days?', 'What is booked this week?', 'Which samples are checked out?'];
 
-function renderMarkdownInline(text: string) {
-  return text
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code style="background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:3px;font-family:monospace;font-size:11px">$1</code>')
-    .replace(/\n/g, '<br/>');
+/** The answer as text with **bold** and [n] links to records. Built from React nodes, so nothing in a record can run as HTML. */
+function Answer({ reply, onOpen }: { reply: { answer: string; links?: Reply['links'] }; onOpen: (l: Reply['links'][number]) => void }) {
+  return <>{reply.answer.split(/(\*\*.+?\*\*|\[\d+\])/g).map((part, i) => {
+    const n = /^\[(\d+)\]$/.exec(part)?.[1];
+    const link = n && reply.links?.find((l) => l.n === Number(n));
+    if (link) return <button key={i} type="button" className="chat-ref" title={`${link.type}: ${link.title}. ${link.line}`} aria-label={`Open ${link.type} ${link.title}`} onClick={() => onOpen(link)}>{link.n}</button>;
+    if (part.startsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    return <Fragment key={i}>{part}</Fragment>;
+  })}</>;
 }
 
 export function AIChatPanel({ onClose, onOpenManager }: { onClose: () => void; onOpenManager?: () => void }) {
-  const [messages, setMessages] = useState<Msg[]>([
-    {
-      role: 'assistant',
-      text: "Hi! I'm your LabOS AI Assistant. I have real-time access to your lab data — inventory, tasks, samples, reminders, and more.\n\nWhat can I help you with?",
-      suggestions: STARTER_QUESTIONS,
-    }
-  ]);
+  const { token } = useAuth();
+  const navigate = useNavigate();
+  const [{ tz }] = useDatePrefs();
+  const status = useQuery(api.assistant.status, token ? { token } : 'skip');
+  const ask = useAction(api.assistant.ask);
+  const approve = useMutation(api.assistant.approve);
+  const dismiss = useMutation(api.assistant.dismiss);
+  const setOutside = useMutation(api.assistant.setOutside);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [decided, setDecided] = useState<Decided>({});
   const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  useEffect(() => { bottomRef.current?.scrollIntoView({ block: 'end' }); }, [messages, busy]);
+  useEffect(() => { inputRef.current?.focus(); }, []);
 
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
-
-  async function send(question?: string) {
-    const q = (question || input).trim();
-    if (!q || loading) return;
+  async function send(text: string) {
+    const question = text.trim();
+    if (!question || busy) return;
+    const earlier = messages.flatMap((m) => (m.role === 'user' ? [m.text] : [])).slice(-3);
     setInput('');
-    setMessages(prev => [...prev, { role: 'user', text: q }]);
-    setLoading(true);
+    setMessages((m) => [...m, { role: 'user', text: question }]);
+    setBusy(true);
     try {
-      const res = await aiApi.chat(q);
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        text: res.data.answer,
-        suggestions: res.data.suggestions,
-        source: res.data.source,
-      }]);
-    } catch {
-      setMessages(prev => [...prev, { role: 'assistant', text: "Sorry, I couldn't reach the server. Please try again." }]);
-    } finally {
-      setLoading(false);
-    }
+      const reply = await ask({ token: token!, question, tz, earlier });
+      setMessages((m) => [...m, { role: 'assistant', ...reply }]);
+    } catch (e) {
+      setMessages((m) => [...m, { role: 'assistant', answer: errText(e) }]);
+    } finally { setBusy(false); }
+  }
+  async function decide(id: Reply['actions'][number]['id'], yes: boolean) {
+    setBusy(true);
+    try {
+      const done = yes ? await approve({ token: token!, id }) : (await dismiss({ token: token!, id }), { text: 'Dismissed. Nothing changed.' });
+      setDecided((d) => ({ ...d, [id]: done }));
+    } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
+  }
+  async function allow(on: boolean) {
+    const ask = `Let the assistant use ${status?.provider}? Questions and the matching records (names of items and samples, amounts, places, dates) will be sent to ${status?.provider} to write the answer. Lab members’ names and email addresses are replaced first. You can turn this off here at any time.`;
+    if (on && !confirm(ask)) return;
+    try { await setOutside({ token: token!, on }); toast.success(on ? `The assistant now uses ${status?.provider}` : 'The assistant now answers inside LabOS only'); } catch (e) { toast.error(errText(e)); }
   }
 
+  const usesAi = status && (status.local || (status.outside && status.provider));
   return (
-    <div style={{
-      position: 'fixed', bottom: 90, right: 28, zIndex: 1500,
-      width: 380, background: 'var(--surface)', border: '1px solid var(--border)',
-      borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.4)',
-      display: 'flex', flexDirection: 'column', overflow: 'hidden',
-      maxHeight: 580,
-    }}>
-      {/* Header */}
-      <div style={{
-        padding: '14px 18px', borderBottom: '1px solid var(--border)',
-        background: 'linear-gradient(135deg, #1a2a4a 0%, #1e3a5f 100%)',
-        display: 'flex', alignItems: 'center', gap: 10,
-      }}>
-        <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(99,102,241,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}><EmojiIcon glyph="🤖" /></div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 700, fontSize: 14, color: '#fff' }}>LabOS AI Assistant</div>
-          <div style={{ fontSize: 11, color: '#8fa3b8' }}>Real-time lab data access</div>
+    <section className="chat-panel" aria-label="LabOS assistant">
+      <header className="chat-head">
+        <EmojiIcon glyph="🤖" />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>Lab assistant</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Answers from your lab’s records. Changes nothing without your OK.</div>
         </div>
-        {onOpenManager && <button onClick={onOpenManager} title="Open the AI Lab Manager page" style={{ background: 'none', border: '1px solid #3b4a5e', borderRadius: 6, color: '#8fa3b8', fontSize: 12, cursor: 'pointer', padding: '4px 8px', marginRight: 8 }}>AI Lab Manager →</button>}
-        <button onClick={onClose} aria-label="Close" style={{ background: 'none', border: 'none', color: '#8fa3b8', fontSize: 20, cursor: 'pointer' }}>×</button>
-      </div>
+        {onOpenManager && <button type="button" className="btn btn-sm btn-secondary" onClick={onOpenManager}>Briefing</button>}
+        <button type="button" className="btn btn-sm btn-secondary" onClick={onClose} aria-label="Close">×</button>
+      </header>
 
-      {/* Messages */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {messages.map((msg, i) => (
-          <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: msg.role === 'user' ? 'flex-end' : 'flex-start', gap: 6 }}>
-            <div style={{
-              maxWidth: '88%', padding: '10px 14px', borderRadius: msg.role === 'user' ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
-              background: msg.role === 'user' ? 'var(--accent)' : 'var(--surface2)',
-              color: msg.role === 'user' ? '#fff' : 'var(--text)',
-              fontSize: 13, lineHeight: 1.6,
-            }}>
-              <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderMarkdownInline(msg.text)) }} />
-              {msg.source && (
-                <div style={{ marginTop: 6, fontSize: 10, color: msg.role === 'user' ? 'rgba(255,255,255,0.6)' : 'var(--text-muted)', fontStyle: 'italic' }}>
-                  via {msg.source === 'openai' ? 'OpenAI GPT-4o' : 'local intelligence'}
-                </div>
-              )}
-            </div>
-            {msg.suggestions && msg.suggestions.length > 0 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxWidth: '88%' }}>
-                {msg.suggestions.map(s => (
-                  <button key={s} onClick={() => send(s)}
-                    style={{
-                      fontSize: 11, padding: '5px 10px', borderRadius: 20, cursor: 'pointer',
-                      background: 'var(--surface2)', border: '1px solid var(--border)',
-                      color: 'var(--text-muted)', transition: 'all 0.15s',
-                    }}
-                    onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)'; }}
-                    onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text-muted)'; }}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
-        {loading && (
-          <div style={{ display: 'flex', alignItems: 'flex-start' }}>
-            <div style={{ background: 'var(--surface2)', borderRadius: '14px 14px 14px 4px', padding: '10px 14px', fontSize: 18 }}>
-              <span style={{ animation: 'pulse 1s infinite' }}>●</span>
-              <span style={{ animation: 'pulse 1s 0.2s infinite', opacity: 0.7 }}>●</span>
-              <span style={{ animation: 'pulse 1s 0.4s infinite', opacity: 0.4 }}>●</span>
-            </div>
+      <div className="chat-log" aria-live="polite">
+        {messages.length === 0 && (
+          <div style={{ display: 'grid', gap: 8, justifyItems: 'start' }}>
+            <p style={{ margin: 0, fontSize: 13 }}>Ask about stock, samples, bookings, orders or tasks. Or say “order 2 ethanol”, “check out S-101 for 4 hours” or “remind me to book the confocal tomorrow”.</p>
+            {STARTERS.map((s) => <button key={s} type="button" className="chat-starter" onClick={() => send(s)}>{s}</button>)}
           </div>
         )}
+        {messages.map((m, i) => m.role === 'user' ? <div key={i} className="chat-me">{m.text}</div> : (
+          <div key={i} className="chat-it">
+            <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><Answer reply={m} onOpen={(l) => openRecord(navigate, l.page, l.title)} /></div>
+            {m.actions?.map((a) => (
+              <div key={a.id} className="chat-action">
+                <div>{a.summary}</div>
+                {decided[a.id] ? (
+                  <div role="status" style={{ color: 'var(--text-muted)' }}>{decided[a.id].text} {decided[a.id].page && <button type="button" className="chat-starter" onClick={() => navigate(decided[a.id].page!)}>Open</button>}</div>
+                ) : (
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => decide(a.id, true)}>Approve</button>
+                    <button type="button" className="btn btn-sm btn-secondary" disabled={busy} onClick={() => decide(a.id, false)}>No thanks</button>
+                  </div>
+                )}
+              </div>
+            ))}
+            {m.note && <div style={{ fontSize: 12, color: 'var(--warn-text)', marginTop: 6 }}>{m.note}</div>}
+            {m.source && m.source !== 'LabOS' && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>Written by {m.source}. Check the linked records before you rely on it.</div>}
+          </div>
+        ))}
+        {busy && <div className="chat-it" role="status" style={{ color: 'var(--text-muted)' }}>Looking through your records…</div>}
         <div ref={bottomRef} />
       </div>
 
-      {/* Input */}
-      <div style={{ padding: '12px 16px', borderTop: '1px solid var(--border)', display: 'flex', gap: 8 }}>
-        <input
-          ref={inputRef}
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && !e.shiftKey && send()}
-          placeholder="Ask about your lab..."
-          style={{
-            flex: 1, background: 'var(--surface2)', border: '1px solid var(--border)',
-            borderRadius: 10, padding: '9px 14px', fontSize: 13, color: 'var(--text)', outline: 'none',
-          }}
-        />
-        <button onClick={() => send()} disabled={!input.trim() || loading}
-          style={{
-            width: 38, height: 38, borderRadius: 10, background: 'var(--accent)',
-            border: 'none', color: '#fff', fontSize: 16, cursor: !input.trim() || loading ? 'not-allowed' : 'pointer',
-            opacity: !input.trim() || loading ? 0.5 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-          ↑
-        </button>
-      </div>
-    </div>
+      {status?.canChange && status.provider && (
+        <div className="chat-foot-note">
+          {status.outside ? `Answers are written by ${status.provider}.` : usesAi ? 'Answers are written by the AI on this computer.' : 'Answers come straight from your records, without AI.'}{' '}
+          <button type="button" className="chat-link" onClick={() => allow(!status.outside)}>{status.outside ? 'Turn off' : `Use ${status.provider} for fuller answers`}</button>
+        </div>
+      )}
+      <form className="chat-form" onSubmit={(e) => { e.preventDefault(); send(input); }}>
+        <input ref={inputRef} className="form-input" value={input} maxLength={1000} onChange={(e) => setInput(e.target.value)} placeholder="Ask about your lab" aria-label="Your question" />
+        <button className="btn btn-primary" disabled={!input.trim() || busy} aria-label="Send">↑</button>
+      </form>
+    </section>
   );
 }

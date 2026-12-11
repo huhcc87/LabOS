@@ -8,10 +8,12 @@ import { errText } from '../../lib/errors';
 import EmojiIcon from '../../components/EmojiIcon';
 import { PICK_KEY } from './instrumentQr';
 import BookingCalendar, { fmtMin } from './BookingCalendar';
+import BookingRules from './BookingRules';
+import { REPEATS, repeatSlots } from './repeat';
 import { downloadIcs, googleCalendarUrl } from './calendarLinks';
 import { DATE_FORMATS, allTimeZones, dayIn, detectTimeZone, fmtClock, fmtDay, fmtWhen, timeIn, tzLabel, useDatePrefs, zonedToUtc } from '../../lib/datePrefs';
 
-const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
+const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
 const lbl: React.CSSProperties = { fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 3 };
 
 export const OTHER = '__other__';
@@ -25,7 +27,9 @@ export const statusOf = (i: { bookable: boolean; status: string }) =>
     : i.status === 'maintenance' ? { text: 'Under repair', color: '#b91c1c', bg: 'rgba(220,38,38,0.12)' } // set by a problem report in Maintenance
     : { text: i.status.replace(/_/g, ' '), color: '#b45309', bg: 'rgba(245,158,11,0.14)' };
 
-interface Confirmation { instrument: string; location?: string; start_time: number; end_time: number; reminders: boolean; pending?: boolean }
+interface Confirmation { instrument: string; location?: string; start_time: number; end_time: number; reminders: boolean; pending?: boolean; booked: number; skipped: { start_time: number; reason: string }[] }
+/** Check-in opens this long before the start (same as convex/bookingQueue.ts). */
+const CHECK_IN_EARLY_MS = 15 * 60_000;
 
 /** Instruments and bookings on one screen: pick an instrument, choose a time, confirm. */
 export default function InstrumentBooking() {
@@ -46,7 +50,8 @@ export default function InstrumentBooking() {
     try { return (sessionStorage.getItem(PICK_KEY) || null) as Id<'instruments'> | null; } catch { return null; }
   });
   useEffect(() => { try { sessionStorage.removeItem(PICK_KEY); } catch { /* ignore */ } }, []);
-  const now = Date.now();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(t); }, []); // so Check in appears on time
   const [date, setDate] = useState(today());
   // Lab, person and room start filled in; the booker can type over them.
   const [labName, setLabName] = useState<string | null>(null);
@@ -56,6 +61,7 @@ export default function InstrumentBooking() {
   const [from, setFrom] = useState('09:00');
   const [to, setTo] = useState('10:00');
   const [purpose, setPurpose] = useState('');
+  const [account, setAccount] = useState<Id<'billing_accounts'> | ''>(''); // who pays, when the lab bills instrument time
   const [remind, setRemind] = useState(true);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Confirmation | null>(null);
@@ -67,6 +73,13 @@ export default function InstrumentBooking() {
   const notes = useQuery(api.instrumentBooking.notes, token ? { token } : 'skip');
   const addNote = useMutation(api.instrumentBooking.addNote);
   const removeNote = useMutation(api.instrumentBooking.removeNote);
+  const checkIn = useMutation(api.bookingQueue.checkIn);
+  const joinWaitlist = useMutation(api.bookingQueue.joinWaitlist);
+  const leaveWaitlist = useMutation(api.bookingQueue.leaveWaitlist);
+  const [every, setEvery] = useState(0); // days between repeats, 0 = once
+  const [until, setUntil] = useState('');
+  const [rulesFor, setRulesFor] = useState<Id<'instruments'> | null>(null);
+  const [cancelling, setCancelling] = useState<Id<'bookings'> | null>(null); // a repeating booking: this date, or the later ones too?
   const [hours, setHoursDraft] = useState<{ start: string; end: string } | null>(null);
 
   const instruments = data?.instruments ?? [];
@@ -75,20 +88,25 @@ export default function InstrumentBooking() {
   const itsBookings = bookings.filter((b) => b.instrument_id === picked);
   const mine = bookings.filter((b) => b.mine);
 
+  const waiting = data?.waitlist ?? [];
+  const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const start = date && from ? zonedToUtc(date, from, prefs.tz) : NaN;
+  const end = date && to ? zonedToUtc(toDate || date, to, prefs.tz) : NaN;
+  const taken = itsBookings.find((b) => b.start_time < end && b.end_time > start);
+  const later = repeatSlots({ start: date, end: toDate || date, from, to }, every, until, prefs.tz);
+
   const submit = async () => {
     if (!token || !picked) return;
-    const start = zonedToUtc(date, from, prefs.tz);
-    const end = zonedToUtc(toDate || date, to, prefs.tz);
-    const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
     setBusy(true);
     try {
       setDone(await book({
-        token, instrument_id: picked, start_time: start, end_time: end, purpose, remind_every_2_days: remind,
+        token, instrument_id: picked, start_time: start, end_time: end, purpose, remind_every_2_days: remind, account_id: account || undefined,
         start_min: mins(from), end_min: mins(to),
         lab_name: labName ?? data?.lab, person_name: personName ?? data?.person, room: room ?? current?.location,
         when_text: `${when(start)} to ${when(end)}`,
+        repeats: later.length ? later.map((r) => ({ ...r, when_text: `${when(r.start_time)} to ${when(r.end_time)}` })) : undefined,
       }));
-      setPurpose('');
+      setPurpose(''); setEvery(0); setUntil('');
     } catch (e) { toast.error(errText(e)); setDone(null); } finally { setBusy(false); }
   };
 
@@ -148,11 +166,13 @@ export default function InstrumentBooking() {
                     <button type="button" disabled={!i.bookable} onClick={() => { setPicked(i._id); setDone(null); }} title={i.bookable ? 'Book this instrument' : undefined}
                       style={{ flex: 1, minWidth: 160, background: 'none', border: 0, padding: 0, textAlign: 'left', color: 'var(--text)', cursor: i.bookable ? 'pointer' : 'default' }}>
                       <div style={{ fontWeight: 600, fontSize: 13 }}>{i.name}</div>
-                      <div style={{ fontSize: 11, color: inUse ? '#b45309' : 'var(--text-muted)' }}>
+                      <div style={{ fontSize: 11, color: inUse ? 'var(--warn-text)' : 'var(--text-muted)' }}>
+                        {i.requires_training && !i.trained ? <span style={{ color: 'var(--warn-text)' }}>You need training for this one · </span> : null}
+                        {i.calibration_overdue ? <span style={{ color: 'var(--bad-text)' }}>Calibration overdue · </span> : null}
                         {[i.location, inUse ? `In use until ${fmtClock(inUse.end_time, prefs.tz)} · ${inUse.person_name ?? inUse.user_name}` : i.bookable ? 'Free now' : '', next && `next booked ${when(next.start_time)}`].filter(Boolean).join(' · ')}
                       </div>
                     </button>
-                    <span style={{ padding: '2px 9px', borderRadius: 12, fontSize: 11, fontWeight: 700, color: st.color, background: st.bg }}>{st.text}</span>
+                    <span style={{ padding: '2px 9px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 700, color: st.color, background: st.bg }}>{st.text}</span>
                     {data.can_manage && (
                       <button className="btn btn-secondary btn-sm" onClick={() => act(() => setActive({ token: token!, id: i._id, active: !i.bookable }), i.bookable ? 'Marked not used' : 'Marked active')}>{i.bookable ? 'Mark not used' : 'Mark active'}</button>
                     )}
@@ -173,6 +193,7 @@ export default function InstrumentBooking() {
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <span>Working hours {fmtMin(current.work_start_min)} to {fmtMin(current.work_end_min)}. Other times need admin / PI approval.</span>
               {data.can_manage && !hours && <button type="button" className="btn btn-sm btn-secondary" onClick={() => setHoursDraft({ start: `${String(Math.floor(current.work_start_min / 60)).padStart(2, '0')}:${String(current.work_start_min % 60).padStart(2, '0')}`, end: `${String(Math.floor(current.work_end_min / 60)).padStart(2, '0')}:${String(current.work_end_min % 60).padStart(2, '0')}` })}>Set hours</button>}
+              {data.can_manage && rulesFor !== current._id && <button type="button" className="btn btn-sm btn-secondary" onClick={() => setRulesFor(current._id)}>Booking rules</button>}
               {data.can_manage && hours && (
                 <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
                   <input aria-label="Working hours start" type="time" value={hours.start} onChange={(e) => setHoursDraft({ ...hours, start: e.target.value })} style={{ ...input, width: 110 }} />
@@ -181,6 +202,13 @@ export default function InstrumentBooking() {
                 </span>
               )}
             </div>
+            {data.can_manage && rulesFor === current._id && <BookingRules key={current._id} instrument={current} onDone={() => setRulesFor(null)} />}
+            {(!current.trained || current.calibration_overdue) && (
+              <div role="note" style={{ fontSize: 13, lineHeight: 1.5, padding: '10px 14px', marginBottom: 12, borderRadius: 'var(--r-md)', background: 'var(--surface2)' }}>
+                {!current.trained && <div>Only trained people can book this. Ask a manager or your PI to record your training under Safety &amp; Quality.</div>}
+                {current.calibration_overdue && <div>Calibration is overdue, so it can’t be booked until a manager records a new date.</div>}
+              </div>
+            )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end', marginBottom: 10 }}>
               <div style={{ flex: 2, minWidth: 200 }}>
                 <label style={lbl} htmlFor="bk-tz">Time zone</label>
@@ -220,17 +248,41 @@ export default function InstrumentBooking() {
             </div>
             <label style={lbl} htmlFor="bk-purpose">What for? (optional)</label>
             <input id="bk-purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="e.g. qPCR plate, 96 wells" style={{ ...input, marginBottom: 10 }} />
+            {data.accounts.length > 0 && !!(current.rate_per_hour || current.no_show_fee) && <>
+              <label style={lbl} htmlFor="bk-account">Charge to{current.rate_per_hour ? ` ($${current.rate_per_hour} per hour)` : ''}</label>
+              <select id="bk-account" value={account} onChange={(e) => setAccount(e.target.value as Id<'billing_accounts'> | '')} style={{ ...input, marginBottom: 10 }}>
+                <option value="">{data.accounts.find((a) => a.mine)?.name ?? 'Not sure, the manager decides'}</option>
+                {data.accounts.filter((a) => a._id !== data.accounts.find((x) => x.mine)?._id).map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}
+              </select>
+            </>}
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, marginBottom: 12 }}>
               <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} /> Reminder: notify me every 2 days until the booking starts
             </label>
-            <button className="btn btn-primary" onClick={submit} disabled={busy} style={{ width: '100%' }}>{busy ? 'Booking…' : 'Confirm booking'}</button>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end', marginBottom: 12 }}>
+              <div style={{ flex: 1, minWidth: 150 }}>
+                <label style={lbl} htmlFor="bk-repeat">Repeat</label>
+                <select id="bk-repeat" value={every} onChange={(e) => { setEvery(Number(e.target.value)); setDone(null); }} style={input}>
+                  {REPEATS.map((r) => <option key={r.days} value={r.days}>{r.label}</option>)}
+                </select>
+              </div>
+              {every > 0 && <div style={{ flex: 1, minWidth: 150 }}><label style={lbl} htmlFor="bk-until">Until</label><input id="bk-until" type="date" min={date} value={until} onChange={(e) => setUntil(e.target.value)} style={input} /></div>}
+              {every > 0 && until && <span style={{ fontSize: 12, color: 'var(--text-muted)', paddingBottom: 10 }}>{later.length + 1} {later.length ? 'dates' : 'date'}</span>}
+            </div>
+            {taken && !done ? (
+              <div role="note" style={{ fontSize: 13, lineHeight: 1.5, padding: '12px 14px', borderRadius: 'var(--r-md)', background: 'var(--surface2)' }}>
+                <div style={{ marginBottom: 10 }}>{taken.person_name ?? taken.user_name} has it from {when(taken.start_time)} to {fmtClock(taken.end_time, prefs.tz)}. Pick another time, or wait for this one. If it frees up before it starts, it is booked for you.</div>
+                {taken.mine ? <span style={{ color: 'var(--text-muted)' }}>This is your own booking.</span> : <button className="btn btn-primary btn-sm" onClick={() => act(() => joinWaitlist({ token: token!, instrument_id: current._id, start_time: start, end_time: end, purpose, when_text: `${when(start)} to ${when(end)}`, start_min: mins(from), end_min: mins(to) }), 'You are on the waitlist')}>Join the waitlist</button>}
+              </div>
+            ) : <button className="btn btn-primary" onClick={submit} disabled={busy || !current.trained || current.calibration_overdue || (every > 0 && !until)} style={{ width: '100%' }}>{busy ? 'Booking…' : later.length ? `Confirm ${later.length + 1} bookings` : 'Confirm booking'}</button>}
 
             {done && (
-              <div role="status" style={{ marginTop: 12, padding: 12, borderRadius: 8, background: 'rgba(34,197,94,0.12)', color: 'var(--text)', fontSize: 13 }}>
+              <div role="status" style={{ marginTop: 12, padding: 12, borderRadius: 'var(--r-md)', background: 'rgba(34,197,94,0.12)', color: 'var(--text)', fontSize: 13 }}>
                 <strong>{done.pending ? `⏳ Waiting for approval: ${done.instrument}` : `✓ Booked: ${done.instrument}`}</strong><br />
                 {personName ?? data.person}{(labName ?? data.lab) ? ` · ${labName ?? data.lab}` : ''}<br />
                 From {when(done.start_time)} to {when(done.end_time)}{done.location ? ` · ${done.location}` : ''}<br />
-                {done.pending ? 'This is outside working hours, so an admin or PI must approve it. You will be notified.' : done.reminders ? 'You will get a reminder every 2 days until it starts, and an email with a calendar invite.' : 'No reminders set.'}
+                {done.booked > 1 && <>{done.booked} dates booked.<br /></>}
+                {done.skipped.length > 0 && <div style={{ margin: '6px 0' }}><strong>Not booked:</strong><ul style={{ margin: '4px 0 0 18px' }}>{done.skipped.map((s) => <li key={s.start_time}>{when(s.start_time)}: {s.reason}</li>)}</ul></div>}
+                {done.pending ? 'This is outside working hours, so an admin or PI must approve it. You will be notified.' : done.reminders ? `You will get a reminder every 2 days until it starts${data.emails ? ', and an email with a calendar invite' : ''}.` : 'No reminders set.'}
                 {!done.pending && (() => {
                   const ev = { title: `${done.instrument} (LabOS booking)`, details: `Booked by ${personName ?? data.person}${purpose ? ` for ${purpose}` : ''}`, location: done.location, start: done.start_time, end: done.end_time };
                   return <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
@@ -287,6 +339,23 @@ export default function InstrumentBooking() {
         </section>
       )}
 
+      {waiting.some((w) => w.mine) && (
+        <section aria-label="Waiting for" style={{ gridColumn: '1 / -1' }}>
+          <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>Waiting for a slot</h3>
+          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            {waiting.filter((w) => w.mine).map((w, n) => (
+              <div key={w._id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 14px', flexWrap: 'wrap', borderTop: n ? '1px solid var(--border)' : 'none' }}>
+                <div style={{ flex: 1, minWidth: 220 }}>
+                  <div style={{ fontWeight: 600 }}>{instruments.find((i) => i._id === w.instrument_id)?.name ?? 'Instrument'}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{when(w.start_time)} to {fmtClock(w.end_time, prefs.tz)} · {w.place === 1 ? 'You are next in line' : `Number ${w.place} in line`}</div>
+                </div>
+                <button className="btn btn-secondary btn-sm" onClick={() => act(() => leaveWaitlist({ token: token!, id: w._id }), 'Left the waitlist')}>Stop waiting</button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* My bookings with the reminder switch */}
       <section aria-label="My bookings" style={{ gridColumn: '1 / -1' }}>
         <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>My bookings</h3>
@@ -296,14 +365,21 @@ export default function InstrumentBooking() {
               <div key={b._id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 14px', flexWrap: 'wrap', borderTop: n ? '1px solid var(--border)' : 'none' }}>
                 <div style={{ flex: 1, minWidth: 220 }}>
                   <div style={{ fontWeight: 600 }}>{instruments.find((i) => i._id === b.instrument_id)?.name ?? 'Instrument'}</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{when(b.start_time)} to {fmtClock(b.end_time, prefs.tz)}{[b.room, b.lab_name, b.purpose].filter(Boolean).map((x) => ` · ${x}`).join('')}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{when(b.start_time)} to {fmtClock(b.end_time, prefs.tz)}{[b.room, b.lab_name, b.purpose, b.series_id && 'repeats'].filter(Boolean).map((x) => ` · ${x}`).join('')}</div>
+                  {(() => { const m = instruments.find((i) => i._id === b.instrument_id)?.check_in_minutes; return m && !b.checked_in_at && b.status === 'confirmed' ? <div style={{ fontSize: 12, color: 'var(--warn-text)' }}>Check in within {m} minutes of the start, or it is released.</div> : null; })()}
                 </div>
                 <label style={{ fontSize: 12, display: 'flex', gap: 6, alignItems: 'center' }}>
                   <input type="checkbox" checked={!!b.remind_every_2_days} disabled={b.start_time <= Date.now()} onChange={(e) => act(() => setReminder({ token: token!, id: b._id, on: e.target.checked }), e.target.checked ? 'Reminders on' : 'Reminders off')} />
                   Remind every 2 days
                 </label>
                 <button className="btn btn-primary btn-sm" onClick={() => { if (confirm('Mark this booking complete? The instrument becomes free for others.')) act(() => complete({ token: token!, id: b._id }), 'Booking completed'); }}>Mark complete</button>
-                <button className="btn btn-secondary btn-sm" onClick={() => { if (confirm('Cancel this booking?')) act(() => cancel({ token: token!, id: b._id }), 'Booking cancelled'); }}>Cancel</button>
+                {b.checked_in_at ? <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ok-text)' }}>Checked in</span>
+                  : b.status === 'confirmed' && now >= b.start_time - CHECK_IN_EARLY_MS && <button className="btn btn-primary btn-sm" onClick={() => act(() => checkIn({ token: token!, id: b._id }), 'Checked in')}>Check in</button>}
+                {cancelling === b._id ? <>
+                  <button className="btn btn-secondary btn-sm" onClick={() => { setCancelling(null); act(() => cancel({ token: token!, id: b._id }), 'Booking cancelled'); }}>Cancel this date</button>
+                  <button className="btn btn-secondary btn-sm" onClick={() => { setCancelling(null); act(() => cancel({ token: token!, id: b._id, later_too: true }), 'Later bookings cancelled'); }}>This and all later dates</button>
+                  <button className="btn btn-secondary btn-sm" onClick={() => setCancelling(null)}>Keep</button>
+                </> : <button className="btn btn-secondary btn-sm" onClick={() => { if (b.series_id) setCancelling(b._id); else if (confirm('Cancel this booking?')) act(() => cancel({ token: token!, id: b._id }), 'Booking cancelled'); }}>Cancel</button>}
               </div>
             ))}
           </div>

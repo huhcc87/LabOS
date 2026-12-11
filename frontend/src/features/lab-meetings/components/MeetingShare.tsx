@@ -45,12 +45,12 @@ export default function MeetingShare({ meeting: m }: { meeting: Meeting }) {
   }
   const google = () => window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(m.title)}&dates=${stamp(m.scheduledAt)}/${stamp(m.endTime)}&details=${encodeURIComponent(`Join the video call: ${link}`)}&location=${encodeURIComponent(link)}`, '_blank', 'noopener,noreferrer')
 
-  const b: React.CSSProperties = { background: '#eef2ff', color: '#3730a3', border: '1px solid #c7d2fe', borderRadius: 6, padding: '4px 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }
+  const b: React.CSSProperties = { background: 'var(--accent-light)', color: 'var(--accent)', border: '1px solid var(--accent-light)', borderRadius: 'var(--r-sm)', padding: '4px 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }
   return (
-    <div style={{ marginTop: 10, padding: '8px 10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8 }}>
-      <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginBottom: 4 }}>VIDEO CALL LINK (works from anywhere)</div>
+    <div style={{ marginTop: 10, padding: '8px 10px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)' }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>VIDEO CALL LINK (works from anywhere)</div>
       <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label="Video call link"
-        style={{ width: '100%', fontSize: 12, padding: '4px 8px', border: '1px solid #e2e8f0', borderRadius: 6, background: '#fff', color: '#334155' }} />
+        style={{ width: '100%', fontSize: 12, padding: '4px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'var(--surface)', color: 'var(--text-muted)' }} />
       <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
         <button type="button" style={b} onClick={copy}>Copy link</button>
         <button type="button" style={b} onClick={email}>Email invite</button>
@@ -58,10 +58,10 @@ export default function MeetingShare({ meeting: m }: { meeting: Meeting }) {
         {typeof navigator.share === 'function' && <button type="button" style={b} onClick={share}>Share…</button>}
         <button type="button" style={b} onClick={ics}>Add to calendar (.ics)</button>
         <button type="button" style={b} onClick={google}>Google Calendar</button>
-        <button type="button" style={{ ...b, background: '#fef3c7', color: '#92400e', borderColor: '#fcd34d' }} title="For people without a LabOS account. You let them in during the call." onClick={() => { void guestLink('copy') }}>Guest link</button>
-        <button type="button" style={{ ...b, background: '#fef3c7', color: '#92400e', borderColor: '#fcd34d' }} onClick={() => { void guestLink('email') }}>Email guest invite</button>
+        <button type="button" style={{ ...b, background: 'var(--warn-bg)', color: 'var(--warn-text)', borderColor: '#fcd34d' }} title="For people without a LabOS account. You let them in during the call." onClick={() => { void guestLink('copy') }}>Guest link</button>
+        <button type="button" style={{ ...b, background: 'var(--warn-bg)', color: 'var(--warn-text)', borderColor: '#fcd34d' }} onClick={() => { void guestLink('email') }}>Email guest invite</button>
       </div>
-      <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4 }}>People in your lab also get the usual reminders. People outside your lab can use a guest link: they wait until the host lets them in.</div>
+      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>People in your lab also get the usual reminders. People outside your lab can use a guest link: they wait until the host lets them in.</div>
     </div>
   )
 }

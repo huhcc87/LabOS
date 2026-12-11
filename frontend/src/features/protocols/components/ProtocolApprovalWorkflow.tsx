@@ -77,7 +77,7 @@ export default function ProtocolApprovalWorkflow({
       <div style={{
         background: getStatusColor(currentStatus).bg,
         border: `1px solid ${getStatusColor(currentStatus).border}`,
-        borderRadius: 12, padding: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        borderRadius: 'var(--r-xl)', padding: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
         <div>
           <div style={{ color: getStatusColor(currentStatus).text, fontWeight: 600, fontSize: 14, textTransform: 'uppercase' }}>
@@ -94,7 +94,7 @@ export default function ProtocolApprovalWorkflow({
           <button
             onClick={() => setShowSubmitModal(true)}
             style={{
-              background: '#10b981', border: 'none', borderRadius: 8,
+              background: '#10b981', border: 'none', borderRadius: 'var(--r-md)',
               color: '#fff', padding: '10px 20px', cursor: 'pointer',
               fontSize: 14, fontWeight: 600,
             }}
@@ -107,7 +107,7 @@ export default function ProtocolApprovalWorkflow({
             onClick={onWithdraw}
             style={{
               background: 'transparent', border: '1px solid rgba(255,255,255,0.3)',
-              borderRadius: 8, color: '#fff', padding: '10px 20px',
+              borderRadius: 'var(--r-md)', color: '#fff', padding: '10px 20px',
               cursor: 'pointer', fontSize: 14,
             }}
           >
@@ -120,7 +120,7 @@ export default function ProtocolApprovalWorkflow({
       {approvalRequest && (
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, overflow: 'hidden',
+          borderRadius: 'var(--r-xl)', overflow: 'hidden',
         }}>
           <div style={{
             padding: '14px 16px', borderBottom: '1px solid var(--border)',
@@ -175,7 +175,7 @@ export default function ProtocolApprovalWorkflow({
                     {reviewer.comments && (
                       <div style={{
                         color: 'var(--text-soft)', fontSize: 13, marginTop: 8,
-                        background: 'var(--bg)', padding: '8px 12px', borderRadius: 6,
+                        background: 'var(--bg)', padding: '8px 12px', borderRadius: 'var(--r-sm)',
                         fontStyle: 'italic',
                       }}>
                         "{reviewer.comments}"
@@ -186,7 +186,7 @@ export default function ProtocolApprovalWorkflow({
                   {/* Status Badge */}
                   <span style={{
                     background: colors.bg, color: colors.text, border: `1px solid ${colors.border}`,
-                    fontSize: 11, padding: '4px 10px', borderRadius: 4, fontWeight: 600,
+                    fontSize: 11, padding: '4px 10px', borderRadius: 'var(--r-xs)', fontWeight: 600,
                     textTransform: 'uppercase',
                   }}>
                     {reviewer.status.replace('_', ' ')}
@@ -206,7 +206,7 @@ export default function ProtocolApprovalWorkflow({
                 onClick={() => setShowReviewModal('revision')}
                 style={{
                   background: 'transparent', border: '1px solid #f59e0b',
-                  borderRadius: 8, color: '#f59e0b', padding: '10px 20px',
+                  borderRadius: 'var(--r-md)', color: 'var(--warn-text)', padding: '10px 20px',
                   cursor: 'pointer', fontSize: 14, fontWeight: 500,
                 }}
               >
@@ -216,7 +216,7 @@ export default function ProtocolApprovalWorkflow({
                 onClick={() => setShowReviewModal('reject')}
                 style={{
                   background: 'transparent', border: '1px solid #ef4444',
-                  borderRadius: 8, color: '#ef4444', padding: '10px 20px',
+                  borderRadius: 'var(--r-md)', color: 'var(--bad-text)', padding: '10px 20px',
                   cursor: 'pointer', fontSize: 14, fontWeight: 500,
                 }}
               >
@@ -225,7 +225,7 @@ export default function ProtocolApprovalWorkflow({
               <button
                 onClick={() => setShowReviewModal('approve')}
                 style={{
-                  background: '#10b981', border: 'none', borderRadius: 8,
+                  background: '#10b981', border: 'none', borderRadius: 'var(--r-md)',
                   color: '#fff', padding: '10px 24px', cursor: 'pointer',
                   fontSize: 14, fontWeight: 600,
                 }}
@@ -241,7 +241,7 @@ export default function ProtocolApprovalWorkflow({
       {approvalRequest?.comments && (
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16,
+          borderRadius: 'var(--r-xl)', padding: 16,
         }}>
           <div style={{ color: 'var(--text)', fontWeight: 600, fontSize: 14, marginBottom: 8 }}>
             Submission Notes
@@ -256,7 +256,7 @@ export default function ProtocolApprovalWorkflow({
       {!approvalRequest && currentStatus === 'approved' && (
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 12, padding: 16,
+          borderRadius: 'var(--r-xl)', padding: 16,
         }}>
           <div style={{ color: 'var(--text)', fontWeight: 600, fontSize: 14, marginBottom: 16 }}>
             Approval History
@@ -276,7 +276,7 @@ export default function ProtocolApprovalWorkflow({
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-2xl)',
             width: 500, maxHeight: '80vh', overflow: 'auto', zIndex: 301,
           }}>
             <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
@@ -299,7 +299,7 @@ export default function ProtocolApprovalWorkflow({
                         display: 'flex', alignItems: 'center', gap: 12, padding: 12,
                         background: selectedReviewers.includes(reviewer.id) ? 'var(--accent-light)' : 'var(--bg)',
                         border: `1px solid ${selectedReviewers.includes(reviewer.id) ? 'var(--accent)' : 'var(--border)'}`,
-                        borderRadius: 8, cursor: 'pointer',
+                        borderRadius: 'var(--r-md)', cursor: 'pointer',
                       }}
                     >
                       <input
@@ -338,7 +338,7 @@ export default function ProtocolApprovalWorkflow({
                   onChange={e => setDueDate(e.target.value)}
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 14, outline: 'none', boxSizing: 'border-box',
                   }}
                 />
@@ -356,7 +356,7 @@ export default function ProtocolApprovalWorkflow({
                   rows={3}
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 14, resize: 'vertical',
                     fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
                   }}
@@ -371,7 +371,7 @@ export default function ProtocolApprovalWorkflow({
                 onClick={() => setShowSubmitModal(false)}
                 style={{
                   background: 'transparent', border: '1px solid var(--border)',
-                  borderRadius: 6, color: 'var(--text-muted)', padding: '10px 20px',
+                  borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '10px 20px',
                   cursor: 'pointer', fontSize: 14,
                 }}
               >
@@ -382,7 +382,7 @@ export default function ProtocolApprovalWorkflow({
                 disabled={selectedReviewers.length === 0}
                 style={{
                   background: selectedReviewers.length > 0 ? '#10b981' : 'var(--surface)',
-                  border: 'none', borderRadius: 6, color: '#fff',
+                  border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
                   padding: '10px 24px', cursor: selectedReviewers.length > 0 ? 'pointer' : 'not-allowed',
                   fontSize: 14, fontWeight: 600, opacity: selectedReviewers.length > 0 ? 1 : 0.5,
                 }}
@@ -403,12 +403,12 @@ export default function ProtocolApprovalWorkflow({
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-2xl)',
             padding: 24, width: 450, zIndex: 301,
           }}>
             <h3 style={{
               margin: '0 0 16px',
-              color: showReviewModal === 'approve' ? '#10b981' : showReviewModal === 'reject' ? '#ef4444' : '#f59e0b',
+              color: showReviewModal === 'approve' ? 'var(--ok-text)' : showReviewModal === 'reject' ? 'var(--bad-text)' : 'var(--warn-text)',
               fontSize: 18,
             }}>
               {showReviewModal === 'approve' ? 'Approve Protocol' : showReviewModal === 'reject' ? 'Reject Protocol' : 'Request Revision'}
@@ -421,7 +421,7 @@ export default function ProtocolApprovalWorkflow({
               rows={4}
               style={{
                 width: '100%', padding: 12, background: 'var(--bg)',
-                border: '1px solid var(--border)', borderRadius: 8,
+                border: '1px solid var(--border)', borderRadius: 'var(--r-md)',
                 color: 'var(--text)', fontSize: 14, resize: 'vertical',
                 fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
                 marginBottom: 16,
@@ -440,7 +440,7 @@ export default function ProtocolApprovalWorkflow({
                   placeholder="Type your full name to sign"
                   style={{
                     width: '100%', padding: 10, background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6,
+                    border: '1px solid var(--border)', borderRadius: 'var(--r-sm)',
                     color: 'var(--text)', fontSize: 14, outline: 'none', boxSizing: 'border-box',
                     fontFamily: 'cursive',
                   }}
@@ -453,7 +453,7 @@ export default function ProtocolApprovalWorkflow({
                 onClick={() => setShowReviewModal(null)}
                 style={{
                   background: 'transparent', border: '1px solid var(--border)',
-                  borderRadius: 6, color: 'var(--text-muted)', padding: '10px 20px',
+                  borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '10px 20px',
                   cursor: 'pointer', fontSize: 14,
                 }}
               >
@@ -464,7 +464,7 @@ export default function ProtocolApprovalWorkflow({
                 disabled={showReviewModal !== 'approve' && !reviewComments.trim()}
                 style={{
                   background: showReviewModal === 'approve' ? '#10b981' : showReviewModal === 'reject' ? '#ef4444' : '#f59e0b',
-                  border: 'none', borderRadius: 6, color: '#fff',
+                  border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
                   padding: '10px 24px', cursor: 'pointer', fontSize: 14, fontWeight: 600,
                 }}
               >

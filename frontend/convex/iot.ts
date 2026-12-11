@@ -9,6 +9,7 @@ import type { MutationCtx } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { hubGuard } from "./authHelper";
+import { freezerAlarm } from "./alertRules";
 // Students only reach this module if their PI allowed this hub.
 const { requireAuth, requireRole } = hubGuard("Resources");
 
@@ -130,6 +131,7 @@ async function raise(ctx: MutationCtx, sensor: Doc<"iot_sensors">, kind: string,
   const rank = (x: string) => (x === "critical" ? 2 : 1);
   if (open.some((o) => o.kind === kind && rank(o.severity) >= rank(severity) && at - o.created_at < ALERT_REPEAT_MS)) return;
   await ctx.db.insert("iot_alerts", { lab_id: sensor.lab_id, sensor_id: sensor._id, kind, message, severity, value, is_acknowledged: false, created_at: at });
+  await freezerAlarm(ctx, sensor, { kind, severity, message, at });
 }
 
 /** Called by the HTTP endpoint. The key identifies the sensor; there is no user session. */
@@ -159,7 +161,7 @@ export const ingest = internalMutation({
     } else if (lo !== undefined && value < lo) {
       const crit = clo !== undefined && value < clo;
       await raise(ctx, sensor, "low", crit ? "critical" : "warning", `${sensor.name} is ${value}${u}, below the limit of ${crit ? clo : lo}${u}.`, value, ts);
-    }
+    } else if (sensor.told) await ctx.db.patch(sensor._id, { told: undefined }); // back to normal: the next problem is a new one
     return { ok: true as const, status: 200 };
   },
 });

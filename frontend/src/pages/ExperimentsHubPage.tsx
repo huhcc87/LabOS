@@ -355,10 +355,10 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
             onClick={() => setActiveTab(tab.key)}
             style={{
               padding: '10px 20px',
-              background: activeTab === tab.key ? 'var(--accent)' : 'transparent',
+              background: activeTab === tab.key ? 'var(--accent-fill)' : 'transparent',
               color: activeTab === tab.key ? '#fff' : 'var(--text-muted)',
               border: 'none',
-              borderRadius: 8,
+              borderRadius: 'var(--r-md)',
               cursor: 'pointer',
               fontWeight: 600,
               fontSize: 14,
@@ -381,9 +381,9 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
               placeholder="Search experiments..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', flex: 1, minWidth: 200 }}
+              style={{ padding: '10px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', flex: 1, minWidth: 200 }}
             />
-            <select value={expStatusFilter} onChange={e => setExpStatusFilter(e.target.value)} style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }}>
+            <select value={expStatusFilter} onChange={e => setExpStatusFilter(e.target.value)} style={{ padding: '10px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }}>
               <option value="">All Status</option>
               <option value="draft">Draft</option>
               <option value="active">Active</option>
@@ -391,7 +391,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
               <option value="completed">Completed</option>
               <option value="archived">Archived</option>
             </select>
-            <select value={expPriorityFilter} onChange={e => setExpPriorityFilter(e.target.value)} style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }}>
+            <select value={expPriorityFilter} onChange={e => setExpPriorityFilter(e.target.value)} style={{ padding: '10px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }}>
               <option value="">All Priority</option>
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -435,16 +435,16 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
               </div>
             ) : (
               filteredExperiments.map(exp => (
-                <div key={exp.id} style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', overflow: 'hidden' }}>
+                <div key={exp.id} style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', overflow: 'hidden' }}>
                   <div style={{ padding: 20 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                       <div style={{ flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
                           <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--text-muted)' }}>{exp.id}</span>
-                          <span style={{ padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 600, background: STATUS_COLORS[exp.status].bg, color: STATUS_COLORS[exp.status].text }}>
+                          <span style={{ padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 11, fontWeight: 600, background: STATUS_COLORS[exp.status].bg, color: STATUS_COLORS[exp.status].text }}>
                             {exp.status.toUpperCase()}
                           </span>
-                          <span style={{ padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 600, background: PRIORITY_COLORS[exp.priority].bg, color: PRIORITY_COLORS[exp.priority].text }}>
+                          <span style={{ padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 11, fontWeight: 600, background: PRIORITY_COLORS[exp.priority].bg, color: PRIORITY_COLORS[exp.priority].text }}>
                             {exp.priority.toUpperCase()}
                           </span>
                         </div>
@@ -454,7 +454,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button onClick={() => setViewingExp(exp)} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: 12 }}>View</button>
                         <button onClick={() => handleEditExp(exp)} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: 12 }}>Edit</button>
-                        <button onClick={() => handleDeleteExp(exp.id)} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: 12, color: '#ef4444' }}>Delete</button>
+                        <button onClick={() => handleDeleteExp(exp.id)} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: 12, color: 'var(--bad-text)' }}>Delete</button>
                       </div>
                     </div>
 
@@ -474,8 +474,8 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Progress ({exp.steps.filter(s => s.status === 'completed').length}/{exp.steps.length} steps)</span>
                           <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--accent)' }}>{getProgressPercent(exp)}%</span>
                         </div>
-                        <div style={{ height: 8, background: 'var(--border)', borderRadius: 4, overflow: 'hidden' }}>
-                          <div style={{ height: '100%', width: `${getProgressPercent(exp)}%`, background: 'var(--accent)', borderRadius: 4, transition: 'width 0.3s' }} />
+                        <div style={{ height: 8, background: 'var(--border)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }}>
+                          <div style={{ height: '100%', width: `${getProgressPercent(exp)}%`, background: 'var(--accent-fill)', borderRadius: 'var(--r-xs)', transition: 'width 0.3s' }} />
                         </div>
                       </div>
                     )}
@@ -484,7 +484,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                     {exp.tags.length > 0 && (
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
                         {exp.tags.map((tag, i) => (
-                          <span key={i} style={{ padding: '4px 10px', borderRadius: 12, fontSize: 11, background: 'var(--surface2)', color: 'var(--text-muted)' }}>
+                          <span key={i} style={{ padding: '4px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, background: 'var(--surface2)', color: 'var(--text-muted)' }}>
                             {tag}
                           </span>
                         ))}
@@ -539,12 +539,12 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
               </div>
             ) : (
               results.map(result => (
-                <div key={result.id} style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 20 }}>
+                <div key={result.id} style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 20 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div style={{ flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
                         <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--text-muted)' }}>{result.id}</span>
-                        <span style={{ padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 600, background: TYPE_COLORS[result.type].bg, color: TYPE_COLORS[result.type].text }}>
+                        <span style={{ padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 11, fontWeight: 600, background: TYPE_COLORS[result.type].bg, color: TYPE_COLORS[result.type].text }}>
                           {result.type.toUpperCase()}
                         </span>
                       </div>
@@ -552,7 +552,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                       <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: 0, marginBottom: 12 }}>
                         Experiment: {result.experimentTitle}
                       </p>
-                      <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 8, marginBottom: 12 }}>
+                      <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-md)', marginBottom: 12 }}>
                         <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--accent)', marginBottom: 4 }}>
                           {result.value}{result.unit && <span style={{ fontSize: 14, fontWeight: 400, marginLeft: 4 }}>{result.unit}</span>}
                         </div>
@@ -566,7 +566,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                     </div>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button onClick={() => handleEditResult(result)} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: 12 }}>Edit</button>
-                      <button onClick={() => handleDeleteResult(result.id)} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: 12, color: '#ef4444' }}>Delete</button>
+                      <button onClick={() => handleDeleteResult(result.id)} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: 12, color: 'var(--bad-text)' }}>Delete</button>
                     </div>
                   </div>
                 </div>
@@ -608,7 +608,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                   }}>
                     {EVENT_ICONS[event.type] || '*'}
                   </div>
-                  <div style={{ background: 'var(--surface)', borderRadius: 10, border: '1px solid var(--border)', padding: 16 }}>
+                  <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-lg)', border: '1px solid var(--border)', padding: 16 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                       <div>
                         <span style={{ fontWeight: 600, color: 'var(--text)' }}>{event.description}</span>
@@ -648,12 +648,12 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
               </div>
             ) : (
               files.map(file => (
-                <div key={file.id} style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', padding: 16 }}>
+                <div key={file.id} style={{ background: 'var(--surface)', borderRadius: 'var(--r-xl)', border: '1px solid var(--border)', padding: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                     <div style={{
                       width: 48,
                       height: 48,
-                      borderRadius: 10,
+                      borderRadius: 'var(--r-lg)',
                       background: 'var(--surface2)',
                       display: 'flex',
                       alignItems: 'center',
@@ -677,7 +677,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
                     <button className="btn btn-secondary" style={{ flex: 1, padding: '6px 12px', fontSize: 12 }} onClick={() => file.url && window.open(file.url, '_blank', 'noopener')} disabled={!file.url}>Download</button>
-                    <button onClick={() => handleDeleteFile(file.id)} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: 12, color: '#ef4444' }}>Delete</button>
+                    <button onClick={() => handleDeleteFile(file.id)} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: 12, color: 'var(--bad-text)' }}>Delete</button>
                   </div>
                 </div>
               ))
@@ -689,33 +689,33 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
       {/* EXPERIMENT MODAL */}
       {showExpModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: 'var(--surface)', borderRadius: 16, width: '100%', maxWidth: 600, maxHeight: '90vh', overflow: 'auto', padding: 24 }}>
+          <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', width: '100%', maxWidth: 600, maxHeight: '90vh', overflow: 'auto', padding: 24 }}>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', margin: 0, marginBottom: 20 }}>
               {editingExp ? 'Edit Experiment' : 'New Experiment'}
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div>
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Title *</label>
-                <input type="text" value={expForm.title} onChange={e => setExpForm({ ...expForm, title: e.target.value })} placeholder="Experiment title" style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
+                <input type="text" value={expForm.title} onChange={e => setExpForm({ ...expForm, title: e.target.value })} placeholder="Experiment title" style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Description</label>
-                <textarea value={expForm.description} onChange={e => setExpForm({ ...expForm, description: e.target.value })} placeholder="Describe the experiment..." rows={3} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', resize: 'vertical' }} />
+                <textarea value={expForm.description} onChange={e => setExpForm({ ...expForm, description: e.target.value })} placeholder="Describe the experiment..." rows={3} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', resize: 'vertical' }} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Protocol</label>
-                  <input type="text" value={expForm.protocol} onChange={e => setExpForm({ ...expForm, protocol: e.target.value })} placeholder="Protocol ID" style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
+                  <input type="text" value={expForm.protocol} onChange={e => setExpForm({ ...expForm, protocol: e.target.value })} placeholder="Protocol ID" style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Lead Researcher *</label>
-                  <input type="text" value={expForm.leadResearcher} onChange={e => setExpForm({ ...expForm, leadResearcher: e.target.value })} placeholder="Researcher name" style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
+                  <input type="text" value={expForm.leadResearcher} onChange={e => setExpForm({ ...expForm, leadResearcher: e.target.value })} placeholder="Researcher name" style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Status</label>
-                  <select value={expForm.status} onChange={e => setExpForm({ ...expForm, status: e.target.value as Experiment['status'] })} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
+                  <select value={expForm.status} onChange={e => setExpForm({ ...expForm, status: e.target.value as Experiment['status'] })} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
                     <option value="draft">Draft</option>
                     <option value="active">Active</option>
                     <option value="paused">Paused</option>
@@ -725,7 +725,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Priority</label>
-                  <select value={expForm.priority} onChange={e => setExpForm({ ...expForm, priority: e.target.value as Experiment['priority'] })} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
+                  <select value={expForm.priority} onChange={e => setExpForm({ ...expForm, priority: e.target.value as Experiment['priority'] })} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
                     <option value="high">High</option>
@@ -734,12 +734,12 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Start Date *</label>
-                  <input type="date" value={expForm.startDate} onChange={e => setExpForm({ ...expForm, startDate: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
+                  <input type="date" value={expForm.startDate} onChange={e => setExpForm({ ...expForm, startDate: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
                 </div>
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Tags (comma-separated)</label>
-                <input type="text" value={expForm.tags} onChange={e => setExpForm({ ...expForm, tags: e.target.value })} placeholder="e.g., CRISPR, Gene Editing, HEK293" style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
+                <input type="text" value={expForm.tags} onChange={e => setExpForm({ ...expForm, tags: e.target.value })} placeholder="e.g., CRISPR, Gene Editing, HEK293" style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
               </div>
             </div>
             <div style={{ display: 'flex', gap: 12, marginTop: 24, justifyContent: 'flex-end' }}>
@@ -753,14 +753,14 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
       {/* RESULT MODAL */}
       {showResultModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: 'var(--surface)', borderRadius: 16, width: '100%', maxWidth: 500, maxHeight: '90vh', overflow: 'auto', padding: 24 }}>
+          <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', width: '100%', maxWidth: 500, maxHeight: '90vh', overflow: 'auto', padding: 24 }}>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', margin: 0, marginBottom: 20 }}>
               {editingResult ? 'Edit Result' : 'Record Result'}
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div>
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Experiment *</label>
-                <select value={resultForm.experimentId} onChange={e => setResultForm({ ...resultForm, experimentId: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
+                <select value={resultForm.experimentId} onChange={e => setResultForm({ ...resultForm, experimentId: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
                   <option value="">Select experiment...</option>
                   {experiments.map(exp => (
                     <option key={exp.id} value={exp.id}>{exp.id} - {exp.title}</option>
@@ -769,11 +769,11 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Result Title *</label>
-                <input type="text" value={resultForm.title} onChange={e => setResultForm({ ...resultForm, title: e.target.value })} placeholder="e.g., Transfection Efficiency" style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
+                <input type="text" value={resultForm.title} onChange={e => setResultForm({ ...resultForm, title: e.target.value })} placeholder="e.g., Transfection Efficiency" style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Type</label>
-                <select value={resultForm.type} onChange={e => setResultForm({ ...resultForm, type: e.target.value as Result['type'] })} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
+                <select value={resultForm.type} onChange={e => setResultForm({ ...resultForm, type: e.target.value as Result['type'] })} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
                   <option value="observation">Observation</option>
                   <option value="measurement">Measurement</option>
                   <option value="analysis">Analysis</option>
@@ -783,16 +783,16 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Value *</label>
-                  <input type="text" value={resultForm.value} onChange={e => setResultForm({ ...resultForm, value: e.target.value })} placeholder="Result value" style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
+                  <input type="text" value={resultForm.value} onChange={e => setResultForm({ ...resultForm, value: e.target.value })} placeholder="Result value" style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Unit</label>
-                  <input type="text" value={resultForm.unit} onChange={e => setResultForm({ ...resultForm, unit: e.target.value })} placeholder="%, mg/mL" style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
+                  <input type="text" value={resultForm.unit} onChange={e => setResultForm({ ...resultForm, unit: e.target.value })} placeholder="%, mg/mL" style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
                 </div>
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Notes</label>
-                <textarea value={resultForm.notes} onChange={e => setResultForm({ ...resultForm, notes: e.target.value })} placeholder="Additional observations..." rows={3} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', resize: 'vertical' }} />
+                <textarea value={resultForm.notes} onChange={e => setResultForm({ ...resultForm, notes: e.target.value })} placeholder="Additional observations..." rows={3} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', resize: 'vertical' }} />
               </div>
             </div>
             <div style={{ display: 'flex', gap: 12, marginTop: 24, justifyContent: 'flex-end' }}>
@@ -806,12 +806,12 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
       {/* FILE UPLOAD MODAL */}
       {showFileModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: 'var(--surface)', borderRadius: 16, width: '100%', maxWidth: 450, padding: 24 }}>
+          <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', width: '100%', maxWidth: 450, padding: 24 }}>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', margin: 0, marginBottom: 20 }}>Upload File</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div>
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Experiment *</label>
-                <select value={fileForm.experimentId} onChange={e => setFileForm({ ...fileForm, experimentId: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
+                <select value={fileForm.experimentId} onChange={e => setFileForm({ ...fileForm, experimentId: e.target.value })} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
                   <option value="">Select experiment...</option>
                   {experiments.map(exp => (
                     <option key={exp.id} value={exp.id}>{exp.id} - {exp.title}</option>
@@ -820,13 +820,13 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>File *</label>
-                <input type="file" aria-label="Experiment file" onChange={e => setFileForm({ ...fileForm, file: e.target.files?.[0] ?? null })} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
+                <input type="file" aria-label="Experiment file" onChange={e => setFileForm({ ...fileForm, file: e.target.files?.[0] ?? null })} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }} />
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Any file up to 50 MB.</div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Category</label>
-                  <select value={fileForm.category} onChange={e => setFileForm({ ...fileForm, category: e.target.value as ExperimentFile['category'] })} style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
+                  <select value={fileForm.category} onChange={e => setFileForm({ ...fileForm, category: e.target.value as ExperimentFile['category'] })} style={{ width: '100%', padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)' }}>
                     <option value="protocol">Protocol</option>
                     <option value="data">Data</option>
                     <option value="image">Image</option>
@@ -847,12 +847,12 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
       {/* VIEW EXPERIMENT MODAL */}
       {viewingExp && !showStepsModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: 'var(--surface)', borderRadius: 16, width: '100%', maxWidth: 700, maxHeight: '90vh', overflow: 'auto', padding: 24 }}>
+          <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', width: '100%', maxWidth: 700, maxHeight: '90vh', overflow: 'auto', padding: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
                   <span style={{ fontFamily: 'monospace', fontSize: 14, color: 'var(--text-muted)' }}>{viewingExp.id}</span>
-                  <span style={{ padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 600, background: STATUS_COLORS[viewingExp.status].bg, color: STATUS_COLORS[viewingExp.status].text }}>
+                  <span style={{ padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 11, fontWeight: 600, background: STATUS_COLORS[viewingExp.status].bg, color: STATUS_COLORS[viewingExp.status].text }}>
                     {viewingExp.status.toUpperCase()}
                   </span>
                 </div>
@@ -865,15 +865,15 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
 
             {/* Info Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 24 }}>
-              <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 10 }}>
+              <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-lg)' }}>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Lead Researcher</div>
                 <div style={{ fontWeight: 600, color: 'var(--text)' }}>{viewingExp.leadResearcher}</div>
               </div>
-              <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 10 }}>
+              <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-lg)' }}>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Protocol</div>
                 <div style={{ fontWeight: 600, color: 'var(--text)' }}>{viewingExp.protocol || 'None'}</div>
               </div>
-              <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 10 }}>
+              <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-lg)' }}>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Priority</div>
                 <div style={{ fontWeight: 600, color: PRIORITY_COLORS[viewingExp.priority].text }}>{viewingExp.priority.toUpperCase()}</div>
               </div>
@@ -884,8 +884,8 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
               <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 12 }}>Team Members ({viewingExp.team.length})</h3>
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                 {viewingExp.team.map(member => (
-                  <div key={member.id} style={{ background: 'var(--surface2)', padding: '10px 16px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 600 }}>
+                  <div key={member.id} style={{ background: 'var(--surface2)', padding: '10px 16px', borderRadius: 'var(--r-md)', display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--accent-fill)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 600 }}>
                       {initials(member.name)}
                     </div>
                     <div>
@@ -905,7 +905,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {viewingExp.steps.map((step, i) => (
-                    <div key={step.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface2)', padding: 12, borderRadius: 8 }}>
+                    <div key={step.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface2)', padding: 12, borderRadius: 'var(--r-md)' }}>
                       <div style={{
                         width: 28,
                         height: 28,
@@ -924,7 +924,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                         <div style={{ fontWeight: 600, color: 'var(--text)', fontSize: 14 }}>{step.name}</div>
                         <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{step.description}</div>
                       </div>
-                      <span style={{ padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 600, background: STATUS_COLORS[step.status].bg, color: STATUS_COLORS[step.status].text }}>
+                      <span style={{ padding: '4px 10px', borderRadius: 'var(--r-sm)', fontSize: 11, fontWeight: 600, background: STATUS_COLORS[step.status].bg, color: STATUS_COLORS[step.status].text }}>
                         {step.status}
                       </span>
                     </div>
@@ -939,7 +939,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                 <h3 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text)', marginBottom: 12 }}>Linked Samples</h3>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {viewingExp.samples.map(sample => (
-                    <span key={sample} style={{ padding: '6px 12px', borderRadius: 6, background: 'var(--surface2)', color: 'var(--text)', fontFamily: 'monospace', fontSize: 13 }}>
+                    <span key={sample} style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', background: 'var(--surface2)', color: 'var(--text)', fontFamily: 'monospace', fontSize: 13 }}>
                       {sample}
                     </span>
                   ))}
@@ -958,12 +958,12 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
       {/* STEPS MANAGEMENT MODAL */}
       {showStepsModal && viewingExp && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: 'var(--surface)', borderRadius: 16, width: '100%', maxWidth: 600, maxHeight: '90vh', overflow: 'auto', padding: 24 }}>
+          <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', width: '100%', maxWidth: 600, maxHeight: '90vh', overflow: 'auto', padding: 24 }}>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', margin: 0, marginBottom: 8 }}>Manage Steps</h2>
             <p style={{ color: 'var(--text-muted)', marginBottom: 20 }}>{viewingExp.title}</p>
 
             {/* Add Step Form */}
-            <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 10, marginBottom: 20 }}>
+            <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-lg)', marginBottom: 20 }}>
               <h4 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)', marginBottom: 12 }}>Add New Step</h4>
               <form onSubmit={(e) => {
                 e.preventDefault();
@@ -974,8 +974,8 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                 form.reset();
               }}>
                 <div style={{ display: 'flex', gap: 12 }}>
-                  <input name="stepName" type="text" placeholder="Step name" style={{ flex: 1, padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }} />
-                  <input name="stepDesc" type="text" placeholder="Description (optional)" style={{ flex: 1, padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }} />
+                  <input name="stepName" type="text" placeholder="Step name" style={{ flex: 1, padding: '10px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }} />
+                  <input name="stepDesc" type="text" placeholder="Description (optional)" style={{ flex: 1, padding: '10px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }} />
                   <button type="submit" className="btn btn-primary" style={{ padding: '10px 20px' }}>Add</button>
                 </div>
               </form>
@@ -984,7 +984,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
             {/* Steps List */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {experiments.find(e => e.id === viewingExp.id)?.steps.map((step, i) => (
-                <div key={step.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface2)', padding: 16, borderRadius: 10 }}>
+                <div key={step.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface2)', padding: 16, borderRadius: 'var(--r-lg)' }}>
                   <div style={{
                     width: 32,
                     height: 32,
@@ -1006,7 +1006,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
                   <select
                     value={step.status}
                     onChange={(e) => handleUpdateStep(viewingExp.id, step.id, e.target.value as ExperimentStep['status'])}
-                    style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }}
+                    style={{ padding: '8px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }}
                   >
                     <option value="pending">Pending</option>
                     <option value="in-progress">In Progress</option>
@@ -1027,7 +1027,7 @@ export default function ExperimentsHubPage({ initialTab = 'experiments', embedde
       {/* HELP MODAL */}
       {showHelp && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: 'var(--surface)', borderRadius: 16, width: '100%', maxWidth: 600, maxHeight: '90vh', overflow: 'auto', padding: 24 }}>
+          <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-2xl)', width: '100%', maxWidth: 600, maxHeight: '90vh', overflow: 'auto', padding: 24 }}>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', margin: 0, marginBottom: 20 }}>How to Use Experiments Hub</h2>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

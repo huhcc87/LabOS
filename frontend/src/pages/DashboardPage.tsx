@@ -102,7 +102,7 @@ export default function DashboardPage() {
 
   if (summary === undefined) return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '50vh', gap: 16, color: 'var(--text-muted)' }}>
-      <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24 }}>⬡</div>
+      <div style={{ width: 48, height: 48, borderRadius: 'var(--r-xl)', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24 }}>⬡</div>
       <div style={{ fontSize: 15 }}>Loading your research command center...</div>
     </div>
   );
@@ -112,7 +112,7 @@ export default function DashboardPage() {
   const taskData = Object.entries(summary.tasks_by_status).map(([name, value]) => ({ name, value }));
   const incidentData = Object.entries(summary.incidents_by_severity).map(([name, value]) => ({ name, value }));
   const sampleData = Object.entries(summary.samples_by_status).map(([name, value]) => ({ name, value }));
-  const tooltipStyle = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', fontSize: 12 };
+  const tooltipStyle = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text)', fontSize: 12 };
   const axisStyle = { fill: 'var(--text-muted)', fontSize: 11 };
 
   const criticalCount = (summary.incidents_by_severity as any)?.critical ?? 0;
@@ -145,7 +145,7 @@ export default function DashboardPage() {
       <div style={{
         background: 'linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%)',
         border: '1px solid var(--border)',
-        borderRadius: 16,
+        borderRadius: 'var(--r-2xl)',
         padding: '28px 32px',
         marginBottom: 24,
         display: 'flex',
@@ -170,10 +170,10 @@ export default function DashboardPage() {
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
               Live · updates automatically
             </span>
-            <button onClick={() => navigate('tasks')} className="btn btn-sm" style={{ background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 8, padding: '6px 14px', cursor: 'pointer', fontSize: 13 }}>
+            <button onClick={() => navigate('tasks')} className="btn btn-sm" style={{ background: 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 'var(--r-md)', padding: '6px 14px', cursor: 'pointer', fontSize: 13 }}>
               View Tasks
             </button>
-            <button onClick={() => navigate('grants')} className="btn btn-sm" style={{ background: 'rgba(139,92,246,0.15)', color: '#8b5cf6', border: '1px solid rgba(139,92,246,0.3)', borderRadius: 8, padding: '6px 14px', cursor: 'pointer', fontSize: 13 }}>
+            <button onClick={() => navigate('grants')} className="btn btn-sm" style={{ background: 'rgba(139,92,246,0.15)', color: 'var(--purple-text)', border: '1px solid rgba(139,92,246,0.3)', borderRadius: 'var(--r-md)', padding: '6px 14px', cursor: 'pointer', fontSize: 13 }}>
               Grant Hub
             </button>
           </div>
@@ -188,7 +188,7 @@ export default function DashboardPage() {
               { label: 'Open Tasks', value: String(summary.tasks_open ?? 0), color: '#f59e0b' },
               { label: 'Active Samples', value: String(summary.samples ?? 0), color: '#6366f1' },
             ].map(stat => (
-              <div key={stat.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '6px 12px', background: 'var(--surface)', borderRadius: 8, border: '1px solid var(--border)' }}>
+              <div key={stat.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '6px 12px', background: 'var(--surface)', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{stat.label}</span>
                 <span style={{ fontSize: 13, fontWeight: 700, color: stat.color }}>{stat.value}</span>
               </div>
@@ -202,9 +202,9 @@ export default function DashboardPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
           {priorities.map((p, i) => (
             <div key={i} style={{
-              background: p.severity === 'high' ? 'rgba(239,68,68,0.08)' : p.severity === 'medium' ? 'rgba(245,158,11,0.08)' : 'rgba(99,102,241,0.08)',
+              background: p.severity === 'high' ? 'rgba(239,68,68,0.08)' : p.severity === 'medium' ? 'rgba(245,158,11,0.08)' : 'color-mix(in srgb, var(--accent) 8%, transparent)',
               border: `1px solid ${p.color}66`,
-              borderRadius: 10,
+              borderRadius: 'var(--r-lg)',
               padding: '12px 16px',
               display: 'flex',
               alignItems: 'center',
@@ -221,7 +221,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <button onClick={() => navigate(p.label.includes('Task') ? 'tasks' : p.label.includes('Incident') ? 'incidents' : p.label.includes('Maintenance') ? 'equipment' : 'reminders')}
-                style={{ fontSize: 12, background: `${p.color}20`, color: p.color, border: `1px solid ${p.color}40`, borderRadius: 6, padding: '5px 12px', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                style={{ fontSize: 12, background: `${p.color}20`, color: p.color, border: `1px solid ${p.color}40`, borderRadius: 'var(--r-sm)', padding: '5px 12px', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}>
                 View →
               </button>
             </div>
@@ -251,7 +251,7 @@ export default function DashboardPage() {
                 onMouseLeave={e => (e.currentTarget.style.transform = 'none')}
               >
                 <div style={{
-                  width: 44, height: 44, borderRadius: 10,
+                  width: 44, height: 44, borderRadius: 'var(--r-lg)',
                   background: `${stat.color}18`,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 20, flexShrink: 0,
@@ -277,13 +277,13 @@ export default function DashboardPage() {
             <span style={{ fontSize: 18 }}><EmojiIcon glyph="🔬" /></span>
             <h3 style={{ fontSize: 14, fontWeight: 700 }}>Equipment Health</h3>
             {equipmentAtRisk.length > 0 && (
-              <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, background: '#f59e0b20', color: '#f59e0b', border: '1px solid #f59e0b40', borderRadius: 10, padding: '2px 8px' }}>
+              <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, background: '#f59e0b20', color: '#f59e0b', border: '1px solid #f59e0b40', borderRadius: 'var(--r-lg)', padding: '2px 8px' }}>
                 {equipmentAtRisk.length} at risk
               </span>
             )}
           </div>
           {equipmentAtRisk.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '12px 0', color: '#22c55e', fontSize: 13, fontWeight: 600 }}>
+            <div style={{ textAlign: 'center', padding: '12px 0', color: 'var(--ok-text)', fontSize: 13, fontWeight: 600 }}>
               All equipment healthy ✓
             </div>
           ) : (
@@ -305,7 +305,7 @@ export default function DashboardPage() {
               })}
             </div>
           )}
-          <button onClick={() => navigate('equipment')} style={{ marginTop: 10, width: '100%', padding: '5px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
+          <button onClick={() => navigate('equipment')} style={{ marginTop: 10, width: '100%', padding: '5px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
             View All Equipment →
           </button>
         </div>
@@ -321,7 +321,7 @@ export default function DashboardPage() {
               { label: 'Low Stock', value: (summary as any).low_stock_items ?? 0, color: '#f59e0b', icon: '⚠' },
               { label: 'Expiring Soon', value: expiringItems.length, color: '#ef4444', icon: '⏰' },
             ].map(s => (
-              <div key={s.label} style={{ textAlign: 'center', padding: '10px 6px', background: `${s.color}12`, borderRadius: 8, border: `1px solid ${s.color}30` }}>
+              <div key={s.label} style={{ textAlign: 'center', padding: '10px 6px', background: `${s.color}12`, borderRadius: 'var(--r-md)', border: `1px solid ${s.color}30` }}>
                 <div style={{ fontSize: 11 }}><EmojiIcon glyph={s.icon} /></div>
                 <div style={{ fontSize: 22, fontWeight: 800, color: s.color, lineHeight: 1.2 }}>{s.value}</div>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{s.label}</div>
@@ -337,7 +337,7 @@ export default function DashboardPage() {
               ))}
             </div>
           )}
-          <button onClick={() => navigate('inventory')} style={{ marginTop: 10, width: '100%', padding: '5px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
+          <button onClick={() => navigate('inventory')} style={{ marginTop: 10, width: '100%', padding: '5px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
             Manage Inventory →
           </button>
         </div>
@@ -370,7 +370,7 @@ export default function DashboardPage() {
               })}
             </div>
           )}
-          <button onClick={() => navigate('grants')} style={{ marginTop: 10, width: '100%', padding: '5px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
+          <button onClick={() => navigate('grants')} style={{ marginTop: 10, width: '100%', padding: '5px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
             Open Grant Hub →
           </button>
         </div>
@@ -381,7 +381,7 @@ export default function DashboardPage() {
             <span style={{ fontSize: 18 }}><EmojiIcon glyph="🌡" /></span>
             <h3 style={{ fontSize: 14, fontWeight: 700 }}>Sensor Alerts</h3>
             {sensorAlerts.length > 0 && (
-              <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, background: '#ef444420', color: '#ef4444', border: '1px solid #ef444440', borderRadius: 10, padding: '2px 8px' }}>
+              <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, background: '#ef444420', color: '#ef4444', border: '1px solid #ef444440', borderRadius: 'var(--r-lg)', padding: '2px 8px' }}>
                 {sensorAlerts.length} active
               </span>
             )}
@@ -402,7 +402,7 @@ export default function DashboardPage() {
             </div>
           )}
           {sensorAlerts.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '12px 0', color: '#22c55e', fontSize: 13, fontWeight: 600 }}>
+            <div style={{ textAlign: 'center', padding: '12px 0', color: 'var(--ok-text)', fontSize: 13, fontWeight: 600 }}>
               No active sensor alerts ✓
             </div>
           ) : (
@@ -410,7 +410,7 @@ export default function DashboardPage() {
               {sensorAlerts.slice(0, 4).map((a: any) => {
                 const color = a.level === 'critical' ? '#ef4444' : '#f59e0b';
                 return (
-                  <div key={a._id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 8px', background: `${color}10`, borderRadius: 6 }}>
+                  <div key={a._id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 8px', background: `${color}10`, borderRadius: 'var(--r-sm)' }}>
                     <span style={{ fontSize: 10, fontWeight: 700, color, textTransform: 'uppercase', flexShrink: 0 }}>{a.level}</span>
                     <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.message}</span>
                   </div>
@@ -418,7 +418,7 @@ export default function DashboardPage() {
               })}
             </div>
           )}
-          <button onClick={() => navigate('iot-dashboard')} style={{ marginTop: 10, width: '100%', padding: '5px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
+          <button onClick={() => navigate('iot-dashboard')} style={{ marginTop: 10, width: '100%', padding: '5px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
             IoT Dashboard →
           </button>
         </div>
@@ -469,7 +469,7 @@ export default function DashboardPage() {
                   onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.borderColor = 'var(--border)'; }}
                 >
                   <div style={{
-                    width: 44, height: 44, borderRadius: 12,
+                    width: 44, height: 44, borderRadius: 'var(--r-xl)',
                     background: `${action.color}18`,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: 22, margin: '0 auto 10px',
@@ -494,7 +494,7 @@ export default function DashboardPage() {
           {priorities.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '24px 0' }}>
               <div style={{ fontSize: 36, marginBottom: 8 }}><EmojiIcon glyph="✅" /></div>
-              <div style={{ fontSize: 14, fontWeight: 600, color: '#22c55e', marginBottom: 4 }}>All clear!</div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ok-text)', marginBottom: 4 }}>All clear!</div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>No urgent items today. Great work.</div>
             </div>
           ) : (
@@ -504,7 +504,7 @@ export default function DashboardPage() {
                   display: 'flex', alignItems: 'center', gap: 12,
                   padding: '10px 12px',
                   background: 'var(--surface2)',
-                  borderRadius: 8,
+                  borderRadius: 'var(--r-md)',
                   border: `1px solid ${p.color}`,
                 }}>
                   <span style={{ fontSize: 16 }}><EmojiIcon glyph={p.icon} /></span>
@@ -598,7 +598,7 @@ export default function DashboardPage() {
               { label: 'Overdue', value: todayTasks.filter((t: any) => t.status === 'overdue').length, color: '#ef4444', icon: '⚠' },
               { label: 'Low Stock', value: (summary as any)?.low_stock_items ?? 0, color: '#06b6d4', icon: '📦' },
             ].map(s => (
-              <div key={s.label} style={{ textAlign: 'center', padding: '10px 8px', background: 'var(--surface2)', borderRadius: 8, border: `1px solid ${s.color}30` }}>
+              <div key={s.label} style={{ textAlign: 'center', padding: '10px 8px', background: 'var(--surface2)', borderRadius: 'var(--r-md)', border: `1px solid ${s.color}30` }}>
                 <div style={{ fontSize: 10, marginBottom: 2 }}><EmojiIcon glyph={s.icon} /></div>
                 <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.value}</div>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{s.label}</div>
@@ -609,7 +609,7 @@ export default function DashboardPage() {
           {todayTasks.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '20px 0' }}>
               <div style={{ fontSize: 28, marginBottom: 6 }}><EmojiIcon glyph="✅" /></div>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#22c55e' }}>Nothing due today!</div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ok-text)' }}>Nothing due today!</div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>You're all caught up.</div>
             </div>
           ) : (
@@ -620,12 +620,12 @@ export default function DashboardPage() {
                 const sc = statusColors[task.status] || '#94a3b8';
                 const pc = priorityColors[task.priority] || '#94a3b8';
                 return (
-                  <div key={task._id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: 'var(--surface2)', borderRadius: 8, border: `1px solid ${sc}` }}>
+                  <div key={task._id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: 'var(--surface2)', borderRadius: 'var(--r-md)', border: `1px solid ${sc}` }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{task.title}</div>
                       <div style={{ display: 'flex', gap: 6, marginTop: 3, alignItems: 'center' }}>
-                        <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: `${sc}20`, color: sc, fontWeight: 600, textTransform: 'capitalize' }}>{task.status}</span>
-                        {task.priority && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: `${pc}18`, color: pc, fontWeight: 600, textTransform: 'capitalize' }}>{task.priority}</span>}
+                        <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 'var(--r-xs)', background: `${sc}20`, color: sc, fontWeight: 600, textTransform: 'capitalize' }}>{task.status}</span>
+                        {task.priority && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 'var(--r-xs)', background: `${pc}18`, color: pc, fontWeight: 600, textTransform: 'capitalize' }}>{task.priority}</span>}
                         {task.due_date && <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Due {task.due_date}</span>}
                       </div>
                     </div>
@@ -645,7 +645,7 @@ export default function DashboardPage() {
 
           <button
             onClick={() => navigate('tasks')}
-            style={{ width: '100%', marginTop: 12, padding: '8px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer', fontWeight: 500 }}
+            style={{ width: '100%', marginTop: 12, padding: '8px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer', fontWeight: 500 }}
           >
             View All Tasks →
           </button>

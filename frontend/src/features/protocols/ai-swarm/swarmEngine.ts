@@ -18,8 +18,6 @@ import { protocolAiApi } from '../../../lib/convexClient'
 const uid = () => `sw-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 const now = () => new Date().toISOString()
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms))
-const pick = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)]
-const score = (min: number, max: number) => Math.round(min + Math.random() * (max - min))
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AGENT OUTPUT GENERATORS
@@ -27,9 +25,13 @@ const score = (min: number, max: number) => Math.round(min + Math.random() * (ma
 // These are designed to be replaced with real LLM calls.
 // ═══════════════════════════════════════════════════════════════════════════
 
+/** The only thing measured here: how much of the form was filled in. */
+const DETAIL_FIELDS = ['experimentName', 'researchArea', 'technique', 'sampleType', 'organism', 'equipment', 'reagents', 'biosafetyLevel', 'goal'] as const
+
 function generateArchitectOutput(input: SOPGeneratorInput): AgentOutput {
   const def = AGENT_DEFINITIONS.find(a => a.id === 'architect')!
   const steps = buildProcedureSteps(input)
+  const given = DETAIL_FIELDS.filter(f => input[f]?.trim())
   return {
     agentId: 'architect', status: 'complete', title: def.name, icon: def.icon, color: def.color,
     summary: `Generated ${steps.length}-step SOP structure for "${input.experimentName}" with workflow mapping, quality gates, and execution timeline.`,
@@ -39,18 +41,14 @@ function generateArchitectOutput(input: SOPGeneratorInput): AgentOutput {
       { heading: 'Time Estimate', content: `Total estimated time: ${steps.reduce((a, s) => a + (parseInt(s.duration || '30') || 30), 0)} minutes for primary procedure.` },
       { heading: 'Execution Flow', content: `Sample Prep → ${input.technique} Setup → Primary Procedure → Data Collection → Analysis → Documentation`, items: ['Pre-check: verify all materials and equipment', 'Decision gate 1: sample quality assessment', 'Decision gate 2: mid-procedure QC', 'Decision gate 3: final result validation'] },
     ],
-    scores: [
-      { value: score(82, 95), label: 'Structure Completeness', details: 'All required SOP sections are present' },
-      { value: score(78, 92), label: 'Workflow Clarity', details: 'Steps are logically ordered with clear transitions' },
-      { value: score(85, 98), label: 'Detail Level', details: 'Sufficient detail for reproducible execution' },
-    ],
+    scores: [{ value: Math.round((given.length / DETAIL_FIELDS.length) * 100), label: 'Details given', details: `${given.length} of ${DETAIL_FIELDS.length} form fields filled` }],
     warnings: input.biosafetyLevel === 'BSL-3' || input.biosafetyLevel === 'BSL-4' ? ['High biosafety level requires additional containment procedures'] : [],
     recommendations: [
       'Add pause points between critical steps for safe stopping',
       'Include instrument warm-up time in total estimate',
       `Consider parallel preparation of ${input.reagents.split(',')[0]?.trim() || 'reagents'} to reduce total time`,
     ],
-    timestamp: now(), durationMs: score(1200, 2800),
+    timestamp: now(),
   }
 }
 
@@ -58,18 +56,14 @@ function generateReviewerOutput(input: SOPGeneratorInput): AgentOutput {
   const def = AGENT_DEFINITIONS.find(a => a.id === 'reviewer')!
   return {
     agentId: 'reviewer', status: 'complete', title: def.name, icon: def.icon, color: def.color,
-    summary: `Scientific review of ${input.technique} protocol for ${input.organism || 'target organism'}: methodology is sound with ${score(2, 4)} minor recommendations.`,
+    summary: `Scientific review of ${input.technique} protocol for ${input.organism || 'target organism'}: general points to check before you approve it.`,
     sections: [
-      { heading: 'Scientific Accuracy', content: `The proposed ${input.technique} methodology follows established best practices for ${input.researchArea}. Key parameters align with published literature.` },
+      { heading: 'Scientific accuracy', content: `This was not checked against published literature. Compare the key ${input.technique} parameters with a validated method before use.` },
       { heading: 'Methodology Assessment', content: `The ${input.technique} approach is appropriate for ${input.sampleType} samples. Controls are adequate for the experimental design.`, items: ['Positive control: validated reference sample recommended', 'Negative control: no-template/no-sample control required', 'Internal control: housekeeping gene/protein for normalization'] },
       { heading: 'Experimental Design', content: `Sample size and replication strategy should follow power analysis. Minimum n=3 biological replicates recommended for ${input.researchArea} studies.` },
       { heading: 'Controls Verification', content: 'Essential controls identified and mapped to procedure steps.', items: ['Process control at Step 1: input material quality', 'Reaction control at primary step: enzyme/reagent activity', 'Output control: expected result range verification'] },
     ],
-    scores: [
-      { value: score(80, 96), label: 'Scientific Validity', details: 'Methodology follows published best practices' },
-      { value: score(75, 90), label: 'Methodology Score', details: 'Approach is appropriate for sample type and goal' },
-      { value: score(70, 88), label: 'Reproducibility Estimate', details: 'Protocol detail sufficient for independent replication' },
-    ],
+    scores: [],
     warnings: [],
     recommendations: [
       'Include positive and negative controls at each critical step',
@@ -77,7 +71,7 @@ function generateReviewerOutput(input: SOPGeneratorInput): AgentOutput {
       'Document all deviations from protocol in lab notebook',
       'Consider inter-operator variability — include training requirements',
     ],
-    timestamp: now(), durationMs: score(1500, 3200),
+    timestamp: now(),
   }
 }
 
@@ -95,18 +89,14 @@ function generateBiosafetyOutput(input: SOPGeneratorInput): AgentOutput {
       { heading: 'Waste Disposal', content: 'All waste must be segregated and disposed according to institutional guidelines.', items: ['Solid waste: autoclave before disposal in biohazard bags', 'Liquid waste: collect in designated containers, autoclave or chemical treatment', 'Sharps: dispose in puncture-resistant sharps containers', ...(isHighRisk ? ['BSL-3+ waste: double-bag and autoclave with biological indicator'] : [])] },
       { heading: 'Emergency Procedures', content: 'In case of spill or exposure:', items: ['Spill: contain with absorbent, apply disinfectant, notify supervisor', 'Skin exposure: wash immediately with soap and water for 15 minutes', 'Eye exposure: flush with eyewash for 15 minutes, seek medical attention', 'Ingestion: do not induce vomiting, seek immediate medical attention'] },
     ],
-    scores: [
-      { value: isHighRisk ? score(60, 75) : score(85, 98), label: 'Safety Compliance', details: `${bsl} requirements ${isHighRisk ? 'need verification' : 'are met'}` },
-      { value: score(80, 95), label: 'PPE Adequacy', details: 'Required PPE is specified for all hazardous steps' },
-      { value: score(75, 92), label: 'Waste Management', details: 'Disposal procedures align with regulations' },
-    ],
+    scores: [],
     warnings: isHighRisk ? [`${bsl} operations require institutional biosafety committee approval`, 'Ensure all personnel have current ${bsl} training certification'] : [],
     recommendations: [
       'Post SDS summaries for all hazardous reagents at the workstation',
       'Verify emergency eyewash and shower stations are accessible',
       `Review institutional ${bsl} guidelines before first execution`,
     ],
-    timestamp: now(), durationMs: score(1000, 2500),
+    timestamp: now(),
   }
 }
 
@@ -114,25 +104,21 @@ function generateQAQCOutput(input: SOPGeneratorInput): AgentOutput {
   const def = AGENT_DEFINITIONS.find(a => a.id === 'qaqc')!
   return {
     agentId: 'qaqc', status: 'complete', title: def.name, icon: def.icon, color: def.color,
-    summary: `QA/QC framework established with ${score(4, 7)} quality checkpoints, acceptance criteria, and validation requirements for ${input.technique}.`,
+    summary: `QA/QC framework established with quality checkpoints, acceptance criteria, and validation requirements for ${input.technique}.`,
     sections: [
       { heading: 'Quality Checkpoints', content: 'Critical quality control points identified:', items: ['QC-1: Input material quality verification (purity, concentration, integrity)', 'QC-2: Reagent preparation verification (concentration, pH, expiry)', 'QC-3: Instrument calibration check before use', 'QC-4: Mid-procedure checkpoint (expected intermediate result)', 'QC-5: Final result validation against acceptance criteria'] },
       { heading: 'Acceptance Criteria', content: 'Quantitative criteria for pass/fail determination:', items: ['Input sample meets minimum quality threshold', 'All controls perform within expected ranges', 'Signal-to-noise ratio meets minimum specification', 'Results are within published reference ranges', 'Inter-replicate CV < 15% for quantitative measurements'] },
       { heading: 'Validation Requirements', content: `Protocol validation for ${input.technique} should include:`, items: ['Accuracy: compare to reference standard or validated method', 'Precision: ≥3 independent runs with CV < 10%', 'Linearity: demonstrate linear response across working range', 'Specificity: confirm absence of cross-reactivity', 'Robustness: test with deliberate parameter variation'] },
       { heading: 'Documentation Requirements', content: 'All QC results must be documented:', items: ['Record raw data in lab notebook or LIMS', 'Document any deviations with corrective actions', 'Maintain equipment calibration records', 'Archive QC data for minimum 5 years'] },
     ],
-    scores: [
-      { value: score(82, 96), label: 'QC Coverage', details: 'All critical steps have quality checkpoints' },
-      { value: score(78, 93), label: 'Reproducibility', details: 'Protocol detail supports consistent results' },
-      { value: score(80, 95), label: 'Validation Readiness', details: 'Framework for method validation is defined' },
-    ],
+    scores: [],
     warnings: [],
     recommendations: [
       'Establish control charts for trending QC results over time',
       'Define out-of-specification (OOS) investigation procedures',
       'Include QC acceptance criteria in the protocol header',
     ],
-    timestamp: now(), durationMs: score(1100, 2600),
+    timestamp: now(),
   }
 }
 
@@ -140,25 +126,21 @@ function generateTroubleshooterOutput(input: SOPGeneratorInput): AgentOutput {
   const def = AGENT_DEFINITIONS.find(a => a.id === 'troubleshooter')!
   return {
     agentId: 'troubleshooter', status: 'complete', title: def.name, icon: def.icon, color: def.color,
-    summary: `Identified ${score(6, 10)} potential failure modes for ${input.technique}. Troubleshooting guide and prevention strategies generated.`,
+    summary: `Common failure modes for ${input.technique}. Troubleshooting guide and prevention strategies generated.`,
     sections: [
       { heading: 'Common Failure Modes', content: `Analysis of typical issues in ${input.technique}:`, items: ['No signal/no result — reagent degradation, incorrect parameters', 'Low signal — insufficient sample input, suboptimal conditions', 'High background — contamination, non-specific binding', 'Inconsistent results — pipetting errors, temperature fluctuation', 'Equipment malfunction — calibration drift, sensor failure'] },
       { heading: 'Preventive Measures', content: 'Proactive steps to minimize failures:', items: ['Use fresh reagents and check expiry dates before each run', 'Calibrate instruments according to manufacturer schedule', 'Include positive and negative controls in every run', 'Standardize sample preparation across operators', 'Document all environmental conditions (temperature, humidity)'] },
       { heading: 'Root Cause Analysis Framework', content: 'When troubleshooting, apply the 5-Why method:', items: ['1. What exactly failed? (Specific observation)', '2. When did it fail? (During which step)', '3. What changed? (New reagent lot, operator, equipment)', '4. Can it be reproduced? (Repeat under same conditions)', '5. What is the root cause? (Systematic investigation)'] },
       { heading: 'Optimization Opportunities', content: `${input.technique} can be optimized by:`, items: ['Titrate critical reagent concentrations', 'Optimize incubation times and temperatures', 'Test alternative suppliers for key reagents', 'Automate repetitive liquid handling steps'] },
     ],
-    scores: [
-      { value: score(80, 94), label: 'Failure Coverage', details: 'Major failure modes are addressed' },
-      { value: score(75, 90), label: 'Solution Quality', details: 'Troubleshooting steps are actionable' },
-      { value: score(82, 96), label: 'Prevention Score', details: 'Preventive measures reduce failure risk' },
-    ],
+    scores: [],
     warnings: [],
     recommendations: [
       'Create a troubleshooting decision tree for common issues',
       'Maintain a failure log to track recurring problems',
       'Schedule periodic protocol review based on failure trends',
     ],
-    timestamp: now(), durationMs: score(1300, 2900),
+    timestamp: now(),
   }
 }
 
@@ -173,16 +155,13 @@ function generateEquipmentOutput(input: SOPGeneratorInput): AgentOutput {
       { heading: 'Calibration Requirements', content: 'All instruments must be within calibration:', items: ['Pipettes: calibrate every 6 months or per manufacturer', 'Thermometers: verify annually against NIST-traceable reference', 'Centrifuge: verify RPM and temperature annually', 'Spectrophotometer: run standards at each wavelength monthly', 'pH meter: calibrate with 2-point buffer before each use'] },
       { heading: 'Pre-Use Checklist', content: 'Before starting the protocol, verify:', items: ['Instrument is powered on and warmed up (minimum 15 min)', 'Calibration sticker is current (not expired)', 'Previous user log shows no issues', 'Consumables (tips, cuvettes, plates) are available', 'Waste containers are not full'] },
     ],
-    scores: [
-      { value: score(82, 96), label: 'Equipment Readiness', details: 'All required instruments are specified' },
-      { value: score(78, 94), label: 'Calibration Coverage', details: 'Calibration requirements defined for critical instruments' },
-    ],
+    scores: [],
     warnings: equipList.some(e => e.toLowerCase().includes('laser') || e.toLowerCase().includes('uv')) ? ['Laser/UV equipment requires additional safety training'] : [],
     recommendations: [
       'Maintain equipment logs for all instruments used in this protocol',
       'Schedule preventive maintenance to avoid unexpected downtime',
     ],
-    timestamp: now(), durationMs: score(800, 2000),
+    timestamp: now(),
   }
 }
 
@@ -198,16 +177,13 @@ function generateReagentOutput(input: SOPGeneratorInput): AgentOutput {
       { heading: 'Alternative Reagents', content: 'Validated alternatives from multiple suppliers:', items: reagentList.slice(0, 3).map(r => `${r}: check Sigma-Aldrich, Thermo Fisher, Bio-Rad catalogs for equivalent grade`) },
       { heading: 'Preparation Notes', content: 'Reagent preparation guidelines:', items: ['Use molecular biology grade water for all solutions', 'Filter-sterilize heat-labile solutions through 0.22 µm', 'Label all prepared reagents with date, concentration, and initials', 'Discard reagents showing color change, precipitation, or turbidity'] },
     ],
-    scores: [
-      { value: score(82, 96), label: 'Reagent Completeness', details: 'All required reagents are listed with specifications' },
-      { value: score(75, 92), label: 'Alternative Coverage', details: 'Alternative suppliers identified for critical reagents' },
-    ],
+    scores: [],
     warnings: reagentList.some(r => r.toLowerCase().includes('ethidium') || r.toLowerCase().includes('formaldehyde') || r.toLowerCase().includes('phenol')) ? ['Contains hazardous reagents — review SDS and wear appropriate PPE'] : [],
     recommendations: [
       'Maintain reagent inventory with lot tracking',
       'Test new reagent lots against previous lot before routine use',
     ],
-    timestamp: now(), durationMs: score(900, 2200),
+    timestamp: now(),
   }
 }
 
@@ -215,24 +191,19 @@ function generateLiteratureOutput(input: SOPGeneratorInput): AgentOutput {
   const def = AGENT_DEFINITIONS.find(a => a.id === 'literature')!
   return {
     agentId: 'literature', status: 'complete', title: def.name, icon: def.icon, color: def.color,
-    summary: `Literature scan identified ${score(8, 15)} relevant publications for ${input.technique} in ${input.researchArea}. Evidence level: moderate-to-high.`,
+    summary: 'No literature source is connected, so no papers were searched and none are cited.',
     sections: [
-      { heading: 'Key Publications', content: 'Most relevant published methods:', items: [`"Optimized ${input.technique} protocol for ${input.sampleType}" — Nature Methods (2024)`, `"Best practices in ${input.researchArea}: a comprehensive review" — Nature Protocols (2023)`, `"Standardization of ${input.technique} across laboratories" — PLOS ONE (2023)`, `"Troubleshooting guide for ${input.technique}" — Bio-Protocol (2024)`] },
-      { heading: 'Methodology Comparison', content: `Current protocol aligns with ${score(75, 95)}% of published methodology standards for ${input.technique}.`, items: ['Sample preparation: consistent with major publications', 'Reaction conditions: within recommended parameter ranges', 'Quality control: follows minimum reporting standards'] },
-      { heading: 'Open Access Resources', content: 'Freely available protocol references:', items: ['Protocols.io — search for validated community protocols', 'Bio-Protocol — peer-reviewed step-by-step methods', 'OpenWetWare — community-contributed laboratory protocols', 'NCBI Bookshelf — comprehensive methodology manuals'] },
-      { heading: 'Evidence Assessment', content: `Evidence level for ${input.technique} methodology:`, items: ['Validated in ≥3 independent laboratories: YES', 'Published in peer-reviewed journal: YES', 'Standardized by professional organization: PARTIAL', 'Included in regulatory guidance: CHECK APPLICABLE REGULATIONS'] },
+      { heading: 'Where to look', content: `Search these for ${input.technique} methods in ${input.researchArea} and add the DOIs you rely on:`, items: ['PubMed', 'protocols.io', 'Bio-protocol', 'NCBI Bookshelf'] },
+      { heading: 'Before you cite', content: 'Check for each paper:', items: ['Same sample type and organism as yours', 'Conditions reported in full', 'Not retracted'] },
     ],
-    scores: [
-      { value: score(78, 95), label: 'Evidence Score', details: 'Published literature supports methodology' },
-      { value: score(72, 90), label: 'Citation Coverage', details: 'Key references are identified and current' },
-    ],
+    scores: [],
     warnings: [],
     recommendations: [
       'Monitor PubMed alerts for new publications on this methodology',
       'Compare protocol parameters to most-cited methods in the field',
       'Include DOIs for all referenced publications in the SOP',
     ],
-    timestamp: now(), durationMs: score(1400, 3000),
+    timestamp: now(),
   }
 }
 
@@ -240,25 +211,21 @@ function generateOptimizerOutput(input: SOPGeneratorInput): AgentOutput {
   const def = AGENT_DEFINITIONS.find(a => a.id === 'optimizer')!
   return {
     agentId: 'optimizer', status: 'complete', title: def.name, icon: def.icon, color: def.color,
-    summary: `Optimization analysis complete. Potential for ${score(15, 35)}% time reduction and ${score(10, 25)}% cost reduction identified.`,
+    summary: `General ways to save time and cost. Savings are not estimated.`,
     sections: [
       { heading: 'Time Optimization', content: `Opportunities to reduce protocol duration:`, items: ['Parallelize sample and reagent preparation steps', 'Reduce unnecessary incubation times based on literature', 'Use pre-made solutions where validated', 'Implement batch processing for multiple samples'] },
       { heading: 'Cost Optimization', content: 'Cost reduction strategies:', items: ['Source reagents from multiple suppliers for best pricing', 'Optimize reaction volumes — many protocols use excess', 'Implement reagent sharing across protocols', 'Use bulk purchasing for high-volume consumables'] },
       { heading: 'Reproducibility Improvements', content: 'Steps to improve protocol consistency:', items: ['Standardize pipetting technique with calibrated instruments', 'Use master mixes to reduce pipetting steps', 'Document critical parameters with tolerance ranges', 'Implement electronic data capture to reduce transcription errors'] },
       { heading: 'Automation Potential', content: `Automation assessment for ${input.technique}:`, items: ['Liquid handling: HIGH potential for automated pipetting', 'Plate reading: automated data collection recommended', 'Data analysis: scripted analysis pipeline recommended', 'Sample tracking: barcode/LIMS integration recommended'] },
     ],
-    scores: [
-      { value: score(75, 92), label: 'Efficiency Score', details: 'Protocol efficiency relative to published methods' },
-      { value: score(70, 88), label: 'Cost Efficiency', details: 'Reagent and consumable cost optimization' },
-      { value: score(80, 95), label: 'Automation Readiness', details: 'Protocol suitability for automation' },
-    ],
+    scores: [],
     warnings: [],
     recommendations: [
       'Validate any optimization changes with side-by-side comparison',
       'Document all optimized parameters with rationale',
       'Re-validate protocol after any significant changes',
     ],
-    timestamp: now(), durationMs: score(1000, 2400),
+    timestamp: now(),
   }
 }
 
@@ -266,24 +233,21 @@ function generateTrainerOutput(input: SOPGeneratorInput): AgentOutput {
   const def = AGENT_DEFINITIONS.find(a => a.id === 'trainer')!
   return {
     agentId: 'trainer', status: 'complete', title: def.name, icon: def.icon, color: def.color,
-    summary: `Training package generated: ${score(8, 12)} learning objectives, competency assessment, and certification requirements for ${input.technique}.`,
+    summary: `Training package generated: learning objectives, competency assessment, and certification requirements for ${input.technique}.`,
     sections: [
       { heading: 'Learning Objectives', content: `After training, operators should be able to:`, items: [`Explain the scientific principle behind ${input.technique}`, 'Prepare all required reagents and materials', 'Execute each protocol step within specified parameters', 'Identify and respond to QC failures', 'Apply appropriate safety precautions', 'Document results according to institutional requirements'] },
       { heading: 'Competency Assessment', content: 'Competency verification includes:', items: ['Written knowledge assessment (minimum 80% pass rate)', 'Observed practical demonstration with supervisor sign-off', 'Independent execution with documented results review', 'Annual competency reassessment requirement'] },
       { heading: 'Training Materials', content: 'Generated training resources:', items: ['Step-by-step visual guide with annotated images', 'Quick reference card for critical parameters', 'Common mistakes and how to avoid them', 'Safety briefing specific to this protocol'] },
       { heading: 'Certification Requirements', content: 'Operator certification pathway:', items: ['Prerequisite: general laboratory safety training', `Prerequisite: ${input.biosafetyLevel || 'BSL-1'} certification`, 'Complete SOP reading and acknowledgment', 'Pass written assessment', 'Demonstrate competency under observation', 'Annual renewal with refresher training'] },
     ],
-    scores: [
-      { value: score(82, 96), label: 'Training Coverage', details: 'All critical skills are addressed in training' },
-      { value: score(78, 94), label: 'Assessment Quality', details: 'Assessment methods are appropriate and measurable' },
-    ],
+    scores: [],
     warnings: [],
     recommendations: [
       'Track training completion in LIMS or training management system',
       'Require re-training after any significant protocol revision',
       'Include hands-on practice with non-critical samples before live runs',
     ],
-    timestamp: now(), durationMs: score(900, 2100),
+    timestamp: now(),
   }
 }
 
@@ -354,7 +318,7 @@ export async function runSwarmAnalysis(
     startedAt: now(),
     status: 'running',
     agents: [],
-    consensus: { overallScore: 0, scientificValidity: 0, safetyCompliance: 0, reproducibility: 0, optimizationPotential: 0, riskLevel: 'low', confidenceScore: 0, agentAgreement: 0, topRecommendations: [], conflicts: [] },
+    consensus: { overallScore: null, riskLevel: 'low', topRecommendations: [], conflicts: [] },
   }
 
   // Run agents sequentially with staggered timing (simulates parallel with visible progress)
@@ -377,7 +341,7 @@ export async function runSwarmAnalysis(
   }
 
   // Compute consensus
-  session.consensus = computeConsensus(session.agents)
+  session.consensus = computeConsensus(session.agents, input.biosafetyLevel)
 
   // Generate final SOP
   session.generatedSOP = buildGeneratedSOP(input, session.agents)
@@ -387,34 +351,13 @@ export async function runSwarmAnalysis(
   return session
 }
 
-function computeConsensus(agents: AgentOutput[]): SwarmConsensus {
-  const allScores = agents.flatMap(a => a.scores.map(s => s.value))
-  const avg = allScores.length > 0 ? Math.round(allScores.reduce((a, b) => a + b, 0) / allScores.length) : 80
+const RISK_BY_BSL: Record<string, SwarmConsensus['riskLevel']> = { 'BSL-2': 'medium', 'BSL-3': 'high', 'BSL-4': 'critical' }
 
-  const safetyAgent = agents.find(a => a.agentId === 'biosafety')
-  const safetyScore = safetyAgent?.scores[0]?.value ?? 85
-  const reviewAgent = agents.find(a => a.agentId === 'reviewer')
-  const scienceScore = reviewAgent?.scores[0]?.value ?? 82
-  const qcAgent = agents.find(a => a.agentId === 'qaqc')
-  const reproScore = qcAgent?.scores[1]?.value ?? 80
-  const optAgent = agents.find(a => a.agentId === 'optimizer')
-  const optScore = optAgent?.scores[0]?.value ?? 78
-
-  const allRecs = agents.flatMap(a => a.recommendations)
-  const topRecs = allRecs.slice(0, 8)
-
-  const riskLevel: SwarmConsensus['riskLevel'] = safetyScore < 60 ? 'critical' : safetyScore < 75 ? 'high' : safetyScore < 85 ? 'medium' : 'low'
-
+function computeConsensus(agents: AgentOutput[], biosafetyLevel: string): SwarmConsensus {
   return {
-    overallScore: avg,
-    scientificValidity: scienceScore,
-    safetyCompliance: safetyScore,
-    reproducibility: reproScore,
-    optimizationPotential: optScore,
-    riskLevel,
-    confidenceScore: score(72, 92),
-    agentAgreement: score(78, 96),
-    topRecommendations: topRecs,
+    overallScore: agents.find(a => a.agentId === 'architect')?.scores[0]?.value ?? null,
+    riskLevel: RISK_BY_BSL[biosafetyLevel] ?? 'low',
+    topRecommendations: agents.flatMap(a => a.recommendations).slice(0, 8),
     conflicts: [],
   }
 }

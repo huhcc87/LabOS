@@ -114,7 +114,7 @@ export default function EquipmentAnalyticsPage() {
               Scanning all upcoming reserved bookings for time overlaps on the same instrument.
             </div>
             <button onClick={loadConflicts} disabled={loadingConflicts}
-              style={{ padding: '6px 16px', borderRadius: 6, border: '1px solid var(--border)', background: 'none', cursor: 'pointer', fontSize: 12, color: 'var(--text)' }}>
+              style={{ padding: '6px 16px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'none', cursor: 'pointer', fontSize: 12, color: 'var(--text)' }}>
               {loadingConflicts ? '⟳ Scanning…' : '⟳ Re-scan'}
             </button>
           </div>
@@ -122,7 +122,7 @@ export default function EquipmentAnalyticsPage() {
           {conflicts.length === 0 ? (
             <div className="card" style={{ padding: 48, textAlign: 'center' }}>
               <div style={{ fontSize: 40, marginBottom: 12 }}>✓</div>
-              <div style={{ fontSize: 16, fontWeight: 600, color: '#22c55e', marginBottom: 4 }}>No conflicts detected</div>
+              <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--ok-text)', marginBottom: 4 }}>No conflicts detected</div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>All upcoming bookings have non-overlapping time windows.</div>
             </div>
           ) : (
@@ -138,7 +138,7 @@ export default function EquipmentAnalyticsPage() {
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     {[c.booking_a, c.booking_b].map((bk, bi) => (
-                      <div key={bi} style={{ padding: '12px 16px', borderRadius: 8, background: 'var(--bg-surface, rgba(0,0,0,.04))' }}>
+                      <div key={bi} style={{ padding: '12px 16px', borderRadius: 'var(--r-md)', background: 'var(--bg-surface, rgba(0,0,0,.04))' }}>
                         <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 6 }}>BOOKING #{bk.id}</div>
                         <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 4 }}>{bk.purpose}</div>
                         <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
@@ -165,8 +165,8 @@ export default function EquipmentAnalyticsPage() {
               <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Window:</span>
               {[7, 14, 30, 60, 90].map(d => (
                 <button key={d} onClick={() => setDays(d)}
-                  style={{ padding: '4px 10px', borderRadius: 4, border: '1px solid var(--border)', cursor: 'pointer', fontSize: 12,
-                    background: days === d ? '#6366f1' : 'none', color: days === d ? '#fff' : 'var(--text)' }}>
+                  style={{ padding: '4px 10px', borderRadius: 'var(--r-xs)', border: '1px solid var(--border)', cursor: 'pointer', fontSize: 12,
+                    background: days === d ? 'var(--accent-fill)' : 'none', color: days === d ? '#fff' : 'var(--text)' }}>
                   {d}d
                 </button>
               ))}

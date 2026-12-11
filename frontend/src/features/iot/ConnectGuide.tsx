@@ -8,7 +8,7 @@ function CodeBlock({ text }: { text: string }) {
     <div style={{ position: 'relative' }}>
       <button type="button" className="btn btn-sm btn-secondary" style={{ position: 'absolute', top: 8, right: 8 }}
         onClick={() => navigator.clipboard.writeText(text).then(() => toast.success('Copied'), () => toast.error('Could not copy'))}>Copy</button>
-      <pre style={{ margin: 0, padding: '14px 14px', paddingRight: 70, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'auto', maxHeight: 360, fontSize: 12, lineHeight: 1.5 }}><code>{text}</code></pre>
+      <pre style={{ margin: 0, padding: '14px 14px', paddingRight: 70, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', overflow: 'auto', maxHeight: 360, fontSize: 12, lineHeight: 1.5 }}><code>{text}</code></pre>
     </div>
   );
 }

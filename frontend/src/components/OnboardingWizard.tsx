@@ -14,9 +14,9 @@ const STEPS = [
           { icon: '🧪', label: 'Sample Biorepository', desc: 'Full chain-of-custody sample tracking' },
           { icon: '📦', label: 'Smart Inventory', desc: 'AI-powered reorder predictions' },
           { icon: '📝', label: 'AI Grant Writing', desc: 'Draft NIH/NSF sections in seconds' },
-          { icon: '🛡️', label: 'Safety & Compliance', desc: '21 CFR Part 11, GLP, ISO 17025 built-in' },
+          { icon: '🛡️', label: 'Safety & Compliance', desc: 'Incidents, training and audit records in one place' },
         ].map(item => (
-          <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 14px', background: 'var(--surface2)', borderRadius: 10 }}>
+          <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 14px', background: 'var(--surface2)', borderRadius: 'var(--r-lg)' }}>
             <span style={{ fontSize: 22 }}><EmojiIcon glyph={item.icon} /></span>
             <div>
               <div style={{ fontWeight: 700, fontSize: 14 }}>{item.label}</div>
@@ -34,9 +34,9 @@ const STEPS = [
     subtitle: 'Add your reagents, chemicals, and antibodies to track stock levels',
     content: (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 10, padding: '14px 16px' }}>
-          <div style={{ fontWeight: 700, fontSize: 14, color: '#6366f1', marginBottom: 6 }}><EmojiIcon glyph="💡" /> Pro tip</div>
-          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>You can bulk import your existing Excel/CSV inventory from the Resources Hub. Or add items one by one using the "+" button.</div>
+        <div style={{ background: 'color-mix(in srgb, var(--accent) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--accent) 30%, transparent)', borderRadius: 'var(--r-lg)', padding: '14px 16px' }}>
+          <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--accent)', marginBottom: 6 }}><EmojiIcon glyph="💡" /> Pro tip</div>
+          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Moving from another lab app or a spreadsheet? Open Move Data In to bring your samples, stock and orders with you. Or add items one by one using the "+" button.</div>
         </div>
         {[
           { step: '1', text: 'Go to Resources Hub → Inventory tab' },
@@ -45,7 +45,7 @@ const STEPS = [
           { step: '4', text: 'Add storage locations to use the visual Storage Map' },
         ].map(s => (
           <div key={s.step} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-            <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--accent)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0 }}>{s.step}</div>
+            <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--accent-fill)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0 }}>{s.step}</div>
             <div style={{ fontSize: 14, paddingTop: 4, color: 'var(--text)' }}>{s.text}</div>
           </div>
         ))}
@@ -61,8 +61,8 @@ const STEPS = [
     subtitle: 'Track samples from collection to analysis with full chain-of-custody',
     content: (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 10, padding: '14px 16px' }}>
-          <div style={{ fontWeight: 700, fontSize: 14, color: '#22c55e', marginBottom: 6 }}><EmojiIcon glyph="🧬" /> Biorepository ready</div>
+        <div style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 'var(--r-lg)', padding: '14px 16px' }}>
+          <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--ok-text)', marginBottom: 6 }}><EmojiIcon glyph="🧬" /> Biorepository ready</div>
           <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>LabOS generates unique barcodes for every sample. Each sample has a full audit trail — who created it, stored it, processed it.</div>
         </div>
         {['Register samples in Sample Hub', 'Assign storage locations and barcodes', 'Log processing events (aliquot, freeze, ship)', 'Search and filter by type, status, or date'].map((s, i) => (
@@ -90,7 +90,7 @@ const STEPS = [
             { role: 'Staff', desc: 'Create samples, run protocols', color: '#22c55e' },
             { role: 'Trainee', desc: 'View protocols and log training', color: '#06b6d4' },
           ].map(r => (
-            <div key={r.role} style={{ background: 'var(--surface2)', borderRadius: 10, padding: '12px 14px', borderLeft: `3px solid ${r.color}` }}>
+            <div key={r.role} style={{ background: 'var(--surface2)', borderRadius: 'var(--r-lg)', padding: '12px 14px', borderLeft: `3px solid ${r.color}` }}>
               <div style={{ fontWeight: 700, color: r.color, marginBottom: 4 }}>{r.role}</div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{r.desc}</div>
             </div>
@@ -116,7 +116,7 @@ const STEPS = [
           { icon: '🏪', text: 'Browse 70+ biomedical suppliers in the directory', page: 'suppliers' },
           { icon: '🗺️', text: 'Map your lab storage in Freezer / Biobank', page: 'freezer-biobank' },
         ].map((item, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', background: 'var(--surface2)', borderRadius: 10 }}>
+          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', background: 'var(--surface2)', borderRadius: 'var(--r-lg)' }}>
             <span style={{ fontSize: 20 }}><EmojiIcon glyph={item.icon} /></span>
             <span style={{ flex: 1, fontSize: 13 }}>{item.text}</span>
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>→</span>
@@ -148,7 +148,7 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
       <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 20, width: '100%', maxWidth: 520, boxShadow: '0 24px 80px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
         {/* Progress */}
         <div style={{ height: 3, background: 'var(--surface2)' }}>
-          <div style={{ height: '100%', background: 'var(--accent)', width: `${((step + 1) / STEPS.length) * 100}%`, transition: 'width 0.3s ease' }} />
+          <div style={{ height: '100%', background: 'var(--accent-fill)', width: `${((step + 1) / STEPS.length) * 100}%`, transition: 'width 0.3s ease' }} />
         </div>
 
         <div style={{ padding: '28px 28px 24px' }}>
@@ -156,7 +156,7 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
             <div style={{ display: 'flex', gap: 6 }}>
               {STEPS.map((_, i) => (
-                <div key={i} style={{ width: i === step ? 20 : 8, height: 8, borderRadius: 4, background: i === step ? 'var(--accent)' : i < step ? '#22c55e' : 'var(--surface2)', transition: 'all 0.3s' }} />
+                <div key={i} style={{ width: i === step ? 20 : 8, height: 8, borderRadius: 'var(--r-xs)', background: i === step ? 'var(--accent-fill)' : i < step ? '#22c55e' : 'var(--surface2)', transition: 'all 0.3s' }} />
               ))}
             </div>
             <button onClick={handleDismiss} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer' }}>
@@ -176,12 +176,12 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
 
           {/* Actions */}
           <div style={{ display: 'flex', gap: 10, flexDirection: 'column' }}>
-            <button onClick={handleCta} style={{ width: '100%', background: isLast ? '#22c55e' : 'var(--accent)', color: '#fff', border: 'none', borderRadius: 10, padding: '13px', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+            <button onClick={handleCta} style={{ width: '100%', background: isLast ? '#22c55e' : 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 'var(--r-lg)', padding: '13px', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
               {current.cta}
             </button>
             {(current as any).page && (
               <button onClick={() => { navigate((current as any).page); handleDismiss(); }}
-                style={{ width: '100%', background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 10, padding: '11px', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>
+                style={{ width: '100%', background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '11px', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>
                 {(current as any).pageLabel}
               </button>
             )}

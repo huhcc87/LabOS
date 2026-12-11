@@ -8,7 +8,7 @@ interface Props {
 const linkBtn = (label: string, url: string, color: string) => (
   <a key={url} href={url} target="_blank" rel="noopener noreferrer" style={{
     display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px',
-    borderRadius: 4, fontSize: 11, fontWeight: 600, textDecoration: 'none',
+    borderRadius: 'var(--r-xs)', fontSize: 11, fontWeight: 600, textDecoration: 'none',
     background: 'transparent', border: `1px solid ${color}`, color, whiteSpace: 'nowrap',
     transition: 'background 0.15s',
   }}

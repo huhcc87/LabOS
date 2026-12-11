@@ -55,7 +55,7 @@ export default function BookingCalendar({ bookings, notes = [], from, to, onPick
           return (
             <button key={k} type="button" aria-label={`${d.toDateString()}${count ? `, ${count} booked` : ''}${noted ? ', has notes' : ''}`} aria-pressed={inRange}
               onClick={() => { setSelected(k); onPick?.(k); }}
-              style={{ position: 'relative', padding: '7px 0', borderRadius: 6, border: k === selected ? '1px solid var(--primary, #005CC5)' : '1px solid transparent', cursor: 'pointer',
+              style={{ position: 'relative', padding: '7px 0', borderRadius: 'var(--r-sm)', border: k === selected ? '1px solid var(--primary, #005CC5)' : '1px solid transparent', cursor: 'pointer',
                 background: inRange ? 'rgba(0,113,188,0.18)' : 'transparent', color: 'var(--text)', opacity: inMonth ? 1 : 0.45, fontWeight: k === todayKey ? 800 : 500 }}>
               {d.getDate()}
               <span aria-hidden style={{ position: 'absolute', bottom: 2, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 2 }}>
@@ -66,7 +66,7 @@ export default function BookingCalendar({ bookings, notes = [], from, to, onPick
           );
         })}
       </div>
-      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}><span style={{ color: '#b45309' }}>●</span> booked &nbsp; <span style={{ color: '#0071bc' }}>●</span> note</div>
+      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}><span style={{ color: 'var(--warn-text)' }}>●</span> booked &nbsp; <span style={{ color: '#0071bc' }}>●</span> note</div>
 
       <h4 style={{ margin: '12px 0 4px', fontSize: 13 }}>{new Date(`${selected}T00:00`).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}</h4>
       {dayBookings.length === 0 ? <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>No bookings.</div> : dayBookings.map((b) => (
@@ -90,7 +90,7 @@ export default function BookingCalendar({ bookings, notes = [], from, to, onPick
       {onAddNote && (
         <form style={{ display: 'flex', gap: 6, marginTop: 8 }} onSubmit={async (e) => { e.preventDefault(); if (!draft.trim()) return; await onAddNote(selected, draft); setDraft(''); }}>
           <input aria-label="Add a note" placeholder="Add a note for this day" value={draft} maxLength={500} onChange={(e) => setDraft(e.target.value)}
-            style={{ flex: 1, padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }} />
+            style={{ flex: 1, padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13 }} />
           <button type="submit" className="btn btn-sm btn-primary" disabled={!draft.trim()}>Add</button>
         </form>
       )}

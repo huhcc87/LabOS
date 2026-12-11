@@ -32,6 +32,8 @@ export default function Barcode({
           height: Math.min(width, height) / 3,
           width: Math.min(width, height) / 3,
           includetext: false,
+          // Links are long: the lowest error correction keeps their QR as small as a short code's.
+          ...(type === 'qrcode' && value.length > 30 ? { eclevel: 'L' } : {}),
         });
       } else {
         bwipjs.toCanvas(canvasRef.current, {

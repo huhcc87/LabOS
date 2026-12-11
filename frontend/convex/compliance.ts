@@ -2,7 +2,7 @@ import { query, mutation } from "./tenant";
 import { v } from "convex/values";
 import { hubGuard } from "./authHelper";
 // Students only reach this module if their PI allowed this hub.
-const { requireAuth } = hubGuard("Safety & Quality");
+const { requireAuth, requireRole } = hubGuard("Safety & Quality");
 
 export const list = query({
   args: { token: v.optional(v.string()), search: v.optional(v.string()), status: v.optional(v.string()), paginationOpts: v.optional(v.object({ numItems: v.number(), cursor: v.union(v.string(), v.null()) })) },
@@ -16,15 +16,16 @@ export const list = query({
   },
 });
 
+// Whether the lab is compliant is for a manager, PI or admin to record.
 export const create = mutation({
-  args: { token: v.optional(v.string()), title: v.string(), regulation: v.optional(v.string()), status: v.optional(v.string()), due_date: v.optional(v.number()), assigned_to: v.optional(v.id("users")), notes: v.optional(v.string()) },
-  handler: async (ctx, { token, ...data }) => { await requireAuth(ctx, token); return ctx.db.insert("compliance", { ...data, status: data.status ?? "open", created_at: Date.now() }); },
+  args: { token: v.optional(v.string()), title: v.string(), regulation: v.optional(v.string()), auditor: v.optional(v.string()), status: v.optional(v.string()), due_date: v.optional(v.number()), completed_at: v.optional(v.number()), assigned_to: v.optional(v.id("users")), notes: v.optional(v.string()) },
+  handler: async (ctx, { token, ...data }) => { await requireRole(ctx, token, "manager"); return ctx.db.insert("compliance", { ...data, status: data.status ?? "open", created_at: Date.now() }); },
 });
 
 export const update = mutation({
-  args: { token: v.optional(v.string()), id: v.id("compliance"), title: v.optional(v.string()), regulation: v.optional(v.string()), status: v.optional(v.string()), due_date: v.optional(v.number()), completed_at: v.optional(v.number()), assigned_to: v.optional(v.id("users")), notes: v.optional(v.string()) },
+  args: { token: v.optional(v.string()), id: v.id("compliance"), title: v.optional(v.string()), regulation: v.optional(v.string()), auditor: v.optional(v.string()), status: v.optional(v.string()), due_date: v.optional(v.number()), completed_at: v.optional(v.number()), assigned_to: v.optional(v.id("users")), notes: v.optional(v.string()) },
   handler: async (ctx, { token, id, ...fields }) => {
-    await requireAuth(ctx, token);
+    await requireRole(ctx, token, "manager");
     const patch: Record<string, unknown> = {};
     for (const [k, val] of Object.entries(fields)) { if (val !== undefined) patch[k] = val; }
     await ctx.db.patch(id, patch);
@@ -33,5 +34,5 @@ export const update = mutation({
 
 export const remove = mutation({
   args: { token: v.optional(v.string()), id: v.id("compliance") },
-  handler: async (ctx, { token, id }) => { await requireAuth(ctx, token); await ctx.db.delete(id); },
+  handler: async (ctx, { token, id }) => { await requireRole(ctx, token, "manager"); await ctx.db.delete(id); },
 });

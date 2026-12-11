@@ -1,5 +1,5 @@
 import { query, mutation } from "./tenant";
-import { v } from "convex/values";
+import { v, ConvexError } from "convex/values";
 import { requireAuth } from "./authHelper";
 import { assertStorage } from "./planLimits";
 
@@ -54,6 +54,9 @@ export const remove = mutation({
   },
   handler: async (ctx, { token, id }) => {
     await requireAuth(ctx, token);
+    const f = await ctx.db.get(id);
+    // Files on requests and stock items have their own rules (attachedFiles.ts).
+    if (f && ["request", "inventory"].includes(f.entity_type)) throw new ConvexError("Open the request or stock item to remove its files.");
     await ctx.db.delete(id);
     return { success: true };
   },

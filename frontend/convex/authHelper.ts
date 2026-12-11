@@ -119,17 +119,22 @@ export async function assertSeatFree(ctx: QueryCtx | MutationCtx, labId: Id<"lab
  * Super admins and labs with no plan recorded are never limited.
  */
 export async function assertWithinLimit(ctx: QueryCtx | MutationCtx, user: Pick<Doc<"users">, "role" | "home_lab_id">, kind: "samples" | "freezers") {
-  if (user.role === "superadmin" || !user.home_lab_id) return;
+  const { left, message } = await limitLeft(ctx, user, kind);
+  if (left !== null && left <= 0) throw new ConvexError(message);
+}
+
+/** How many more samples or freezers the lab's plan allows. `left` is null when there is no limit. */
+export async function limitLeft(ctx: QueryCtx | MutationCtx, user: Pick<Doc<"users">, "role" | "home_lab_id">, kind: "samples" | "freezers"): Promise<{ left: number | null; message: string }> {
+  const none = { left: null, message: "" };
+  if (user.role === "superadmin" || !user.home_lab_id) return none;
   const labId = user.home_lab_id;
   const sub = await ctx.db.query("lab_subscriptions").withIndex("by_lab", (q) => q.eq("lab_id", labId)).first();
   const eff = effectivePlan(sub);
-  if (!sub || !eff || sub.status === "canceled") return;
+  if (!sub || !eff || sub.status === "canceled") return none;
   const limit = PLANS[eff].limits[kind];
-  if (limit === null) return;
+  if (limit === null) return none;
   const used = (await ctx.db.query(kind).take(limit)).length;
-  if (used >= limit) {
-    throw new ConvexError(`Your lab's ${PLANS[eff].name} plan includes ${limit} ${kind} and all are used. Ask your administrator to upgrade.`);
-  }
+  return { left: limit - used, message: `Your lab's ${PLANS[eff].name} plan includes ${limit} ${kind} and all are used. Ask your administrator to upgrade.` };
 }
 
 /** The lab's subscription must include this hub. Super admins are never blocked; a lab with no plan recorded keeps every hub. */

@@ -71,7 +71,7 @@ function MetricBlock({ config, liveData }: { config: any; liveData: any[] }) {
     value = config.field_value ? (counts[config.field_value] ?? 0) : items.length;
   }
   return (
-    <div style={{ display: 'inline-block', padding: '16px 24px', borderRadius: 10, border: `2px solid ${config.color}`, minWidth: 120, textAlign: 'center' }}>
+    <div style={{ display: 'inline-block', padding: '16px 24px', borderRadius: 'var(--r-lg)', border: `2px solid ${config.color}`, minWidth: 120, textAlign: 'center' }}>
       <div style={{ fontSize: 36, fontWeight: 700, color: config.color }}>{value}</div>
       <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{config.label}</div>
     </div>
@@ -176,9 +176,9 @@ function BlockEditor({ block, onChange }: { block: Block; onChange: (cfg: Record
   if (block.type === 'heading') return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <input value={c.text} onChange={e => set('text', e.target.value)} placeholder="Heading text"
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
       <select value={c.level} onChange={e => set('level', e.target.value)}
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
         <option value="h1">H1 — Large</option>
         <option value="h2">H2 — Medium</option>
         <option value="h3">H3 — Small</option>
@@ -188,51 +188,51 @@ function BlockEditor({ block, onChange }: { block: Block; onChange: (cfg: Record
 
   if (block.type === 'text') return (
     <textarea value={c.text} onChange={e => set('text', e.target.value)} rows={3}
-      style={{ width: '100%', boxSizing: 'border-box', padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)', resize: 'vertical' }} />
+      style={{ width: '100%', boxSizing: 'border-box', padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)', resize: 'vertical' }} />
   );
 
   if (block.type === 'metric') return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <input value={c.label} onChange={e => set('label', e.target.value)} placeholder="Label"
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
       <input value={c.value} onChange={e => set('value', e.target.value)} placeholder="Static value (overridden by source)"
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
       <select value={c.source} onChange={e => set('source', e.target.value)}
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
         <option value="">— Static value —</option>
         {DATA_SOURCES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
       </select>
       <input value={c.color} onChange={e => set('color', e.target.value)} type="color"
-        style={{ height: 32, padding: 2, borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)' }} />
+        style={{ height: 32, padding: 2, borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)' }} />
     </div>
   );
 
   if (block.type === 'table') return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <input value={c.title} onChange={e => set('title', e.target.value)} placeholder="Table title"
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
       <select value={c.source} onChange={e => set('source', e.target.value)}
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
         {DATA_SOURCES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
       </select>
       <input value={c.columns.join(', ')} onChange={e => set('columns', e.target.value.split(',').map((s: string) => s.trim()))}
         placeholder="Columns (comma-separated)"
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
     </div>
   );
 
   if (block.type === 'chart') return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <input value={c.title} onChange={e => set('title', e.target.value)} placeholder="Chart title"
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
       <select value={c.source} onChange={e => set('source', e.target.value)}
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
         {DATA_SOURCES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
       </select>
       <input value={c.field} onChange={e => set('field', e.target.value)} placeholder="Group-by field (e.g. status)"
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
       <select value={c.type} onChange={e => set('type', e.target.value)}
-        style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
+        style={{ padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }}>
         <option value="bar">Bar chart</option>
         <option value="pie">Pie chart</option>
       </select>
@@ -243,7 +243,7 @@ function BlockEditor({ block, onChange }: { block: Block; onChange: (cfg: Record
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Height (px)</span>
       <input type="number" value={c.height} onChange={e => set('height', Number(e.target.value))} min={8} max={200}
-        style={{ width: 80, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
+        style={{ width: 80, padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text)' }} />
     </div>
   );
 
@@ -362,8 +362,8 @@ export default function CustomReportBuilderPage() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
             {BLOCK_PALETTE.map(({ type, icon, label }) => (
               <button key={type} onClick={() => addBlock(type)}
-                style={{ padding: '8px 4px', borderRadius: 6, border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                <span style={{ fontSize: 16, fontWeight: 700, color: '#6366f1' }}>{icon}</span>
+                style={{ padding: '8px 4px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--accent)' }}>{icon}</span>
                 <span>{label}</span>
               </button>
             ))}
@@ -387,19 +387,19 @@ export default function CustomReportBuilderPage() {
           <input value={reportName} onChange={e => setReportName(e.target.value)}
             style={{ fontSize: 15, fontWeight: 600, border: 'none', background: 'none', color: 'var(--text)', outline: 'none', flex: 1, minWidth: 0 }} />
           <button onClick={refreshData} disabled={loadingData}
-            style={{ padding: '6px 14px', borderRadius: 6, border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 12 }}>
+            style={{ padding: '6px 14px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 12 }}>
             {loadingData ? '⟳ Loading…' : '⟳ Refresh Data'}
           </button>
           <button onClick={exportJSON}
-            style={{ padding: '6px 14px', borderRadius: 6, border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 12 }}>
+            style={{ padding: '6px 14px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 12 }}>
             ↓ JSON
           </button>
-          <label style={{ padding: '6px 14px', borderRadius: 6, border: '1px solid var(--border)', cursor: 'pointer', fontSize: 12, color: 'var(--text)' }}>
+          <label style={{ padding: '6px 14px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', cursor: 'pointer', fontSize: 12, color: 'var(--text)' }}>
             ↑ Import
             <input type="file" accept=".json" onChange={importJSON} style={{ display: 'none' }} />
           </label>
           <button onClick={exportPDF}
-            style={{ padding: '6px 14px', borderRadius: 6, border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+            style={{ padding: '6px 14px', borderRadius: 'var(--r-sm)', border: 'none', background: 'var(--accent-fill)', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
             <EmojiIcon glyph="🖨" /> Print / PDF
           </button>
         </div>
@@ -408,7 +408,7 @@ export default function CustomReportBuilderPage() {
         <div ref={printRef} style={{ flex: 1, overflow: 'auto', padding: 32, background: 'var(--bg)' }}>
           <div style={{ maxWidth: 800, margin: '0 auto' }}>
             {blocks.length === 0 && (
-              <div style={{ padding: 60, textAlign: 'center', color: 'var(--text-muted)', border: '2px dashed var(--border)', borderRadius: 12 }}>
+              <div style={{ padding: 60, textAlign: 'center', color: 'var(--text-muted)', border: '2px dashed var(--border)', borderRadius: 'var(--r-xl)' }}>
                 Add blocks from the left panel to build your report.
               </div>
             )}
@@ -419,20 +419,20 @@ export default function CustomReportBuilderPage() {
                   position: 'relative',
                   padding: '10px 14px',
                   marginBottom: 4,
-                  borderRadius: 6,
-                  border: selected === block.id ? '2px solid #6366f1' : '2px solid transparent',
+                  borderRadius: 'var(--r-sm)',
+                  border: selected === block.id ? '2px solid var(--accent)' : '2px solid transparent',
                   cursor: 'pointer',
-                  background: selected === block.id ? 'rgba(99,102,241,.04)' : undefined,
+                  background: selected === block.id ? 'color-mix(in srgb, var(--accent) 4%, transparent)' : undefined,
                 }}>
                 {renderBlockPreview(block)}
                 {selected === block.id && (
                   <div style={{ position: 'absolute', top: 4, right: 4, display: 'flex', gap: 4 }}>
                     <button onClick={e => { e.stopPropagation(); moveBlock(block.id, -1); }} disabled={idx === 0}
-                      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 4, padding: '2px 6px', cursor: 'pointer', fontSize: 12, color: 'var(--text)' }}>↑</button>
+                      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--r-xs)', padding: '2px 6px', cursor: 'pointer', fontSize: 12, color: 'var(--text)' }}>↑</button>
                     <button onClick={e => { e.stopPropagation(); moveBlock(block.id, 1); }} disabled={idx === blocks.length - 1}
-                      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 4, padding: '2px 6px', cursor: 'pointer', fontSize: 12, color: 'var(--text)' }}>↓</button>
+                      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--r-xs)', padding: '2px 6px', cursor: 'pointer', fontSize: 12, color: 'var(--text)' }}>↓</button>
                     <button onClick={e => { e.stopPropagation(); removeBlock(block.id); }}
-                      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 4, padding: '2px 6px', cursor: 'pointer', fontSize: 12, color: '#ef4444' }}>✕</button>
+                      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--r-xs)', padding: '2px 6px', cursor: 'pointer', fontSize: 12, color: '#ef4444' }}>✕</button>
                   </div>
                 )}
               </div>

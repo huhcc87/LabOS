@@ -215,40 +215,40 @@ export default function ProtocolDetailDrawer({ protocol: p, onClose, onUpdatePro
       {/* Drawer */}
       <div style={{
         position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(700px, 95vw)',
-        background: '#0f1117', borderLeft: '1px solid #2a2d3e', zIndex: 101, overflowY: 'auto',
+        background: '#0f1117', borderLeft: '1px solid var(--border)', zIndex: 101, overflowY: 'auto',
         transform: p ? 'translateX(0)' : 'translateX(100%)', transition: 'transform 0.3s cubic-bezier(0.4,0,0.2,1)',
         boxShadow: '-8px 0 32px #00000066',
       }}>
         {p && (
           <>
             {/* Header */}
-            <div style={{ position: 'sticky', top: 0, background: '#0f1117', borderBottom: '1px solid #2a2d3e', padding: '16px 20px', zIndex: 1 }}>
+            <div style={{ position: 'sticky', top: 0, background: '#0f1117', borderBottom: '1px solid var(--border)', padding: '16px 20px', zIndex: 1 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ color: getCategoryColor(p.category), fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
                     {p.category.replace(/-/g, ' ')} › {p.subcategory.replace(/-/g, ' ')}
                   </div>
-                  <h2 style={{ color: '#e2e8f0', fontSize: 17, fontWeight: 700, margin: 0, lineHeight: 1.4 }}>{p.title}</h2>
+                  <h2 style={{ color: 'var(--text)', fontSize: 17, fontWeight: 700, margin: 0, lineHeight: 1.4 }}>{p.title}</h2>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                     <ApprovalBadge status={p.approvalStatus} />
                     <SourceBadge sourceType={p.sourceType} />
                     <ProtocolTypeBadge type={p.protocolType} />
-                    {p.journal && <span style={{ background: '#242838', color: '#94a3b8', fontSize: 11, padding: '2px 8px', borderRadius: 4 }}>{p.journal} {p.publicationYear}</span>}
+                    {p.journal && <span style={{ background: 'var(--surface2)', color: 'var(--text-muted)', fontSize: 11, padding: '2px 8px', borderRadius: 'var(--r-xs)' }}>{p.journal} {p.publicationYear}</span>}
                   </div>
                 </div>
                 <button
                   onClick={() => setShowExecutionMode(true)}
                   style={{
                     background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                    border: 'none', borderRadius: 6, color: '#fff',
+                    border: 'none', borderRadius: 'var(--r-sm)', color: '#fff',
                     padding: '6px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 600, flexShrink: 0,
                     display: 'flex', alignItems: 'center', gap: 6,
                   }}
                 >
                   <EmojiIcon glyph="▶" /> Run Protocol
                 </button>
-                <button onClick={() => handlePrint(p)} style={{ background: '#1e3a8a', border: '1px solid #3b82f6', borderRadius: 6, color: '#e2e8f0', padding: '6px 12px', cursor: 'pointer', fontSize: 13, fontWeight: 600, flexShrink: 0 }}><EmojiIcon glyph="🖨️" /> Print</button>
-                <button onClick={onClose} style={{ background: '#242838', border: '1px solid #2a2d3e', borderRadius: 6, color: '#94a3b8', padding: '6px 10px', cursor: 'pointer', fontSize: 16, flexShrink: 0 }}>✕</button>
+                <button onClick={() => handlePrint(p)} style={{ background: '#1e3a8a', border: '1px solid #3b82f6', borderRadius: 'var(--r-sm)', color: '#e2e8f0', padding: '6px 12px', cursor: 'pointer', fontSize: 13, fontWeight: 600, flexShrink: 0 }}><EmojiIcon glyph="🖨️" /> Print</button>
+                <button onClick={onClose} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '6px 10px', cursor: 'pointer', fontSize: 16, flexShrink: 0 }}>✕</button>
               </div>
               {/* Export + QR row */}
               <div style={{ display: 'flex', gap: 10, marginTop: 10, flexWrap: 'wrap', alignItems: 'center' }}>

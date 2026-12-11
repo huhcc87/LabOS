@@ -54,13 +54,13 @@ export default function AgendaBuilder({ meeting, isPiOrAdmin, onApprove, onRejec
     setEditId(null)
   }
 
-  const field: React.CSSProperties = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 6, padding: '6px 8px', fontSize: 12, width: '100%', boxSizing: 'border-box', color: '#1e293b' }
+  const field: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', padding: '6px 8px', fontSize: 12, width: '100%', boxSizing: 'border-box', color: 'var(--text)' }
 
   // Called as a function, not rendered as a component, so inputs keep focus while typing.
   function renderRow(item: AgendaItem, idx: number) {
     if (editId === item.id) {
       return (
-        <div key={item.id} style={{ background: '#fff', border: '1px solid #c7d2fe', borderRadius: 8, padding: 12, marginBottom: 8, display: 'grid', gap: 8 }}>
+        <div key={item.id} style={{ background: 'var(--surface)', border: '1px solid var(--accent-light)', borderRadius: 'var(--r-md)', padding: 12, marginBottom: 8, display: 'grid', gap: 8 }}>
           <input aria-label="Title" style={field} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="Title" autoFocus />
           <textarea aria-label="Description" style={{ ...field, resize: 'vertical' }} rows={2} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} placeholder="Description" />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
@@ -72,8 +72,8 @@ export default function AgendaBuilder({ meeting, isPiOrAdmin, onApprove, onRejec
             <input aria-label="Slides link" style={field} value={draft.slideLink} onChange={e => setDraft({ ...draft, slideLink: e.target.value })} placeholder="Slides link (optional)" />
           </div>
           <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-            <button onClick={() => setEditId(null)} style={{ background: '#f1f5f9', border: 'none', borderRadius: 6, color: '#64748b', padding: '5px 12px', cursor: 'pointer', fontSize: 12 }}>Cancel</button>
-            <button onClick={saveEdit} disabled={!draft.title.trim()} style={{ background: '#6366f1', border: 'none', borderRadius: 6, color: '#fff', padding: '5px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>Save</button>
+            <button onClick={() => setEditId(null)} style={{ background: 'var(--surface2)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '5px 12px', cursor: 'pointer', fontSize: 12 }}>Cancel</button>
+            <button onClick={saveEdit} disabled={!draft.title.trim()} style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 'var(--r-sm)', color: '#fff', padding: '5px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>Save</button>
           </div>
         </div>
       )
@@ -92,15 +92,15 @@ export default function AgendaBuilder({ meeting, isPiOrAdmin, onApprove, onRejec
           setDragging(null)
         }}
         style={{
-          background: dragging === idx ? '#f1f5f9' : '#fff',
-          border: '1px solid #e2e8f0', borderRadius: 8, padding: '12px 14px', marginBottom: 8,
+          background: dragging === idx ? 'var(--surface2)' : 'var(--surface)',
+          border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: '12px 14px', marginBottom: 8,
           cursor: isPiOrAdmin && item.status === 'approved' ? 'grab' : 'default',
           transition: 'box-shadow 0.1s',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
           {isPiOrAdmin && item.status === 'approved' && (
-            <span style={{ color: '#cbd5e1', fontSize: 16, marginTop: 2, userSelect: 'none' }}>⠿</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: 16, marginTop: 2, userSelect: 'none' }}>⠿</span>
           )}
           <div style={{ flex: 1 }}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 4, alignItems: 'center' }}>
@@ -108,41 +108,41 @@ export default function AgendaBuilder({ meeting, isPiOrAdmin, onApprove, onRejec
                 {catLabel[item.category]}
               </span>
               <AgendaStatusBadge status={item.status} />
-              <span style={{ color: '#94a3b8', fontSize: 11 }}><EmojiIcon glyph="⏱" /> {item.durationMinutes} min</span>
+              <span style={{ color: 'var(--text-muted)', fontSize: 11 }}><EmojiIcon glyph="⏱" /> {item.durationMinutes} min</span>
             </div>
-            <div style={{ color: '#1e293b', fontSize: 13, fontWeight: 600, marginBottom: 2 }}>
-              {item.order > 0 && <span style={{ color: '#94a3b8', marginRight: 4 }}>{item.order}.</span>}
+            <div style={{ color: 'var(--text)', fontSize: 13, fontWeight: 600, marginBottom: 2 }}>
+              {item.order > 0 && <span style={{ color: 'var(--text-muted)', marginRight: 4 }}>{item.order}.</span>}
               {item.title}
             </div>
-            {item.description && <div style={{ color: '#64748b', fontSize: 12, marginBottom: 4 }}>{item.description}</div>}
+            {item.description && <div style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 4 }}>{item.description}</div>}
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <span style={{ color: '#475569', fontSize: 12 }}><EmojiIcon glyph="👤" /> {item.presenter} <span style={{ color: '#94a3b8' }}>({item.presenterRole})</span></span>
-              <span style={{ color: '#94a3b8', fontSize: 11 }}>Submitted by {item.submittedBy}</span>
-              {item.slideLink && <a href={item.slideLink} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{ color: '#6366f1', fontSize: 11 }}><EmojiIcon glyph="🔗" /> Slides</a>}
+              <span style={{ color: 'var(--text-muted)', fontSize: 12 }}><EmojiIcon glyph="👤" /> {item.presenter} <span style={{ color: 'var(--text-muted)' }}>({item.presenterRole})</span></span>
+              <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>Submitted by {item.submittedBy}</span>
+              {item.slideLink && <a href={item.slideLink} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{ color: 'var(--accent)', fontSize: 11 }}><EmojiIcon glyph="🔗" /> Slides</a>}
             </div>
-            {item.piNotes && <div style={{ marginTop: 6, padding: '6px 10px', background: '#fef3c7', borderRadius: 6, color: '#92400e', fontSize: 12 }}><EmojiIcon glyph="💬" /> PI: {item.piNotes}</div>}
+            {item.piNotes && <div style={{ marginTop: 6, padding: '6px 10px', background: 'var(--warn-bg)', borderRadius: 'var(--r-sm)', color: 'var(--warn-text)', fontSize: 12 }}><EmojiIcon glyph="💬" /> PI: {item.piNotes}</div>}
           </div>
           {canChange(item) && (onEdit || onDelete) && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
-              {onEdit && <button onClick={() => startEdit(item)} style={{ background: '#f1f5f9', border: 'none', borderRadius: 6, color: '#475569', padding: '4px 10px', cursor: 'pointer', fontSize: 12 }}>✎ Edit</button>}
-              {onDelete && <button onClick={() => { if (window.confirm(`Remove "${item.title}" from the agenda?`)) onDelete(item.id) }} style={{ background: '#fee2e2', border: 'none', borderRadius: 6, color: '#dc2626', padding: '4px 10px', cursor: 'pointer', fontSize: 12 }}><EmojiIcon glyph="🗑" /></button>}
+              {onEdit && <button onClick={() => startEdit(item)} style={{ background: 'var(--surface2)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '4px 10px', cursor: 'pointer', fontSize: 12 }}>✎ Edit</button>}
+              {onDelete && <button onClick={() => { if (window.confirm(`Remove "${item.title}" from the agenda?`)) onDelete(item.id) }} style={{ background: 'var(--bad-bg)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--bad-text)', padding: '4px 10px', cursor: 'pointer', fontSize: 12 }}><EmojiIcon glyph="🗑" /></button>}
             </div>
           )}
           {isPiOrAdmin && item.status === 'pending_approval' && (
             <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-              <button onClick={() => onApprove(item.id)} style={{ background: '#dcfce7', border: 'none', borderRadius: 6, color: '#16a34a', padding: '5px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>✓ Approve</button>
-              <button onClick={() => setRejectTarget(item.id)} style={{ background: '#fee2e2', border: 'none', borderRadius: 6, color: '#dc2626', padding: '5px 12px', cursor: 'pointer', fontSize: 12 }}>✕ Reject</button>
+              <button onClick={() => onApprove(item.id)} style={{ background: 'var(--ok-bg)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--ok-text)', padding: '5px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>✓ Approve</button>
+              <button onClick={() => setRejectTarget(item.id)} style={{ background: 'var(--bad-bg)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--bad-text)', padding: '5px 12px', cursor: 'pointer', fontSize: 12 }}>✕ Reject</button>
             </div>
           )}
         </div>
         {rejectTarget === item.id && (
-          <div style={{ marginTop: 10, padding: '10px 12px', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 8 }}>
+          <div style={{ marginTop: 10, padding: '10px 12px', background: 'var(--warn-bg)', border: '1px solid #fed7aa', borderRadius: 'var(--r-md)' }}>
             <textarea value={rejectReason} onChange={e => setRejectReason(e.target.value)} placeholder="Optional reason for rejection..."
-              rows={2} style={{ width: '100%', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 6, padding: '6px 8px', fontSize: 12, resize: 'vertical', boxSizing: 'border-box' }} />
+              rows={2} style={{ width: '100%', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', padding: '6px 8px', fontSize: 12, resize: 'vertical', boxSizing: 'border-box' }} />
             <div style={{ display: 'flex', gap: 6, marginTop: 6, justifyContent: 'flex-end' }}>
-              <button onClick={() => { setRejectTarget(null); setRejectReason('') }} style={{ background: '#f1f5f9', border: 'none', borderRadius: 6, color: '#64748b', padding: '5px 12px', cursor: 'pointer', fontSize: 12 }}>Cancel</button>
+              <button onClick={() => { setRejectTarget(null); setRejectReason('') }} style={{ background: 'var(--surface2)', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', padding: '5px 12px', cursor: 'pointer', fontSize: 12 }}>Cancel</button>
               <button onClick={() => { onReject(item.id, rejectReason || undefined); setRejectTarget(null); setRejectReason('') }}
-                style={{ background: '#ef4444', border: 'none', borderRadius: 6, color: '#fff', padding: '5px 12px', cursor: 'pointer', fontSize: 12 }}>Confirm Reject</button>
+                style={{ background: '#ef4444', border: 'none', borderRadius: 'var(--r-sm)', color: '#fff', padding: '5px 12px', cursor: 'pointer', fontSize: 12 }}>Confirm Reject</button>
             </div>
           </div>
         )}
@@ -153,21 +153,21 @@ export default function AgendaBuilder({ meeting, isPiOrAdmin, onApprove, onRejec
   return (
     <div>
       {/* Time budget */}
-      <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
+      <div style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: '10px 14px', marginBottom: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-          <span style={{ color: '#64748b', fontSize: 12, fontWeight: 600 }}>AGENDA TIME BUDGET</span>
-          <span style={{ color: totalMins > scheduledMins ? '#ef4444' : '#16a34a', fontSize: 12, fontWeight: 700 }}>{totalMins}/{scheduledMins} min</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}>AGENDA TIME BUDGET</span>
+          <span style={{ color: totalMins > scheduledMins ? 'var(--bad-text)' : 'var(--ok-text)', fontSize: 12, fontWeight: 700 }}>{totalMins}/{scheduledMins} min</span>
         </div>
-        <div style={{ height: 6, background: '#e2e8f0', borderRadius: 3, overflow: 'hidden' }}>
-          <div style={{ height: '100%', width: `${Math.min((totalMins / scheduledMins) * 100, 100)}%`, background: totalMins > scheduledMins ? '#ef4444' : '#6366f1', borderRadius: 3, transition: 'width 0.3s' }} />
+        <div style={{ height: 6, background: 'var(--surface3)', borderRadius: 3, overflow: 'hidden' }}>
+          <div style={{ height: '100%', width: `${Math.min((totalMins / scheduledMins) * 100, 100)}%`, background: totalMins > scheduledMins ? '#ef4444' : 'var(--accent-fill)', borderRadius: 3, transition: 'width 0.3s' }} />
         </div>
-        {totalMins > scheduledMins && <div style={{ color: '#ef4444', fontSize: 11, marginTop: 4 }}><EmojiIcon glyph="⚠" /> Agenda exceeds meeting duration by {totalMins - scheduledMins} min</div>}
+        {totalMins > scheduledMins && <div style={{ color: 'var(--bad-text)', fontSize: 11, marginTop: 4 }}><EmojiIcon glyph="⚠" /> Agenda exceeds meeting duration by {totalMins - scheduledMins} min</div>}
       </div>
 
       {/* Pending approval (PI sees first) */}
       {pending.length > 0 && isPiOrAdmin && (
         <div style={{ marginBottom: 16 }}>
-          <div style={{ color: '#92400e', fontSize: 12, fontWeight: 700, marginBottom: 8, padding: '6px 10px', background: '#fef3c7', borderRadius: 6 }}>
+          <div style={{ color: 'var(--warn-text)', fontSize: 12, fontWeight: 700, marginBottom: 8, padding: '6px 10px', background: 'var(--warn-bg)', borderRadius: 'var(--r-sm)' }}>
             <EmojiIcon glyph="⏳" /> {pending.length} item{pending.length > 1 ? 's' : ''} awaiting your approval
           </div>
           {pending.map((item, i) => renderRow(item, i))}
@@ -175,16 +175,16 @@ export default function AgendaBuilder({ meeting, isPiOrAdmin, onApprove, onRejec
       )}
 
       {/* Approved agenda */}
-      <div style={{ color: '#475569', fontSize: 12, fontWeight: 700, marginBottom: 8 }}>APPROVED AGENDA</div>
+      <div style={{ color: 'var(--text-muted)', fontSize: 12, fontWeight: 700, marginBottom: 8 }}>APPROVED AGENDA</div>
       {approved.length === 0
-        ? <div style={{ color: '#94a3b8', fontSize: 13, textAlign: 'center', padding: '24px', background: '#f8fafc', borderRadius: 8 }}>No approved agenda items yet</div>
+        ? <div style={{ color: 'var(--text-muted)', fontSize: 13, textAlign: 'center', padding: '24px', background: 'var(--surface2)', borderRadius: 'var(--r-md)' }}>No approved agenda items yet</div>
         : approved.map((item, i) => renderRow(item, i))
       }
 
       {/* Rejected */}
       {rejected.length > 0 && (
         <div style={{ marginTop: 16 }}>
-          <div style={{ color: '#94a3b8', fontSize: 12, fontWeight: 700, marginBottom: 8 }}>REJECTED / NOT INCLUDED</div>
+          <div style={{ color: 'var(--text-muted)', fontSize: 12, fontWeight: 700, marginBottom: 8 }}>REJECTED / NOT INCLUDED</div>
           {rejected.map((item, i) => renderRow(item, i))}
         </div>
       )}

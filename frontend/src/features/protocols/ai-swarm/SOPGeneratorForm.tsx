@@ -134,7 +134,7 @@ export default function SOPGeneratorForm({ onSubmit, isRunning }: Props) {
           {TEMPLATES.map(t => (
             <button key={t.label} type="button" onClick={() => loadTemplate(t.input)} style={{
               padding: '8px 14px', background: 'var(--surface)', border: '1px solid var(--border)',
-              borderRadius: 8, cursor: 'pointer', fontSize: 12, color: 'var(--text)',
+              borderRadius: 'var(--r-md)', cursor: 'pointer', fontSize: 12, color: 'var(--text)',
               transition: 'border-color 0.15s',
             }}>
               {t.label}
@@ -212,7 +212,7 @@ export default function SOPGeneratorForm({ onSubmit, isRunning }: Props) {
           <div style={{ display: 'flex', gap: 8 }}>
             {BSL_LEVELS.map(bsl => (
               <button key={bsl} type="button" onClick={() => update('biosafetyLevel', bsl)} style={{
-                padding: '8px 16px', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 500,
+                padding: '8px 16px', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontSize: 12, fontWeight: 500,
                 background: form.biosafetyLevel === bsl ? bslColor(bsl) : 'var(--surface)',
                 border: `1px solid ${form.biosafetyLevel === bsl ? bslColor(bsl) : 'var(--border)'}`,
                 color: form.biosafetyLevel === bsl ? '#fff' : 'var(--text)',
@@ -247,8 +247,8 @@ export default function SOPGeneratorForm({ onSubmit, isRunning }: Props) {
       {/* Submit */}
       <div style={{ marginTop: 24, display: 'flex', gap: 12 }}>
         <button type="submit" disabled={!isValid || isRunning} style={{
-          background: isValid ? 'var(--accent)' : 'var(--surface2)',
-          border: 'none', borderRadius: 10, color: isValid ? '#fff' : 'var(--text-muted)',
+          background: isValid ? 'var(--accent-fill)' : 'var(--surface2)',
+          border: 'none', borderRadius: 'var(--r-lg)', color: isValid ? '#fff' : 'var(--text-muted)',
           padding: '14px 32px', fontSize: 14, fontWeight: 600, cursor: isValid ? 'pointer' : 'not-allowed',
           opacity: isRunning ? 0.6 : 1,
         }}>
@@ -273,7 +273,7 @@ function FormField({ label, children, required }: { label: string; children: Rea
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '10px 14px', background: 'var(--surface)',
-  border: '1px solid var(--border)', borderRadius: 8,
+  border: '1px solid var(--border)', borderRadius: 'var(--r-md)',
   color: 'var(--text)', fontSize: 13, outline: 'none',
   boxSizing: 'border-box',
 }

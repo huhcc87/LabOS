@@ -21,7 +21,7 @@ const TABS: Array<{ id: Tab; label: string; icon: string; feature: string }> = [
 ];
 
 const INP: React.CSSProperties = {
-  padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)',
+  padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)',
   background: 'var(--surface)', color: 'var(--text)', fontSize: 13,
 };
 
@@ -37,13 +37,13 @@ export default function ProcurementHubPage() {
       </div>
 
       <div style={{
-        display: 'flex', gap: 4, padding: 4, background: 'var(--surface2)', borderRadius: 10,
+        display: 'flex', gap: 4, padding: 4, background: 'var(--surface2)', borderRadius: 'var(--r-lg)',
         marginBottom: 20, overflowX: 'auto',
       }}>
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
             style={{
-              padding: '8px 14px', border: 'none', borderRadius: 6, cursor: 'pointer',
+              padding: '8px 14px', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer',
               fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0,
               background: tab === t.id ? 'var(--surface)' : 'transparent',
               color: tab === t.id ? 'var(--text)' : 'var(--text-muted)',
@@ -117,8 +117,8 @@ function ApprovalsTab() {
               </div>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
-              <button onClick={() => approveOne(p.id)} style={{ padding: '5px 10px', background: '#22c55e', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12 }}>✓ Approve</button>
-              <button onClick={() => rejectOne(p.id)} style={{ padding: '5px 10px', background: 'transparent', color: '#ef4444', border: '1px solid #ef4444', borderRadius: 6, cursor: 'pointer', fontSize: 12 }}>✗ Reject</button>
+              <button onClick={() => approveOne(p.id)} style={{ padding: '5px 10px', background: '#22c55e', color: '#fff', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontSize: 12 }}>✓ Approve</button>
+              <button onClick={() => rejectOne(p.id)} style={{ padding: '5px 10px', background: 'transparent', color: 'var(--bad-text)', border: '1px solid #ef4444', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontSize: 12 }}>✗ Reject</button>
             </div>
           </div>
         ))}
@@ -137,7 +137,7 @@ function ApprovalsTab() {
               {r.vendor_match ? ` · vendor=${r.vendor_match}` : ''}
               {' · '} requires {r.role_required}
               <button onClick={async () => { await procurementApi.deleteRule(r.id); load(); }}
-                style={{ marginLeft: 8, background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: 12 }}>×</button>
+                style={{ marginLeft: 8, background: 'none', border: 'none', color: 'var(--bad-text)', cursor: 'pointer', fontSize: 12 }}>×</button>
             </div>
           </div>
         ))}
@@ -160,7 +160,7 @@ function ApprovalsTab() {
             <input type="checkbox" checked={newRule.hazardous} onChange={e => setNewRule(s => ({ ...s, hazardous: e.target.checked }))} />
             Also trigger for hazardous chemicals
           </label>
-          <button onClick={addRule} style={{ width: '100%', padding: '8px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+          <button onClick={addRule} style={{ width: '100%', padding: '8px', background: 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
             + Add rule
           </button>
         </div>
@@ -228,12 +228,12 @@ function BudgetsTab() {
                     <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{money(Math.max(0, b.amount - b.spent))} remaining</div>
                   </div>
                 </div>
-                <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 4, overflow: 'hidden' }} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`${b.name} used`}>
+                <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 'var(--r-xs)', overflow: 'hidden' }} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`${b.name} used`}>
                   <div style={{ width: `${pct}%`, height: '100%', background: color, transition: 'width 0.3s' }} />
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>{paceText(b)}</div>
                 <button onClick={async () => { if (window.confirm(`Delete the budget "${b.name}"?`)) { await procurementApi.deleteBudget(b.id); load(); } }}
-                  style={{ marginTop: 8, padding: '4px 10px', background: 'transparent', color: '#ef4444', border: '1px solid #ef4444', borderRadius: 4, cursor: 'pointer', fontSize: 11 }}>
+                  style={{ marginTop: 8, padding: '4px 10px', background: 'transparent', color: 'var(--bad-text)', border: '1px solid #ef4444', borderRadius: 'var(--r-xs)', cursor: 'pointer', fontSize: 11 }}>
                   Delete budget
                 </button>
               </div>
@@ -259,8 +259,8 @@ function BudgetsTab() {
         <select id="budget-period" style={{ ...INP, width: '100%', marginBottom: 12 }} value={form.period} onChange={e => setForm(s => ({ ...s, period: e.target.value }))}>
           {['Annual', 'Quarterly', 'Monthly', 'Award period'].map((p) => <option key={p}>{p}</option>)}
         </select>
-        {err && <p role="alert" style={{ color: '#dc2626', fontSize: 12, margin: '0 0 8px' }}>{err}</p>}
-        <button onClick={create} style={{ width: '100%', padding: 8, background: '#6366f1', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}>
+        {err && <p role="alert" style={{ color: 'var(--bad-text)', fontSize: 12, margin: '0 0 8px' }}>{err}</p>}
+        <button onClick={create} style={{ width: '100%', padding: 8, background: 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontWeight: 600 }}>
           + Create budget
         </button>
       </div>
@@ -303,14 +303,14 @@ function HazardsTab() {
               {r.notes && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{r.notes}</div>}
             </div>
             <span style={{
-              padding: '2px 8px', borderRadius: 12, fontSize: 10, fontWeight: 700,
+              padding: '2px 8px', borderRadius: 'var(--r-xl)', fontSize: 10, fontWeight: 700,
               background: r.severity === 'block' ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.15)',
-              color: r.severity === 'block' ? '#ef4444' : '#f59e0b',
+              color: r.severity === 'block' ? 'var(--bad-text)' : 'var(--warn-text)',
             }}>
               {r.severity.toUpperCase()}
             </span>
             <button onClick={async () => { await procurementApi.deleteRestricted(r.id); load(); }}
-              style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}>×</button>
+              style={{ background: 'none', border: 'none', color: 'var(--bad-text)', cursor: 'pointer' }}>×</button>
           </div>
         ))}
       </div>
@@ -341,7 +341,7 @@ function HazardsTab() {
         <label style={{ fontSize: 11, color: 'var(--text-muted)' }}>Notes</label>
         <input style={{ ...INP, width: '100%', marginBottom: 12 }} value={form.notes}
           onChange={e => setForm(s => ({ ...s, notes: e.target.value }))} placeholder="Why it's restricted" />
-        <button onClick={add} style={{ width: '100%', padding: 8, background: '#6366f1', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}>
+        <button onClick={add} style={{ width: '100%', padding: 8, background: 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontWeight: 600 }}>
           + Add chemical
         </button>
       </div>
@@ -368,7 +368,7 @@ function GroupBuyTab() {
         </div>
       ) : opps.map(o => (
         <div key={o.key} style={{
-          padding: 14, marginBottom: 8, borderRadius: 10,
+          padding: 14, marginBottom: 8, borderRadius: 'var(--r-lg)',
           background: 'rgba(34,197,94,0.05)', border: '1px solid rgba(34,197,94,0.25)',
           display: 'flex', alignItems: 'center', gap: 14,
         }}>
@@ -380,7 +380,7 @@ function GroupBuyTab() {
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#22c55e' }}>~{o.potential_savings_pct}%</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--ok-text)' }}>~{o.potential_savings_pct}%</div>
             <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>potential savings</div>
           </div>
         </div>
@@ -426,7 +426,7 @@ function RFQTab() {
             </div>
           </div>
           <button onClick={() => requestQuote(i.id)}
-            style={{ padding: '6px 14px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: 12 }}>
+            style={{ padding: '6px 14px', background: 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontWeight: 600, fontSize: 12 }}>
             <EmojiIcon glyph="📄" /> Request quote
           </button>
         </div>
@@ -470,7 +470,7 @@ function BorrowTab() {
             </div>
           </div>
           <span style={{
-            padding: '2px 10px', borderRadius: 12, fontSize: 11, fontWeight: 700,
+            padding: '2px 10px', borderRadius: 'var(--r-xl)', fontSize: 11, fontWeight: 700,
             background: r.status === 'approved' ? 'rgba(34,197,94,0.15)'
                        : r.status === 'rejected' ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.15)',
             color: r.status === 'approved' ? '#22c55e' : r.status === 'rejected' ? '#ef4444' : '#f59e0b',
@@ -478,9 +478,9 @@ function BorrowTab() {
           {r.status === 'pending' && (
             <>
               <button onClick={() => respond(r.id, true)}
-                style={{ padding: '4px 10px', background: '#22c55e', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 11 }}>Lend</button>
+                style={{ padding: '4px 10px', background: '#22c55e', color: '#fff', border: 'none', borderRadius: 'var(--r-xs)', cursor: 'pointer', fontSize: 11 }}>Lend</button>
               <button onClick={() => respond(r.id, false)}
-                style={{ padding: '4px 10px', background: 'transparent', color: '#ef4444', border: '1px solid #ef4444', borderRadius: 4, cursor: 'pointer', fontSize: 11 }}>Decline</button>
+                style={{ padding: '4px 10px', background: 'transparent', color: 'var(--bad-text)', border: '1px solid #ef4444', borderRadius: 'var(--r-xs)', cursor: 'pointer', fontSize: 11 }}>Decline</button>
             </>
           )}
         </div>
@@ -512,7 +512,7 @@ function ReceiveTab() {
           autoFocus
           placeholder="Scan or type catalog # / barcode then press Enter"
           style={{ ...INP, flex: 1, fontFamily: 'ui-monospace, monospace' }} />
-        <button onClick={submit} style={{ padding: '8px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}>
+        <button onClick={submit} style={{ padding: '8px 18px', background: 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontWeight: 600 }}>
           ✓ Receive
         </button>
       </div>
@@ -522,11 +522,11 @@ function ReceiveTab() {
           {history.map((h, i) => (
             <div key={i} style={{ padding: 10, borderTop: '1px solid var(--border)', fontSize: 12, display: 'flex', justifyContent: 'space-between' }}>
               <div>
-                <code style={{ background: 'var(--surface2)', padding: '1px 6px', borderRadius: 4 }}>{h.barcode}</code>
+                <code style={{ background: 'var(--surface2)', padding: '1px 6px', borderRadius: 'var(--r-xs)' }}>{h.barcode}</code>
                 {h.result.ok ? (
-                  <span style={{ marginLeft: 10, color: '#22c55e' }}>✓ Received: {h.result.name}</span>
+                  <span style={{ marginLeft: 10, color: 'var(--ok-text)' }}>✓ Received: {h.result.name}</span>
                 ) : (
-                  <span style={{ marginLeft: 10, color: '#ef4444' }}>✗ {h.result.error}</span>
+                  <span style={{ marginLeft: 10, color: 'var(--bad-text)' }}>✗ {h.result.error}</span>
                 )}
               </div>
               <span style={{ color: 'var(--text-muted)' }}>{new Date(h.ts).toLocaleTimeString()}</span>
@@ -581,12 +581,12 @@ function OCRTab() {
       </p>
       <input type="file" accept="image/*,.pdf" onChange={e => e.target.files?.[0] && handleFile(e.target.files[0])}
         style={{ ...INP, width: '100%', marginBottom: 12 }} />
-      {loading && <div style={{ padding: 10, background: 'rgba(99,102,241,0.06)', borderRadius: 6, fontSize: 12, marginBottom: 12 }}>{status}</div>}
-      {!loading && status && <div style={{ padding: 10, background: 'rgba(34,197,94,0.06)', borderRadius: 6, fontSize: 12, marginBottom: 12 }}>{status}</div>}
+      {loading && <div style={{ padding: 10, background: 'color-mix(in srgb, var(--accent) 6%, transparent)', borderRadius: 'var(--r-sm)', fontSize: 12, marginBottom: 12 }}>{status}</div>}
+      {!loading && status && <div style={{ padding: 10, background: 'rgba(34,197,94,0.06)', borderRadius: 'var(--r-sm)', fontSize: 12, marginBottom: 12 }}>{status}</div>}
       {lines.length > 0 && (
         <div>
           <h4 style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5 }}>Extracted line items</h4>
-          <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 12, padding: 10, background: 'var(--surface2)', borderRadius: 6 }}>
+          <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 12, padding: 10, background: 'var(--surface2)', borderRadius: 'var(--r-sm)' }}>
             {lines.map((l, i) => <div key={i}>{l}</div>)}
           </div>
         </div>
@@ -633,7 +633,7 @@ function WebhooksTab() {
         <input value={slack} onChange={e => setSlack(e.target.value)}
           placeholder="https://hooks.slack.com/services/T.../B.../..."
           style={{ ...INP, flex: 1 }} />
-        <button onClick={() => test(slack, 'slack')} style={{ padding: '8px 14px', background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer', fontSize: 12 }}>Test</button>
+        <button onClick={() => test(slack, 'slack')} style={{ padding: '8px 14px', background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontSize: 12 }}>Test</button>
       </div>
 
       <label style={{ fontSize: 11, color: 'var(--text-muted)' }}>Microsoft Teams webhook URL</label>
@@ -641,7 +641,7 @@ function WebhooksTab() {
         <input value={teams} onChange={e => setTeams(e.target.value)}
           placeholder="https://outlook.office.com/webhook/..."
           style={{ ...INP, flex: 1 }} />
-        <button onClick={() => test(teams, 'teams')} style={{ padding: '8px 14px', background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer', fontSize: 12 }}>Test</button>
+        <button onClick={() => test(teams, 'teams')} style={{ padding: '8px 14px', background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontSize: 12 }}>Test</button>
       </div>
 
       <h4 style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 16 }}>Trigger on</h4>
@@ -659,11 +659,11 @@ function WebhooksTab() {
         </label>
       ))}
 
-      <button onClick={save} style={{ marginTop: 12, padding: '10px 22px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}>
+      <button onClick={save} style={{ marginTop: 12, padding: '10px 22px', background: 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer', fontWeight: 600 }}>
         Save webhook settings
       </button>
 
-      <div style={{ marginTop: 16, padding: 12, background: 'rgba(99,102,241,0.06)', borderRadius: 8, fontSize: 12, lineHeight: 1.55 }}>
+      <div style={{ marginTop: 16, padding: 12, background: 'color-mix(in srgb, var(--accent) 6%, transparent)', borderRadius: 'var(--r-md)', fontSize: 12, lineHeight: 1.55 }}>
         <strong>How to get a webhook URL:</strong><br/>
         • <strong>Slack</strong> — App directory → <em>Incoming Webhooks</em> → Add to workspace → pick a channel → copy URL.<br/>
         • <strong>Teams</strong> — Channel ⋯ → Connectors → Incoming Webhook → Create → copy URL.<br/>
