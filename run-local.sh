@@ -50,6 +50,14 @@ if [ "${1:-}" = "--login-link" ] && curl -fs -m 2 http://127.0.0.1:5173 >/dev/nu
   exit 0
 fi
 
+# The website needs port 5173. If something already holds it, say so now instead of starting half of LabOS.
+if lsof -tiTCP:5173 -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "Port 5173 is already in use, so the LabOS website can't start."
+  echo "LabOS may already be open in another Terminal window: use that one, or press Ctrl+C there first."
+  echo "To see what is using it: lsof -nP -iTCP:5173 -sTCP:LISTEN"
+  exit 1
+fi
+
 PIDS=()
 cleanup() { for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null || true; done; }
 trap cleanup EXIT INT TERM
@@ -112,8 +120,14 @@ echo "Database ready. Starting the website…"
 # .env.development (a cloud dev URL), which Vite would otherwise prefer over .env.local.
 VITE_CONVEX_URL=http://127.0.0.1:3210 VITE_CONVEX_SITE_URL=http://127.0.0.1:3211 \
   npx vite &
-PIDS+=($!)
+VITE_PID=$!
+PIDS+=($VITE_PID)
 sleep 3
+if ! kill -0 "$VITE_PID" 2>/dev/null; then
+  echo
+  echo "The LabOS website didn't start: see the error above. LabOS is not running; fix that and run this again."
+  exit 1
+fi
 [ -n "$LINK" ] && open "$LINK"
 echo
 echo "  LabOS is ready: http://localhost:5173"
