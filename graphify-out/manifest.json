@@ -615,8 +615,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/_generated/api.d.ts": {
-    "mtime": 1797019421.4352136,
-    "ast_hash": "b5235e8ec16eac9d4aec6af2e4507bf5",
+    "mtime": 1797040161.6736326,
+    "ast_hash": "6cc5ce3ab9c881585b1d32be7912b8fd",
     "semantic_hash": ""
   },
   "frontend/convex/_generated/api.js": {
@@ -805,8 +805,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/schema.ts": {
-    "mtime": 1796934595.4565732,
-    "ast_hash": "438979c3ebf75df7654e52ab40e5a008",
+    "mtime": 1797038844.9340146,
+    "ast_hash": "e8404667d53f9edef0311fc0681bfccb",
     "semantic_hash": ""
   },
   "frontend/convex/search.ts": {
@@ -835,8 +835,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/suppliers.ts": {
-    "mtime": 1796828735.4545202,
-    "ast_hash": "86b28538e17db7c0d1186db61d5c8ed1",
+    "mtime": 1797039556.55845,
+    "ast_hash": "864076b913c7f577e3a61e7ca2c24960",
     "semantic_hash": ""
   },
   "frontend/convex/swarmFeedback.ts": {
@@ -940,8 +940,8 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1796933772.1100895,
-    "ast_hash": "a7d8b8df6038a97ae27ee51e89afaa47",
+    "mtime": 1797029665.2389863,
+    "ast_hash": "5de2106efc1d5378c837a8a43efb91d2",
     "semantic_hash": ""
   },
   "frontend/src/components/AIChatPanel.tsx": {
@@ -1525,7 +1525,7 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/api.ts": {
-    "mtime": 1796934285.209934,
+    "mtime": 1797029467.6886094,
     "ast_hash": "f1b76f9bf227a513c6f0e824c5468106",
     "semantic_hash": ""
   },
@@ -1540,8 +1540,8 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/convexClient.ts": {
-    "mtime": 1797022835.4081655,
-    "ast_hash": "6378f16e7ab53cf2aec693dd3ed487fd",
+    "mtime": 1797039556.5679574,
+    "ast_hash": "23c6bb5484da46dcbd44750539a9991e",
     "semantic_hash": ""
   },
   "frontend/src/lib/errorTracker.ts": {
@@ -1655,8 +1655,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/CollaborationHubPage.tsx": {
-    "mtime": 1796831699.74076,
-    "ast_hash": "c55a7a84e2d39b8a8100415be48a7a13",
+    "mtime": 1797040579.4231992,
+    "ast_hash": "d0c7c15016fd554f4b6168938f5aae76",
     "semantic_hash": ""
   },
   "frontend/src/pages/CollaboratorNetworkPage.tsx": {
@@ -1695,8 +1695,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/EmailSettingsPage.tsx": {
-    "mtime": 1796831699.742892,
-    "ast_hash": "958ca905b7a1dca99e97d2519e6e987f",
+    "mtime": 1797040208.0676754,
+    "ast_hash": "1f30d61deb6a12e041d6438218880623",
     "semantic_hash": ""
   },
   "frontend/src/pages/EquipmentAnalyticsPage.tsx": {
@@ -1820,8 +1820,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/LabelPrinterPage.tsx": {
-    "mtime": 1797021667.8742738,
-    "ast_hash": "dfc60a1cd7759a7043c1ccb6be58fbde",
+    "mtime": 1797039945.967408,
+    "ast_hash": "936c78737010a9eb29ba39e96d44c540",
     "semantic_hash": ""
   },
   "frontend/src/pages/LoginPage.tsx": {
@@ -1865,8 +1865,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ReagentCartPage.tsx": {
-    "mtime": 1796935298.5205145,
-    "ast_hash": "82df22692ebdacc201e12453912eb29d",
+    "mtime": 1797030144.7255461,
+    "ast_hash": "a39e768673280bd059361f7bf4116006",
     "semantic_hash": ""
   },
   "frontend/src/pages/ReferenceManagerPage.tsx": {
@@ -1890,8 +1890,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ResourcesHubPage.tsx": {
-    "mtime": 1796936331.5327795,
-    "ast_hash": "d052b91c4dacff3bf952ea8ac19b0a91",
+    "mtime": 1797040579.4302092,
+    "ast_hash": "0c11cacc226a0dc2b9eaf524b58c84eb",
     "semantic_hash": ""
   },
   "frontend/src/pages/ReviewerFeedbackPage.tsx": {
@@ -1920,8 +1920,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/SecurityDashboardPage.tsx": {
-    "mtime": 1796831699.7554405,
-    "ast_hash": "228702081e1680bffadbfb0cce6b1920",
+    "mtime": 1797040911.1631052,
+    "ast_hash": "209f54e809df43146e0d5857f82b1072",
     "semantic_hash": ""
   },
   "frontend/src/pages/SettingsPage.tsx": {
@@ -1945,8 +1945,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/SuppliersPage.tsx": {
-    "mtime": 1796831699.7571154,
-    "ast_hash": "567e30fb6ba76ae4caf4c60817b316f9",
+    "mtime": 1797039563.2520478,
+    "ast_hash": "e08e2b9616eb51828aa6d374eef4a3df",
     "semantic_hash": ""
   },
   "frontend/src/pages/SupportLettersPage.tsx": {
@@ -1975,8 +1975,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/VendorIntelligencePage.tsx": {
-    "mtime": 1796831699.7582817,
-    "ast_hash": "c35a3a53eee9d956de864892f71f100c",
+    "mtime": 1797040317.415323,
+    "ast_hash": "f53629fe90961408b5f3a3611483a3e9",
     "semantic_hash": ""
   },
   "frontend/src/pages/VersionHistoryPage.tsx": {
@@ -2565,8 +2565,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/crons.ts": {
-    "mtime": 1796934770.6342983,
-    "ast_hash": "7e5618d6797e0887d927c0909527e39e",
+    "mtime": 1797029239.346534,
+    "ast_hash": "cd914d1951098e05aa2c163a7d085078",
     "semantic_hash": ""
   },
   "frontend/convex/http.ts": {
@@ -2595,8 +2595,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/tenantTables.ts": {
-    "mtime": 1796934595.4568539,
-    "ast_hash": "ae76994e4f51c7807cb284f89502fdc4",
+    "mtime": 1797029239.346001,
+    "ast_hash": "f4482c3d356af879a068e2b15c827de0",
     "semantic_hash": ""
   },
   "frontend/src/components/SelectOrCustom.tsx": {
@@ -3180,8 +3180,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/procurementAudit.ts": {
-    "mtime": 1796934595.4575803,
-    "ast_hash": "42e02ddf55446557acdf10c67e9e9ee7",
+    "mtime": 1797038061.926492,
+    "ast_hash": "61dae564ceb083c548523379ed4d7be9",
     "semantic_hash": ""
   },
   "frontend/src/features/lab-meetings/components/KnowledgeTab.tsx": {
@@ -3555,8 +3555,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/invoices.ts": {
-    "mtime": 1796828735.5083134,
-    "ast_hash": "a7c86457a21c49bcb04ea066811736cc",
+    "mtime": 1797028462.8456304,
+    "ast_hash": "cf6e9a9dd7d329141f467aca1eade12c",
     "semantic_hash": ""
   },
   "frontend/convex/labsSupport.ts": {
@@ -3575,8 +3575,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/subscriptionEmail.ts": {
-    "mtime": 1796828735.4510918,
-    "ast_hash": "c6c512756ce62dea046c4464493a8d79",
+    "mtime": 1797028759.6362083,
+    "ast_hash": "0e7465547ea94c90fa1bb02215ab67d0",
     "semantic_hash": ""
   },
   "frontend/convex/subscriptionOps.ts": {
@@ -3590,8 +3590,8 @@
     "semantic_hash": ""
   },
   "frontend/convex/subscriptions.ts": {
-    "mtime": 1796828735.4537015,
-    "ast_hash": "972b4f06481379aa4c593fb79893a497",
+    "mtime": 1797028542.3626974,
+    "ast_hash": "955b0ceac518cfb573b9791d30459b98",
     "semantic_hash": ""
   },
   "frontend/src/components/PlanBanner.tsx": {
@@ -3605,8 +3605,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/SubscriptionsPage.tsx": {
-    "mtime": 1796831699.7562938,
-    "ast_hash": "c50feff081225a4e94a3dc5134499a42",
+    "mtime": 1797028542.363477,
+    "ast_hash": "20caac10e10305f175e21e5956932ac5",
     "semantic_hash": ""
   },
   "frontend/src/pages/YourPlanPage.tsx": {
@@ -3945,8 +3945,8 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/day.ts": {
-    "mtime": 1796916128.2633858,
-    "ast_hash": "3b2ebcd8e0320cb97b041e250a78bb20",
+    "mtime": 1797040574.395617,
+    "ast_hash": "09f7e5300cd242745b73ca75ca9a6799",
     "semantic_hash": ""
   },
   "frontend/src/lib/find.ts": {
@@ -4092,6 +4092,126 @@
   "frontend/tests/unit/convexUrl.test.ts": {
     "mtime": 1797022634.6970232,
     "ast_hash": "e1c9742983c9c7099055b9c6ddf24743",
+    "semantic_hash": ""
+  },
+  "frontend/convex/emailStatus.ts": {
+    "mtime": 1797040122.3096,
+    "ast_hash": "fdc070354fbd1318ebe0a99abebac899",
+    "semantic_hash": ""
+  },
+  "frontend/convex/poEmail.ts": {
+    "mtime": 1797039556.5740612,
+    "ast_hash": "bb2cc2a7234f3fee1f0302afdd215a09",
+    "semantic_hash": ""
+  },
+  "frontend/convex/poPdf.ts": {
+    "mtime": 1797038868.026992,
+    "ast_hash": "a12680ddc88004157d3b1f2bc78ed59c",
+    "semantic_hash": ""
+  },
+  "frontend/convex/poText.ts": {
+    "mtime": 1797039554.836243,
+    "ast_hash": "e131d94a2360406212a3a3a5e4ab3145",
+    "semantic_hash": ""
+  },
+  "frontend/convex/quoteEmail.ts": {
+    "mtime": 1797029232.8878138,
+    "ast_hash": "91fa43eda3499d9598254bccdcec0de2",
+    "semantic_hash": ""
+  },
+  "frontend/convex/quotes.ts": {
+    "mtime": 1797029216.4517264,
+    "ast_hash": "3e3e3dba0ad65e443a857d3de2b756d3",
+    "semantic_hash": ""
+  },
+  "frontend/convex/renewalInvoiceEmail.ts": {
+    "mtime": 1797028455.1361895,
+    "ast_hash": "ec2f4fce9fabb805c8ae3b0e5bb50a68",
+    "semantic_hash": ""
+  },
+  "frontend/convex/repeatOrders.ts": {
+    "mtime": 1797029218.1867208,
+    "ast_hash": "b2747512290d996d10de616d53e9a840",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/VendorNameInput.tsx": {
+    "mtime": 1797037460.9833162,
+    "ast_hash": "07cbd5ab7852e83cffefb076ea40ffa6",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/cart/QuotePanel.tsx": {
+    "mtime": 1797037568.7270994,
+    "ast_hash": "37c1eadace23a073bd4911eb029208d5",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/suppliers/EmailPoDialog.tsx": {
+    "mtime": 1797039052.1445496,
+    "ast_hash": "665dbcff0b0963b51e62e0d9a533a1ed",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/suppliers/SupplierFormModal.tsx": {
+    "mtime": 1797038320.8709748,
+    "ast_hash": "333a82b2be8c28a80f542c636ba1b9fe",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/suppliers/UniversityDetailsModal.tsx": {
+    "mtime": 1797039015.7906961,
+    "ast_hash": "c82ea1177479a91737205a2fa01bae70",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/suppliers/supplierSheet.ts": {
+    "mtime": 1797038562.4523475,
+    "ast_hash": "8248a2076f495abdd006a15aa0d2335b",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/VendorQuotePage.tsx": {
+    "mtime": 1797029665.2383902,
+    "ast_hash": "d1979bd99a6694f797b95949b125f5e2",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/day.test.ts": {
+    "mtime": 1797040615.4387262,
+    "ast_hash": "f052f2b1b20e91d58303c048cc6b3bf5",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/emailStatus.test.ts": {
+    "mtime": 1797040243.8113284,
+    "ast_hash": "d0be4df6319aafead565723c29fe1b13",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/quotes.test.ts": {
+    "mtime": 1797029338.8303893,
+    "ast_hash": "663c8776c8a1a785d219c9c81b785ea1",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/renewalInvoices.test.ts": {
+    "mtime": 1797028719.9534764,
+    "ast_hash": "ccc0a97319d44f9d4b9caa45b4c728d6",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/repeatOrders.test.ts": {
+    "mtime": 1797029373.7190492,
+    "ast_hash": "8e806e016124622f5ba15265ac8ca313",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/suppliers.test.ts": {
+    "mtime": 1797039583.8325849,
+    "ast_hash": "4f1dd1bb1dc96f7750ae596ecfb9a29e",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/vendorNameInput.test.tsx": {
+    "mtime": 1797037516.4589112,
+    "ast_hash": "78a981bf02c5fb01653a232fe3650b06",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/vendorQuotePage.test.tsx": {
+    "mtime": 1797030042.2064028,
+    "ast_hash": "b2648a25b539635538ba63b1b34efca4",
+    "semantic_hash": ""
+  },
+  "frontend/docs/GRAPHIFY.md": {
+    "mtime": 1797041325.2616627,
+    "ast_hash": "e9f0edb20af057099524b7765c0a3557",
     "semantic_hash": ""
   }
 }
