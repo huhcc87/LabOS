@@ -106,6 +106,7 @@ export const list = query({
         pending_change: sub?.pending_change ? (sub.pending_change.kind === "cancel" ? "cancel" : `downgrade to ${sub.pending_change.plan ?? ""}`) : null,
         price: sub ? priceFor(sub) : null,
         current_period_end: sub?.current_period_end ?? null, notes: sub?.notes ?? "",
+        invoice_reminders: sub?.invoice_reminders !== false,
         updated_at: sub?.updated_at ?? null,
       };
     });
@@ -159,6 +160,7 @@ export const set = mutation({
     coupon: v.optional(v.string()),
     current_period_end: v.optional(v.union(v.number(), v.null())),
     notes: v.optional(v.string()),
+    invoice_reminders: v.optional(v.boolean()),
   },
   handler: async (ctx, a) => {
     const me = await requireRole(ctx, a.token, "superadmin");
@@ -189,6 +191,7 @@ export const set = mutation({
       // Kept from before: warnings already sent and any change the PI scheduled.
       usage_flags: existing?.usage_flags, over_seats_since: existing?.over_seats_since, admin_alerts: existing?.admin_alerts,
       pending_change: existing?.pending_change,
+      invoice_reminders: a.invoice_reminders ?? existing?.invoice_reminders,
     };
     if (existing) await ctx.db.replace(existing._id, { lab_id: a.lab_id, ...row });
     else await ctx.db.insert("lab_subscriptions", { lab_id: a.lab_id, ...row });
@@ -296,24 +299,70 @@ export const answerRequest = mutation({
 
 // ── Renewal reminders (daily) ─────────────────────────────────────────────
 
-/** Remind a lab's PI in the app, and by email when email is set up: 7 days before, 1 day before, and when payment is due. */
+/** Reminders that carry the renewal invoice (days before an annual plan renews). */
+const INVOICE_STAGES = ["30", "20", "10"];
+
+/**
+ * Which renewal reminder is due now: "7" and "1" days before, "due" when payment is late, and for paid annual plans
+ * "30", "20" and "10" days before (those email the renewal invoice). Each stage is sent once.
+ */
+export function renewalStage(s: Pick<Doc<"lab_subscriptions">, "status" | "billing_cycle" | "current_period_end">, now: number): string | null {
+  if (s.status === "canceled") return null;
+  if (s.status === "past_due") return "due";
+  if (s.current_period_end === undefined) return null;
+  const left = s.current_period_end - now;
+  if (left <= DAY && left > -DAY) return "1";
+  if (left <= 7 * DAY && left > DAY) return "7";
+  if (s.status !== "active" || s.billing_cycle !== "annual") return null;
+  if (left <= 10 * DAY && left > 7 * DAY) return "10";
+  if (left <= 20 * DAY && left > 10 * DAY) return "20";
+  if (left <= 30 * DAY && left > 20 * DAY) return "30";
+  return null;
+}
+
+/**
+ * Email the renewal invoice as a PDF: issued once (due on the renewal date), then re-sent at each invoice stage until
+ * it's paid. Skipped when the lab's option is off or the PI asked to cancel or change plan at renewal.
+ */
+async function sendRenewalInvoice(ctx: MutationCtx, s: Doc<"lab_subscriptions">, pi: Doc<"users">, planName: string, now: number) {
+  const renews = s.current_period_end;
+  if (s.invoice_reminders === false || s.pending_change || !renews) return;
+  const forRenewal = (await ctx.db.query("invoices").withIndex("by_lab", (q) => q.eq("lab_id", s.lab_id)).collect())
+    .filter((i) => i.status !== "void" && (i.period_start ?? 0) >= renews - 2 * DAY);
+  if (forRenewal.some((i) => i.status === "paid")) return;
+  let inv = forRenewal.find((i) => i.status === "open");
+  if (!inv) {
+    try {
+      const made = await issueInvoice(ctx, s.lab_id, undefined, { periodStart: renews, dueAt: renews });
+      inv = (await ctx.db.get(made.id))!;
+    } catch { return; } // nothing to invoice yet (e.g. Enterprise without an agreed price): the 7- and 1-day reminders still go out
+  }
+  const when = new Date(renews).toDateString();
+  const title = `Renewal invoice ${inv.number}`;
+  const message = `Your ${planName} plan renews on ${when}. Invoice ${inv.number} for $${inv.total.toFixed(2)} is due that day. ` +
+    `The PDF is attached, and it's also under Admin > Your plan.`;
+  await ctx.db.insert("notifications", { lab_id: s.lab_id, user_id: pi._id, channel: "in_app", is_read: false, entity_type: "subscription", entity_id: s.lab_id, created_at: now, title, message });
+  await ctx.scheduler.runAfter(0, internal.renewalInvoiceEmail.send, { invoice_id: inv._id, to: pi.email, name: pi.full_name, subject: `LabOS: ${title}`, body: message });
+}
+
+/** Remind a lab's PI in the app, and by email when email is set up (see renewalStage for when). */
 export const sendRenewalReminders = internalMutation({
   args: {},
   handler: async (ctx) => {
     const now = Date.now();
     const subs = await ctx.db.query("lab_subscriptions").collect();
     for (const s of subs) {
-      if (s.status === "canceled") continue;
-      const left = s.current_period_end ? s.current_period_end - now : null;
-      let stage: string | null = null;
-      if (s.status === "past_due") stage = "due";
-      else if (left !== null && left <= DAY && left > -DAY) stage = "1";
-      else if (left !== null && left <= 7 * DAY && left > DAY) stage = "7";
+      const stage = renewalStage(s, now);
       if (!stage || s.reminded_stage === stage) continue;
       const lab = await ctx.db.get(s.lab_id);
       const pi = lab?.pi_user_id ? await ctx.db.get(lab.pi_user_id) : null;
       if (!lab || !pi) continue;
       const planName = isPlanId(s.plan) ? PLANS[s.plan].name : s.plan;
+      if (INVOICE_STAGES.includes(stage)) {
+        await sendRenewalInvoice(ctx, s, pi, planName, now);
+        await ctx.db.patch(s._id, { reminded_stage: stage });
+        continue;
+      }
       const when = s.current_period_end ? new Date(s.current_period_end).toDateString() : "";
       const title = stage === "due" ? "Payment due" : s.status === "trialing" ? "Your LabOS trial is ending" : "Your LabOS plan renews soon";
       const message = stage === "due"

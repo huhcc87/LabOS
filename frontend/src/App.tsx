@@ -52,6 +52,7 @@ const MyStudentsPage         = lazy(() => import('./pages/MyStudentsPage'));
 const AcceptInvitePage       = lazy(() => import('./pages/AcceptInvitePage'));
 const GuestJoinPage          = lazy(() => import('./pages/GuestJoinPage'));
 const OutsideBookingPage     = lazy(() => import('./pages/OutsideBookingPage'));
+const VendorQuotePage        = lazy(() => import('./pages/VendorQuotePage'));
 const CoreBillingPage        = lazy(() => import('./pages/CoreBillingPage'));
 const FreezerBiobankPage     = lazy(() => import('./pages/FreezerBiobankPage'));
 const VendorIntelligencePage = lazy(() => import('./pages/VendorIntelligencePage'));
@@ -107,6 +108,7 @@ function AppInner() {
   const [invite, setInvite] = useState(() => new URLSearchParams(window.location.search).get('invite'));
   const [guestCode] = useState(() => new URLSearchParams(window.location.search).get('guest'));
   const [bookLink] = useState(() => new URLSearchParams(window.location.search).get('book'));
+  const [quoteLink] = useState(() => new URLSearchParams(window.location.search).get('quote'));
   // Someone scanned a label QR code with their phone camera: open the Freezer page on it once signed in
   useEffect(() => { if (user && new URLSearchParams(window.location.search).get('label')) setPage('freezer-biobank'); }, [user]);
   // The browser extension opens /?page=reagent-cart (or shop): go to that page once signed in.
@@ -149,6 +151,8 @@ function AppInner() {
 
   // Booking links for people outside the lab look like /?book=<secret>: no account needed either.
   if (bookLink) return <Suspense fallback={null}><OutsideBookingPage link={bookLink} /></Suspense>;
+  // A vendor's quote-request link looks like /?quote=<secret>: no account needed.
+  if (quoteLink) return <Suspense fallback={null}><VendorQuotePage link={quoteLink} /></Suspense>;
 
   if (invite) {
     const leaveInvite = () => {

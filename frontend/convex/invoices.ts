@@ -4,7 +4,7 @@
  * lab's audit trail and the plan history.
  * (Plain builders on purpose: these look across labs, so they check roles themselves.)
  */
-import { query, mutation } from "./_generated/server";
+import { query, mutation, internalQuery } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -30,7 +30,7 @@ async function nextNumber(ctx: MutationCtx, at: number) {
  * Issue an invoice for a lab's current plan and billing period. Used when a plan is bought or renewed, and by hand.
  * The amount includes any tax set for the lab; the bill-to details are copied so the invoice never changes later.
  */
-export async function issueInvoice(ctx: MutationCtx, labId: Id<"labs">, actor: Id<"users"> | undefined, opts: { periodStart?: number; periodEnd?: number; dueInDays?: number } = {}) {
+export async function issueInvoice(ctx: MutationCtx, labId: Id<"labs">, actor: Id<"users"> | undefined, opts: { periodStart?: number; periodEnd?: number; dueInDays?: number; dueAt?: number } = {}) {
   const sub = await ctx.db.query("lab_subscriptions").withIndex("by_lab", (q) => q.eq("lab_id", labId)).first();
   const lab = await ctx.db.get(labId);
   if (!sub || !lab || !isPlanId(sub.plan)) throw new ConvexError("This lab has no plan to invoice");
@@ -55,7 +55,7 @@ export async function issueInvoice(ctx: MutationCtx, labId: Id<"labs">, actor: I
   if (annual) endD.setFullYear(endD.getFullYear() + 1); else endD.setMonth(endD.getMonth() + 1);
   const number = await nextNumber(ctx, now);
   const id = await ctx.db.insert("invoices", {
-    lab_id: labId, number, issued_at: now, due_at: now + (opts.dueInDays ?? 14) * DAY, plan: plan.name,
+    lab_id: labId, number, issued_at: now, due_at: opts.dueAt ?? now + (opts.dueInDays ?? 14) * DAY, plan: plan.name,
     period_start: start, period_end: opts.periodEnd ?? endD.getTime(), lines, subtotal: round2(total - tax), tax_percent: taxPct, tax, total,
     status: "open", billed_to: { name: lab.billing_name || lab.name, address: lab.billing_address ?? "", tax_id: lab.tax_id ?? "" },
     created_by: actor, created_at: now,
@@ -84,6 +84,12 @@ export async function settleInvoice(ctx: MutationCtx, labId: Id<"labs">, actor: 
 const shape = (i: Doc<"invoices">) => ({
   id: i._id, number: i.number, issued_at: i.issued_at, due_at: i.due_at, plan: i.plan, period_start: i.period_start ?? null, period_end: i.period_end ?? null,
   lines: i.lines, subtotal: i.subtotal, tax_percent: i.tax_percent, tax: i.tax, total: i.total, status: i.status, paid_at: i.paid_at ?? null, billed_to: i.billed_to,
+});
+
+/** One invoice, for the renewal-invoice email (renewalInvoiceEmail.ts). */
+export const getForEmail = internalQuery({
+  args: { id: v.id("invoices") },
+  handler: async (ctx, { id }) => { const i = await ctx.db.get(id); return i ? shape(i) : null; },
 });
 
 /** Super admin: one lab's invoices. */
