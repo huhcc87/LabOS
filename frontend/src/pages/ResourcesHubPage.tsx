@@ -11,6 +11,7 @@ import StockImportTab from '../components/StockImportTab';
 import { InventoryTab } from '../features/stock/InventoryTab';
 import { amount, toItem } from '../features/stock/stockItem';
 import { useFind } from '../lib/find';
+import { localIso } from '../lib/day';
 
 // Types
 interface Template {
@@ -49,7 +50,7 @@ function mapTemplate(raw: any): Template {
     type: typeMap[raw.category] ?? 'Document',
     description: raw.description ?? '',
     content: raw.content ?? '',
-    lastUsed: raw.updated_at?.slice(0, 10) ?? 'Never',
+    lastUsed: localIso(raw.updated_at).slice(0, 10) || 'Never',
     usageCount: raw.usage_count ?? 0,
     createdBy: raw.created_by?.full_name ?? 'Lab Team',
   };

@@ -1134,7 +1134,7 @@ export default function LabelPrinterPage() {
               {([
                 { label: 'Line spacing', key: 'lineHeight', min: 0.9, max: 1.8, step: 0.02 },
                 { label: 'Letter spacing (px)', key: 'letterSpacing', min: 0, max: 3, step: 0.1 },
-              ] as { label: string; key: keyof Typography; min: number; max: number; step: number }[]).map(r => <StyleSlider key={r.key} {...r} value={typo[r.key] as number} onChange={v => updateTypo({ [r.key]: v })} />)}
+              ] as { label: string; key: keyof Typography; min: number; max: number; step: number }[]).map(({ key, ...r }) => <StyleSlider key={key} {...r} value={typo[key] as number} onChange={v => updateTypo({ [key]: v })} />)}
             </div>
 
             <div style={{ marginBottom: 14 }}>

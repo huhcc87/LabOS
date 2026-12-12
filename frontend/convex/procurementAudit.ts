@@ -5,7 +5,7 @@
 import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 
-export type ProcurementAction = "request" | "approve" | "reject" | "order" | "update" | "cancel" | "endorse" | "vendor_merge" | "budget_create" | "budget_delete" | "quote_request";
+export type ProcurementAction = "request" | "approve" | "reject" | "order" | "update" | "cancel" | "endorse" | "vendor_merge" | "budget_create" | "budget_delete" | "quote_request" | "po_email" | "supplier_import";
 
 export async function logProcurement(
   ctx: Pick<MutationCtx, "db">,

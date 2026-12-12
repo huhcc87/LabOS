@@ -1,20 +1,16 @@
 import { useState, useEffect } from 'react';
-import { API_BASE_URL as API } from '../lib/api';
+import { convexClient, getToken } from '../lib/convexClient';
+import { api } from '../../convex/_generated/api';
 import EmojiIcon from '../components/EmojiIcon';
 
-const authHeaders = () => ({
-  'Content-Type': 'application/json',
-  Authorization: `Bearer ${localStorage.getItem('token') ?? ''}`,
-});
-
-interface SmtpStatus {
+/** From convex/emailStatus.ts: LabOS sends email through Brevo; `missing` names unset environment variables. */
+interface EmailStatus {
   configured: boolean;
-  host: string;
-  port: number;
-  user: string;
-  from_address: string;
-  tls: boolean;
+  provider: string;
+  missing: string[];
 }
+
+const errText = (e: unknown) => (e as { data?: unknown })?.data ? String((e as { data: unknown }).data) : e instanceof Error ? e.message : 'Failed to send';
 
 interface EmailTemplate {
   id: string;
@@ -191,7 +187,8 @@ const renderPreview = (template: string, variables: string[]): string => {
 };
 
 export default function EmailSettingsPage() {
-  const [status, setStatus] = useState<SmtpStatus | null>(null);
+  const [status, setStatus] = useState<EmailStatus | null>(null);
+  const [statusError, setStatusError] = useState('');
   const [testTo, setTestTo] = useState('');
   const [testMsg, setTestMsg] = useState('This is a test email from LabOS.');
   const [sending, setSending] = useState(false);
@@ -215,10 +212,9 @@ export default function EmailSettingsPage() {
   };
 
   useEffect(() => {
-    fetch(`${API}/email/smtp-status`, { headers: authHeaders() })
-      .then(r => r.ok ? r.json() : null)
-      .then(d => { if (d) setStatus(d); })
-      .catch(() => { /* endpoint not available */ });
+    convexClient.query(api.emailStatus.status, { token: getToken() })
+      .then(setStatus)
+      .catch((e) => setStatusError(errText(e)));
   }, []);
 
   const sendTest = async () => {
@@ -226,19 +222,10 @@ export default function EmailSettingsPage() {
     setSending(true);
     setResult(null);
     try {
-      const res = await fetch(`${API}/email/test`, {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ to: testTo, message: testMsg }),
-      });
-      if (res.ok) {
-        setResult({ ok: true, msg: `Test email sent to ${testTo}` });
-      } else {
-        const err = await res.json().catch(() => ({}));
-        setResult({ ok: false, msg: err.detail ?? 'Failed to send' });
-      }
-    } catch {
-      setResult({ ok: false, msg: 'Email service not configured' });
+      const r = await convexClient.mutation(api.emailStatus.sendTest, { token: getToken(), to: testTo, message: testMsg });
+      setResult({ ok: true, msg: `Test email sent to ${r.to}. It can take a minute to arrive.` });
+    } catch (e) {
+      setResult({ ok: false, msg: errText(e) });
     }
     setSending(false);
   };
@@ -248,13 +235,13 @@ export default function EmailSettingsPage() {
       <div style={{ marginBottom: 24 }}>
         <h2 style={{ margin: 0, fontSize: 22 }}>Email & Notifications</h2>
         <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: 13 }}>
-          SMTP configuration and notification delivery
+          Email setup and notification delivery
         </p>
       </div>
 
-      {/* SMTP Status card */}
+      {/* Email status card */}
       <div className="card" style={{ padding: 24, marginBottom: 20 }}>
-        <h3 style={{ margin: '0 0 16px', fontSize: 16 }}>SMTP Status</h3>
+        <h3 style={{ margin: '0 0 16px', fontSize: 16 }}>Email Status</h3>
         {status ? (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
@@ -267,40 +254,25 @@ export default function EmailSettingsPage() {
               }}>
                 {status.configured ? '● Configured' : '○ Not configured'}
               </span>
-              {!status.configured && (
-                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                  Set SMTP_HOST, SMTP_USER, SMTP_PASSWORD in your .env file
-                </span>
-              )}
+              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Sent through {status.provider}</span>
             </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              {[
-                { label: 'Host', val: status.host || '—' },
-                { label: 'Port', val: status.port },
-                { label: 'Username', val: status.user || '—' },
-                { label: 'From Address', val: status.from_address },
-                { label: 'TLS', val: status.tls ? 'Enabled' : 'Disabled' },
-              ].map(({ label, val }) => (
-                <div key={label} style={{ padding: '10px 14px', background: 'var(--bg-surface, rgba(0,0,0,.04))', borderRadius: 'var(--r-md)' }}>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>{label}</div>
-                  <div style={{ fontSize: 14, fontWeight: 500 }}>{String(val)}</div>
-                </div>
-              ))}
-            </div>
-
-            <div style={{ marginTop: 16, padding: 14, background: 'color-mix(in srgb, var(--accent) 6%, transparent)', borderRadius: 'var(--r-md)', fontSize: 13 }}>
-              <strong>To configure SMTP</strong>, add these to your <code>backend/.env</code>:
-              <pre style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--text-muted)', overflow: 'auto' }}>{`SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=you@yourdomain.com
-SMTP_PASSWORD=your-app-password
-SMTP_FROM=labos@yourdomain.com
-SMTP_TLS=true`}</pre>
-            </div>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>
+              Invites, password resets, quote requests, purchase orders, alerts and billing emails all go out this way.
+            </p>
+            {!status.configured && (
+              <div style={{ marginTop: 16, padding: 14, background: 'color-mix(in srgb, var(--accent) 6%, transparent)', borderRadius: 'var(--r-md)', fontSize: 13 }}>
+                <strong>To turn email on</strong>, add these in the Convex dashboard under Settings &gt; Environment Variables:
+                <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: 'var(--text-muted)' }}>
+                  {status.missing.map(k => <li key={k}><code>{k}</code></li>)}
+                </ul>
+                <p style={{ margin: '8px 0 0', color: 'var(--text-muted)' }}>
+                  BREVO_API_KEY comes from Brevo (SMTP &amp; API &gt; API keys), INVITE_FROM_EMAIL is a sender verified in Brevo, and APP_URL is where LabOS runs.
+                </p>
+              </div>
+            )}
           </>
         ) : (
-          <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>Loading…</div>
+          <div style={{ color: statusError ? 'var(--bad-text)' : 'var(--text-muted)', fontSize: 13 }}>{statusError || 'Loading…'}</div>
         )}
       </div>
 
@@ -485,7 +457,7 @@ SMTP_TLS=true`}</pre>
           ))}
         </div>
         <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 16 }}>
-          When SMTP is not configured, notifications are logged to the server console instead of delivered.
+          When email isn't set up, LabOS skips the emails; notifications still show in the app.
         </p>
       </div>
     </div>
