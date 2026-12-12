@@ -4,6 +4,7 @@ import { RequestForm, type RequestConfig, type RequestInput } from '../features/
 import { SpendView } from '../features/cart/SpendView';
 import { cartCsv, downloadText, openPrint, poHtml } from '../features/cart/cartExport';
 import { InvoicePanel } from '../features/cart/CartPanels';
+import { RepeatPicker, VendorQuotes } from '../features/cart/QuotePanel';
 import { useNavigate } from '../context/NavigationContext';
 import EmojiIcon from '../components/EmojiIcon';
 import { VENDOR_SEARCHES, vendorSearchUrl } from '../data/vendorSearch';
@@ -33,6 +34,9 @@ interface CartItem {
   po_number?: string;
   decision_note?: string;
   over_budget?: string[];
+  repeat_every?: number | null;
+  repeat_unit?: string | null;
+  next_reorder_at?: number | null;
 }
 
 interface ApproveResult { changed: number; blocked: { id: string; name: string; budgets: string[] }[] }
@@ -77,8 +81,8 @@ export default function ReagentCartPage() {
   const [orders, setOrders] = useState<OrderResult[]>([]);
   const [notice, setNotice] = useState('');
 
+  // Only the first load shows "Loading cart…": refreshes (every 5 s and after edits) keep the table, so an open item's half-typed form survives.
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const res = await reagentCartApi.list();
       setItems((res.data as any) || []);
@@ -211,12 +215,6 @@ export default function ReagentCartPage() {
   const printPo = (o: OrderResult) => {
     const rows = items.filter(i => i.po_number === o.po_number);
     if (!openPrint(poHtml(o.po_number, o.supplier, rows))) setNotice('Allow pop-ups to print the purchase order.');
-  };
-
-  // F8: set recurrence
-  const handleRecurrence = async (id: number, pattern: string) => {
-    await procurementApi.setRecurrence(id, pattern, true);
-    alert(pattern ? `✓ Recurring ${pattern}. Will auto-reorder.` : '✓ Recurrence cleared.');
   };
 
   // F11: voice capture — parse "add 100 mL Tris pH 8" into a cart item
@@ -480,7 +478,7 @@ export default function ReagentCartPage() {
                     </td>
                     <td style={{ padding: '10px 10px', textAlign: 'right' }}>
                       <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
-                        <button onClick={() => setExpandedId(expandedId === item.id ? null : item.id)} title="Compare prices / set recurrence"
+                        <button onClick={() => setExpandedId(expandedId === item.id ? null : item.id)} title="Quotes, repeat order and borrowing" aria-label="Show quotes, repeat order and borrowing"
                           style={{ padding: '4px 8px', borderRadius: 'var(--r-xs)', border: 'none', background: 'color-mix(in srgb, var(--accent) 12%, transparent)', color: 'var(--accent)', cursor: 'pointer', fontSize: 11 }}>
                           {expandedId === item.id ? '▴' : '▾'}
                         </button>
@@ -518,7 +516,7 @@ export default function ReagentCartPage() {
                   {expandedId === item.id && (
                     <tr>
                       <td colSpan={9} style={{ padding: 0 }}>
-                        <ItemDetailRow item={item} onChanged={load} onRecurrence={(p) => handleRecurrence(item.id, p)} />
+                        <ItemDetailRow item={item} onChanged={load} />
                       </td>
                     </tr>
                   )}
@@ -569,26 +567,10 @@ export default function ReagentCartPage() {
   );
 }
 
-// ─── Per-item expandable detail (F1 prices, F8 recurrence, F9 RFQ, F15 borrow) ──
-function ItemDetailRow({
-  item, onChanged, onRecurrence,
-}: {
-  item: CartItem;
-  onChanged: () => void;
-  onRecurrence: (pattern: string) => void;
-}) {
-  const [altPrices, setAltPrices] = useState<any[]>([]);
+// ─── Per-item expandable detail: vendor quotes, repeat order, vendor sites, borrow ──
+function ItemDetailRow({ item, onChanged }: { item: CartItem; onChanged: () => void }) {
+  const navigate = useNavigate();
   const [lenders, setLenders] = useState<any[]>([]);
-  const [loadingAlt, setLoadingAlt] = useState(false);
-
-  const loadAlt = useCallback(async () => {
-    setLoadingAlt(true);
-    try {
-      const a = await procurementApi.getAltPrices(item.id);
-      setAltPrices((a.data as any) || []);
-    } catch {}
-    setLoadingAlt(false);
-  }, [item.id]);
 
   const loadLenders = useCallback(async () => {
     try {
@@ -597,22 +579,11 @@ function ItemDetailRow({
     } catch {}
   }, [item.catalog, item.name]);
 
-  useEffect(() => { loadAlt(); loadLenders(); }, [loadAlt, loadLenders]);
-
-  const swap = async (alt: any) => {
-    if (!confirm(`Switch to ${alt.vendor} at $${alt.unit_price}?`)) return;
-    await procurementApi.swapVendor(item.id, alt.vendor, alt.unit_price, alt.url);
-    onChanged();
-  };
-
-  const requestQuote = async () => {
-    const r = await procurementApi.requestQuote(item.id);
-    alert(`RFQ requested. Vendor sales email: ${(r.data as any).would_email || '(unknown)'}`);
-  };
+  useEffect(() => { loadLenders(); }, [loadLenders]);
 
   const requestBorrow = async (lender: any) => {
     await procurementApi.createBorrow({
-      item_name: lender.name || item.name,
+      item_name: lender.item || item.name,
       inventory_item_id: lender.id,
       cart_item_id: item.id,
       requested_quantity: String(item.quantity),
@@ -621,70 +592,30 @@ function ItemDetailRow({
     alert(`Borrow request sent to lab #${lender.owner_id || '?'} for "${lender.name}".`);
   };
 
-  const currentPrice = item.unit_price || 0;
-  const cheapest = altPrices.length > 0 ? Math.min(...altPrices.map(p => p.unit_price)) : null;
-  const savings = cheapest !== null && currentPrice > cheapest ? (currentPrice - cheapest) * (item.quantity || 1) : 0;
-
   return (
     <div style={{ padding: 16, background: 'color-mix(in srgb, var(--accent) 4%, transparent)', borderTop: '1px solid var(--border)' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
-        {/* Price comparison */}
-        <div>
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--text-muted)', marginBottom: 8 }}>
-            <EmojiIcon glyph="💵" /> Cross-vendor prices
-          </div>
-          {savings > 0 && (
-            <div style={{ padding: 8, marginBottom: 8, background: 'rgba(34,197,94,0.1)', borderRadius: 'var(--r-sm)', fontSize: 12, color: 'var(--ok-text)', fontWeight: 700 }}>
-              <EmojiIcon glyph="💰" /> Save ${savings.toFixed(2)} by switching vendors
-            </div>
-          )}
-          {altPrices.length === 0 ? (
-            <div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6 }}>Check other vendors for this item (opens their site):</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {VENDOR_SEARCHES.filter(v => v.kind !== 'Reference').slice(0, 8).map(v => (
-                  <a key={v.name} href={vendorSearchUrl(v, item.catalog || item.name)} target="_blank" rel="noopener noreferrer"
-                    style={{ padding: '3px 8px', fontSize: 11, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'var(--surface2)', color: 'var(--text)', textDecoration: 'none' }}>{v.name}</a>
-                ))}
-              </div>
-            </div>
-          ) : altPrices.map((p, i) => (
-            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 8px', fontSize: 12, borderRadius: 'var(--r-xs)', background: p.vendor === item.vendor ? 'color-mix(in srgb, var(--accent) 10%, transparent)' : 'transparent' }}>
-              <span>{p.vendor === item.vendor ? '● ' : '○ '}{p.vendor}</span>
-              <span>
-                <strong>${p.unit_price.toFixed(2)}</strong>
-                {p.vendor !== item.vendor && (
-                  <button onClick={() => swap(p)} style={{ marginLeft: 8, padding: '2px 6px', fontSize: 10, background: 'var(--accent-fill)', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer' }}>Switch</button>
-                )}
-              </span>
-            </div>
-          ))}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
+        <div style={{ flex: '2 1 420px', minWidth: 0 }}>
+          <VendorQuotes item={item} onChanged={onChanged} onOpenSuppliers={() => navigate('suppliers')} />
         </div>
 
-        {/* Recurrence & RFQ */}
-        <div>
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--text-muted)', marginBottom: 8 }}>
-            <EmojiIcon glyph="⏰" /> Recurrence
+        <div style={{ flex: '1 1 240px', minWidth: 0, display: 'grid', gap: 16, alignContent: 'start' }}>
+          <RepeatPicker item={item} onChanged={onChanged} />
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--text-muted)', marginBottom: 8 }}>
+              <EmojiIcon glyph="💵" /> Look up on vendor sites
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {VENDOR_SEARCHES.filter(v => v.kind !== 'Reference').slice(0, 8).map(v => (
+                <a key={v.name} href={vendorSearchUrl(v, item.catalog || item.name)} target="_blank" rel="noopener noreferrer"
+                  style={{ padding: '3px 8px', fontSize: 11, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'var(--surface2)', color: 'var(--text)', textDecoration: 'none' }}>{v.name}</a>
+              ))}
+            </div>
           </div>
-          <select onChange={e => onRecurrence(e.target.value)} defaultValue=""
-            style={{ width: '100%', padding: '6px 8px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'var(--surface)', color: 'var(--text)', marginBottom: 12 }}>
-            <option value="">No recurrence</option>
-            <option value="weekly">Reorder weekly</option>
-            <option value="biweekly">Reorder every 2 weeks</option>
-            <option value="monthly">Reorder monthly</option>
-            <option value="quarterly">Reorder every 3 months</option>
-          </select>
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--text-muted)', marginBottom: 8 }}>
-            <EmojiIcon glyph="📄" /> RFQ
-          </div>
-          <button onClick={requestQuote}
-            style={{ width: '100%', padding: '6px 12px', fontSize: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontWeight: 600 }}>
-            Request formal quote
-          </button>
         </div>
 
         {/* Lab-to-lab borrow */}
-        <div>
+        <div style={{ flex: '1 1 240px', minWidth: 0 }}>
           <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--text-muted)', marginBottom: 8 }}>
             <EmojiIcon glyph="🔁" /> Borrow from another lab
           </div>
@@ -693,8 +624,8 @@ function ItemDetailRow({
               No matching inventory in any other lab.
             </div>
           ) : lenders.map(l => (
-            <div key={l.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 6, fontSize: 11 }}>
-              <span>{l.name} {l.location && `· ${l.location}`}</span>
+            <div key={`${l.item}-${l.location}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 6, fontSize: 11 }}>
+              <span>{l.item} · {l.location}{l.available_quantity != null && ` · ${l.available_quantity} left`}</span>
               <button onClick={() => requestBorrow(l)} style={{ padding: '2px 6px', fontSize: 10, background: '#22c55e', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer' }}>
                 Borrow
               </button>

@@ -926,7 +926,8 @@ export default defineSchema({
     discount_percent: v.optional(v.number()), // coupon / agreed discount, 0-100
     coupon: v.optional(v.string()),
     current_period_end: v.optional(v.number()),
-    reminded_stage: v.optional(v.string()), // last renewal reminder sent: "7", "1" or "due"
+    reminded_stage: v.optional(v.string()), // last renewal reminder sent: "30", "20", "10" (invoice emails), "7", "1" or "due"
+    invoice_reminders: v.optional(v.boolean()), // false: don't email the renewal invoice 30, 20 and 10 days before an annual plan renews
     usage_flags: v.optional(v.array(v.string())), // limits already warned about, e.g. "samples:80"
     past_due_since: v.optional(v.number()),        // when the status became "past due"; hubs lock after the grace period
     over_seats_since: v.optional(v.number()),      // when the lab first had more people than seats
@@ -1231,8 +1232,31 @@ export default defineSchema({
     imported_requested_at: v.optional(v.number()), // request date in the app it was imported from
     // Extra columns the lab keeps: its own fields, and anything brought over from another app
     custom_fields: v.optional(v.array(v.object({ label: v.string(), value: v.string() }))),
+    // Repeat order: a copy is requested every `repeat_every` days/weeks/months (convex/repeatOrders.ts)
+    repeat_every: v.optional(v.number()),
+    repeat_unit: v.optional(v.string()), // day | week | month
+    next_reorder_at: v.optional(v.number()),
     created_at: v.number(),
-  }).index("by_lab", ["lab_id"]).index("by_user", ["user_id"]),
+  }).index("by_lab", ["lab_id"]).index("by_user", ["user_id"]).index("by_next_reorder", ["next_reorder_at"]),
+
+  // Quotes asked of vendors for a request: emailed with a private reply link, or typed in by hand (convex/quotes.ts)
+  quote_requests: defineTable({
+    lab_id: v.optional(v.id("labs")),
+    request_id: v.id("reagent_cart"),
+    vendor: v.string(),
+    email: v.optional(v.string()),        // where the request went; none when typed in by hand
+    token_hash: v.optional(v.string()),   // the vendor's reply link (only its hash is kept)
+    expires_at: v.optional(v.number()),
+    status: v.string(),                   // sent | answered | declined
+    unit_price: v.optional(v.number()),   // USD per unit
+    lead_time_days: v.optional(v.number()),
+    quote_number: v.optional(v.string()),
+    valid_until: v.optional(v.number()),
+    note: v.optional(v.string()),
+    sent_by: v.id("users"),
+    sent_at: v.number(),
+    answered_at: v.optional(v.number()),
+  }).index("by_lab", ["lab_id"]).index("by_request", ["request_id"]).index("by_hash", ["token_hash"]),
 
   request_comments: defineTable({
     lab_id: v.optional(v.id("labs")),

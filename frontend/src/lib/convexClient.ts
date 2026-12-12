@@ -7,7 +7,7 @@ const CONVEX_URL = convexUrl(import.meta.env.VITE_CONVEX_URL as string);
 const client = new ConvexHttpClient(CONVEX_URL);
 
 const TOKEN_KEY = "labos_auth_token";
-function getToken(): string | undefined {
+export function getToken(): string | undefined {
   return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY) ?? undefined;
 }
 
@@ -418,6 +418,9 @@ export const cartRow = (r: any) => ({
   waiting_for_pi: !!r.waiting_for_pi,
   is_backordered: !!r.is_backordered,
   expected_at: (r.expected_at ?? null) as number | null,
+  repeat_every: (r.repeat_every ?? null) as number | null,
+  repeat_unit: (r.repeat_unit ?? null) as string | null,
+  next_reorder_at: (r.next_reorder_at ?? null) as number | null,
 });
 
 /** The fields the screen may send, renamed to what Convex stores. Anything else is dropped. */

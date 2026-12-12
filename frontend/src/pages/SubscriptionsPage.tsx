@@ -406,6 +406,7 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
   const [coupon, setCoupon] = useState(row.coupon);
   const [renews, setRenews] = useState(toDay(row.current_period_end));
   const [notes, setNotes] = useState(row.notes);
+  const [invoiceEmails, setInvoiceEmails] = useState(row.invoice_reminders);
   const [busy, setBusy] = useState(false);
   // Per hub: follow the plan, or switch it on / off for this lab only.
   const [hubSwitch, setHubSwitch] = useState<Record<string, 'plan' | 'on' | 'off'>>(
@@ -421,6 +422,7 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
         discount_percent: discount.trim() ? Number(discount) : 0, tax_percent: tax.trim() ? Number(tax) : 0, coupon, notes,
         custom_price: customPrice.trim() ? Number(customPrice) : null,
         current_period_end: renews ? new Date(`${renews}T00:00:00`).getTime() : null,
+        invoice_reminders: invoiceEmails,
       });
       toast.success(`${row.lab_name}: ${PLANS[plan].name} (${status})`);
       onDone();
@@ -472,6 +474,14 @@ function EditRow({ row, token, onDone }: { row: Row; token: string; onDone: () =
           </label>
           <label style={{ fontSize: 12, gridColumn: '1 / -1' }}>Notes (invoice number, contact…)
             <input style={box} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} />
+          </label>
+          <label style={{ fontSize: 13, gridColumn: '1 / -1', display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+            <input type="checkbox" checked={invoiceEmails} onChange={e => setInvoiceEmails(e.target.checked)} style={{ marginTop: 3 }} />
+            <span>Email the renewal invoice (PDF) to the PI 30, 20 and 10 days before the plan renews, until it's paid
+              <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
+                {cycle === 'annual' ? 'Annual plans only.' : 'Annual plans only: this lab pays monthly, so it gets the 7-day and 1-day reminders.'} Not sent while the PI's cancellation or downgrade is waiting.
+              </span>
+            </span>
           </label>
         </div>
         <fieldset style={{ margin: '12px 0 0', padding: 12, border: '1px solid var(--border)', borderRadius: 'var(--r-md)' }}>
