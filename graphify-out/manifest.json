@@ -3060,8 +3060,8 @@
     "semantic_hash": ""
   },
   "run-local.sh": {
-    "mtime": 1797022835.4093988,
-    "ast_hash": "02a101988e33890f430164998f016c84",
+    "mtime": 1797043423.8360734,
+    "ast_hash": "04e5d9050cc884e55c04f12add880c14",
     "semantic_hash": ""
   },
   ".github/workflows/security.yml": {
@@ -4209,9 +4209,9 @@
     "ast_hash": "b2648a25b539635538ba63b1b34efca4",
     "semantic_hash": ""
   },
-  "frontend/docs/GRAPHIFY.md": {
-    "mtime": 1797041325.2616627,
-    "ast_hash": "e9f0edb20af057099524b7765c0a3557",
+  "guide_terminal_use_app.md": {
+    "mtime": 1797041850.7061272,
+    "ast_hash": "d371c70ef48a4c46d0fab5c28bd63d17",
     "semantic_hash": ""
   }
 }
