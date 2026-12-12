@@ -237,7 +237,10 @@ function AskVendors({ requestId, quotes, onDone, onOpenSuppliers }: { requestId:
   };
   return (
     <form onSubmit={submit} style={{ marginTop: 8, padding: 10, border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', display: 'grid', gap: 6 }}>
-      <span style={muted}>Each vendor gets an email with a private link to send their price. No account needed.</span>
+      <span style={muted}>
+        Each vendor gets an email with a private link to send their price. No account needed.{' '}
+        <button type="button" onClick={onOpenSuppliers} style={{ border: 'none', background: 'none', padding: 0, color: 'var(--accent)', cursor: 'pointer', fontSize: 12, textDecoration: 'underline' }}>Change vendors or emails</button>
+      </span>
       <fieldset style={{ border: 'none', margin: 0, padding: 0, display: 'grid', gap: 2, maxHeight: 160, overflowY: 'auto' }}>
         <legend style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Vendors to ask</legend>
         {vendors.map((v) => (

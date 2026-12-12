@@ -160,13 +160,13 @@ export const suppliersApi = {
     api.suppliers.get
   ),
   categories: async () => {
-    const result = await client.query(api.suppliers.list, { token: getToken(), paginationOpts: { numItems: 200, cursor: null } });
+    const result = await client.query(api.suppliers.list, { token: getToken(), paginationOpts: { numItems: 2000, cursor: null } });
     const cats = new Set<string>();
     for (const s of result?.page ?? []) { if ((s as any).category) cats.add((s as any).category); }
     return { data: Array.from(cats) };
   },
   stats: async () => {
-    const result = await client.query(api.suppliers.list, { token: getToken(), paginationOpts: { numItems: 200, cursor: null } });
+    const result = await client.query(api.suppliers.list, { token: getToken(), paginationOpts: { numItems: 2000, cursor: null } });
     const items = result?.page ?? [];
     return {
       data: {
@@ -211,21 +211,38 @@ export const suppliersApi = {
   },
   createOrder: async (data: any) => {
     const token = getToken();
-    // The backend keeps supplier, total, currency, notes and items (as text). Everything else goes into the notes.
+    // Items are kept as text: typed lines, or a JSON list from the Inventory page.
     const items = typeof data.items === 'string' ? data.items : data.items ? JSON.stringify(data.items) : data.items_json;
     const total = Number(data.total_amount ?? data.total);
-    const notes = [
-      data.po_number && `PO ${data.po_number}`, data.urgency && `Urgency: ${data.urgency}`, data.project_code && `Project: ${data.project_code}`,
-      data.expected_delivery && `Expected delivery: ${data.expected_delivery}`, data.notes,
-    ].filter(Boolean).join(' · ');
+    const text = (k: string) => (typeof data[k] === 'string' && data[k].trim() ? { [k]: data[k].trim() } : {});
     const result = await client.mutation(api.suppliers.createOrder, {
       token, currency: data.currency ?? 'USD',
       ...(data.supplier_id ? { supplier_id: toStr(data.supplier_id) as any } : {}),
       ...(Number.isFinite(total) ? { total_amount: total } : {}),
-      ...(notes ? { notes } : {}), ...(items ? { items } : {}),
+      ...(items ? { items } : {}),
+      ...text('notes'), ...text('po_number'), ...text('urgency'), ...text('project_code'), ...text('expected_delivery'),
+      // Sent even when blank: a cleared ship-to means none, not the lab's saved address.
+      ...(typeof data.ship_to === 'string' ? { ship_to: data.ship_to } : {}),
     });
     return { data: result };
   },
+  /** Adds the directory or spreadsheet rows; sent 500 at a time. Returns the summed counts. */
+  importMany: async (rows: Array<{ name: string } & Record<string, string | number | undefined>>, updateExisting: boolean) => {
+    const token = getToken();
+    const sum = { added: 0, updated: 0, unchanged: 0, problems: [] as string[], problem_count: 0 };
+    for (let i = 0; i < rows.length; i += 500) {
+      const r = await client.mutation(api.suppliers.importMany, { token, rows: rows.slice(i, i + 500) as any, update_existing: updateExisting });
+      sum.added += r.added; sum.updated += r.updated; sum.unchanged += r.unchanged; sum.problem_count += r.problem_count;
+      sum.problems = [...sum.problems, ...r.problems].slice(0, 20);
+    }
+    return sum;
+  },
+  orderDetails: (id: string) => client.query(api.suppliers.orderDetails, { token: getToken(), id: id as any }),
+  purchasingContact: () => client.query(api.suppliers.purchasingContact, { token: getToken() }),
+  setPurchasingContact: (d: { name: string; email: string; institution?: string; department?: string; ship_to?: string; cc?: string }) =>
+    client.mutation(api.suppliers.setPurchasingContact, { token: getToken(), ...d }),
+  emailOrder: (id: string, to: string, toName: string, message: string) =>
+    client.mutation(api.suppliers.emailOrder, { token: getToken(), id: id as any, to, to_name: toName, message }),
   updateOrder: async (id: IdLike, data: any) => {
     const token = getToken();
     await client.mutation(api.suppliers.updateOrder, { token, id: id as any, ...data });
