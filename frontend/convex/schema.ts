@@ -799,6 +799,13 @@ export default defineSchema({
     approval_status: v.string(),
     rating: v.optional(v.number()),
     notes: v.optional(v.string()),
+    // The lab's own contact at the vendor; contact_email / contact_phone are that person's.
+    sales_rep_name: v.optional(v.string()),
+    subcategory: v.optional(v.string()),
+    description: v.optional(v.string()),
+    priority: v.optional(v.string()),      // High | Medium | Low | Specialty
+    budget_tier: v.optional(v.string()),   // Premium | Mid-market | Economy
+    country: v.optional(v.string()),
     created_at: v.number(),
     updated_at: v.number(),
   }).index("by_lab", ["lab_id"]).searchIndex("search_name", { searchField: "name" }),
@@ -807,12 +814,22 @@ export default defineSchema({
     lab_id: v.optional(v.id("labs")),
     supplier_id: v.optional(v.id("suppliers")),
     status: v.string(),
-    total_amount: v.optional(v.number()),
+    total_amount: v.optional(v.number()), // US dollars
     currency: v.string(),
     ordered_by: v.id("users"),
     approved_by: v.optional(v.id("users")),
     notes: v.optional(v.string()),
     items: v.optional(v.string()),
+    po_number: v.optional(v.string()),
+    urgency: v.optional(v.string()),       // normal | urgent | critical
+    project_code: v.optional(v.string()),  // grant or account to charge
+    expected_delivery: v.optional(v.string()),
+    // Who the PO is for: copied from the lab's saved university details when the PO is made, so its PDF never changes.
+    institution: v.optional(v.string()),
+    department: v.optional(v.string()),
+    ship_to: v.optional(v.string()),
+    last_emailed_to: v.optional(v.string()),
+    last_emailed_at: v.optional(v.number()),
     created_at: v.number(),
     updated_at: v.number(),
   }).index("by_lab", ["lab_id"]).index("by_status", ["status"]),

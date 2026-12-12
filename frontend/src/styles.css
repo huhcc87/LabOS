@@ -1092,6 +1092,8 @@ a:hover { text-decoration: underline; }
   top: 100%;
   left: 0;
   right: 0;
+  /* The search button shrinks in a crowded header; the results must not. */
+  min-width: min(420px, calc(100vw - 32px));
   margin-top: 8px;
   background: var(--surface);
   border: 1px solid var(--border);

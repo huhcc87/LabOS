@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { workspacesApi, meetingsApi, feedbackApi } from '../lib/api';
 import EmojiIcon from '../components/EmojiIcon';
 import LabBanner from '../components/LabBanner';
+import { localIso } from '../lib/day';
 
 // Types
 interface Workspace {
@@ -120,15 +121,15 @@ export default function CollaborationHubPage() {
         setWorkspaces(items.map((w: any) => ({
           id: w.id, name: w.name, description: w.description || '', color: WORKSPACE_COLORS[w.id % WORKSPACE_COLORS.length],
           members: [w.lead_name || 'Unassigned'], projects: 0,
-          createdAt: w.created_at?.slice(0, 10) || new Date().toISOString().slice(0, 10),
+          createdAt: localIso(w.created_at).slice(0, 10) || new Date().toISOString().slice(0, 10),
           status: w.status === 'active' ? 'active' : 'archived',
         })));
       }
       if (mRes.status === 'fulfilled') {
         const items = (mRes.value.data as any).items || [];
         setMeetings(items.map((m: any) => ({
-          id: m.id, title: m.title, description: m.agenda || '', date: m.scheduled_at?.slice(0, 10) || '',
-          time: m.scheduled_at?.slice(11, 16) || '', duration: `${m.duration_minutes || 60} min`,
+          id: m.id, title: m.title, description: m.agenda || '', date: localIso(m.scheduled_at).slice(0, 10) || '',
+          time: localIso(m.scheduled_at).slice(11, 16) || '', duration: `${m.duration_minutes || 60} min`,
           location: m.location || '', attendees: [], status: m.status || 'scheduled', recurring: false,
         })));
       }
@@ -136,7 +137,7 @@ export default function CollaborationHubPage() {
         const items = (fRes.value.data as any).items || [];
         setFeedbacks(items.map((f: any) => ({
           id: f.id, type: f.category || 'suggestion', title: f.title, message: f.message,
-          author: f.author_name || 'Anonymous', date: f.created_at?.slice(0, 10) || '',
+          author: f.author_name || 'Anonymous', date: localIso(f.created_at).slice(0, 10) || '',
           status: f.status || 'pending', priority: f.priority || 'medium', response: f.response,
         })));
       }

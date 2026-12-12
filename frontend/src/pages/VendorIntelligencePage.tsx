@@ -3,6 +3,7 @@ import { suppliersApi, inventoryApi } from '../lib/api';
 import { EmptyState } from '../components/EmptyState';
 import EmojiIcon from '../components/EmojiIcon';
 import LabBanner from '../components/LabBanner';
+import { itemsText, poNumberOf } from '../../convex/poText';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 interface VendorItem {
@@ -18,7 +19,7 @@ interface PurchaseOrder {
   id: string;
   vendor: string;
   items: { name: string; qty: number; price: number }[];
-  status: 'draft' | 'pending_approval' | 'approved' | 'ordered' | 'delivered';
+  status: 'draft' | 'pending_approval' | 'approved' | 'ordered' | 'shipped' | 'received' | 'delivered' | 'cancelled';
   grantCode?: string;
   total: number;
   createdDate: string;
@@ -46,8 +47,12 @@ const STATUS_META: Record<PurchaseOrder['status'], { label: string; color: strin
   pending_approval: { label: 'Pending Approval', color: '#fbbf24', bg: 'rgba(234,179,8,0.15)' },
   approved:         { label: 'Approved',         color: '#60a5fa', bg: 'rgba(59,130,246,0.15)' },
   ordered:          { label: 'Ordered',          color: '#818cf8', bg: 'rgba(99,102,241,0.15)' },
+  shipped:          { label: 'Shipped',          color: '#22d3ee', bg: 'rgba(6,182,212,0.15)' },
+  received:         { label: 'Received',         color: '#4ade80', bg: 'rgba(34,197,94,0.15)' },
   delivered:        { label: 'Delivered',        color: '#4ade80', bg: 'rgba(34,197,94,0.15)' },
+  cancelled:        { label: 'Cancelled',        color: '#f87171', bg: 'rgba(239,68,68,0.15)' },
 };
+const statusMeta = (s: string) => STATUS_META[s as PurchaseOrder['status']] ?? { label: s.replace(/_/g, ' '), color: '#9ca3af', bg: 'rgba(107,114,128,0.15)' };
 
 const INP: React.CSSProperties = { padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' };
 
@@ -64,18 +69,25 @@ export default function VendorIntelligencePage() {
   const [apiVendorScores, setApiVendorScores] = useState<VendorScore[]>(VENDOR_SCORES);
 
   useEffect(() => {
-    // Load purchase orders
-    suppliersApi.listOrders(1, 100).then(res => {
+    // Load purchase orders. Orders name their supplier by id and keep dates as epoch ms; both used to break this map
+    // (a number has no .slice), which silently left the sample orders on screen.
+    Promise.all([suppliersApi.listOrders(1, 100), suppliersApi.list(1, 2000, '')]).then(([res, sup]) => {
       const items = (res.data as any).items || [];
+      const names = new Map<string, string>(((sup.data as any).items || []).map((s: any) => [String(s.id), s.name]));
+      const day = (d: unknown) => typeof d === 'number' ? new Date(d).toISOString().slice(0, 10) : typeof d === 'string' ? d.slice(0, 10) : '';
       if (items.length > 0) setApiOrders(items.map((po: any) => ({
-        id: po.id?.toString() || String(Date.now()),
-        vendor: po.supplier_name || po.vendor || 'Unknown',
-        items: (po.line_items || []).map((li: any) => ({ name: li.product_name || li.name || '', qty: li.quantity || 1, price: li.unit_price || 0 })),
+        id: poNumberOf(po, String(po.id ?? Date.now())),
+        vendor: names.get(String(po.supplier_id)) || po.supplier_name || po.vendor || 'Unknown',
+        // Items are text lines ("2 × Taq polymerase, …") or an older JSON list; itemsText reads both.
+        items: (itemsText(po.items)?.split('\n') ?? []).map(line => {
+          const m = line.match(/^(\d+(?:\.\d+)?)\s*×\s*(.*)$/);
+          return { name: (m ? m[2] : line).slice(0, 60), qty: m ? Number(m[1]) : 1, price: 0 };
+        }),
         status: po.status || 'draft',
-        grantCode: po.grant_code || '',
+        grantCode: po.project_code || po.grant_code || '',
         total: po.total_amount || 0,
-        createdDate: po.created_at?.slice(0, 10) || '',
-        eta: po.expected_delivery?.slice(0, 10),
+        createdDate: day(po.created_at),
+        eta: day(po.expected_delivery) || undefined,
       })));
     }).catch(() => {});
 
@@ -269,7 +281,7 @@ export default function VendorIntelligencePage() {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {apiOrders.map(po => {
-              const sm = STATUS_META[po.status];
+              const sm = statusMeta(po.status);
               return (
                 <div key={po.id} className="card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>

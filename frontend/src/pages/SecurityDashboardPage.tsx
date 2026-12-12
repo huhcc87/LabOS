@@ -221,7 +221,7 @@ function SessionsPanel() {
     setLoading(true);
     try {
       const res = await axios.get(`${API}/security/sessions`, { headers: authHeaders() });
-      setSessions(res.data);
+      setSessions(Array.isArray(res.data) ? res.data : []); // ponytail: old REST server is gone; it answers with the app page, not JSON
     } catch {
       setSessions([]);
     } finally {
@@ -298,8 +298,8 @@ function SecurityEventsPanel({ isAdmin }: { isAdmin: boolean }) {
       axios.get(`${API}/security/events`, { headers: authHeaders() }),
       axios.get(`${API}/security/events/summary`, { headers: authHeaders() }),
     ]).then(([evtRes, sumRes]) => {
-      setEvents(evtRes.data.items || []);
-      setSummary(sumRes.data);
+      setEvents(Array.isArray(evtRes.data?.items) ? evtRes.data.items : []);
+      if (sumRes.data && typeof sumRes.data === 'object') setSummary(sumRes.data);
     }).catch(() => {}).finally(() => setLoading(false));
   }, [isAdmin]);
 
@@ -395,7 +395,7 @@ function ClearancePanel() {
     setLoading(true);
     try {
       const res = await axios.get(`${API}/security/clearance/users`, { headers: authHeaders() });
-      setUsers(res.data);
+      setUsers(Array.isArray(res.data) ? res.data : []);
     } catch {
       setUsers([]);
     } finally {
@@ -477,6 +477,7 @@ export default function SecurityDashboardPage() {
   const loadClearance = useCallback(async () => {
     try {
       const res = await axios.get(`${API}/security/clearance`, { headers: authHeaders() });
+      if (!res.data || typeof res.data !== 'object') return;
       setMyClearance(res.data);
       setMfaEnabled(res.data.mfa_enabled);
       setRole(res.data.role);
